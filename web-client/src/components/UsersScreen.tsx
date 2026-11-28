@@ -3,6 +3,7 @@ import { Suspense, useSyncExternalStore } from 'react'
 import { ErrorBoundary } from 'react-error-boundary'
 import { isNetworkError } from '../lib/network-error.ts'
 import { usersQuery } from './users-query.ts'
+import { UserColumns } from './users/UserColumns.tsx'
 import { UserCount } from './users/UserCount.tsx'
 import { UserList } from './users/UserList.tsx'
 import { UserListShell } from './users/UserListShell.tsx'
@@ -18,7 +19,8 @@ const isOnline = () => onlineManager.isOnline()
 // page loads; if it fails, an error with Retry instead of the list. Offline (TanStack Query's
 // online state, or a request that got no response) with nothing loaded there is nothing to show;
 // users already loaded stay. Try again, from TanStack's offline, tries anyway: the request then
-// says whether the device is back.
+// says whether the device is back. The header (the title, the count and, wide, the column
+// labels) stays pinned to the top while the list scrolls under it (users.css).
 export function UsersScreen() {
   const online = useSyncExternalStore(subscribeOnline, isOnline)
   // Reads the cache only; the list below does the fetching.
@@ -27,8 +29,11 @@ export function UsersScreen() {
   return (
     <div className="users-screen">
       <header className="users-screen__head">
-        <h1 className="users-screen__title">Users</h1>
-        <UserCount isOnline={online} />
+        <div className="users-screen__intro">
+          <h1 className="users-screen__title">Users</h1>
+          <UserCount isOnline={online} />
+        </div>
+        <UserColumns />
       </header>
       {online || hasUsers ? (
         <ErrorBoundary

@@ -8,8 +8,20 @@
   margin-inline: auto;
 }
 
-/* The heading and the result count, ruled off from the list. */
+/* The header: the heading and the result count, ruled off from the list, then (wide) the column
+   labels. It sticks to the top of the viewport while the page scrolls (the top bar above it
+   scrolls away), on the page's background so rows don't show through. It reaches up over the
+   screen's top padding and 8px out either side, past the rows' hover fill, so nothing peeks out
+   around it; pinned, it keeps 12px of that padding above the heading. */
 .users-screen__head {
+  position: sticky;
+  top: calc(var(--s-3) - var(--s-6));
+  z-index: 2;
+  margin: calc(-1 * var(--s-6)) calc(-1 * var(--s-2)) 0;
+  padding: var(--s-6) var(--s-2) 0;
+  background: var(--bg-app);
+}
+.users-screen__intro {
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
@@ -25,7 +37,14 @@
   margin-top: var(--s-4);
 }
 
+/* How much of the viewport's top the pinned header covers, worked out from its parts' heights:
+   12px above the heading, the heading's line, 12px, the result count (20px), 12px and its rule.
+   A row scrolled into view by keyboard focus clears it by 8px (scroll-margin-top). Change this
+   with the header. */
 .user-list {
+  --users-head-height: calc(
+    var(--s-3) + var(--text-xl) * var(--lh-snug) + var(--s-3) + var(--s-5) + var(--s-3) + 1px
+  );
   list-style: none;
   margin: 0;
   padding: 0;
@@ -49,6 +68,7 @@
   border-radius: var(--r-md);
   color: inherit;
   text-decoration: none;
+  scroll-margin-top: calc(var(--users-head-height) + var(--s-2));
   transition: background-color var(--dur-change) var(--ease-out);
 }
 .user-row:hover {
@@ -128,6 +148,13 @@
 @container (min-width: 640px) {
   .users-screen__title {
     font-size: var(--text-2xl);
+  }
+  /* The bigger heading, then the column labels: 12px, their 12px line, 8px and their rule. */
+  .user-list {
+    --users-head-height: calc(
+      var(--s-3) + var(--text-2xl) * var(--lh-snug) + var(--s-3) + var(--s-5) + var(--s-3) + 1px +
+        var(--s-3) + var(--text-xs) + var(--s-2) + 1px
+    );
   }
 
   /* The row's details become its columns: the username, the account, the matches (right-aligned,
