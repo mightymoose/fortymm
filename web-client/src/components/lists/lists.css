@@ -1,0 +1,67 @@
+/* The parts every list screen shares (users, and later matches): the result count and the list's
+   end. A list screen is a size container, so these switch to their wide layout from the width the
+   screen has, not the viewport's: 640px is where a row's desktop columns fit. */
+
+/* The result count: a quiet 13px line. Busy draws the static ring from the kit's busy buttons
+   (.fm-btn[aria-busy=true]), at 12px. */
+.result-count {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--s-5);
+  margin: 0;
+  font: 400 var(--text-sm) / 1.45 var(--font-ui);
+  color: var(--fg-3);
+}
+.result-count--busy::before {
+  content: '';
+  flex: none;
+  width: var(--s-3);
+  height: var(--s-3);
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+}
+
+/* The list's end: full-width actions on phones, centred wider. An alert keeps its own width and
+   left-aligned text either way. */
+.list-end {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s-2);
+  padding: var(--s-4) 0 calc(var(--s-6) + var(--s-1));
+}
+.list-end .fm-help {
+  text-align: center;
+}
+.list-end .fm-alert {
+  align-self: stretch;
+  text-align: left;
+}
+@container (min-width: 640px) {
+  .list-end {
+    align-items: center;
+  }
+}
+
+/* The end of the list: its words between two rules that fill the width. */
+.list-end__rule {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  margin: 0;
+  font: 500 var(--text-sm) / 1.4 var(--font-ui);
+  color: var(--fg-3);
+  text-align: center;
+}
+.list-end__rule::before,
+.list-end__rule::after {
+  content: '';
+  flex: 1;
+  min-width: var(--s-6);
+  height: 1px;
+  background: var(--border-control);
+}

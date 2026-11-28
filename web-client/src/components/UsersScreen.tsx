@@ -1,4 +1,55 @@
-// The user list, at /users: a placeholder for now, its heading only.
+import { onlineManager, useQueryErrorResetBoundary } from '@tanstack/react-query'
+import { Suspense, useSyncExternalStore } from 'react'
+import { ErrorBoundary } from 'react-error-boundary'
+import { isNetworkError } from './users-query.ts'
+import { UserCount } from './users/UserCount.tsx'
+import { UserList } from './users/UserList.tsx'
+import { UserListShell } from './users/UserListShell.tsx'
+import { UsersLoadFailed } from './users/UsersLoadFailed.tsx'
+import { UsersOffline } from './users/UsersOffline.tsx'
+import { UserSkeletonRows } from './users/UserSkeletonRows.tsx'
+import './users/users.css'
+
+const subscribeOnline = (onChange: () => void) => onlineManager.subscribe(onChange)
+const isOnline = () => onlineManager.isOnline()
+
+// The users list, at /users: every player the server knows, A–Z. Skeleton rows while the first
+// page loads; if it fails, an error with Retry instead of the list. Offline (TanStack Query's
+// online state, or a request that got no response) there is nothing to show. Try again, from
+// TanStack's offline, tries anyway: the request then says whether the device is back.
 export function UsersScreen() {
-  return <h1>Users</h1>
+  const online = useSyncExternalStore(subscribeOnline, isOnline)
+  const { reset } = useQueryErrorResetBoundary()
+  return (
+    <div className="users-screen">
+      <header className="users-screen__head">
+        <h1 className="users-screen__title">Users</h1>
+        <UserCount isOnline={online} />
+      </header>
+      {online ? (
+        <ErrorBoundary
+          onReset={reset}
+          fallbackRender={({ error, resetErrorBoundary }) =>
+            isNetworkError(error) ? (
+              <UsersOffline onTryAgain={resetErrorBoundary} />
+            ) : (
+              <UsersLoadFailed onRetry={resetErrorBoundary} />
+            )
+          }
+        >
+          <Suspense
+            fallback={
+              <UserListShell isBusy>
+                <UserSkeletonRows count={10} />
+              </UserListShell>
+            }
+          >
+            <UserList />
+          </Suspense>
+        </ErrorBoundary>
+      ) : (
+        <UsersOffline onTryAgain={() => onlineManager.setOnline(true)} />
+      )}
+    </div>
+  )
 }
