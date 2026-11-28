@@ -272,6 +272,13 @@ describe('UsersScreen', () => {
       expect(await page.findUser(first)).toBeInTheDocument()
     })
 
+    it('keeps the users already loaded when the device goes offline', async () => {
+      const page = await renderUsers()
+      await page.findUser(first)
+      act(() => onlineManager.setOnline(false))
+      expect(await page.findUser(first)).toBeInTheDocument()
+    })
+
     it('shows the users again once the device is back online', async () => {
       act(() => onlineManager.setOnline(false))
       const page = await renderUsers()

@@ -1,7 +1,7 @@
-import { onlineManager, useQueryErrorResetBoundary } from '@tanstack/react-query'
+import { onlineManager, useInfiniteQuery, useQueryErrorResetBoundary } from '@tanstack/react-query'
 import { Suspense, useSyncExternalStore } from 'react'
 import { ErrorBoundary } from 'react-error-boundary'
-import { isNetworkError } from './users-query.ts'
+import { isNetworkError, usersQuery } from './users-query.ts'
 import { UserCount } from './users/UserCount.tsx'
 import { UserList } from './users/UserList.tsx'
 import { UserListShell } from './users/UserListShell.tsx'
@@ -15,10 +15,13 @@ const isOnline = () => onlineManager.isOnline()
 
 // The users list, at /users: every player the server knows, A–Z. Skeleton rows while the first
 // page loads; if it fails, an error with Retry instead of the list. Offline (TanStack Query's
-// online state, or a request that got no response) there is nothing to show. Try again, from
-// TanStack's offline, tries anyway: the request then says whether the device is back.
+// online state, or a request that got no response) with nothing loaded there is nothing to show;
+// users already loaded stay. Try again, from TanStack's offline, tries anyway: the request then
+// says whether the device is back.
 export function UsersScreen() {
   const online = useSyncExternalStore(subscribeOnline, isOnline)
+  // Reads the cache only; the list below does the fetching.
+  const hasUsers = useInfiniteQuery({ ...usersQuery, enabled: false }).data !== undefined
   const { reset } = useQueryErrorResetBoundary()
   return (
     <div className="users-screen">
@@ -26,7 +29,7 @@ export function UsersScreen() {
         <h1 className="users-screen__title">Users</h1>
         <UserCount isOnline={online} />
       </header>
-      {online ? (
+      {online || hasUsers ? (
         <ErrorBoundary
           onReset={reset}
           fallbackRender={({ error, resetErrorBoundary }) =>
