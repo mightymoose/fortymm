@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Verify the Dafny specs, compile them to Python and drive them with Hypothesis, writing readable examples to requirements/build/examples/. Args go to the explorer, e.g. `-- --examples 2000 --seed 7`"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+exec docker compose run --rm --entrypoint /app/bin/mise check-requirements exec -- /app/requirements/oracle/run.sh "$@"
