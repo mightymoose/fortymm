@@ -9,9 +9,8 @@ import type { User } from '../users-query.ts'
 // full (a long one wraps anywhere), their kind of account as quiet text with an icon, how many
 // matches they've played and when they last did. On phones the details are a second line; wide,
 // they are columns (UserColumns names them, for sighted users only), so the words the columns
-// stand for ("matches", "Last played") are still read out (users.css). Someone with no matches
-// has "No matches yet" on phones, and wide "0" and "Not yet" in the columns. The spaces between
-// the parts are for the link's name; a flex or grid container doesn't draw them.
+// stand for ("matches", "Last played") are still read out (users.css). The spaces between the
+// parts are for the link's name; a flex or grid container doesn't draw them.
 export function UserRow({ user }: { user: User }) {
   const recency = useRecency()
   const matches = useCount({ one: 'match', other: 'matches' })
@@ -40,14 +39,14 @@ export function UserRow({ user }: { user: User }) {
             {user.lastPlayedAt === null ? (
               <>
                 <span className="user-row__matches user-row__matches--none">
-                  <span className="user-row__wide">
-                    <span className="num">{matches.format(user.matchCount)}</span>{' '}
-                    <span className="fm-sr">{matches.noun(user.matchCount)}</span>
-                  </span>{' '}
-                  <span className="user-row__narrow-only">No matches yet</span>
+                  <span className="user-row__wide" aria-hidden="true">
+                    —
+                  </span>
+                  <span className="user-row__narrow">No matches yet</span>
                 </span>{' '}
                 <span className="user-row__played user-row__played--none user-row__wide">
-                  <span className="fm-sr">Last played</span> Not yet
+                  <span aria-hidden="true">—</span>{' '}
+                  <span className="fm-sr">Not played yet</span>
                 </span>
               </>
             ) : (
