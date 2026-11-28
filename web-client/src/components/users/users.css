@@ -115,7 +115,7 @@
   display: flex;
   color: var(--fg-3);
 }
-/* Shown only wide: the dashes standing in for a user with no matches. */
+/* Shown only wide: a user with no matches' "0" and "Not yet" columns. */
 .user-row__wide {
   display: none;
 }
@@ -186,7 +186,11 @@
   .user-row__wide {
     display: inline;
   }
-  /* The words the column labels stand for ("matches", "Last played", "No matches yet"): not
+  /* "No matches yet": the 0 and Not yet columns say it wide. */
+  .user-row__narrow-only {
+    display: none;
+  }
+  /* The words the column labels stand for ("matches", "Last played"): not
      shown under the labels, but still read out (the kit's .fm-sr). */
   .user-row__narrow {
     position: absolute;

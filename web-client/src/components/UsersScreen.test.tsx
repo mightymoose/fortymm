@@ -118,6 +118,20 @@ describe('UsersScreen', () => {
       expect(await page.findUser('swift-otter-k2m7')).toHaveAccessibleName(/ No matches yet /)
     })
 
+    it('counts no matches as 0 in the matches column', async () => {
+      serveOnly({ username: 'swift-otter-k2m7', matchCount: 0, lastPlayedAt: null })
+      const page = await renderUsers()
+      expect(await page.findUser('swift-otter-k2m7')).toHaveAccessibleName(/ 0 matches /)
+    })
+
+    it('says they haven’t played yet in the last played column', async () => {
+      serveOnly({ username: 'swift-otter-k2m7', matchCount: 0, lastPlayedAt: null })
+      const page = await renderUsers()
+      expect(await page.findUser('swift-otter-k2m7')).toHaveAccessibleName(
+        / Last played Not yet$/,
+      )
+    })
+
     it('shows a long username whole', async () => {
       const long = 'the_unreasonably_long_backhand_flick_specialist_of_ravenswood_manor'
       serveOnly({ username: long })
