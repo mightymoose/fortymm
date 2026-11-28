@@ -23,8 +23,9 @@ const isOnline = () => onlineManager.isOnline()
 // labels) stays pinned to the top while the list scrolls under it (users.css).
 export function UsersScreen() {
   const online = useSyncExternalStore(subscribeOnline, isOnline)
-  // Reads the cache only; the list below does the fetching.
-  const hasUsers = useInfiniteQuery({ ...usersQuery, enabled: false }).data !== undefined
+  // Whether the first page has arrived (an empty list is a page too), read from the cache only;
+  // the list below does the fetching. Offline replaces the list only before then.
+  const hasFirstPage = useInfiniteQuery({ ...usersQuery, enabled: false }).data !== undefined
   const { reset } = useQueryErrorResetBoundary()
   return (
     <div className="users-screen">
@@ -35,7 +36,7 @@ export function UsersScreen() {
         </div>
         <UserColumns />
       </header>
-      {online || hasUsers ? (
+      {online || hasFirstPage ? (
         <ErrorBoundary
           onReset={reset}
           fallbackRender={({ error, resetErrorBoundary }) =>
