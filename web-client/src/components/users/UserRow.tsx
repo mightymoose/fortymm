@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router'
-import { useLocale } from 'react-aria'
 import { Icon } from '../../design-system/Icon.tsx'
-import { initialsOf } from '../initials.ts'
-import { useRecency } from '../lists/recency.ts'
+import { initialsOf } from '../../lib/initials.ts'
+import { useRecency } from '../../lib/recency.ts'
+import { useCount } from '../../lib/useCount.ts'
 import type { User } from '../users-query.ts'
 
 // One user in the users list, the whole row one link to them: their avatar, their username in
@@ -12,9 +12,8 @@ import type { User } from '../users-query.ts'
 // stand for ("matches", "Last played") are still read out (users.css). The spaces between the
 // parts are for the link's name; a flex or grid container doesn't draw them.
 export function UserRow({ user }: { user: User }) {
-  const { locale } = useLocale()
   const recency = useRecency()
-  const plural = new Intl.PluralRules(locale).select(user.matchCount)
+  const matches = useCount({ one: 'match', other: 'matches' })
   return (
     <li>
       <Link className="user-row" to="/users/$userId" params={{ userId: user.id }}>
@@ -53,8 +52,8 @@ export function UserRow({ user }: { user: User }) {
             ) : (
               <>
                 <span className="user-row__matches">
-                  <span className="num">{new Intl.NumberFormat(locale).format(user.matchCount)}</span>{' '}
-                  <span className="user-row__narrow">{plural === 'one' ? 'match' : 'matches'}</span>
+                  <span className="num">{matches.format(user.matchCount)}</span>{' '}
+                  <span className="user-row__narrow">{matches.noun(user.matchCount)}</span>
                 </span>{' '}
                 <span className="user-row__played">
                   <span className="user-row__narrow">Last played</span>{' '}

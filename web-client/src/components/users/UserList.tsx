@@ -4,9 +4,9 @@ import { Button } from '../../design-system/Button.tsx'
 import { Icon } from '../../design-system/Icon.tsx'
 import { EndOfList } from '../lists/EndOfList.tsx'
 import { ListEnd } from '../lists/ListEnd.tsx'
-import { useLoadOnView } from '../lists/useLoadOnView.ts'
+import { useLoadOnView } from '../../lib/useLoadOnView.ts'
 import { usersQuery } from '../users-query.ts'
-import { useUserNumbers } from './numbers.ts'
+import { useCount } from '../../lib/useCount.ts'
 import { UserListShell } from './UserListShell.tsx'
 import { UserRow } from './UserRow.tsx'
 import { UserSkeletonRows } from './UserSkeletonRows.tsx'
@@ -18,7 +18,7 @@ import { UsersEmpty } from './UsersEmpty.tsx'
 export function UserList() {
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage, isFetchNextPageError } =
     useSuspenseInfiniteQuery(usersQuery)
-  const { format, users: usersNoun } = useUserNumbers()
+  const { format, noun: usersNoun } = useCount({ one: 'user', other: 'users' })
   const endRef = useLoadOnView({
     canLoad: hasNextPage && !isFetchingNextPage && !isFetchNextPageError,
     load: fetchNextPage,

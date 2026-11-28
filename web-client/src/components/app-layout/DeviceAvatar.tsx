@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Avatar } from '../../design-system/Avatar.tsx'
 import { whoamiQuery } from '../../device/whoami-query.ts'
-import { initialsOf } from '../initials.ts'
+import { initialsOf } from '../../lib/initials.ts'
 
 // Who this device is, in the top bar: the avatar of its username, worked out from its key with
 // no server (src/device/whoami.ts). Its initials are initialsOf the username (agile-meerkat-4b8z

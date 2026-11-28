@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { ResultCount } from '../lists/ResultCount.tsx'
 import { usersQuery } from '../users-query.ts'
-import { useUserNumbers } from './numbers.ts'
+import { useCount } from '../../lib/useCount.ts'
 
 // The users list's result count: how many users the server has, once it has said; "Loading
 // users…" while the first page loads; nothing while there is nothing to count (offline with none
@@ -9,7 +9,7 @@ import { useUserNumbers } from './numbers.ts'
 // Suspense and error boundaries, so the live region stays put while the list below it changes.
 export function UserCount({ isOnline }: { isOnline: boolean }) {
   const { data, isFetching } = useInfiniteQuery(usersQuery)
-  const { format, users } = useUserNumbers()
+  const { format, noun: users } = useCount({ one: 'user', other: 'users' })
   if (!isOnline && !data) return <ResultCount />
   if (!data) return <ResultCount isBusy={isFetching}>{isFetching && 'Loading users…'}</ResultCount>
 
