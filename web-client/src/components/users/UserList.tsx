@@ -24,8 +24,8 @@ export function UserList() {
     load: fetchNextPage,
   })
 
-  const users = data.pages.flatMap((page) => page.data)
-  const { total } = data.pages[data.pages.length - 1].meta
+  const users = data.pages.flatMap((page) => page.users)
+  const { total } = data.pages[data.pages.length - 1]
   if (users.length === 0) return <UsersEmpty />
 
   return (

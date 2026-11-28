@@ -3,7 +3,7 @@ import { act } from '@testing-library/react'
 import { mockAllIsIntersecting } from 'react-intersection-observer/test-utils'
 import { describe, expect } from 'vitest'
 import { AppPage } from '../App.page.tsx'
-import { allUsers, fakeUser, users } from '../mocks/users.ts'
+import { allUsers, fakeUser, userResource, users } from '../mocks/users.ts'
 import { server } from '../mocks/server.ts'
 import { it } from '../setupTests.ts'
 
@@ -211,6 +211,18 @@ describe('UsersScreen', () => {
 
     it('blames the server for a malformed response', async () => {
       server.use(users.ok({ all: [{ ...fakeUser(), id: 'not-a-player-id' }] }))
+      const page = await renderUsers()
+      expect(await page.findAlert('Couldn’t load users')).toBeInTheDocument()
+    })
+
+    it('blames the server for a resource that isn’t a user', async () => {
+      server.use(
+        users.document({
+          data: [{ ...userResource(fakeUser()), type: 'matches' }],
+          meta: { total: 1 },
+          links: { self: '/api/v1/users', next: null },
+        }),
+      )
       const page = await renderUsers()
       expect(await page.findAlert('Couldn’t load users')).toBeInTheDocument()
     })

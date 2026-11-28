@@ -13,7 +13,7 @@ export function UserCount({ isOnline }: { isOnline: boolean }) {
   if (!isOnline && !data) return <ResultCount />
   if (!data) return <ResultCount isBusy={isFetching}>{isFetching && 'Loading users…'}</ResultCount>
 
-  const { total } = data.pages[data.pages.length - 1].meta
+  const { total } = data.pages[data.pages.length - 1]
   return (
     <ResultCount>
       {total === 0 ? (

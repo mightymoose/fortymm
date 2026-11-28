@@ -1,10 +1,17 @@
 import { base, en, Faker } from '@faker-js/faker'
-import { delay, http, HttpResponse } from 'msw'
-import { getUsersUrl, usersPageSize, type User, type UsersPage } from '../components/users-query.ts'
+import { delay, http, HttpResponse, type JsonBodyType } from 'msw'
+import {
+  getUsersUrl,
+  jsonApiMediaType,
+  usersPageSize,
+  type User,
+  type UserResource,
+  type UsersDocument,
+} from '../components/users-query.ts'
 
-// MSW handlers for GET /api/v1/users. `ok` is the default (see handlers.ts) and the dev server's
-// (see dev-handlers.ts); a test swaps in another with `server.use(users.serverError())`, or serves
-// its own users with `users.ok({ all: [...] })`.
+// MSW handlers for GET /api/v1/users, answering with JSON:API documents. `ok` is the default (see
+// handlers.ts) and the dev server's (see dev-handlers.ts); a test swaps in another with
+// `server.use(users.serverError())`, or serves its own users with `users.ok({ all: [...] })`.
 
 // Seeded, so the same 140 users every run.
 const faker = new Faker({ locale: [en, base] })
@@ -51,34 +58,49 @@ export const allUsers: User[] = [
   ...Array.from({ length: 4 }, () => fakeUser({ account: 'approved', username: longUsername() })),
 ].sort(byUsername)
 
+export function userResource({ id, ...attributes }: User): UserResource {
+  return { type: 'users', id, attributes }
+}
+
 // The cursor is the index of the page's first user; the client never reads it.
-function pageOf(all: User[], request: Request): UsersPage {
-  const cursor = new URL(request.url).searchParams.get('cursor')
-  const start = cursor === null ? 0 : Number(atob(cursor))
-  const end = start + usersPageSize
+function documentOf(all: User[], request: Request): UsersDocument {
+  const url = new URL(request.url)
+  const after = url.searchParams.get('page[after]')
+  const size = Number(url.searchParams.get('page[size]') ?? usersPageSize)
+  const start = after === null ? 0 : Number(atob(after))
+  const end = start + size
   return {
-    data: all.slice(start, end),
-    meta: { total: all.length, nextCursor: end < all.length ? btoa(String(end)) : null },
+    data: all.slice(start, end).map(userResource),
+    meta: { total: all.length },
+    links: {
+      self: url.pathname + url.search,
+      next: end < all.length ? getUsersUrl({ size, after: btoa(String(end)) }) : null,
+    },
   }
 }
 
-const isFirstPage = (request: Request) => !new URL(request.url).searchParams.has('cursor')
+function jsonApi(document: JsonBodyType) {
+  return HttpResponse.json(document, { headers: { 'Content-Type': jsonApiMediaType } })
+}
+
+const isFirstPage = (request: Request) => !new URL(request.url).searchParams.has('page[after]')
 
 export const users = {
   // `latency` (ms) makes loading visible on the dev server.
   ok: ({ all = allUsers, latency = 0 }: { all?: User[]; latency?: number } = {}) =>
     http.get(getUsersUrl(), async ({ request }) => {
       if (latency) await delay(latency)
-      return HttpResponse.json<UsersPage>(pageOf(all, request))
+      return jsonApi(documentOf(all, request))
     }),
-  empty: () =>
-    http.get(getUsersUrl(), ({ request }) => HttpResponse.json<UsersPage>(pageOf([], request))),
+  empty: () => http.get(getUsersUrl(), ({ request }) => jsonApi(documentOf([], request))),
+  // Any body at all, such as one that doesn't follow the contract.
+  document: (document: JsonBodyType) => http.get(getUsersUrl(), () => jsonApi(document)),
   serverError: () => http.get(getUsersUrl(), () => new HttpResponse(null, { status: 500 })),
   // The first page loads; every later one fails.
   nextPageError: () =>
     http.get(getUsersUrl(), ({ request }) =>
       isFirstPage(request)
-        ? HttpResponse.json<UsersPage>(pageOf(allUsers, request))
+        ? jsonApi(documentOf(allUsers, request))
         : new HttpResponse(null, { status: 500 }),
     ),
   // No response at all, as when the device is offline: fetch rejects with a TypeError.
