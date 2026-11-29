@@ -5,9 +5,10 @@ import { usersQuery } from '../users-query.ts'
 // header so they stay over the rows. Shown while there are rows or skeleton rows under them: once
 // users have loaded, or while the first page loads. It watches the list's query, as UserCount
 // does, since the header is outside the list's Suspense and error boundaries. Each row's link
-// already says what its values are, so these are hidden from assistive technology.
-export function UserColumns() {
-  const { data, isFetching } = useInfiniteQuery(usersQuery)
+// already says what its values are, so these are hidden from assistive technology. `search` is
+// the one the list is showing.
+export function UserColumns({ search }: { search: string }) {
+  const { data, isFetching } = useInfiniteQuery(usersQuery(search))
   const hasRows = data ? data.pages[0].users.length > 0 : isFetching
   if (!hasRows) return null
 

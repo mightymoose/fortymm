@@ -11,9 +11,26 @@ const first = allUsers[0].username
 // The first user of the second page.
 const next = allUsers[25].username
 
-async function renderUsers() {
-  const app = await AppPage.render('/users')
+async function renderUsers(path = '/users') {
+  const app = await AppPage.render(path)
   return app.users
+}
+
+// Users for searching: "me" is in three usernames, in different places and cases.
+const searchable = [
+  fakeUser({ username: 'agile-meerkat-4b8z' }),
+  fakeUser({ username: 'james.mercer' }),
+  fakeUser({ username: 'Meera_P' }),
+  fakeUser({ username: 'swift-otter-k2m7' }),
+  fakeUser({ username: 'tomas_r' }),
+]
+
+// Holds back the results of a search for `search` until the returned `release` is called.
+function holdSearch(search: string) {
+  let resolve = () => {}
+  const until = new Promise<void>((settle) => (resolve = settle))
+  server.use(users.heldSearch({ all: searchable, search, until }))
+  return () => act(() => resolve())
 }
 
 // A list of just this user, to look at their row.
@@ -159,6 +176,219 @@ describe('UsersScreen', () => {
       const page = await renderUsers()
       await user.click(await page.findLoadMore())
       expect(await page.findList({ busy: true })).toBeInTheDocument()
+    })
+  })
+
+  describe('search', () => {
+    it('filters the list as you type', async ({ user }) => {
+      server.use(users.ok({ all: searchable }))
+      const page = await renderUsers()
+      await user.type(await page.findSearchField(), 'me')
+      await page.findCount('3 users match “me”')
+      expect(page.queryUser('swift-otter-k2m7')).not.toBeInTheDocument()
+    })
+
+    it('keeps every letter typed', async ({ user }) => {
+      server.use(users.ok({ all: searchable }))
+      const page = await renderUsers()
+      await user.type(await page.findSearchField(), 'meerkat')
+      expect(await page.findCount('1 user matches “meerkat”')).toBeInTheDocument()
+    })
+
+    it('counts the users that match', async () => {
+      server.use(users.ok({ all: searchable }))
+      const page = await renderUsers('/users?q=me')
+      expect(await page.findCount('3 users match “me”')).toBeInTheDocument()
+    })
+
+    it('matches ignoring case', async () => {
+      server.use(users.ok({ all: searchable }))
+      const page = await renderUsers('/users?q=ME')
+      expect(await page.findUser('Meera_P')).toBeInTheDocument()
+    })
+
+    it('marks the part of each username that matched', async () => {
+      server.use(users.ok({ all: searchable }))
+      const page = await renderUsers('/users?q=me')
+      expect(await page.findMarked('james.mercer')).toHaveTextContent(/^me$/)
+    })
+
+    it('ignores spaces around the search', async () => {
+      const page = await renderUsers('/users?q=%20%20')
+      expect(await page.findCount('140 users')).toBeInTheDocument()
+    })
+
+    it('fills the field from the address', async () => {
+      const page = await renderUsers('/users?q=me')
+      expect(await page.findSearchField()).toHaveValue('me')
+    })
+
+    it('puts the search in the address as you type', async ({ user }) => {
+      server.use(users.ok({ all: searchable }))
+      const app = await AppPage.render('/users')
+      await user.type(await app.users.findSearchField(), 'me')
+      await app.users.findCount('3 users match “me”')
+      expect(app.path).toBe('/users?q=me')
+    })
+
+    it('leaves the search out of the address once the field is cleared', async ({ user }) => {
+      const app = await AppPage.render('/users?q=me')
+      await user.click(await app.users.findFieldClear())
+      await app.users.findCount('140 users')
+      expect(app.path).toBe('/users')
+    })
+
+    it('fills the field with the previous search on Back', async () => {
+      server.use(users.ok({ all: searchable }))
+      const app = await AppPage.render('/users?q=me', '/users?q=otter')
+      await app.users.findCount('1 user matches “otter”')
+      app.back()
+      expect(await app.users.findSearchField()).toHaveValue('me')
+    })
+
+    it('shows the previous search’s results on Back', async () => {
+      server.use(users.ok({ all: searchable }))
+      const app = await AppPage.render('/users?q=me', '/users?q=otter')
+      await app.users.findCount('1 user matches “otter”')
+      app.back()
+      expect(await app.users.findCount('3 users match “me”')).toBeInTheDocument()
+    })
+
+    it('replaces the history entry as you type rather than adding to it', async ({ user }) => {
+      server.use(users.ok({ all: searchable }))
+      const app = await AppPage.render('/', '/users')
+      await user.type(await app.users.findSearchField(), 'me')
+      await app.users.findCount('3 users match “me”')
+      app.back()
+      expect(await app.dashboard.findHeading()).toBeInTheDocument()
+    })
+
+    it('keeps the search on the next page', async ({ user }) => {
+      const otters = Array.from({ length: 30 }, (_, i) =>
+        fakeUser({ username: `otter_${String(i).padStart(2, '0')}` }),
+      )
+      server.use(users.ok({ all: [...otters, ...searchable] }))
+      const page = await renderUsers('/users?q=otter')
+      await user.click(await page.findLoadMore())
+      expect(await page.findText('End of list · 31 users')).toBeInTheDocument()
+    })
+
+    describe('while a new search loads', () => {
+      it('says what it is searching for', async ({ user }) => {
+        holdSearch('mee')
+        const page = await renderUsers('/users?q=me')
+        await page.findCount('3 users match “me”')
+        await user.type(page.searchField, 'e')
+        expect(await page.findCount('Searching for “mee”…')).toBeInTheDocument()
+      })
+
+      it('keeps the last search’s results', async ({ user }) => {
+        holdSearch('mee')
+        const page = await renderUsers('/users?q=me')
+        await page.findCount('3 users match “me”')
+        await user.type(page.searchField, 'e')
+        await page.findCount('Searching for “mee”…')
+        expect(page.queryUser('james.mercer')).toBeInTheDocument()
+      })
+
+      it('marks the list busy', async ({ user }) => {
+        holdSearch('mee')
+        const page = await renderUsers('/users?q=me')
+        await page.findCount('3 users match “me”')
+        await user.type(page.searchField, 'e')
+        expect(await page.findList({ busy: true })).toBeInTheDocument()
+      })
+
+      it('shows the new results once they are in', async ({ user }) => {
+        const release = holdSearch('mee')
+        const page = await renderUsers('/users?q=me')
+        await page.findCount('3 users match “me”')
+        await user.type(page.searchField, 'e')
+        await page.findCount('Searching for “mee”…')
+        release()
+        expect(await page.findCount('2 users match “mee”')).toBeInTheDocument()
+      })
+    })
+
+    describe('the field’s clear button', () => {
+      it('isn’t there while the field is empty', async () => {
+        const page = await renderUsers()
+        await page.findSearchField()
+        expect(page.queryFieldClear()).not.toBeInTheDocument()
+      })
+
+      it('shows every user again', async ({ user }) => {
+        server.use(users.ok({ all: searchable }))
+        const page = await renderUsers('/users?q=me')
+        await user.click(await page.findFieldClear())
+        expect(await page.findCount('5 users')).toBeInTheDocument()
+      })
+
+      it('empties the field', async ({ user }) => {
+        const page = await renderUsers('/users?q=me')
+        await user.click(await page.findFieldClear())
+        expect(page.searchField).toHaveValue('')
+      })
+    })
+
+    describe('no results', () => {
+      it('says no users match', async () => {
+        const page = await renderUsers('/users?q=zzq')
+        expect(await page.findCount('No users match “zzq”')).toBeInTheDocument()
+      })
+
+      it('says how usernames are made', async () => {
+        const page = await renderUsers('/users?q=zzq')
+        expect(
+          await page.findText('Usernames have no spaces. Try part of one, like “otter”.'),
+        ).toBeInTheDocument()
+      })
+
+      it('shows every user again on Clear search', async ({ user }) => {
+        const page = await renderUsers('/users?q=zzq')
+        await user.click(await page.findNoResultsClear())
+        expect(await page.findCount('140 users')).toBeInTheDocument()
+      })
+
+      it('returns focus to the field on Clear search', async ({ user }) => {
+        const page = await renderUsers('/users?q=zzq')
+        await user.click(await page.findNoResultsClear())
+        await page.findCount('140 users')
+        expect(page.searchField).toHaveFocus()
+      })
+    })
+
+    it('loads a new search after one failed', async ({ user }) => {
+      server.use(users.serverError())
+      const page = await renderUsers('/users?q=me')
+      await page.findAlert('Couldn’t load users')
+      server.use(users.ok({ all: searchable }))
+      await user.type(page.searchField, 'e')
+      expect(await page.findCount('2 users match “mee”')).toBeInTheDocument()
+    })
+
+    describe('offline', () => {
+      it('is disabled', async () => {
+        const page = await renderUsers()
+        await page.findUser(first)
+        act(() => onlineManager.setOnline(false))
+        expect(page.searchField).toBeDisabled()
+      })
+
+      it('says search needs a connection', async () => {
+        const page = await renderUsers()
+        await page.findUser(first)
+        act(() => onlineManager.setOnline(false))
+        expect(page.searchField).toHaveAccessibleDescription('Search needs a connection.')
+      })
+
+      it('keeps the results already loaded', async () => {
+        server.use(users.ok({ all: searchable }))
+        const page = await renderUsers('/users?q=me')
+        await page.findCount('3 users match “me”')
+        act(() => onlineManager.setOnline(false))
+        expect(page.queryUser('james.mercer')).toBeInTheDocument()
+      })
     })
   })
 

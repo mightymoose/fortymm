@@ -11,13 +11,26 @@ import { UserListShell } from './UserListShell.tsx'
 import { UserRow } from './UserRow.tsx'
 import { UserSkeletonRows } from './UserSkeletonRows.tsx'
 import { UsersEmpty } from './UsersEmpty.tsx'
+import { UsersNoResults } from './UsersNoResults.tsx'
 
-// Every user, a page at a time (suspends until the first page is in). The next page loads once
-// the list's end is scrolled near, or from Load more; its rows are added below, so the scroll
-// position and focus stay put. If it fails, the rows loaded so far stay, with Retry after them.
-export function UserList() {
+// Every user whose username contains `search` (every user, with none), a page at a time
+// (suspends until the first page is in). The next page loads once the list's end is scrolled
+// near, or from Load more; its rows are added below, so the scroll position and focus stay put.
+// If it fails, the rows loaded so far stay, with Retry after them. `isSearching` is while a newer
+// search than `search` loads: these rows stay until it is in, and the list is busy.
+export function UserList({
+  id,
+  search,
+  isSearching,
+  onClearSearch,
+}: {
+  id: string
+  search: string
+  isSearching: boolean
+  onClearSearch: () => void
+}) {
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage, isFetchNextPageError } =
-    useSuspenseInfiniteQuery(usersQuery)
+    useSuspenseInfiniteQuery(usersQuery(search))
   const { format, noun: usersNoun } = useCount({ one: 'user', other: 'users' })
   const endRef = useLoadOnView({
     canLoad: hasNextPage && !isFetchingNextPage && !isFetchNextPageError,
@@ -26,13 +39,19 @@ export function UserList() {
 
   const users = data.pages.flatMap((page) => page.users)
   const { total } = data.pages[data.pages.length - 1]
-  if (users.length === 0) return <UsersEmpty />
+  if (users.length === 0) {
+    return search === '' ? (
+      <UsersEmpty />
+    ) : (
+      <UsersNoResults search={search} onClearSearch={onClearSearch} />
+    )
+  }
 
   return (
     <>
-      <UserListShell isBusy={isFetchingNextPage}>
+      <UserListShell id={id} isBusy={isFetchingNextPage || isSearching}>
         {users.map((user) => (
-          <UserRow key={user.id} user={user} />
+          <UserRow key={user.id} user={user} search={search} />
         ))}
         {isFetchingNextPage && <UserSkeletonRows count={2} />}
       </UserListShell>
