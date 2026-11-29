@@ -875,6 +875,15 @@ describe('MatchesScreen', () => {
       expect(await page.findAlert('You’re offline')).toBeInTheDocument()
     })
 
+    it('says the rest will load once back online, at the end of the list', async () => {
+      const page = await renderMatches()
+      await page.findMatch(firstOf41)
+      act(() => onlineManager.setOnline(false))
+      expect(
+        await page.findText('You’re offline. More matches will load when you’re back online.'),
+      ).toBeInTheDocument()
+    })
+
     it('loads the matches on Try again once a request gets through', async ({ user }) => {
       server.use(matches.networkError())
       const page = await renderMatches()

@@ -75,6 +75,10 @@ export class UsersScreenPage {
     return screen.queryByRole('link', userLink(username))
   }
 
+  queryLoadMore() {
+    return screen.queryByRole('button', { name: 'Load more users' })
+  }
+
   findLoadMore() {
     return screen.findByRole('button', { name: 'Load more users' })
   }

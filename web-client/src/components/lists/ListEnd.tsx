@@ -3,6 +3,7 @@ import { Button } from '../../design-system/Button.tsx'
 import { Icon } from '../../design-system/Icon.tsx'
 import { useCount } from '../../lib/useCount.ts'
 import { useLoadOnView } from '../../lib/useLoadOnView.ts'
+import { useOnline } from '../../lib/useOnline.ts'
 import { EndOfList } from './EndOfList.tsx'
 import './lists.css'
 
@@ -12,6 +13,10 @@ import './lists.css'
 // scrolled near (useLoadOnView); Load more is the same action, for keyboard and screen reader
 // users. `noun` is what the list holds ({ one: 'user', other: 'users' }), `shown` how many rows
 // are loaded and `total` how many there are.
+//
+// Offline, TanStack Query holds the next page's request until the device is back, and then sends
+// it on its own; Load more could only queue the same held request. So, offline, the button gives
+// way to a line saying the rest will load once back online, in the live region so it is heard.
 export function ListEnd({
   noun,
   shown,
@@ -30,6 +35,8 @@ export function ListEnd({
   fetchNextPage: () => unknown
 }) {
   const { format, noun: nounFor } = useCount(noun)
+  const online = useOnline()
+  const waitsForConnection = !online && hasNextPage && !isFetchNextPageError
   const ref = useLoadOnView({
     canLoad: hasNextPage && !isFetchingNextPage && !isFetchNextPageError,
     load: fetchNextPage,
@@ -55,7 +62,7 @@ export function ListEnd({
           The server didn’t answer. The <span className="num">{format(shown)}</span>{' '}
           {nounFor(shown)} above are still here.
         </Alert>
-      ) : hasNextPage ? (
+      ) : waitsForConnection ? null : hasNextPage ? (
         <>
           <Button variant="secondary" isPending={isFetchingNextPage} onPress={() => fetchNextPage()}>
             {isFetchingNextPage ? `Loading more ${noun.other}…` : `Load more ${noun.other}`}
@@ -72,8 +79,12 @@ export function ListEnd({
           End of list · <span className="num">{format(total)}</span> {nounFor(total)}
         </EndOfList>
       )}
-      <p className="fm-sr" role="status">
-        {isFetchingNextPage ? `Loading more ${noun.other}` : ''}
+      <p className={waitsForConnection ? 'fm-help' : 'fm-sr'} role="status">
+        {waitsForConnection
+          ? `You’re offline. More ${noun.other} will load when you’re back online.`
+          : isFetchingNextPage
+            ? `Loading more ${noun.other}`
+            : ''}
       </p>
     </div>
   )

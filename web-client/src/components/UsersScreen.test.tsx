@@ -521,6 +521,32 @@ describe('UsersScreen', () => {
       expect(await page.findUser(first)).toBeInTheDocument()
     })
 
+    it('says the rest will load once back online, at the end of the list', async () => {
+      const page = await renderUsers()
+      await page.findUser(first)
+      act(() => onlineManager.setOnline(false))
+      expect(
+        await page.findText('You’re offline. More users will load when you’re back online.'),
+      ).toBeInTheDocument()
+    })
+
+    it('has no Load more while offline', async () => {
+      const page = await renderUsers()
+      await page.findLoadMore()
+      act(() => onlineManager.setOnline(false))
+      await page.findText('You’re offline. More users will load when you’re back online.')
+      expect(page.queryLoadMore()).not.toBeInTheDocument()
+    })
+
+    it('loads the next page reached offline once back online', async () => {
+      const page = await renderUsers()
+      await page.findUser(first)
+      act(() => onlineManager.setOnline(false))
+      act(() => mockAllIsIntersecting(true))
+      act(() => onlineManager.setOnline(true))
+      expect(await page.findUser(next)).toBeInTheDocument()
+    })
+
     it('shows the users again once the device is back online', async () => {
       act(() => onlineManager.setOnline(false))
       const page = await renderUsers()
