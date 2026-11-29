@@ -456,6 +456,20 @@ describe('UsersScreen', () => {
     })
   })
 
+  describe('preload failed', () => {
+    it('loads the users on arriving', async ({ user }) => {
+      server.use(users.serverError())
+      const app = await AppPage.render('/settings')
+      const link = await app.layout.findSidebarLink('Users')
+      const answered = new Promise((settle) => server.events.on('response:mocked', settle))
+      await user.hover(link)
+      await act(() => answered)
+      server.use(users.ok())
+      await user.click(link)
+      expect(await app.users.findUser(first)).toBeInTheDocument()
+    })
+  })
+
   describe('next page failed', () => {
     it('says more users couldn’t load', async ({ user }) => {
       server.use(users.nextPageError())
