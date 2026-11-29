@@ -125,15 +125,8 @@
   }
 }
 
-/* A match saved on this phone: quieter words than an error, and dashed games boxes, the system's
-   cue for unconfirmed (from the list components board). */
+/* A match saved on this phone: quieter words than an error. */
 .match-row .fm-status--phone {
-  color: var(--fg-2);
-}
-.match-row[data-origin='phone'] .fm-match__games {
-  background: transparent;
-  box-shadow: none;
-  border: 1px dashed var(--border-field);
   color: var(--fg-2);
 }
 

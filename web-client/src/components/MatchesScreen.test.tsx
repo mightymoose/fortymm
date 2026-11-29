@@ -177,11 +177,6 @@ const [wren, finch] = (
 // The first word of wren's username.
 const wrenWord = wren.username.split('-')[0]
 
-// A provisional username as assistive technology hears it.
-function provisional({ username }: { username: string }) {
-  return `${username}, provisional username; only the ending ${username.slice(-4)} is final`
-}
-
 // A player the server hasn't seen, as this phone keeps it: by id alone.
 function unseen({ id }: { id: string }) {
   return { id }
@@ -910,11 +905,11 @@ describe('MatchesScreen', () => {
   })
 
   describe('on this phone', () => {
-    it('says a match saved on this phone isn’t sent yet, with a provisional username', async () => {
+    it('says a match saved on this phone isn’t sent yet, its unseen player by their username', async () => {
       await savePhone(phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: twelveMinutesAgo }))
       const page = await renderMatches()
       expect(await page.findMatch(' lin.chen Games won: 2')).toHaveAccessibleName(
-        `On this phone · not sent yet Best of 3 · Unrated 12 minutes ago lin.chen Games won: 2 versus ${provisional(wren)} Games won: 1`,
+        `On this phone · not sent yet Best of 3 · Unrated 12 minutes ago lin.chen Games won: 2 versus ${wren.username} Games won: 1`,
       )
     })
 
@@ -924,11 +919,11 @@ describe('MatchesScreen', () => {
       expect((await page.findName(' lin.chen Games won: 2', 'lin.chen')).closest('strong')).toBeNull()
     })
 
-    it('gives every player only a provisional username without the device’s identity', async () => {
+    it('gives every player their generated username without the device’s identity', async () => {
       await savePhone(phoneMatch({ sides: [[unseen(wren)], [unseen(finch)]], playedAt: twelveMinutesAgo }))
       const page = await renderMatches()
       expect(await page.findMatch(wren.username)).toHaveAccessibleName(
-        `On this phone · not sent yet Best of 3 · Unrated 12 minutes ago ${provisional(wren)} Games won: 2 versus ${provisional(finch)} Games won: 1`,
+        `On this phone · not sent yet Best of 3 · Unrated 12 minutes ago ${wren.username} Games won: 2 versus ${finch.username} Games won: 1`,
       )
     })
 
@@ -1012,7 +1007,7 @@ describe('MatchesScreen', () => {
       expect(page.queryMatch(wren.username)).not.toBeInTheDocument()
     })
 
-    it('marks the part of a provisional username the search matched', async () => {
+    it('marks the part of a generated username the search matched', async () => {
       serveWorld()
       await savePhone(phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: twelveMinutesAgo }))
       const page = await renderMatches(`/matches?q=${wrenWord}`)
