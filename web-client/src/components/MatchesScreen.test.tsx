@@ -304,32 +304,25 @@ describe('MatchesScreen', () => {
       )
     })
 
-    it('makes Needs your signature strong', async () => {
+    it('says a singles match waits for your opponent’s signature', async () => {
       asMe()
-      serveWorld()
+      server.use(
+        matches.ok({
+          all: [fakeMatch({ sides: [[me], [tomas]], status: 'awaitingSignature', from: [tomas] })],
+        }),
+      )
       const page = await renderMatches()
-      expect(
-        (await page.findName(' dkowalski Games won: 2', 'Needs your signature')).closest('strong'),
-      ).not.toBeNull()
+      expect(await page.findMatch(' tomas_r Games')).toHaveAccessibleName(
+        /^Waiting for your opponent to sign /,
+      )
     })
 
-    it('doesn’t make a match waiting on someone else’s signature strong', async () => {
-      asMe()
-      serveWorld()
-      const page = await renderMatches()
-      expect(
-        (await page.findName('tomas_r and jbaptiste', 'Waiting for opponent to sign')).closest(
-          'strong',
-        ),
-      ).toBeNull()
-    })
-
-    it('says a match waits for an opponent’s signature', async () => {
+    it('says a doubles match waits for the other team’s signature', async () => {
       asMe()
       serveWorld()
       const page = await renderMatches()
       expect(await page.findMatch('tomas_r and jbaptiste')).toHaveAccessibleName(
-        /^Waiting for opponent to sign /,
+        /^Waiting for the other team to sign /,
       )
     })
 
@@ -342,7 +335,7 @@ describe('MatchesScreen', () => {
       )
       const page = await renderMatches()
       expect(await page.findMatch('tomas_r and jbaptiste')).toHaveAccessibleName(
-        /^Waiting for partner to sign /,
+        /^Waiting for your partner to sign /,
       )
     })
 

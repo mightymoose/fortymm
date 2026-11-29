@@ -87,15 +87,10 @@
 .match-row .fm-match__p {
   min-height: 28px;
 }
-/* A row's status (MatchStatusLabel) is in the head line's regular weight, each in its own colour,
-   except "Needs your signature" (<strong>), which keeps the status weight in the brightest text
-   colour, so it stands out from the rest. */
+/* A row's status (MatchStatusLabel) is in the head line's regular weight, in the kit's status
+   colour; Live keeps its red. */
 .match-row :is(.fm-status, .live-marker) {
   font-weight: 400;
-}
-.match-row strong.fm-status {
-  font-weight: 600;
-  color: var(--fg-1);
 }
 .match-row__chevron {
   display: flex;
