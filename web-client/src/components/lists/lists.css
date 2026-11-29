@@ -236,6 +236,14 @@
 .list-row:active {
   background: var(--ink-600);
 }
+/* Keyboard focus: the hover tint under the focus ring's orange, 2px wide, drawn inside the row so
+   it lines up with the dividers' edges and leaves the dividers showing. */
+.list-row:focus-visible {
+  background: var(--bg-hover);
+  box-shadow: none;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 
 @container (min-width: 640px) {
   .list-columns {

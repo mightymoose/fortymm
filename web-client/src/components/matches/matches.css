@@ -48,11 +48,6 @@
   color: inherit;
   text-decoration: none;
 }
-.match-row:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-  z-index: 1;
-}
 .match-row .fm-match {
   gap: 6px;
 }
