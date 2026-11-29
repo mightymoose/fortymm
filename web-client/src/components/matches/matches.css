@@ -11,13 +11,14 @@
 
 /* How much of the viewport's top the pinned header covers, worked out from its parts' heights:
    12px above the heading, the heading's line, 12px, the search field, 12px, the chips (34px),
-   12px, the result count (20px), 12px and its rule, then the "Games" label: 12px and its 12px
-   line. A row scrolled into view by keyboard focus clears it by 8px. Change this with the
+   12px, the result count (20px), 12px and its rule, then the "Games" label: 12px, its 12px
+   line, 8px and its rule, as the users list's column labels have. A row scrolled into view by keyboard focus clears it by 8px. Change this with the
    header. */
 .match-list {
   --matches-head-height: calc(
     var(--s-3) + var(--text-xl) * var(--lh-snug) + var(--s-3) + var(--list-field-height) +
-      var(--s-3) + 34px + var(--s-3) + var(--s-5) + var(--s-3) + 1px + var(--s-3) + 12px
+      var(--s-3) + 34px + var(--s-3) + var(--s-5) + var(--s-3) + 1px + var(--s-3) + 12px +
+      var(--s-2) + 1px
   );
   list-style: none;
   margin: 0;
@@ -29,8 +30,9 @@
 
 /* The "Games" label, over the rows' games boxes (past the chevron's column). */
 .match-columns.fm-match {
-  padding: var(--s-3) var(--s-8) 0 0;
+  padding: var(--s-3) var(--s-8) var(--s-2) 0;
   gap: 0;
+  border-bottom: 1px solid var(--border-control);
 }
 .match-columns .fm-match__p {
   min-height: 0;
@@ -118,7 +120,7 @@
   .match-list {
     --matches-head-height: calc(
       var(--s-3) + var(--text-2xl) * var(--lh-snug) + var(--s-3) + var(--list-field-height) +
-        var(--s-3) + var(--s-5) + var(--s-3) + 1px + var(--s-3) + 12px
+        var(--s-3) + var(--s-5) + var(--s-3) + 1px + var(--s-3) + 12px + var(--s-2) + 1px
     );
   }
 }
