@@ -104,10 +104,10 @@ describe('UsersScreen', () => {
       expect(await page.findUser('agile-meerkat-4b8z')).not.toHaveTextContent(/Guest/)
     })
 
-    it('shows the avatar’s initials', async () => {
+    it('starts with the username, with no avatar’s initials before it', async () => {
       serveOnly({ username: 'meera_p' })
       const page = await renderUsers()
-      expect(await page.findUser('meera_p')).toHaveTextContent(/^MP/)
+      expect(await page.findUser('meera_p')).toHaveTextContent(/^meera_p/)
     })
 
     it('counts their matches in the locale’s numbers', async () => {

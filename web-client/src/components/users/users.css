@@ -10,12 +10,12 @@
   border-top: 1px solid var(--border-subtle);
 }
 
-/* A row: the avatar, the username over its details, and a chevron, as one link, from one divider
-   to the next (its fills, scrolling into view: .list-row, lists.css). */
+/* A row: the username over its details, and a chevron, as one link, from one divider to the next
+   (its fills, scrolling into view: .list-row, lists.css). */
 .user-row {
   position: relative;
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 20px;
+  grid-template-columns: minmax(0, 1fr) 20px;
   align-items: center;
   gap: var(--s-3);
   min-height: var(--s-16);
@@ -82,7 +82,7 @@
 /* A skeleton row, the same height as a row. */
 .user-skeleton {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-3);
   align-items: center;
   min-height: var(--s-16);
@@ -107,7 +107,7 @@
   .user-row,
   .user-columns,
   .user-skeleton {
-    grid-template-columns: 36px minmax(0, 1fr) 132px 84px calc(var(--s-16) + 148px) 20px;
+    grid-template-columns: minmax(0, 1fr) 132px 84px calc(var(--s-16) + 148px) 20px;
   }
   .user-row__played,
   .user-columns__played,

@@ -14,7 +14,6 @@ export function UserColumns({ search }: { search: string }) {
 
   return (
     <div className="list-columns user-columns" aria-hidden="true">
-      <span />
       <span>Username</span>
       <span>Account</span>
       <span className="user-columns__number">Matches</span>

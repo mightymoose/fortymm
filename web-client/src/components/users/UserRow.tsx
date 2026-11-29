@@ -1,12 +1,11 @@
 import { Link } from '@tanstack/react-router'
 import { Icon } from '../../design-system/Icon.tsx'
-import { initialsOf } from '../../lib/initials.ts'
 import { useRecency } from '../../lib/recency.ts'
 import { useCount } from '../../lib/useCount.ts'
 import { Highlight } from '../lists/Highlight.tsx'
 import type { User } from '../users-query.ts'
 
-// One user in the users list, the whole row one link to them: their avatar, their username in
+// One user in the users list, the whole row one link to them: their username in
 // full (a long one wraps anywhere), Verified as quiet text with an icon if their account is (on
 // phones only read out, so the details fit one line; a guest's, the default, says nothing, its
 // column left empty so the rest stay in theirs), how many matches they've played and when they
@@ -21,9 +20,6 @@ export function UserRow({ user, search }: { user: User; search: string }) {
   return (
     <li>
       <Link className="user-row list-row" to="/users/$userId" params={{ userId: user.id }}>
-        <span className="fm-avatar" aria-hidden="true">
-          {initialsOf(user.username)}
-        </span>
         <span className="user-row__main">
           <span className="user-row__name">
             <Highlight text={user.username} search={search} />
