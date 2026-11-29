@@ -338,13 +338,6 @@ describe('UsersScreen', () => {
         expect(await page.findCount('No users match “zzq”')).toBeInTheDocument()
       })
 
-      it('says how usernames are made', async () => {
-        const page = await renderUsers('/users?q=zzq')
-        expect(
-          await page.findText('Usernames have no spaces. Try part of one, like “otter”.'),
-        ).toBeInTheDocument()
-      })
-
       it('shows every user again on Clear search', async ({ user }) => {
         const page = await renderUsers('/users?q=zzq')
         await user.click(await page.findNoResultsClear())

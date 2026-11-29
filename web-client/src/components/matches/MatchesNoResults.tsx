@@ -3,7 +3,7 @@ import type { MatchesState } from '../matches-query.ts'
 import { noMatchesTitle } from './no-matches-title.ts'
 
 // The matches list when the search or filter keeps none (of those saved on this phone,
-// `onThisPhone`, when they are all there is): it names them, says how to search, and offers to
+// `onThisPhone`, when they are all there is): it names them and offers to
 // clear the search, or to show every match again.
 export function MatchesNoResults({
   search,
@@ -21,7 +21,6 @@ export function MatchesNoResults({
   return (
     <div className="fm-empty">
       <b>{noMatchesTitle(search, state, onThisPhone)}</b>
-      {search !== '' && <span>Search by part of a username, like “otter”.</span>}
       {search !== '' && (
         <Button variant="secondary" size="sm" onPress={onClearSearch}>
           Clear search
