@@ -3,24 +3,54 @@ import { ResultCount } from '../lists/ResultCount.tsx'
 import { usersQuery } from '../users-query.ts'
 import { useCount } from '../../lib/useCount.ts'
 
-// The users list's result count: how many users the server has, once it has said; "Loading
-// users…" while the first page loads; nothing while there is nothing to count (offline with none
-// loaded, or the first page failed). It watches the same query as the list, outside the list's
-// Suspense and error boundaries, so the live region stays put while the list below it changes.
-export function UserCount({ isOnline }: { isOnline: boolean }) {
-  const { data, isFetching } = useInfiniteQuery(usersQuery)
+// The users list's result count: how many users the server has, or how many match the search,
+// once it has said; "Loading users…" while the first page loads, or "Searching for “mee”…" while
+// a search does, the list still showing `shownSearch`'s; nothing while there is nothing to count
+// (offline with none loaded, or the first page failed). It watches the list's query, outside the
+// list's Suspense and error boundaries, so the live region stays put while the list below changes.
+export function UserCount({
+  isOnline,
+  search,
+  shownSearch,
+}: {
+  isOnline: boolean
+  search: string
+  shownSearch: string
+}) {
+  const { data, isFetching } = useInfiniteQuery(usersQuery(shownSearch))
   const { format, noun: users } = useCount({ one: 'user', other: 'users' })
+  // The verb agrees with the count too: "1 user matches", "5 users match".
+  const { noun: verb } = useCount({ one: 'matches', other: 'match' })
+  const loading = (
+    <ResultCount isBusy>
+      {search === '' ? 'Loading users…' : <>Searching for “{search}”…</>}
+    </ResultCount>
+  )
+  if (search !== shownSearch) return loading
   if (!isOnline && !data) return <ResultCount />
-  if (!data) return <ResultCount isBusy={isFetching}>{isFetching && 'Loading users…'}</ResultCount>
+  if (!data) return isFetching ? loading : <ResultCount />
 
   const { total } = data.pages[data.pages.length - 1]
+  if (search === '') {
+    return (
+      <ResultCount>
+        {total === 0 ? (
+          'No users yet'
+        ) : (
+          <>
+            <span className="num">{format(total)}</span> {users(total)}
+          </>
+        )}
+      </ResultCount>
+    )
+  }
   return (
     <ResultCount>
       {total === 0 ? (
-        'No users yet'
+        <>No users match “{search}”</>
       ) : (
         <>
-          <span className="num">{format(total)}</span> {users(total)}
+          <span className="num">{format(total)}</span> {users(total)} {verb(total)} “{search}”
         </>
       )}
     </ResultCount>

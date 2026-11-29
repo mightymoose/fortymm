@@ -2,9 +2,11 @@ import { infiniteQueryOptions } from '@tanstack/react-query'
 import { z } from 'zod'
 
 // GET /api/v1/users: every player the server knows, A–Z by username (then id), a page at a time,
-// as a JSON:API document. The api doesn't serve it yet, so there is no generated type or fetch
-// function: this schema is the contract, and MSW serves it (src/mocks/users.ts) in tests and on
-// the dev server. Parsing flattens each resource into a User, so nothing past here sees JSON:API.
+// as a JSON:API document. `filter[username]` keeps only those whose username contains it,
+// ignoring case (as findIgnoringCase does), in the same order; `meta.total` then counts them. The
+// api doesn't serve it yet, so there is no generated type or fetch function: this schema is the
+// contract, and MSW serves it (src/mocks/users.ts) in tests and on the dev server. Parsing
+// flattens each resource into a User, so nothing past here sees JSON:API.
 export const jsonApiMediaType = 'application/vnd.api+json'
 
 export const userResource = z
@@ -38,22 +40,28 @@ export type UsersDocument = z.input<typeof usersDocument>
 
 export const usersPageSize = 25
 
-// JSON:API's cursor pagination: `page[size]`, and `page[after]`, the opaque cursor from the
-// previous page's `links.next`. With no arguments, the path alone, for MSW to match.
-export function getUsersUrl(page?: { size: number; after?: string }) {
-  if (!page) return '/api/v1/users'
-  const search = new URLSearchParams({ 'page[size]': String(page.size) })
-  if (page.after !== undefined) search.set('page[after]', page.after)
-  return `/api/v1/users?${search}`
+// The search is JSON:API's `filter[username]`, left out when empty; paging is its cursor
+// pagination: `page[size]`, and `page[after]`, the opaque cursor from the previous page's
+// `links.next`, which keeps the filter. With no arguments, the path alone, for MSW to match.
+export function getUsersUrl(params?: { search: string; size: number; after?: string }) {
+  if (!params) return '/api/v1/users'
+  const query = new URLSearchParams()
+  if (params.search !== '') query.set('filter[username]', params.search)
+  query.set('page[size]', String(params.size))
+  if (params.after !== undefined) query.set('page[after]', params.after)
+  return `/api/v1/users?${query}`
 }
 
-export const usersQuery = infiniteQueryOptions({
-  queryKey: ['users'],
-  queryFn: async ({ pageParam, signal }) => {
-    const response = await fetch(pageParam, { headers: { Accept: jsonApiMediaType }, signal })
-    if (!response.ok) throw new Error(`GET /api/v1/users: ${response.status}`)
-    return usersDocument.parse(await response.json())
-  },
-  initialPageParam: getUsersUrl({ size: usersPageSize }),
-  getNextPageParam: (last) => last.next,
-})
+// The users whose username contains `search`, already trimmed; every user when it is empty.
+export function usersQuery(search: string) {
+  return infiniteQueryOptions({
+    queryKey: ['users', { search }],
+    queryFn: async ({ pageParam, signal }) => {
+      const response = await fetch(pageParam, { headers: { Accept: jsonApiMediaType }, signal })
+      if (!response.ok) throw new Error(`GET /api/v1/users: ${response.status}`)
+      return usersDocument.parse(await response.json())
+    },
+    initialPageParam: getUsersUrl({ search, size: usersPageSize }),
+    getNextPageParam: (last) => last.next,
+  })
+}
