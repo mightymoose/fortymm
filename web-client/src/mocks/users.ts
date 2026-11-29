@@ -1,5 +1,6 @@
 import { base, en, Faker } from '@faker-js/faker'
 import { delay, http, HttpResponse, type JsonBodyType } from 'msw'
+import { findIgnoringCase } from '../lib/find-ignoring-case.ts'
 import {
   getUsersUrl,
   jsonApiMediaType,
@@ -62,19 +63,29 @@ export function userResource({ id, ...attributes }: User): UserResource {
   return { type: 'users', id, attributes }
 }
 
-// The cursor is the index of the page's first user; the client never reads it.
+// The search, `filter[username]` trimmed; empty without one.
+function searchOf(request: Request) {
+  return (new URL(request.url).searchParams.get('filter[username]') ?? '').trim()
+}
+
+// The users whose username contains the search, ignoring case (every user, with none), a page at
+// a time. The cursor is the index of the page's first user among them; the client never reads it.
 function documentOf(all: User[], request: Request): UsersDocument {
   const url = new URL(request.url)
+  const search = searchOf(request)
+  const found = all.filter(
+    (user) => search === '' || findIgnoringCase(user.username, search) !== undefined,
+  )
   const after = url.searchParams.get('page[after]')
   const size = Number(url.searchParams.get('page[size]') ?? usersPageSize)
   const start = after === null ? 0 : Number(atob(after))
   const end = start + size
   return {
-    data: all.slice(start, end).map(userResource),
-    meta: { total: all.length },
+    data: found.slice(start, end).map(userResource),
+    meta: { total: found.length },
     links: {
       self: url.pathname + url.search,
-      next: end < all.length ? getUsersUrl({ size, after: btoa(String(end)) }) : null,
+      next: end < found.length ? getUsersUrl({ search, size, after: btoa(String(end)) }) : null,
     },
   }
 }
@@ -90,6 +101,21 @@ export const users = {
   ok: ({ all = allUsers, latency = 0 }: { all?: User[]; latency?: number } = {}) =>
     http.get(getUsersUrl(), async ({ request }) => {
       if (latency) await delay(latency)
+      return jsonApi(documentOf(all, request))
+    }),
+  // A search for `search` gets no answer until `until` settles; every other request is answered
+  // as `ok` answers it. For what is on screen while a search loads.
+  heldSearch: ({
+    all = allUsers,
+    search,
+    until,
+  }: {
+    all?: User[]
+    search: string
+    until: Promise<unknown>
+  }) =>
+    http.get(getUsersUrl(), async ({ request }) => {
+      if (searchOf(request) === search) await until
       return jsonApi(documentOf(all, request))
     }),
   empty: () => http.get(getUsersUrl(), ({ request }) => jsonApi(documentOf([], request))),

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 
 // The innermost element whose whole text is `text`, however it is split into spans ("25 of 140
 // shown").
@@ -23,6 +23,36 @@ export class UsersScreenPage {
   // Waits for the screen to appear, e.g. after following a link to it.
   findHeading() {
     return screen.findByRole('heading', { level: 1, name: 'Users' })
+  }
+
+  get searchField() {
+    return screen.getByRole('searchbox', { name: 'Search by username' })
+  }
+
+  findSearchField() {
+    return screen.findByRole('searchbox', { name: 'Search by username' })
+  }
+
+  // The search field's own Clear search button, in the search landmark, there once it has text.
+  async findFieldClear() {
+    return within(await screen.findByRole('search')).findByRole('button', { name: 'Clear search' })
+  }
+
+  queryFieldClear() {
+    return within(screen.getByRole('search')).queryByRole('button', { name: 'Clear search' })
+  }
+
+  // The Clear search button that a search with no results offers: the one with words on it, as
+  // the field's own shows only an icon.
+  findNoResultsClear() {
+    return screen.findByText(
+      (_, element) => element?.tagName === 'BUTTON' && element.textContent === 'Clear search',
+    )
+  }
+
+  // The part of a user's username their row marks as what the search matched.
+  async findMarked(username: string) {
+    return (await this.findUser(username)).querySelector('mark')
   }
 
   // The result count, once it says `text`.

@@ -1,5 +1,5 @@
-import { createMemoryHistory } from '@tanstack/react-router'
-import { render } from '@testing-library/react'
+import { createMemoryHistory, type RouterHistory } from '@tanstack/react-router'
+import { act, render } from '@testing-library/react'
 import { App } from './App.tsx'
 import { AdminScreenPage } from './components/AdminScreen.page.tsx'
 import { AppLayoutPage } from './components/AppLayout.page.tsx'
@@ -46,11 +46,30 @@ export class AppPage {
     states: new DesignSystemStatesScreenPage(),
   }
 
-  // Resolves once the router has loaded the route at `path`, so its screen is already on the page.
-  static async render(path = '/') {
-    const router = createAppRouter({ history: createMemoryHistory({ initialEntries: [path] }) })
+  private readonly history: RouterHistory
+
+  private constructor(history: RouterHistory) {
+    this.history = history
+  }
+
+  // Resolves once the router has loaded the route at the last of `paths`, so its screen is
+  // already on the page. Any paths before it are earlier entries in the history, for back().
+  static async render(...paths: string[]) {
+    const history = createMemoryHistory({ initialEntries: paths.length ? paths : ['/'] })
+    const router = createAppRouter({ history })
     await router.load()
     render(<App router={router} queryClient={createTestQueryClient()} />)
-    return new AppPage()
+    return new AppPage(history)
+  }
+
+  // The address: the path and its search ("/users?q=me").
+  get path() {
+    const { pathname, search } = this.history.location
+    return pathname + search
+  }
+
+  // The browser's Back.
+  back() {
+    act(() => this.history.back())
   }
 }
