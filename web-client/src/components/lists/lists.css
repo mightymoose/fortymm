@@ -174,9 +174,9 @@
 /* Only a list screen's search field is pinned: it sticks to the top of the viewport while the page
    scrolls, and the heading, anything else under it and the result count scroll away. It is on the
    page's background with a rule below, so rows neither show through nor run into it, and reaches
-   8px out either side, past the rows' hover fill. --list-pin-height is its height: 12px, the 44px
-   input, 12px and the rule, and offline the help under the input too (6px and a 13px line at
-   1.45). Anything pinned under it sits that far down, and a row scrolled into view by keyboard
+   8px out either side, as the rows and their dividers do (.list-rows). --list-pin-height is its
+   height: 12px, the 44px input, 12px and the rule, and offline the help under the input too (6px
+   and a 13px line at 1.45). Anything pinned under it sits that far down, and a row scrolled into view by keyboard
    focus clears it. */
 .list-screen {
   --list-pin-height: calc(var(--s-3) + 44px + var(--s-3) + 1px);
@@ -213,10 +213,28 @@
   border-bottom: 1px solid var(--border-control);
 }
 
-/* A row (each list's row link), scrolled into view by keyboard focus, clears what is pinned by
-   8px: the field, and wide the column labels too. */
+/* A list's rows (each list's <ul>) reach 8px out either side, so a row's fill and the dividers
+   between rows share the pinned field's and the column labels' edges; each row pads its text
+   back in by 8px. */
+.list-rows {
+  margin: 0 calc(-1 * var(--s-2));
+}
+
+/* A row (each list's row link): flat and square, as the straight dividers are. On a device that
+   hovers, the whole row takes the hover surface; pressed, a darker one. Scrolled into view by
+   keyboard focus, it clears what is pinned by 8px: the field, and wide the column labels too. */
 .list-row {
+  border-radius: 0;
+  transition: background-color var(--dur-change) var(--ease-out);
   scroll-margin-top: calc(var(--list-pin-height) + var(--s-2));
+}
+@media (hover: hover) {
+  .list-row:hover {
+    background: var(--bg-hover);
+  }
+}
+.list-row:active {
+  background: var(--ink-600);
 }
 
 @container (min-width: 640px) {

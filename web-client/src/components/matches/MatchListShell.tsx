@@ -28,7 +28,12 @@ export function MatchListShell({
         {title}
       </h2>
       {hasColumns && <GamesColumnLabel />}
-      <ul className="match-list" id={id} aria-labelledby={headingId} aria-busy={isBusy || undefined}>
+      <ul
+        className="match-list list-rows"
+        id={id}
+        aria-labelledby={headingId}
+        aria-busy={isBusy || undefined}
+      >
         {children}
       </ul>
     </>

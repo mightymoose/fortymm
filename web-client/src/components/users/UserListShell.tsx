@@ -18,7 +18,12 @@ export function UserListShell({
       <h2 className="fm-sr" id={headingId}>
         All users
       </h2>
-      <ul className="user-list" id={id} aria-labelledby={headingId} aria-busy={isBusy || undefined}>
+      <ul
+        className="user-list list-rows"
+        id={id}
+        aria-labelledby={headingId}
+        aria-busy={isBusy || undefined}
+      >
         {children}
       </ul>
     </>
