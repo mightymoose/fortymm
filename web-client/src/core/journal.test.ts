@@ -132,4 +132,32 @@ describe("the core's journal", () => {
     const entries = [{ ...heldScore[0], id: new Uint8Array(31) }]
     expect(() => core.next_batch(entries, null, 1)).toThrow('a record id is 32 bytes, not 31')
   })
+
+  it('refuses a journal epoch of 0, since the server starts at 1', () => {
+    expect(() => core.next_batch(heldScore, 0, 1)).toThrow(
+      "the journal's epoch (or null) is a whole number from 1",
+    )
+  })
+
+  it('refuses a negative limit', () => {
+    expect(() => core.next_batch(heldScore, null, -1)).toThrow(
+      'the limit is a whole number from 0',
+    )
+  })
+
+  it('refuses a fractional limit', () => {
+    expect(() => core.next_batch(heldScore, null, 1.5)).toThrow(
+      'the limit is a whole number from 0',
+    )
+  })
+
+  it('refuses a kind that is not one of the six', () => {
+    const entries = [{ ...heldScore[0], kind: 'match' as RecordKind }]
+    expect(() => core.next_batch(entries, null, 1)).toThrow('unknown variant `match`')
+  })
+
+  it('refuses a state that is not one of the three', () => {
+    const entries = [{ ...heldScore[0], state: { state: 'sent' } as unknown as RecordState }]
+    expect(() => core.next_batch(entries, null, 1)).toThrow('unknown variant `sent`')
+  })
 })
