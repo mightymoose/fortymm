@@ -179,9 +179,10 @@ export function ShowcaseSplitView() {
           <MatchRow
             state="conflict"
             size="lg"
-            players={[
-              { name: 'Patel, Meera', club: 'Riverside TT' },
-              { name: 'Park, Ji-ho', club: 'Eastgate' },
+            label="Patel, Meera vs Park, Ji-ho"
+            sides={[
+              { key: 'patel', name: 'Patel, Meera', club: 'Riverside TT' },
+              { key: 'park', name: 'Park, Ji-ho', club: 'Eastgate' },
             ]}
           />
           <Alert
