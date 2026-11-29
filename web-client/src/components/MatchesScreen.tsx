@@ -30,9 +30,9 @@ function stateOf(filter: 'needs-my-signature' | undefined, me: string | undefine
 // shows users (UsersScreen), with the matches saved on this phone that the server hasn't got among
 // them: skeleton rows while the first page loads, an error with Retry if it fails, and offline
 // with nothing loaded (ListBoundary), the matches on this phone alone. As on the users list, only
-// the search field stays pinned to the top while the list scrolls under it (wide, the "Games"
-// label too, under the field); the title, the signature flash under it (SignatureFlash) and the
-// count scroll away (lists.css). The field's label is only its accessible name; its placeholder
+// the search field stays pinned to the top while the list scrolls under it (wide, the head row
+// too, under the field: the count with the "Games" label at its end, MatchColumns); the title and
+// the signature flash under it (SignatureFlash) scroll away (lists.css). The field's label is only its accessible name; its placeholder
 // says what to type. Beside the title, New match, shown only where the bottom bar (which has its
 // own) isn't (matches.css).
 //
@@ -109,14 +109,15 @@ export function MatchesScreen() {
           inputRef={fieldRef}
         />
       </div>
-      <MatchCount
-        isOnline={online}
-        search={search}
-        shownSearch={shownSearch}
-        state={state}
-        isFiltering={filter !== shownFilter}
-      />
-      <MatchColumns search={shownSearch} state={state} />
+      <MatchColumns search={shownSearch} state={state}>
+        <MatchCount
+          isOnline={online}
+          search={search}
+          shownSearch={shownSearch}
+          state={state}
+          isFiltering={filter !== shownFilter}
+        />
+      </MatchColumns>
       <ListBoundary
         hasFirstPage={hasFirstPage}
         resetKeys={[shownSearch, shownFilter]}

@@ -17,8 +17,8 @@ import './users/users.css'
 // The users list, at /users: every player the server knows, A–Z. Skeleton rows while the first
 // page loads; if it fails, an error with Retry instead of the list; offline with nothing loaded,
 // a message that says so (ListBoundary). Only the search field stays pinned to the top while the
-// list scrolls under it (wide, the column labels too, under the field); the title and the count
-// scroll away (lists.css, users.css). The field's label is only its accessible name, so it takes no
+// list scrolls under it (wide, the head row too, under the field: the count and the column labels
+// beside it, UserColumns); the title scrolls away (lists.css, users.css). The field's label is only its accessible name, so it takes no
 // room; its placeholder says what to type.
 //
 // The search is the URL's `?q=`, so back and reload keep it; typing replaces the history entry
@@ -66,8 +66,9 @@ export function UsersScreen() {
           inputRef={fieldRef}
         />
       </div>
-      <UserCount isOnline={online} search={search} shownSearch={shownSearch} />
-      <UserColumns search={shownSearch} />
+      <UserColumns search={shownSearch}>
+        <UserCount isOnline={online} search={search} shownSearch={shownSearch} />
+      </UserColumns>
       <ListBoundary
         hasFirstPage={hasFirstPage}
         resetKeys={[shownSearch]}

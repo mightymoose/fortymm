@@ -1,13 +1,9 @@
-// "Games" over the matches list's games boxes. Each row's link already says "Games won", so this
-// is hidden from assistive technology.
+// "Games", at the end of a matches list's head row, over the list's games boxes (matches.css).
+// Each row's link already says "Games won", so this is hidden from assistive technology.
 export function GamesColumnLabel() {
   return (
-    <div className="fm-match list-columns match-columns" data-state="final" aria-hidden="true">
-      <div className="fm-match__p fm-match__cols">
-        <span />
-        <span />
-        <span>Games</span>
-      </div>
-    </div>
+    <span className="match-columns__games" aria-hidden="true">
+      Games
+    </span>
   )
 }

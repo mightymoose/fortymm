@@ -59,14 +59,17 @@
   border-top: 1px solid var(--border-subtle);
 }
 
-/* The "Games" label (a list's column labels, lists.css), over the rows' games boxes: past the
-   chevron's column, as a row's are. */
-.match-columns.fm-match {
-  padding: var(--s-3) calc(var(--s-8) + var(--s-2)) var(--s-2) var(--s-2);
-  gap: 0;
+/* The head row (a list's column labels, lists.css): the count, and at its end "Games", over the
+   rows' games boxes, so it ends where they do, short of the chevron's column. */
+.match-columns {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  padding-right: calc(var(--s-8) + var(--s-2));
 }
-.match-columns .fm-match__p {
-  min-height: 0;
+.match-columns__games {
+  margin-left: auto;
+  white-space: nowrap;
 }
 
 /* A row: the match row and a chevron, as one link, from one divider to the next (its fills,

@@ -3,8 +3,9 @@ import { GamesColumnLabel } from './GamesColumnLabel.tsx'
 
 // The matches list, around its rows or the skeleton standing in for them: named by a heading,
 // "All matches" by default, that only assistive technology sees unless `isTitleShown`, and
-// aria-busy while rows are loading into it. With `hasColumns` the "Games" label is between the
-// heading and the rows, for a list with no screen label over it (MatchColumns). `id` is
+// aria-busy while rows are loading into it. With `hasColumns` a row with the "Games" label is
+// between the heading and the rows, for a list with no label in the screen's head row
+// (MatchColumns). `id` is
 // for the search field that filters it.
 export function MatchListShell({
   id,
@@ -27,7 +28,11 @@ export function MatchListShell({
       <h2 className={isTitleShown ? 'match-list__title' : 'fm-sr'} id={headingId}>
         {title}
       </h2>
-      {hasColumns && <GamesColumnLabel />}
+      {hasColumns && (
+        <div className="list-columns match-columns">
+          <GamesColumnLabel />
+        </div>
+      )}
       <ul
         className="match-list list-rows"
         id={id}

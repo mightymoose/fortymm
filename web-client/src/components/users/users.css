@@ -74,8 +74,8 @@
   display: none;
 }
 
-/* The column labels, wide only. */
-.user-columns {
+/* The head row's column labels, wide only: on phones the row is the count alone. */
+.user-columns__label {
   display: none;
 }
 
@@ -150,12 +150,15 @@
     white-space: nowrap;
   }
 
-  /* Laid out as the rows are; pinned under the search field as every list's labels are
-     (.list-columns, lists.css). */
+  /* Laid out as the rows are, the count in the username's column; pinned under the search field
+     as every list's labels are (.list-columns, lists.css). */
   .user-columns {
     display: grid;
-    align-items: end;
+    align-items: baseline;
     gap: var(--s-3);
+  }
+  .user-columns__label {
+    display: block;
   }
   .user-columns__number {
     text-align: right;
