@@ -8,4 +8,6 @@ export const whoamiQuery = queryOptions({
   queryKey: ['whoami'],
   queryFn: whoami,
   staleTime: Infinity,
+  // It needs no network, so it runs offline too.
+  networkMode: 'always',
 })
