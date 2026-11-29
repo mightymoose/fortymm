@@ -1,5 +1,6 @@
 import { onlineManager } from '@tanstack/react-query'
 import { act } from '@testing-library/react'
+import { type UserEvent } from '@testing-library/user-event'
 import { mockAllIsIntersecting } from 'react-intersection-observer/test-utils'
 import { describe, expect } from 'vitest'
 import { AppPage } from '../App.page.tsx'
@@ -97,18 +98,16 @@ describe('UsersScreen', () => {
       expect(await page.findUser('meera_p')).toHaveAccessibleName(/^meera_p Verified /)
     })
 
-    it('says a guest is a guest', async () => {
+    it('says nothing about a guest’s account', async () => {
       serveOnly({ username: 'agile-meerkat-4b8z', account: 'guest' })
       const page = await renderUsers()
-      expect(await page.findUser('agile-meerkat-4b8z')).toHaveAccessibleName(
-        /^agile-meerkat-4b8z Guest /,
-      )
+      expect(await page.findUser('agile-meerkat-4b8z')).not.toHaveTextContent(/Guest/)
     })
 
-    it('shows the avatar’s initials', async () => {
+    it('starts with the username, with no avatar’s initials before it', async () => {
       serveOnly({ username: 'meera_p' })
       const page = await renderUsers()
-      expect(await page.findUser('meera_p')).toHaveTextContent(/^MP/)
+      expect(await page.findUser('meera_p')).toHaveTextContent(/^meera_p/)
     })
 
     it('counts their matches in the locale’s numbers', async () => {
@@ -129,10 +128,16 @@ describe('UsersScreen', () => {
       expect(await page.findUser('meera_p')).toHaveAccessibleName(/ Last played Sep 2, 2025$/)
     })
 
-    it('says when they have no matches yet', async () => {
+    it('counts no matches as 0, like any other count', async () => {
       serveOnly({ username: 'swift-otter-k2m7', matchCount: 0, lastPlayedAt: null })
       const page = await renderUsers()
-      expect(await page.findUser('swift-otter-k2m7')).toHaveAccessibleName(/ No matches yet /)
+      expect(await page.findUser('swift-otter-k2m7')).toHaveAccessibleName(/ 0 matches /)
+    })
+
+    it('says when they have not played yet', async () => {
+      serveOnly({ username: 'swift-otter-k2m7', matchCount: 0, lastPlayedAt: null })
+      const page = await renderUsers()
+      expect(await page.findUser('swift-otter-k2m7')).toHaveAccessibleName(/ Not played yet$/)
     })
 
     it('shows a long username whole', async () => {
@@ -337,13 +342,6 @@ describe('UsersScreen', () => {
         expect(await page.findCount('No users match “zzq”')).toBeInTheDocument()
       })
 
-      it('says how usernames are made', async () => {
-        const page = await renderUsers('/users?q=zzq')
-        expect(
-          await page.findText('Usernames have no spaces. Try part of one, like “otter”.'),
-        ).toBeInTheDocument()
-      })
-
       it('shows every user again on Clear search', async ({ user }) => {
         const page = await renderUsers('/users?q=zzq')
         await user.click(await page.findNoResultsClear())
@@ -483,6 +481,65 @@ describe('UsersScreen', () => {
       await user.click(retry)
       expect(await page.findUser(next)).toBeInTheDocument()
     })
+
+    describe('while Retry loads it', () => {
+      // A failed next page, then its Retry held until the returned `release`; with `fails`, it
+      // fails again.
+      async function retryHeld({ user }: { user: UserEvent }, { fails = false } = {}) {
+        server.use(users.nextPageError())
+        const page = await renderUsers()
+        await user.click(await page.findLoadMore())
+        const retry = await page.findRetry()
+        let resolve = () => {}
+        const until = new Promise<void>((settle) => (resolve = settle))
+        server.use(users.heldNextPage({ until, fails }))
+        retry.focus()
+        await user.keyboard('{Enter}')
+        return { page, release: () => act(() => resolve()) }
+      }
+
+      it('shows the Load more button busy, as any next page', async ({ user }) => {
+        const { page } = await retryHeld({ user })
+        expect(await page.findLoadingMore()).toHaveAttribute('aria-busy', 'true')
+      })
+
+      it('takes the error away', async ({ user }) => {
+        const { page } = await retryHeld({ user })
+        await page.findLoadingMore()
+        expect(page.queryAlert('Couldn’t load more users')).not.toBeInTheDocument()
+      })
+
+      it('marks the list busy', async ({ user }) => {
+        const { page } = await retryHeld({ user })
+        expect(await page.findList({ busy: true })).toBeInTheDocument()
+      })
+
+      it('moves focus from Retry to the Load more button', async ({ user }) => {
+        const { page } = await retryHeld({ user })
+        expect(await page.findLoadingMore()).toHaveFocus()
+      })
+
+      it('shows the next page once it is in', async ({ user }) => {
+        const { page, release } = await retryHeld({ user })
+        await page.findLoadingMore()
+        release()
+        expect(await page.findUser(next)).toBeInTheDocument()
+      })
+
+      it('shows the error again if it fails', async ({ user }) => {
+        const { page, release } = await retryHeld({ user }, { fails: true })
+        await page.findLoadingMore()
+        release()
+        expect(await page.findAlert('Couldn’t load more users')).toBeInTheDocument()
+      })
+
+      it('moves focus back to Retry if it fails', async ({ user }) => {
+        const { page, release } = await retryHeld({ user }, { fails: true })
+        await page.findLoadingMore()
+        release()
+        expect(await page.findRetry()).toHaveFocus()
+      })
+    })
   })
 
   describe('offline', () => {
@@ -519,6 +576,32 @@ describe('UsersScreen', () => {
       await page.findUser(first)
       act(() => onlineManager.setOnline(false))
       expect(await page.findUser(first)).toBeInTheDocument()
+    })
+
+    it('says the rest will load once back online, at the end of the list', async () => {
+      const page = await renderUsers()
+      await page.findUser(first)
+      act(() => onlineManager.setOnline(false))
+      expect(
+        await page.findText('You’re offline. More users will load when you’re back online.'),
+      ).toBeInTheDocument()
+    })
+
+    it('has no Load more while offline', async () => {
+      const page = await renderUsers()
+      await page.findLoadMore()
+      act(() => onlineManager.setOnline(false))
+      await page.findText('You’re offline. More users will load when you’re back online.')
+      expect(page.queryLoadMore()).not.toBeInTheDocument()
+    })
+
+    it('loads the next page reached offline once back online', async () => {
+      const page = await renderUsers()
+      await page.findUser(first)
+      act(() => onlineManager.setOnline(false))
+      act(() => mockAllIsIntersecting(true))
+      act(() => onlineManager.setOnline(true))
+      expect(await page.findUser(next)).toBeInTheDocument()
     })
 
     it('shows the users again once the device is back online', async () => {

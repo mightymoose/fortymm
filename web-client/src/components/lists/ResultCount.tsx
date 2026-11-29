@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react'
 import './lists.css'
 
-// A list's result count, the line under its heading ("140 users", "Loading users…"). It is the
+// A list's result count, in the head row over its rows ("140 users", "Loading users…"). It is the
 // list's live region (role="status"), so render it once and change its text: what it says next is
 // announced politely. Busy adds the static ring loading buttons have. The words are one span, so the
 // ring's flex gap doesn't open up between them.

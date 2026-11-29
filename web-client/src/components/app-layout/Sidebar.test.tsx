@@ -1,5 +1,6 @@
 import { describe, expect } from 'vitest'
 import { it } from '../../setupTests.ts'
+import { AppPage } from '../../App.page.tsx'
 import { AppLayoutPage } from '../AppLayout.page.tsx'
 
 describe('Sidebar', () => {
@@ -78,5 +79,19 @@ describe('Sidebar', () => {
     const page = await AppLayoutPage.renderSidebar()
     await user.hover(await page.findSidebarLink('Users'))
     expect(page.tooltip()).toBeNull()
+  })
+
+  it('starts loading the users once the Users link is pointed at', async ({ user }) => {
+    const app = await AppPage.render('/settings')
+    const requests = AppPage.watchRequests()
+    await user.hover(await app.layout.findSidebarLink('Users'))
+    expect(await requests.find('/api/v1/users')).toBeDefined()
+  })
+
+  it('starts loading the matches once the Matches link is pointed at', async ({ user }) => {
+    const app = await AppPage.render('/settings')
+    const requests = AppPage.watchRequests()
+    await user.hover(await app.layout.findSidebarLink('Matches'))
+    expect(await requests.find('/api/v1/matches')).toBeDefined()
   })
 })

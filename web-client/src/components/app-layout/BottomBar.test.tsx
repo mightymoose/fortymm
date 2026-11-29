@@ -1,5 +1,6 @@
 import { describe, expect } from 'vitest'
 import { it } from '../../setupTests.ts'
+import { AppPage } from '../../App.page.tsx'
 import { AppLayoutPage } from '../AppLayout.page.tsx'
 
 describe('BottomBar', () => {
@@ -27,5 +28,19 @@ describe('BottomBar', () => {
   it('at /settings, marks no link as the current page', async () => {
     const page = await AppLayoutPage.renderBottomBar({ path: '/settings' })
     expect(AppLayoutPage.current(await page.findBottomBarLinks())).toEqual([])
+  })
+
+  it('starts loading the matches once the Matches link is pointed at', async ({ user }) => {
+    const app = await AppPage.render('/settings')
+    const requests = AppPage.watchRequests()
+    await user.hover(await app.layout.findBottomBarLink('Matches'))
+    expect(await requests.find('/api/v1/matches')).toBeDefined()
+  })
+
+  it('starts loading the users once the Users link is pointed at', async ({ user }) => {
+    const app = await AppPage.render('/settings')
+    const requests = AppPage.watchRequests()
+    await user.hover(await app.layout.findBottomBarLink('Users'))
+    expect(await requests.find('/api/v1/users')).toBeDefined()
   })
 })

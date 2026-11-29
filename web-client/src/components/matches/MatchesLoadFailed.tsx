@@ -17,7 +17,6 @@ export function MatchesLoadFailed({
   me,
   onRetry,
   onClearSearch,
-  onShowAll,
 }: {
   id: string
   search: string
@@ -25,7 +24,6 @@ export function MatchesLoadFailed({
   me: string | undefined
   onRetry: () => void
   onClearSearch: () => void
-  onShowAll: () => void
 }) {
   const saved = useSuspenseQuery(localMatchesQuery).data
   if (saved.length === 0) return <ListLoadFailed title="Couldn’t load matches" onRetry={onRetry} />
@@ -42,7 +40,6 @@ export function MatchesLoadFailed({
           state={state}
           onThisPhone
           onClearSearch={onClearSearch}
-          onShowAll={onShowAll}
         />
       ) : (
         <MatchListShell id={id} isBusy={false} title="On this phone" isTitleShown hasColumns>

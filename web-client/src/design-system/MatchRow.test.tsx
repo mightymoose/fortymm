@@ -87,11 +87,6 @@ describe('MatchRow', () => {
     expect(screen.getByText('Official')).toBeInTheDocument()
   })
 
-  it('shows the note', () => {
-    render(<MatchRow state="final" sides={final} note="Replaced an earlier result of 2–3." />)
-    expect(screen.getByText('Replaced an earlier result of 2–3.')).toBeInTheDocument()
-  })
-
   it('has no Game scores button without onGameScoresToggle', () => {
     render(<MatchRow state="live" label={label} sides={live} />)
     expect(screen.queryByRole('button', { name: 'Game scores' })).not.toBeInTheDocument()

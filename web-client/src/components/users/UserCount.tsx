@@ -6,8 +6,11 @@ import { useCount } from '../../lib/useCount.ts'
 // The users list's result count: how many users the server has, or how many match the search,
 // once it has said; "Loading users…" while the first page loads, or "Searching for “mee”…" while
 // a search does, the list still showing `shownSearch`'s; nothing while there is nothing to count
-// (offline with none loaded, or the first page failed). It watches the list's query, outside the
-// list's Suspense and error boundaries, so the live region stays put while the list below changes.
+// (offline with none loaded, or the first page failed). With no users, or none matching, the
+// list's empty state already says so in its heading, so the count says it to assistive technology
+// only: the heading isn't a live region, so this is how the news is heard, once. It watches the
+// list's query, outside the list's Suspense and error boundaries, so the live region stays put
+// while the list below changes.
 export function UserCount({
   isOnline,
   search,
@@ -35,7 +38,7 @@ export function UserCount({
     return (
       <ResultCount>
         {total === 0 ? (
-          'No users yet'
+          <span className="fm-sr">No users yet</span>
         ) : (
           <>
             <span className="num">{format(total)}</span> {users(total)}
@@ -47,7 +50,7 @@ export function UserCount({
   return (
     <ResultCount>
       {total === 0 ? (
-        <>No users match “{search}”</>
+        <span className="fm-sr">No users match “{search}”</span>
       ) : (
         <>
           <span className="num">{format(total)}</span> {users(total)} {verb(total)} “{search}”

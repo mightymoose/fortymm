@@ -1,5 +1,7 @@
 import { createMemoryHistory, type RouterHistory } from '@tanstack/react-router'
-import { act, render } from '@testing-library/react'
+import { act, render, waitFor } from '@testing-library/react'
+import { onTestFinished } from 'vitest'
+import { server } from './mocks/server.ts'
 import { App } from './App.tsx'
 import { AdminScreenPage } from './components/AdminScreen.page.tsx'
 import { AppLayoutPage } from './components/AppLayout.page.tsx'
@@ -20,7 +22,7 @@ import { NotFoundScreenPage } from './components/NotFoundScreen.page.tsx'
 import { SettingsScreenPage } from './components/SettingsScreen.page.tsx'
 import { UserScreenPage } from './components/UserScreen.page.tsx'
 import { UsersScreenPage } from './components/UsersScreen.page.tsx'
-import { createAppRouter } from './router.ts'
+import { type AppRouter, createAppRouter } from './router.ts'
 import { createTestQueryClient } from './testQueryClient.ts'
 
 // Page object for the whole app, rendered with an in-memory history so a test can start at any path.
@@ -50,18 +52,53 @@ export class AppPage {
 
   private readonly history: RouterHistory
 
-  private constructor(history: RouterHistory) {
+  private readonly router: AppRouter
+
+  private constructor(history: RouterHistory, router: AppRouter) {
     this.history = history
+    this.router = router
   }
 
   // Resolves once the router has loaded the route at the last of `paths`, so its screen is
   // already on the page. Any paths before it are earlier entries in the history, for back().
   static async render(...paths: string[]) {
     const history = createMemoryHistory({ initialEntries: paths.length ? paths : ['/'] })
-    const router = createAppRouter({ history })
+    const queryClient = createTestQueryClient()
+    const router = createAppRouter({ queryClient, history })
     await router.load()
-    render(<App router={router} queryClient={createTestQueryClient()} />)
-    return new AppPage(history)
+    render(<App router={router} queryClient={queryClient} />)
+    return new AppPage(history, router)
+  }
+
+  // Preloads the matches to sign as a link's intent to go there would; no link leads there (the
+  // signature flash's Review navigates).
+  async preloadMatchesToSign() {
+    await act(() =>
+      this.router.preloadRoute({ to: '/matches', search: { state: 'needs-my-signature' } }),
+    )
+  }
+
+  // Watches the requests the api (MSW) gets from now until the test ends; `find` waits for one to
+  // `pathname` ("/api/v1/users") with each of `params` in its query, and resolves with its URL.
+  static watchRequests() {
+    const seen: URL[] = []
+    const record = ({ request }: { request: Request }) => {
+      seen.push(new URL(request.url))
+    }
+    server.events.on('request:start', record)
+    onTestFinished(() => server.events.removeListener('request:start', record))
+    return {
+      find: (pathname: string, params: Record<string, string> = {}) =>
+        waitFor(() => {
+          const url = seen.find(
+            (each) =>
+              each.pathname === pathname &&
+              Object.entries(params).every(([key, value]) => each.searchParams.get(key) === value),
+          )
+          if (!url) throw new Error(`No request to ${pathname} with ${JSON.stringify(params)}`)
+          return url
+        }),
+    }
   }
 
   // The address: the path and its search ("/users?q=me").

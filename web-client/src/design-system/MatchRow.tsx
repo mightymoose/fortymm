@@ -37,7 +37,7 @@ function pointsInGame(points: number) {
 // A match row (fm-match): the two sides of a match, "versus" between them for assistive
 // technology, and their games (and, while it is live, the points of the game in play, under
 // "Games" and "Points" column labels). A final row's winning side is <strong>, as well as bold.
-// `head` is the line above (a status, where and when); `note` a line below. With a `label`
+// `head` is the line above (a status, where and when). With a `label`
 // ("A vs B") it is an article by that name; without, it is part of something that names it,
 // such as a list row's link. size="lg" is the larger row of a match's detail. With
 // onGameScoresToggle it has a "Game scores" disclosure button; `children` is what it shows when
@@ -48,7 +48,6 @@ export function MatchRow({
   label,
   head,
   sides,
-  note,
   isGameScoresExpanded = false,
   onGameScoresToggle,
   children,
@@ -58,7 +57,6 @@ export function MatchRow({
   label?: string
   head?: ReactNode
   sides: [MatchSide, MatchSide]
-  note?: ReactNode
   isGameScoresExpanded?: boolean
   onGameScoresToggle?: () => void
   children?: ReactNode
@@ -83,7 +81,6 @@ export function MatchRow({
       {sides.map((side, i) => (
         <SideRow key={side.key} side={side} state={state} isFirst={i === 0} />
       ))}
-      {note && <p className="fm-match__note">{note}</p>}
       {onGameScoresToggle && (
         <AriaButton
           className="fm-match__toggle"

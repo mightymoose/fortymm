@@ -75,6 +75,10 @@ export class UsersScreenPage {
     return screen.queryByRole('link', userLink(username))
   }
 
+  queryLoadMore() {
+    return screen.queryByRole('button', { name: 'Load more users' })
+  }
+
   findLoadMore() {
     return screen.findByRole('button', { name: 'Load more users' })
   }
@@ -91,6 +95,13 @@ export class UsersScreenPage {
   // An alert (role="alert"), by its title.
   findAlert(title: string) {
     return screen.findByText(
+      (_, element) =>
+        element?.getAttribute('role') === 'alert' && !!element.textContent?.startsWith(title),
+    )
+  }
+
+  queryAlert(title: string) {
+    return screen.queryByText(
       (_, element) =>
         element?.getAttribute('role') === 'alert' && !!element.textContent?.startsWith(title),
     )

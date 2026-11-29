@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitForElementToBeRemoved, within } from '@testing-library/react'
 
 // The innermost element whose whole text is `text`, however it is split into spans ("25 of 41
 // shown").
@@ -23,6 +23,11 @@ export class MatchesScreenPage {
     return screen.findByRole('heading', { level: 1, name: 'Matches' })
   }
 
+  // The screen's own New match, beside its heading (the bottom bar has one too).
+  findNewMatch() {
+    return within(screen.getByRole('main')).findByRole('link', { name: 'New match' })
+  }
+
   get searchField() {
     return screen.getByRole('searchbox', { name: 'Search by player' })
   }
@@ -44,18 +49,36 @@ export class MatchesScreenPage {
     )
   }
 
-  findShowAll() {
-    return screen.findByRole('button', { name: 'Show all matches' })
+
+  // The flash under the heading saying how many matches need your signature, once it says `text`
+  // ("3 matches need your signature").
+  findFlash(text: string) {
+    return screen.findByText(wholeText(text))
   }
 
-  // A chip of the state filter: "All", "Official", or "Needs my signature" (with its count after).
-  async findChip(name: string | RegExp) {
-    const chips = await screen.findByRole('toolbar', { name: 'Show matches' })
-    return within(chips).findByRole('button', { name })
+  queryFlash() {
+    return screen.queryByText(/^matche?s? needs? your signature$/)
   }
 
-  queryChips() {
-    return screen.queryByRole('toolbar', { name: 'Show matches' })
+  // Resolves once the flash, on the page now, has gone.
+  findFlashGone() {
+    return waitForElementToBeRemoved(() => this.queryFlash())
+  }
+
+  // The flash's action: Review, or Show all while it filters the list.
+  findFlashAction(name: 'Review') {
+    return screen.findByRole('button', { name })
+  }
+
+  // The page's title, "Matches", or "Matches to sign" while the list shows only those.
+  findTitle(name: 'Matches' | 'Matches to sign') {
+    return screen.findByRole('heading', { level: 1, name })
+  }
+
+  // The way back to every match, where breadcrumbs go, while the list shows the matches to sign.
+  async findAllMatches() {
+    const crumbs = await screen.findByRole('navigation', { name: 'Breadcrumb' })
+    return within(crumbs).getByRole('link', { name: 'All matches' })
   }
 
   // The result count, once it says `text`.

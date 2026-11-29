@@ -22,7 +22,6 @@ export function MatchList({
   me,
   isBusy,
   onClearSearch,
-  onShowAll,
 }: {
   id: string
   search: string
@@ -30,7 +29,6 @@ export function MatchList({
   me: string | undefined
   isBusy: boolean
   onClearSearch: () => void
-  onShowAll: () => void
 }) {
   const query = useSuspenseInfiniteQuery(matchesQuery(search, state))
   const phone = phoneMatchesKept(useSuspenseQuery(localMatchesQuery).data, search, state)
@@ -48,7 +46,6 @@ export function MatchList({
         search={search}
         state={state}
         onClearSearch={onClearSearch}
-        onShowAll={onShowAll}
       />
     )
   }

@@ -11,7 +11,10 @@ import { phoneMatchesKept, shownMatches } from './shown-matches.ts'
 // counting those saved on this phone that it hasn't got and saying how many those are
 // ("44 matches · 3 not sent yet"); "Loading matches…" while the first page loads, or "Searching
 // for “lin”…" while a search does. Without the server's (offline, or it failed), the matches on
-// this phone ("3 matches on this phone"), or nothing if none are saved. `shownSearch` and `state`
+// this phone ("3 matches on this phone"), or nothing if none are saved. With none at all, or none
+// that the search and filter keep, the list's empty state already says so in its heading, so the
+// count says it to assistive technology only: the heading isn't a live region, so this is how the
+// news is heard, once. `shownSearch` and `state`
 // are what the list is showing; while `search` differs from it, or `isFiltering` (a new state
 // filter loads), it is loading. It watches the list's queries, outside the list's Suspense and
 // error boundaries, so the live region stays put while the list below changes.
@@ -42,7 +45,13 @@ export function MatchCount({
   if (!data) {
     if (isOnline && isFetching) return loading
     if (saved.length === 0) return <ResultCount />
-    if (phone.length === 0) return <ResultCount>{noMatchesTitle(search, state, true)}</ResultCount>
+    if (phone.length === 0) {
+      return (
+        <ResultCount>
+          <span className="fm-sr">{noMatchesTitle(search, state, true)}</span>
+        </ResultCount>
+      )
+    }
     return (
       <ResultCount>
         <span className="num">{format(phone.length)}</span> {noun(phone.length)} on this phone
@@ -60,7 +69,9 @@ export function MatchCount({
   if (total === 0) {
     return (
       <ResultCount>
-        {search === '' && state === 'all' ? 'No matches yet' : noMatchesTitle(search, state)}
+        <span className="fm-sr">
+          {search === '' && state === 'all' ? 'No matches yet' : noMatchesTitle(search, state)}
+        </span>
       </ResultCount>
     )
   }

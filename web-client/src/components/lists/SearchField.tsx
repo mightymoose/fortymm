@@ -1,11 +1,12 @@
 import { type Ref, useId } from 'react'
-import { Input, SearchField as AriaSearchField } from 'react-aria-components'
+import { Input, Label, SearchField as AriaSearchField } from 'react-aria-components'
 import { Button } from '../../design-system/Button.tsx'
 import { FieldLabel } from '../../design-system/FieldLabel.tsx'
 import { Icon } from '../../design-system/Icon.tsx'
 import './lists.css'
 
-// A list's search, in a search landmark: React Aria's SearchField, its label above, a search icon
+// A list's search, in a search landmark: React Aria's SearchField, its label above (or, with
+// `isLabelHidden`, only its accessible name, the placeholder showing what to type), a search icon
 // at its start and, once there is text, a 44px Clear search button that empties it and keeps
 // focus in it. As React Aria has it, that button is left out of the tab order, like a native
 // search field's: Escape does the same from the keyboard. `controls` is the id of the list it
@@ -14,6 +15,7 @@ import './lists.css'
 // and this one comes and goes (offline).
 export function SearchField({
   label,
+  isLabelHidden,
   placeholder,
   value,
   onChange,
@@ -23,6 +25,7 @@ export function SearchField({
   inputRef,
 }: {
   label: string
+  isLabelHidden?: boolean
   placeholder?: string
   value: string
   onChange: (value: string) => void
@@ -42,7 +45,7 @@ export function SearchField({
       >
         {({ isEmpty }) => (
           <>
-            <FieldLabel label={label} />
+            {isLabelHidden ? <Label className="fm-sr">{label}</Label> : <FieldLabel label={label} />}
             <div className="fm-search">
               <Icon name="search" />
               <Input

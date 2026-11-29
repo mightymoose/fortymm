@@ -1,88 +1,126 @@
 /* The matches list (MatchesScreen and its parts in matches/), in the list screen frame
-   (lists.css), from the list components board's match list row, state filter and skeleton. */
+   (lists.css), from the list components board's match list row and skeleton. */
 
-/* The search field and the state filter: one under the other on phones; wide, side by side, the
-   chips lined up with the input's middle. */
-.match-tools {
+/* The title, and at the right New match, centred on it; it scrolls away with the title. The
+   button shows only where the bottom bar, with its own New match, doesn't (AppLayout.css). It is
+   over the pinned search strip (.list-pin, lists.css), which starts right under it and would
+   otherwise paint its background over the bottom of the button's focus ring. */
+.matches-head {
+  position: relative;
+  z-index: 3;
   display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+.matches-head > .fm-btn {
+  display: var(--app-layout-wide-only-display, inline-flex);
 }
 
-/* How much of the viewport's top the pinned header covers, worked out from its parts' heights:
-   12px above the heading, the heading's line, 12px, the search field, 12px, the chips (34px),
-   12px, the result count (20px), 12px and its rule, then the "Games" label: 12px, its 12px
-   line, 8px and its rule, as the users list's column labels have. A row scrolled into view by keyboard focus clears it by 8px. Change this with the
-   header. */
+/* While the list shows only the matches to sign, the way back to every match sits above the
+   title, where breadcrumbs go, close enough that the two read as one: quiet small text, a link
+   by its underline on hover. */
+.matches-crumbs {
+  margin-bottom: var(--s-1);
+}
+.matches-crumbs a {
+  font: 400 var(--text-sm) / 1.45 var(--font-ui);
+  color: var(--fg-2);
+}
+.matches-crumbs a:hover {
+  color: var(--fg-1);
+  text-decoration: underline;
+}
+.matches-crumbs__arrow {
+  font-size: var(--text-xs);
+}
+
+/* The signature flash (SignatureFlash), the kit's info toast set in the page under the heading:
+   on one line as wide as the search field under it (.list-search), and left-aligned with it. */
+.matches-flash {
+  margin-top: var(--s-3);
+}
+.matches-flash > .fm-toast {
+  display: flex;
+  width: 100%;
+  max-width: none;
+}
+@container (min-width: 640px) {
+  .matches-flash {
+    max-width: 400px;
+  }
+}
+
 .match-list {
-  --matches-head-height: calc(
-    var(--s-3) + var(--text-xl) * var(--lh-snug) + var(--s-3) + var(--list-field-height) +
-      var(--s-3) + 34px + var(--s-3) + var(--s-5) + var(--s-3) + 1px + var(--s-3) + 12px +
-      var(--s-2) + 1px
-  );
   list-style: none;
-  margin: 0;
   padding: 0;
 }
 .match-list > li + li {
   border-top: 1px solid var(--border-subtle);
 }
 
-/* The "Games" label, over the rows' games boxes (past the chevron's column). */
-.match-columns.fm-match {
-  padding: var(--s-3) var(--s-8) var(--s-2) 0;
-  gap: 0;
-  border-bottom: 1px solid var(--border-control);
+/* The head row (a list's column labels, lists.css): the count, and at its end "Games", over the
+   rows' games boxes, so it ends where they do, short of the chevron's column. */
+.match-columns {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  padding-right: calc(var(--s-8) + var(--s-2));
 }
-.match-columns .fm-match__p {
-  min-height: 0;
+.match-columns__games {
+  margin-left: auto;
+  white-space: nowrap;
 }
 
-/* A row: the match row and a chevron, as one link. Its hover and pressed fills reach 8px past
-   the text on either side. */
+/* A row: the match row and a chevron, as one link, from one divider to the next (its fills,
+   scrolling into view: .list-row, lists.css). */
 .match-row {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 20px;
   align-items: center;
-  gap: var(--s-3);
-  padding: 0 var(--s-2);
-  margin: 0 calc(-1 * var(--s-2));
-  border-radius: var(--r-md);
+  gap: 6px var(--s-3);
+  padding: 14px var(--s-2);
   color: inherit;
   text-decoration: none;
-  scroll-margin-top: calc(var(--matches-head-height) + var(--s-2));
-  transition: background-color var(--dur-change) var(--ease-out);
 }
-.match-row:hover {
-  background: var(--bg-hover);
-}
-.match-row:active {
-  background: var(--ink-600);
-}
-.match-row:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-  z-index: 1;
-}
+/* The kit's match row's lines (its head, then a line per side) are the link's own rows, in the
+   first column, with the kit's 14px above and below them, so the chevron can be centred on the
+   two sides alone (both pairs' names, in doubles), not on the head line too: it reads as
+   belonging to them. */
 .match-row .fm-match {
-  gap: 6px;
+  display: contents;
+}
+.match-row .fm-match > * {
+  grid-column: 1;
 }
 .match-row .fm-match__p {
   min-height: 28px;
 }
-/* A long username in "Waiting for … to sign" wraps anywhere, like the names. */
-.match-row .fm-status {
-  white-space: normal;
-  overflow-wrap: anywhere;
+/* In doubles, partners are a line apart, so the two pairs are set further apart than that, and
+   read as pairs. */
+.match-row--doubles .fm-match__p ~ .fm-match__p {
+  margin-top: var(--s-2);
 }
-.match-row .fm-status--you {
-  color: var(--fg-1);
+/* A row's status (MatchStatusLabel) is in the head line's regular weight, in the kit's status
+   colour; Live keeps its red. */
+.match-row :is(.fm-status, .live-marker) {
+  font-weight: 400;
 }
-.match-row .fm-status--quiet {
+.match-status--quiet-icon > .fm-ic {
   color: var(--fg-3);
 }
+/* Live's and Disconnected's dots are centred in the 16px an icon takes (.fm-status .fm-ic), so
+   every status's words start at one x. */
+.match-row .live-marker::before {
+  margin-inline: calc((16px - 8px) / 2);
+}
+.match-row .fm-status--offline::before {
+  margin-inline: calc((16px - 10px) / 2);
+}
 .match-row__chevron {
+  grid-column: 2;
+  grid-row: 2 / span 2;
   display: flex;
   color: var(--fg-3);
 }
@@ -94,47 +132,13 @@
   grid-template-columns: minmax(0, 1fr) 30px;
   gap: 10px var(--s-3);
   align-items: center;
-  padding: var(--s-4) var(--s-8) var(--s-4) 0;
+  padding: var(--s-4) calc(var(--s-8) + var(--s-2)) var(--s-4) var(--s-2);
 }
 .match-skeleton__head {
   grid-column: 1 / -1;
 }
 .match-skeleton > .fm-skeleton:nth-child(odd) {
   border-radius: 4px;
-}
-
-@container (min-width: 640px) {
-  .match-tools {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--s-4) var(--s-6);
-  }
-  .match-tools > .list-search {
-    flex: 0 1 400px;
-  }
-  .match-tools > .fm-chips {
-    padding-bottom: 5px;
-  }
-  /* The bigger heading, and the chips beside the field rather than under it. */
-  .match-list {
-    --matches-head-height: calc(
-      var(--s-3) + var(--text-2xl) * var(--lh-snug) + var(--s-3) + var(--list-field-height) +
-        var(--s-3) + var(--s-5) + var(--s-3) + 1px + var(--s-3) + 12px + var(--s-2) + 1px
-    );
-  }
-}
-
-/* A match saved on this phone: quieter words than an error, and dashed games boxes, the system's
-   cue for unconfirmed (from the list components board). */
-.match-row .fm-status--phone {
-  color: var(--fg-2);
-}
-.match-row[data-origin='phone'] .fm-match__games {
-  background: transparent;
-  box-shadow: none;
-  border: 1px dashed var(--border-field);
-  color: var(--fg-2);
 }
 
 /* The list's visible heading, when it is only this phone's matches under an alert. */
@@ -144,7 +148,7 @@
   color: var(--fg-1);
 }
 
-/* The offline notice over the matches on this phone, clear of the header's rule. */
+/* The offline notice over the matches on this phone, clear of the rule above it. */
 .list-screen .fm-notice {
   margin-top: var(--s-4);
 }

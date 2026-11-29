@@ -3,9 +3,8 @@ import { Fragment } from 'react'
 import { Icon } from '../../design-system/Icon.tsx'
 import { MatchRow, type MatchSide, type SideOutcome } from '../../design-system/MatchRow.tsx'
 import { usePlayedAt } from '../../lib/recency.ts'
-import { Username } from '../lists/Username.tsx'
+import { Highlight } from '../lists/Highlight.tsx'
 import type { Match } from '../matches-query.ts'
-import { matchNote } from './match-note.ts'
 import { MatchStatusLabel } from './MatchStatusLabel.tsx'
 
 // How each side's result is drawn: only an official result (corrected or not) has a winner;
@@ -27,12 +26,14 @@ function outcomesOf({ status, sides: [a, b] }: Match): [SideOutcome?, SideOutcom
 }
 
 // One match in the matches list, the whole row one link to it: the kit's match row, its head
-// line saying where its result is (MatchStatusLabel), how many games it was and whether rated, and
-// when it was played; its two sides, a pair's players joined by " / ", with the part of each
-// username the list's `search` matched marked (and a provisional one said to be, Username);
-// their games won; and a note for a corrected, not applied or closed result. A match saved on this
-// phone has dashed games boxes, the system's cue for unconfirmed. `me` is this device's player
-// id, if it has one.
+// line as the Match board draws one, the status (MatchStatusLabel) then one meta span, how many
+// games it was, whether rated and when it was played; its two sides, a pair's players one per
+// line, so a pair never wraps part way through a name (one too long for its line still wraps
+// anywhere), and read out as "a and b", with the part
+// of each username the list's `search` matched marked (Highlight); their
+// games won; and a note for a corrected, not applied or closed result. A provisional username is
+// shown as it is: the status already says a match saved on this phone isn't sent yet. `me` is this
+// device's player, so the status can say when the match waits on its signature.
 export function MatchListRow({
   match,
   search,
@@ -50,12 +51,13 @@ export function MatchListRow({
       key: side.players.map((player) => player.id).join(' '),
       name: side.players.map((player, j) => (
         <Fragment key={player.id}>
-          {j > 0 && ' / '}
-          <Username
-            username={player.username}
-            isProvisional={player.provisional}
-            search={search}
-          />
+          {j > 0 && (
+            <>
+              {' '}
+              <span className="fm-sr">and</span> <br />
+            </>
+          )}
+          <Highlight text={player.username} search={search} />
         </Fragment>
       )),
       games: match.status.kind === 'closed' ? undefined : (side.gamesWon ?? 0),
@@ -63,27 +65,26 @@ export function MatchListRow({
     }
   }
   const sides: [MatchSide, MatchSide] = [sideOf(0), sideOf(1)]
+  const isDoubles = match.sides.some((side) => side.players.length > 1)
   return (
     <li>
       <Link
-        className="match-row"
+        className={isDoubles ? 'match-row match-row--doubles list-row' : 'match-row list-row'}
         to="/matches/$matchId"
         params={{ matchId: match.id }}
-        data-origin={match.status.kind === 'onThisPhone' ? 'phone' : undefined}
       >
         <MatchRow
           state="final"
           head={
             <>
-              <MatchStatusLabel status={match.status} me={me} />{' '}
+              <MatchStatusLabel match={match} me={me} />{' '}
               <span>
-                Best of {match.bestOf} · {match.rated ? 'Rated' : 'Unrated'}
-              </span>{' '}
-              <time dateTime={match.playedAt}>{playedAt(new Date(match.playedAt))}</time>
+                Best of {match.bestOf} · {match.rated ? 'Rated' : 'Unrated'} ·{' '}
+                <time dateTime={match.playedAt}>{playedAt(new Date(match.playedAt))}</time>
+              </span>
             </>
           }
           sides={sides}
-          note={matchNote(match.status)}
         />
         <span className="match-row__chevron">
           <Icon name="chevron-right" />

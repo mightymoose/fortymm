@@ -134,7 +134,7 @@ const recentStatuses = [
   'notApplied:closed',
   'closed',
   'official',
-  'scoring',
+  'awaitingSignature',
   'notApplied:superseded',
   'official',
   'notApplied:notAllowed',
@@ -170,15 +170,24 @@ export const allMatches: Match[] = Array.from({ length: 41 }, (_, index) => {
   })
 }).sort(newestFirst)
 
-// `matches` with `me` playing in every fifth one, from the second: first on its first side. Those
-// waiting for a signature wait for theirs.
+// `matches` with `me` playing, first on the first side: in every fifth one from the second, where
+// a match waiting for a signature waits for theirs; and in the newest doubles and singles matches
+// otherwise waiting for one, which then wait for the other side's.
 export function withPlayer(matches: Match[], me: Player): Match[] {
+  const waiting = matches.flatMap((match, index) =>
+    match.status.kind === 'awaitingSignature' && index % 5 !== 1 ? [index] : [],
+  )
+  const onOtherSide = new Set([
+    waiting.find((index) => matches[index].sides[0].players.length > 1),
+    waiting.find((index) => matches[index].sides[0].players.length === 1),
+  ])
   return matches.map((match, index) => {
-    if (index % 5 !== 1) return match
+    const isAskedToSign = index % 5 === 1
+    if (!isAskedToSign && !onOtherSide.has(index)) return match
     const [first, second] = match.sides
     const sides: Match['sides'] = [{ ...first, players: [me, ...first.players.slice(1)] }, second]
     const status: MatchStatus =
-      match.status.kind === 'awaitingSignature'
+      isAskedToSign && match.status.kind === 'awaitingSignature'
         ? { kind: 'awaitingSignature', from: [me] }
         : match.status
     return { ...match, sides, status }
@@ -209,15 +218,13 @@ function searchOf(request: Request) {
 function stateOf(request: Request): MatchesState {
   const params = new URL(request.url).searchParams
   const from = params.get('filter[awaitingSignatureFrom]')
-  if (from !== null) return { awaitingSignatureFrom: from }
-  return params.get('filter[state]') === 'official' ? 'official' : 'all'
+  return from === null ? 'all' : { awaitingSignatureFrom: from }
 }
 
 function keeps(match: Match, search: string, state: MatchesState) {
   const players = match.sides.flatMap((side) => side.players)
   if (search !== '' && !players.some((p) => findIgnoringCase(p.username, search))) return false
   if (state === 'all') return true
-  if (state === 'official') return match.status.kind === 'official'
   return (
     match.status.kind === 'awaitingSignature' &&
     match.status.from.some((p) => p.id === state.awaitingSignatureFrom)

@@ -1,14 +1,16 @@
 import { Link } from '@tanstack/react-router'
 import { Icon } from '../../design-system/Icon.tsx'
-import { initialsOf } from '../../lib/initials.ts'
 import { useRecency } from '../../lib/recency.ts'
 import { useCount } from '../../lib/useCount.ts'
 import { Highlight } from '../lists/Highlight.tsx'
 import type { User } from '../users-query.ts'
 
-// One user in the users list, the whole row one link to them: their avatar, their username in
-// full (a long one wraps anywhere), their kind of account as quiet text with an icon, how many
-// matches they've played and when they last did. On phones the details are a second line; wide,
+// One user in the users list, the whole row one link to them: their username in
+// full (a long one wraps anywhere), Verified as quiet text with an icon if their account is (on
+// phones only read out, so the details fit one line; a guest's, the default, says nothing, its
+// column left empty so the rest stay in theirs), how many matches they've played (0 is a count like any
+// other) and when they last did (wide only, a dash if never). On phones the details are a second
+// line; wide,
 // they are columns (UserColumns names them, for sighted users only), so the words the columns
 // stand for ("matches", "Last played") are still read out (users.css). The spaces between the
 // parts are for the link's name; a flex or grid container doesn't draw them. The part of the
@@ -18,52 +20,33 @@ export function UserRow({ user, search }: { user: User; search: string }) {
   const matches = useCount({ one: 'match', other: 'matches' })
   return (
     <li>
-      <Link className="user-row" to="/users/$userId" params={{ userId: user.id }}>
-        <span className="fm-avatar" aria-hidden="true">
-          {initialsOf(user.username)}
-        </span>
+      <Link className="user-row list-row" to="/users/$userId" params={{ userId: user.id }}>
         <span className="user-row__main">
           <span className="user-row__name">
             <Highlight text={user.username} search={search} />
           </span>{' '}
           <span className="user-row__meta">
             <span className="user-row__kind">
-              {user.account === 'approved' ? (
+              {user.account === 'approved' && (
                 <>
                   <Icon name="mail-check" size="sm" />
                   Verified
                 </>
-              ) : (
-                <>
-                  <Icon name="user-round" size="sm" />
-                  Guest
-                </>
               )}
             </span>{' '}
+            <span className="user-row__matches">
+              <span className="num">{matches.format(user.matchCount)}</span>{' '}
+              <span className="user-row__narrow">{matches.noun(user.matchCount)}</span>
+            </span>{' '}
             {user.lastPlayedAt === null ? (
-              <>
-                <span className="user-row__matches user-row__matches--none">
-                  <span className="user-row__wide" aria-hidden="true">
-                    —
-                  </span>
-                  <span className="user-row__narrow">No matches yet</span>
-                </span>{' '}
-                <span className="user-row__played user-row__played--none user-row__wide">
-                  <span aria-hidden="true">—</span>{' '}
-                  <span className="fm-sr">Not played yet</span>
-                </span>
-              </>
+              <span className="user-row__played user-row__played--none user-row__wide">
+                <span aria-hidden="true">—</span> <span className="fm-sr">Not played yet</span>
+              </span>
             ) : (
-              <>
-                <span className="user-row__matches">
-                  <span className="num">{matches.format(user.matchCount)}</span>{' '}
-                  <span className="user-row__narrow">{matches.noun(user.matchCount)}</span>
-                </span>{' '}
-                <span className="user-row__played">
-                  <span className="user-row__narrow">Last played</span>{' '}
-                  <time dateTime={user.lastPlayedAt}>{recency(new Date(user.lastPlayedAt))}</time>
-                </span>
-              </>
+              <span className="user-row__played">
+                <span className="user-row__narrow">Last played</span>{' '}
+                <time dateTime={user.lastPlayedAt}>{recency(new Date(user.lastPlayedAt))}</time>
+              </span>
             )}
           </span>
         </span>
