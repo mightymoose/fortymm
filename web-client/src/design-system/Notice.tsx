@@ -11,11 +11,20 @@ const icons: Record<NoticeTone, IconName> = {
 }
 
 // An inline notice: a line of context that is part of the text around it, with an icon for its
-// tone. Not raised, not dismissable; for a problem the user must act on, use an Alert.
-export function Notice({ tone = 'info', children }: { tone?: NoticeTone; children: ReactNode }) {
+// tone (`icon` replaces it when a more specific one names the context, e.g. wifi-off). Not raised,
+// not dismissable; for a problem the user must act on, use an Alert.
+export function Notice({
+  tone = 'info',
+  icon,
+  children,
+}: {
+  tone?: NoticeTone
+  icon?: IconName
+  children: ReactNode
+}) {
   return (
     <p className={tone === 'info' ? 'fm-notice' : `fm-notice fm-notice--${tone}`}>
-      <Icon name={icons[tone]} />
+      <Icon name={icon ?? icons[tone]} />
       <span>{children}</span>
     </p>
   )
