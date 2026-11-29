@@ -8,7 +8,10 @@ const wholeText = (text: string) => (_: string, element: Element | null) =>
   ![...element.children].some((child) => child.textContent === text)
 
 // A match's row: its link's name has `text` in it, such as a player's username between spaces.
-const matchLink = (text: string) => ({ name: (name: string) => name.includes(text) })
+// A row's Sign action is a link too, so it is left out.
+const matchLink = (text: string) => ({
+  name: (name: string) => name.includes(text) && !name.startsWith('Sign: '),
+})
 
 // Page object for the matches screen, at /matches.
 // Construct one after rendering the whole app (see App.page.tsx). The api is MSW's (see
@@ -93,6 +96,15 @@ export class MatchesScreenPage {
   // The part of a username a row marks as what the search matched, in the match with `text`.
   async findMarked(text: string) {
     return (await this.findMatch(text)).querySelector('mark')
+  }
+
+  // A row's Sign action, by the match it names ("meera_p versus dkowalski").
+  findSign(match: string) {
+    return screen.findByRole('link', { name: `Sign: ${match}` })
+  }
+
+  querySign(match: string) {
+    return screen.queryByRole('link', { name: `Sign: ${match}` })
   }
 
   findLoadMore() {

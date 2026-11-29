@@ -71,6 +71,13 @@
 .match-row .fm-match__p {
   min-height: 28px;
 }
+/* A row's Sign action, under its sides, outside its link: as far under the last side as the
+   sides are apart, and the row's own padding below it. */
+.match-row__action {
+  display: flex;
+  margin-top: calc(6px - 14px);
+  padding-bottom: 14px;
+}
 .match-row__chevron {
   display: flex;
   color: var(--fg-3);

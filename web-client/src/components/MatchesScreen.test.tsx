@@ -299,6 +299,29 @@ describe('MatchesScreen', () => {
       )
     })
 
+    it('offers to sign a match waiting on this device’s player', async () => {
+      asMe()
+      serveWorld()
+      const page = await renderMatches()
+      expect(await page.findSign('meera_p versus dkowalski')).toBeInTheDocument()
+    })
+
+    it('opens the match from Sign', async ({ user }) => {
+      asMe()
+      serveWorld()
+      const app = await AppPage.render('/matches')
+      await user.click(await app.matches.findSign('meera_p versus dkowalski'))
+      expect(await app.match.findHeading()).toBeInTheDocument()
+    })
+
+    it('doesn’t offer to sign a match waiting on someone else', async () => {
+      asMe()
+      serveWorld()
+      const page = await renderMatches()
+      await page.findMatch('tomas_r / jbaptiste')
+      expect(page.querySign('meera_p / lin.chen versus tomas_r / jbaptiste')).toBeNull()
+    })
+
     it('says a match waits for an opponent’s signature', async () => {
       asMe()
       serveWorld()
