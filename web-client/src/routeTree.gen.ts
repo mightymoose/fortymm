@@ -14,7 +14,6 @@ import { Route as HealthRouteImport } from './routes/health'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAdminRouteImport } from './routes/_app/admin'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
-import { Route as AppUsersRouteImport } from './routes/_app/users'
 import { Route as DesignSystemIndexRouteImport } from './routes/design-system/index'
 import { Route as DesignSystemContainersRouteImport } from './routes/design-system/containers'
 import { Route as DesignSystemFormsRouteImport } from './routes/design-system/forms'
@@ -25,6 +24,8 @@ import { Route as DesignSystemRolesRouteImport } from './routes/design-system/ro
 import { Route as DesignSystemStatesRouteImport } from './routes/design-system/states'
 import { Route as AppMatchesIndexRouteImport } from './routes/_app/matches/index'
 import { Route as AppMatchesNewRouteImport } from './routes/_app/matches/new'
+import { Route as AppUsersIndexRouteImport } from './routes/_app/users/index'
+import { Route as AppUsersUserIdRouteImport } from './routes/_app/users/$userId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -48,11 +49,6 @@ const AppAdminRoute = AppAdminRouteImport.update({
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppUsersRoute = AppUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
   getParentRoute: () => AppRoute,
 } as any)
 const DesignSystemIndexRoute = DesignSystemIndexRouteImport.update({
@@ -105,13 +101,22 @@ const AppMatchesNewRoute = AppMatchesNewRouteImport.update({
   path: '/matches/new',
   getParentRoute: () => AppRoute,
 } as any)
+const AppUsersIndexRoute = AppUsersIndexRouteImport.update({
+  id: '/users/',
+  path: '/users/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppUsersUserIdRoute = AppUsersUserIdRouteImport.update({
+  id: '/users/$userId',
+  path: '/users/$userId',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/health': typeof HealthRoute
   '/admin': typeof AppAdminRoute
   '/settings': typeof AppSettingsRoute
-  '/users': typeof AppUsersRoute
   '/design-system/containers': typeof DesignSystemContainersRoute
   '/design-system/forms': typeof DesignSystemFormsRoute
   '/design-system/match': typeof DesignSystemMatchRoute
@@ -121,13 +126,14 @@ export interface FileRoutesByFullPath {
   '/design-system/states': typeof DesignSystemStatesRoute
   '/design-system/': typeof DesignSystemIndexRoute
   '/matches/new': typeof AppMatchesNewRoute
+  '/users/$userId': typeof AppUsersUserIdRoute
   '/matches/': typeof AppMatchesIndexRoute
+  '/users/': typeof AppUsersIndexRoute
 }
 export interface FileRoutesByTo {
   '/health': typeof HealthRoute
   '/admin': typeof AppAdminRoute
   '/settings': typeof AppSettingsRoute
-  '/users': typeof AppUsersRoute
   '/design-system/containers': typeof DesignSystemContainersRoute
   '/design-system/forms': typeof DesignSystemFormsRoute
   '/design-system/match': typeof DesignSystemMatchRoute
@@ -138,7 +144,9 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/design-system': typeof DesignSystemIndexRoute
   '/matches/new': typeof AppMatchesNewRoute
+  '/users/$userId': typeof AppUsersUserIdRoute
   '/matches': typeof AppMatchesIndexRoute
+  '/users': typeof AppUsersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -146,7 +154,6 @@ export interface FileRoutesById {
   '/health': typeof HealthRoute
   '/_app/admin': typeof AppAdminRoute
   '/_app/settings': typeof AppSettingsRoute
-  '/_app/users': typeof AppUsersRoute
   '/design-system/containers': typeof DesignSystemContainersRoute
   '/design-system/forms': typeof DesignSystemFormsRoute
   '/design-system/match': typeof DesignSystemMatchRoute
@@ -157,7 +164,9 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/design-system/': typeof DesignSystemIndexRoute
   '/_app/matches/new': typeof AppMatchesNewRoute
+  '/_app/users/$userId': typeof AppUsersUserIdRoute
   '/_app/matches/': typeof AppMatchesIndexRoute
+  '/_app/users/': typeof AppUsersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -166,7 +175,6 @@ export interface FileRouteTypes {
     | '/health'
     | '/admin'
     | '/settings'
-    | '/users'
     | '/design-system/containers'
     | '/design-system/forms'
     | '/design-system/match'
@@ -176,13 +184,14 @@ export interface FileRouteTypes {
     | '/design-system/states'
     | '/design-system/'
     | '/matches/new'
+    | '/users/$userId'
     | '/matches/'
+    | '/users/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/health'
     | '/admin'
     | '/settings'
-    | '/users'
     | '/design-system/containers'
     | '/design-system/forms'
     | '/design-system/match'
@@ -193,14 +202,15 @@ export interface FileRouteTypes {
     | '/'
     | '/design-system'
     | '/matches/new'
+    | '/users/$userId'
     | '/matches'
+    | '/users'
   id:
     | '__root__'
     | '/_app'
     | '/health'
     | '/_app/admin'
     | '/_app/settings'
-    | '/_app/users'
     | '/design-system/containers'
     | '/design-system/forms'
     | '/design-system/match'
@@ -211,7 +221,9 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/design-system/'
     | '/_app/matches/new'
+    | '/_app/users/$userId'
     | '/_app/matches/'
+    | '/_app/users/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -262,13 +274,6 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof AppSettingsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/users': {
-      id: '/_app/users'
-      path: '/users'
-      fullPath: '/users'
-      preLoaderRoute: typeof AppUsersRouteImport
       parentRoute: typeof AppRoute
     }
     '/design-system/': {
@@ -341,25 +346,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMatchesNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/users/': {
+      id: '/_app/users/'
+      path: '/users'
+      fullPath: '/users/'
+      preLoaderRoute: typeof AppUsersIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/users/$userId': {
+      id: '/_app/users/$userId'
+      path: '/users/$userId'
+      fullPath: '/users/$userId'
+      preLoaderRoute: typeof AppUsersUserIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRoute
   AppSettingsRoute: typeof AppSettingsRoute
-  AppUsersRoute: typeof AppUsersRoute
   AppIndexRoute: typeof AppIndexRoute
   AppMatchesNewRoute: typeof AppMatchesNewRoute
+  AppUsersUserIdRoute: typeof AppUsersUserIdRoute
   AppMatchesIndexRoute: typeof AppMatchesIndexRoute
+  AppUsersIndexRoute: typeof AppUsersIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAdminRoute: AppAdminRoute,
   AppSettingsRoute: AppSettingsRoute,
-  AppUsersRoute: AppUsersRoute,
   AppIndexRoute: AppIndexRoute,
   AppMatchesNewRoute: AppMatchesNewRoute,
+  AppUsersUserIdRoute: AppUsersUserIdRoute,
   AppMatchesIndexRoute: AppMatchesIndexRoute,
+  AppUsersIndexRoute: AppUsersIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

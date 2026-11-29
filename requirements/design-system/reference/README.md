@@ -23,3 +23,4 @@ A `.dc.html` is a canvas-editor artboard: markup under `<x-dc>`, `{{...}}` holes
 Where the boards disagree with a standard the app follows, our copy is changed to the standard:
 
 - `Forms.dc.html`, date picker: the field reads "Saturday, 11 April 2026", the browser's own British English long date (`Intl.DateTimeFormat('en-GB', { dateStyle: 'full' })`), not the canvas's "Saturday 11 April 2026". The app writes dates in the user's locale; the showcase pins British English.
+- The app's `kit.css`, busy ring: it turns (`fm-spin`, 0.8s a turn) on busy buttons and the list count line, and stays still under `prefers-reduced-motion: reduce`. v2.1 draws it static, which read as stuck. The boards keep the static ring; screenshots freeze animations, so both match.

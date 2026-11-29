@@ -1,0 +1,226 @@
+/* The users list (UsersScreen and its parts in users/). The screen is a size container: at 640px
+   and wider, where the desktop columns fit, each row lays its details out in columns under
+   UserColumns' labels; narrower, they are a second line under the username. The width is the
+   screen's own, so the sidebar being open or closed decides it too. */
+.users-screen {
+  container-type: inline-size;
+  max-width: 840px;
+  margin-inline: auto;
+}
+
+/* The header: the heading and the result count, ruled off from the list, then (wide) the column
+   labels. It sticks to the top of the viewport while the page scrolls (the top bar above it
+   scrolls away), on the page's background so rows don't show through. It reaches up over the
+   screen's top padding and 8px out either side, past the rows' hover fill, so nothing peeks out
+   around it; pinned, it keeps 12px of that padding above the heading. */
+.users-screen__head {
+  position: sticky;
+  top: calc(var(--s-3) - var(--s-6));
+  z-index: 2;
+  margin: calc(-1 * var(--s-6)) calc(-1 * var(--s-2)) 0;
+  padding: var(--s-6) var(--s-2) 0;
+  background: var(--bg-app);
+}
+.users-screen__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.users-screen__title {
+  margin: 0;
+  font: 600 var(--text-xl) / var(--lh-snug) var(--font-ui);
+  color: var(--fg-1);
+}
+.users-screen > .fm-alert {
+  margin-top: var(--s-4);
+}
+
+/* How much of the viewport's top the pinned header covers, worked out from its parts' heights:
+   12px above the heading, the heading's line, 12px, the result count (20px), 12px and its rule.
+   A row scrolled into view by keyboard focus clears it by 8px (scroll-margin-top). Change this
+   with the header. */
+.user-list {
+  --users-head-height: calc(
+    var(--s-3) + var(--text-xl) * var(--lh-snug) + var(--s-3) + var(--s-5) + var(--s-3) + 1px
+  );
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.user-list > li + li {
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* A row: the avatar, the username over its details, and a chevron, as one link. Its hover and
+   pressed fills reach 8px past the text on either side. */
+.user-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--s-16);
+  box-sizing: border-box;
+  padding: 10px var(--s-2);
+  margin: 0 calc(-1 * var(--s-2));
+  border-radius: var(--r-md);
+  color: inherit;
+  text-decoration: none;
+  scroll-margin-top: calc(var(--users-head-height) + var(--s-2));
+  transition: background-color var(--dur-change) var(--ease-out);
+}
+.user-row:hover {
+  background: var(--bg-hover);
+}
+.user-row:active {
+  background: var(--ink-600);
+}
+.user-row:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  z-index: 1;
+}
+.user-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+/* Never truncated: a long chosen username wraps anywhere. */
+.user-row__name {
+  font: 500 var(--text-md) / var(--lh-snug) var(--font-ui);
+  color: var(--fg-1);
+  overflow-wrap: anywhere;
+}
+.user-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--s-3);
+  font: 400 var(--text-sm) / 1.4 var(--font-ui);
+  color: var(--fg-3);
+}
+/* The kind of account: quiet grey words with an icon, never a coloured badge. */
+.user-row__kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.user-row__kind .fm-ic {
+  width: 14px;
+  height: 14px;
+}
+.user-row__chevron {
+  display: flex;
+  color: var(--fg-3);
+}
+/* Shown only wide: the dashes standing in for a user with no matches. */
+.user-row__wide {
+  display: none;
+}
+
+/* The column labels, wide only. */
+.user-columns {
+  display: none;
+}
+
+/* A skeleton row, the same height as a row. */
+.user-skeleton {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: var(--s-3);
+  align-items: center;
+  min-height: var(--s-16);
+  box-sizing: border-box;
+  padding: 10px 0;
+}
+.user-skeleton__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+.user-skeleton__wide {
+  display: none;
+}
+
+@container (min-width: 640px) {
+  .users-screen__title {
+    font-size: var(--text-2xl);
+  }
+  /* The bigger heading, then the column labels: 12px, their 12px line, 8px and their rule. */
+  .user-list {
+    --users-head-height: calc(
+      var(--s-3) + var(--text-2xl) * var(--lh-snug) + var(--s-3) + var(--s-5) + var(--s-3) + 1px +
+        var(--s-3) + var(--text-xs) + var(--s-2) + 1px
+    );
+  }
+
+  /* The row's details become its columns: the username, the account, the matches (right-aligned,
+     tabular) and when they last played. */
+  .user-row,
+  .user-columns,
+  .user-skeleton {
+    grid-template-columns: 36px minmax(0, 1fr) 132px 84px 148px 20px;
+  }
+  .user-row__main,
+  .user-row__meta,
+  .user-skeleton__lines {
+    display: contents;
+  }
+  .user-row__matches {
+    font: 500 var(--text-base) var(--font-num);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--fg-1);
+  }
+  .user-row__played {
+    font: 400 14px / 1.4 var(--font-ui);
+    color: var(--fg-2);
+  }
+  /* No matches: the same quiet em dash in both columns, in Last played's face and size rather
+     than the number face, so the two match. Each keeps its column's alignment. */
+  .user-row__matches--none,
+  .user-row__played--none {
+    font: 400 14px / 1.4 var(--font-ui);
+    color: var(--fg-3);
+  }
+  .user-row__wide {
+    display: inline;
+  }
+  /* The words the column labels stand for ("matches", "Last played", "No matches yet"): not
+     shown under the labels, but still read out (the kit's .fm-sr). */
+  .user-row__narrow {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .user-columns {
+    display: grid;
+    align-items: end;
+    gap: var(--s-3);
+    padding: var(--s-3) 0 var(--s-2);
+    font: 500 var(--text-xs) / 1 var(--font-ui);
+    color: var(--fg-3);
+    border-bottom: 1px solid var(--border-control);
+  }
+  .user-columns__number {
+    text-align: right;
+  }
+
+  .user-skeleton__narrow {
+    display: none;
+  }
+  .user-skeleton__wide {
+    display: block;
+  }
+  .user-skeleton__number {
+    display: flex;
+    justify-content: flex-end;
+  }
+}

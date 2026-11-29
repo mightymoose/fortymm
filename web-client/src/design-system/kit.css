@@ -42,9 +42,12 @@
 .fm-btn--xl{min-height:64px;padding:0 20px;font-size:18px;border-radius:var(--r-lg)}
 .fm-btn--icon{width:40px;padding:0}.fm-btn--icon.fm-btn--sm{width:32px}
 .fm-btn--block{width:100%}
-/* Loading keeps the variant colours so "Saving…" stays readable. Static partial ring, no spin. */
+/* Loading keeps the variant colours so "Saving…" stays readable. A partial ring that turns, and
+   stays still for people who ask for reduced motion (a local change: v2.1 has it static). */
 .fm-btn[aria-busy=true]{cursor:progress;pointer-events:none}
 .fm-btn[aria-busy=true]::before{content:"";flex:none;width:14px;height:14px;box-sizing:border-box;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;opacity:.8}
+@keyframes fm-spin{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:no-preference){.fm-btn[aria-busy=true]::before{animation:fm-spin .8s linear infinite}}
 /* Disabled wins over hover/pressed: same look under the pointer. */
 .fm-btn:is(:disabled,[aria-disabled=true]),.fm-btn:is(:disabled,[aria-disabled=true]):is(:hover,:active,.is-hover,.is-active){background:var(--bg-panel);color:var(--fg-disabled);border-color:var(--border-subtle);cursor:not-allowed;transform:none;text-decoration:none}
 

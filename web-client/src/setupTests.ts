@@ -1,8 +1,13 @@
 // Vitest setup (see `setupFiles` in vite.config.ts), and the `it` that unit tests import.
 import '@testing-library/jest-dom/vitest'
+import { onlineManager } from '@tanstack/react-query'
 import { cleanup } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
-import { afterAll, afterEach, beforeAll, it as base, vi } from 'vitest'
+import {
+  resetIntersectionMocking,
+  setupIntersectionMocking,
+} from 'react-intersection-observer/test-utils'
+import { afterAll, afterEach, beforeAll, beforeEach, it as base, vi } from 'vitest'
 import { server } from './mocks/server.ts'
 
 // Every request goes to MSW; one with no handler fails the test rather than reaching the network.
@@ -25,6 +30,14 @@ vi.mock('virtual:pwa-register/react', () => ({
 
 // Globals are off, so Testing Library can't register its own afterEach cleanup.
 afterEach(cleanup)
+
+// jsdom has no IntersectionObserver. Nothing is in view until a test says so, with
+// react-intersection-observer/test-utils' mockAllIsIntersecting.
+beforeEach(() => setupIntersectionMocking(vi.fn))
+afterEach(() => resetIntersectionMocking())
+
+// TanStack Query's online state is global; a test that goes offline mustn't leave the next one there.
+afterEach(() => onlineManager.setOnline(true))
 
 // jsdom doesn't implement scrolling; the router's scroll restoration calls it on navigation.
 window.scrollTo = () => {}

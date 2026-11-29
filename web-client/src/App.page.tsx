@@ -17,6 +17,7 @@ import { MatchesScreenPage } from './components/MatchesScreen.page.tsx'
 import { NewMatchScreenPage } from './components/NewMatchScreen.page.tsx'
 import { NotFoundScreenPage } from './components/NotFoundScreen.page.tsx'
 import { SettingsScreenPage } from './components/SettingsScreen.page.tsx'
+import { UserScreenPage } from './components/UserScreen.page.tsx'
 import { UsersScreenPage } from './components/UsersScreen.page.tsx'
 import { createAppRouter } from './router.ts'
 import { createTestQueryClient } from './testQueryClient.ts'
@@ -29,6 +30,7 @@ export class AppPage {
   readonly matches = new MatchesScreenPage()
   readonly newMatch = new NewMatchScreenPage()
   readonly users = new UsersScreenPage()
+  readonly user = new UserScreenPage()
   readonly admin = new AdminScreenPage()
   readonly settings = new SettingsScreenPage()
   readonly health = new HealthScreenPage()
