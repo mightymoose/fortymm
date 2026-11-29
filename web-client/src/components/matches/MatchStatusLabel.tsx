@@ -14,10 +14,19 @@ function waitingWords({ sides }: Match, me: string | undefined) {
     : 'Waiting for your opponent to sign'
 }
 
-// A neutral status as the kit draws one (.fm-status), with an icon when it has one.
-function Status({ icon, children }: { icon?: IconName; children: string }) {
+// A neutral status as the kit draws one (.fm-status), with an icon when it has one, drawn in the
+// quiet grey instead of the words' colour when `isIconQuiet` (matches.css).
+function Status({
+  icon,
+  isIconQuiet = false,
+  children,
+}: {
+  icon?: IconName
+  isIconQuiet?: boolean
+  children: string
+}) {
   return (
-    <span className="fm-status">
+    <span className={isIconQuiet ? 'fm-status match-status--quiet-icon' : 'fm-status'}>
       {icon && <Icon name={icon} />}
       {children}
     </span>
@@ -28,9 +37,11 @@ function Status({ icon, children }: { icon?: IconName; children: string }) {
 // the same weight and colour but Live (matches.css): Live (the live marker, red) while its scores
 // are being entered; "Needs your signature" when it waits on this device's player (`me`), with a
 // pen; otherwise "Waiting for your opponent to sign" (in doubles "the other team", or "a
-// signature" for a match `me` isn't in), with the inline notice's info icon; "Official", as the
-// board's Final is, words alone; "Official · corrected", "Not applied" and "Closed", with an
-// icon each; and "On this phone · not sent yet" in the Disconnected pattern (the hollow dot), since it is only not on the server yet.
+// signature" for a match `me` isn't in), with the inline notice's info icon; "Official", with a
+// check in the quiet grey, so its words start where every other status's do while a settled
+// result draws no more notice than before; "Official · corrected", "Not applied" and "Closed",
+// with an icon each; and "On this phone · not sent yet" in the Disconnected pattern (the hollow
+// dot), since it is only not on the server yet.
 export function MatchStatusLabel({ match, me }: { match: Match; me: string | undefined }) {
   const { status } = match
   switch (status.kind) {
@@ -46,7 +57,9 @@ export function MatchStatusLabel({ match, me }: { match: Match; me: string | und
       return status.replaced ? (
         <Status icon="history">Official · corrected</Status>
       ) : (
-        <Status>Official</Status>
+        <Status icon="check" isIconQuiet>
+          Official
+        </Status>
       )
     case 'notApplied':
       return <Status icon="ban">Not applied</Status>

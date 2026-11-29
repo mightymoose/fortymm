@@ -97,6 +97,17 @@
   color: var(--fg-3);
 }
 
+.match-status--quiet-icon > .fm-ic {
+  color: var(--fg-3);
+}
+/* Live's and Disconnected's dots are centred in the 16px an icon takes (.fm-status .fm-ic), so
+   every status's words start at one x. */
+.match-row .live-marker::before {
+  margin-inline: calc((16px - 8px) / 2);
+}
+.match-row .fm-status--offline::before {
+  margin-inline: calc((16px - 10px) / 2);
+}
 /* A skeleton row, shaped like a row: the head line across, then each side's name and games box,
    clear of the chevron's column. */
 .match-skeleton {
