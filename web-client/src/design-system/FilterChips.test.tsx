@@ -81,4 +81,79 @@ describe('FilterChips', () => {
     await user.click(chip('All events'))
     expect(chip('All events')).toHaveAttribute('aria-pressed', 'true')
   })
+
+  describe('exclusive', () => {
+    it('switches the other options off when one goes on', async ({ user }) => {
+      const onChange = vi.fn()
+      render(
+        <FilterChips
+          aria-label="Filter by event"
+          allLabel="All events"
+          options={events}
+          isExclusive
+          defaultSelectedIds={['open']}
+          onChange={onChange}
+        />,
+      )
+      await user.click(chip('Under 18'))
+      expect(onChange).toHaveBeenLastCalledWith(['u18'])
+    })
+
+    it('switches the all chip back on when the option on goes off', async ({ user }) => {
+      render(
+        <FilterChips
+          aria-label="Filter by event"
+          allLabel="All events"
+          options={events}
+          isExclusive
+          defaultSelectedIds={['open']}
+        />,
+      )
+      await user.click(chip('Open singles'))
+      expect(chip('All events')).toHaveAttribute('aria-pressed', 'true')
+    })
+  })
+
+  it('shows the options the caller says are on', () => {
+    render(
+      <FilterChips
+        aria-label="Filter by event"
+        allLabel="All events"
+        options={events}
+        selectedIds={['u18']}
+      />,
+    )
+    expect(chip('Under 18')).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('leaves the options on to the caller that says which are', async ({ user }) => {
+    render(
+      <FilterChips
+        aria-label="Filter by event"
+        allLabel="All events"
+        options={events}
+        selectedIds={[]}
+      />,
+    )
+    await user.click(chip('Under 18'))
+    expect(chip('Under 18')).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('disables every chip', () => {
+    render(
+      <FilterChips aria-label="Filter by event" allLabel="All events" options={events} isDisabled />,
+    )
+    expect(chip('Under 18')).toBeDisabled()
+  })
+
+  it('shows an option’s badge after its label', () => {
+    render(
+      <FilterChips
+        aria-label="Filter by event"
+        allLabel="All events"
+        options={[{ id: 'open', label: 'Open singles', badge: '3' }]}
+      />,
+    )
+    expect(chip('Open singles 3')).toBeInTheDocument()
+  })
 })

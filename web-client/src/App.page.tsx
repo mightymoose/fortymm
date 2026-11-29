@@ -13,6 +13,7 @@ import { DesignSystemOverlaysScreenPage } from './components/design-system/Desig
 import { DesignSystemRolesScreenPage } from './components/design-system/DesignSystemRolesScreen.page.tsx'
 import { DesignSystemStatesScreenPage } from './components/design-system/DesignSystemStatesScreen.page.tsx'
 import { HealthScreenPage } from './components/HealthScreen.page.tsx'
+import { MatchScreenPage } from './components/MatchScreen.page.tsx'
 import { MatchesScreenPage } from './components/MatchesScreen.page.tsx'
 import { NewMatchScreenPage } from './components/NewMatchScreen.page.tsx'
 import { NotFoundScreenPage } from './components/NotFoundScreen.page.tsx'
@@ -28,6 +29,7 @@ export class AppPage {
   readonly layout = new AppLayoutPage()
   readonly dashboard = new DashboardScreenPage()
   readonly matches = new MatchesScreenPage()
+  readonly match = new MatchScreenPage()
   readonly newMatch = new NewMatchScreenPage()
   readonly users = new UsersScreenPage()
   readonly user = new UserScreenPage()

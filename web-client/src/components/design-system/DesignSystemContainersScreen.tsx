@@ -68,9 +68,16 @@ export function DesignSystemContainersScreen() {
             >
               <MatchRow
                 state="live"
-                players={[
-                  { name: 'Patel, Meera', games: 2, points: 9 },
-                  { name: 'Wójcik-Szymańska, Agnieszka', games: 2, points: 9, isServing: true },
+                label="Patel, Meera vs Wójcik-Szymańska, Agnieszka"
+                sides={[
+                  { key: 'patel', name: 'Patel, Meera', games: 2, points: 9 },
+                  {
+                    key: 'wojcik',
+                    name: 'Wójcik-Szymańska, Agnieszka',
+                    games: 2,
+                    points: 9,
+                    isServing: true,
+                  },
                 ]}
                 onGameScoresToggle={ignore}
               />

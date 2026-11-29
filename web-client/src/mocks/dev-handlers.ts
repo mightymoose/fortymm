@@ -1,4 +1,6 @@
 import type { AnyHandler } from 'msw'
+import { whoami } from '../device/whoami.ts'
+import { allMatches, matches, withPlayer } from './matches.ts'
 import { users } from './users.ts'
 
 // The api as the dev server sees it (see src/main.tsx): only the endpoints the api doesn't serve
@@ -7,4 +9,16 @@ import { users } from './users.ts'
 export const devHandlers: AnyHandler[] = [
   // GET /api/v1/users, slow enough to see the list loading.
   users.ok({ latency: 800 }),
+  // GET /api/v1/matches, as slow, with this device's player in some of the matches and asked to
+  // sign some, so "Needs your signature" shows. The handlers run in the page, so they can work
+  // out the device's player as the app does.
+  matches.ok({
+    latency: 800,
+    all: async () => {
+      const me = await whoami()
+      if (!me.ok) return allMatches
+      const { playerId, username } = me.identity
+      return withPlayer(allMatches, { id: playerId, username })
+    },
+  }),
 ]

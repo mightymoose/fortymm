@@ -1,0 +1,126 @@
+/* The matches list (MatchesScreen and its parts in matches/), in the list screen frame
+   (lists.css), from the list components board's match list row, state filter and skeleton. */
+
+/* The search field and the state filter: one under the other on phones; wide, side by side, the
+   chips lined up with the input's middle. */
+.match-tools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+/* How much of the viewport's top the pinned header covers, worked out from its parts' heights:
+   12px above the heading, the heading's line, 12px, the search field, 12px, the chips (34px),
+   12px, the result count (20px), 12px and its rule, then the "Games" label: 12px, its 12px
+   line, 8px and its rule, as the users list's column labels have. A row scrolled into view by keyboard focus clears it by 8px. Change this with the
+   header. */
+.match-list {
+  --matches-head-height: calc(
+    var(--s-3) + var(--text-xl) * var(--lh-snug) + var(--s-3) + var(--list-field-height) +
+      var(--s-3) + 34px + var(--s-3) + var(--s-5) + var(--s-3) + 1px + var(--s-3) + 12px +
+      var(--s-2) + 1px
+  );
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.match-list > li + li {
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* The "Games" label, over the rows' games boxes (past the chevron's column). */
+.match-columns.fm-match {
+  padding: var(--s-3) var(--s-8) var(--s-2) 0;
+  gap: 0;
+  border-bottom: 1px solid var(--border-control);
+}
+.match-columns .fm-match__p {
+  min-height: 0;
+}
+
+/* A row: the match row and a chevron, as one link. Its hover and pressed fills reach 8px past
+   the text on either side. */
+.match-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 0 var(--s-2);
+  margin: 0 calc(-1 * var(--s-2));
+  border-radius: var(--r-md);
+  color: inherit;
+  text-decoration: none;
+  scroll-margin-top: calc(var(--matches-head-height) + var(--s-2));
+  transition: background-color var(--dur-change) var(--ease-out);
+}
+.match-row:hover {
+  background: var(--bg-hover);
+}
+.match-row:active {
+  background: var(--ink-600);
+}
+.match-row:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  z-index: 1;
+}
+.match-row .fm-match {
+  gap: 6px;
+}
+.match-row .fm-match__p {
+  min-height: 28px;
+}
+/* A long username in "Waiting for … to sign" wraps anywhere, like the names. */
+.match-row .fm-status {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.match-row .fm-status--you {
+  color: var(--fg-1);
+}
+.match-row .fm-status--quiet {
+  color: var(--fg-3);
+}
+.match-row__chevron {
+  display: flex;
+  color: var(--fg-3);
+}
+
+/* A skeleton row, shaped like a row: the head line across, then each side's name and games box,
+   clear of the chevron's column. */
+.match-skeleton {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px;
+  gap: 10px var(--s-3);
+  align-items: center;
+  padding: var(--s-4) var(--s-8) var(--s-4) 0;
+}
+.match-skeleton__head {
+  grid-column: 1 / -1;
+}
+.match-skeleton > .fm-skeleton:nth-child(odd) {
+  border-radius: 4px;
+}
+
+@container (min-width: 640px) {
+  .match-tools {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--s-4) var(--s-6);
+  }
+  .match-tools > .list-search {
+    flex: 0 1 400px;
+  }
+  .match-tools > .fm-chips {
+    padding-bottom: 5px;
+  }
+  /* The bigger heading, and the chips beside the field rather than under it. */
+  .match-list {
+    --matches-head-height: calc(
+      var(--s-3) + var(--text-2xl) * var(--lh-snug) + var(--s-3) + var(--list-field-height) +
+        var(--s-3) + var(--s-5) + var(--s-3) + 1px + var(--s-3) + 12px + var(--s-2) + 1px
+    );
+  }
+}

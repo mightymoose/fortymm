@@ -1,0 +1,144 @@
+import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
+import { z } from 'zod'
+import { jsonApiMediaType } from './users-query.ts'
+
+// GET /api/v1/matches: every match the server can show, newest first by when it was played (then
+// id), a page at a time, as a JSON:API document like GET /api/v1/users'. Filters:
+// `filter[player]`, the matches with a player whose username contains it, ignoring case;
+// `filter[state]=official`, the official ones (corrected too); `filter[awaitingSignatureFrom]`,
+// those waiting on that player's signature. `meta.total` counts the matches the filters keep. The
+// api doesn't serve it yet: this schema is the contract, and MSW serves it (src/mocks/matches.ts)
+// in tests and on the dev server. Parsing flattens each resource into a Match, so nothing past
+// here sees JSON:API.
+
+const id = z.string().regex(/^[0-9a-f]{64}$/)
+
+// Players are embedded in the match rather than JSON:API relationships with `included`: a match
+// is always shown with its players' usernames, and a player is never fetched through it.
+const player = z.object({ id, username: z.string() })
+
+const side = z.object({
+  // One player, or a pair.
+  players: z.array(player).min(1),
+  // Null before any game is scored, and for a match closed without a result.
+  gamesWon: z.number().int().nonnegative().nullable(),
+})
+
+// Where the match's result is. Waiting for signatures names whose (player ids); official may be a
+// correction that replaced an earlier result (its games won, side by side); not applied says why.
+const status = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('scoring') }),
+  z.object({ kind: z.literal('awaitingSignature'), from: z.array(id).min(1) }),
+  z.object({
+    kind: z.literal('official'),
+    replaced: z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative()]).nullable(),
+  }),
+  z.object({ kind: z.literal('notApplied'), reason: z.enum(['closed', 'superseded', 'notAllowed']) }),
+  z.object({ kind: z.literal('closed') }),
+])
+
+const matchObject = z.object({
+  type: z.literal('matches'),
+  // A computed match id.
+  id,
+  attributes: z.object({
+    playedAt: z.iso.datetime({ offset: true }),
+    bestOf: z
+      .number()
+      .int()
+      .positive()
+      .refine((n) => n % 2 === 1, 'best of an odd number of games'),
+    rated: z.boolean(),
+    sides: z.tuple([side, side]),
+    status,
+  }),
+})
+
+// A signature is awaited from players of the match, so each id is swapped for its player.
+export const matchResource = matchObject.transform(
+  ({ id, attributes: { status, ...attributes } }, context): Match => {
+    if (status.kind !== 'awaitingSignature') return { id, ...attributes, status }
+    const players = attributes.sides.flatMap((side) => side.players)
+    const from = status.from.flatMap((playerId) => players.find((p) => p.id === playerId) ?? [])
+    if (from.length !== status.from.length) {
+      context.addIssue({ code: 'custom', message: 'awaits a signature from a non-player' })
+      return z.NEVER
+    }
+    return { id, ...attributes, status: { kind: status.kind, from } }
+  },
+)
+
+export type MatchResource = z.input<typeof matchResource>
+export type Player = z.output<typeof player>
+// As the server says it, but waiting for the players themselves (at least one) rather than ids.
+export type MatchStatus =
+  | Exclude<z.output<typeof status>, { kind: 'awaitingSignature' }>
+  | { kind: 'awaitingSignature'; from: Player[] }
+export type Match = Omit<z.output<typeof matchObject>['attributes'], 'status'> & {
+  id: string
+  status: MatchStatus
+}
+
+export const matchesDocument = z
+  .object({
+    data: z.array(matchResource),
+    meta: z.object({ total: z.number().int().nonnegative() }),
+    // `next` is null on the last page.
+    links: z.object({ self: z.string(), next: z.string().nullable() }),
+  })
+  .transform(({ data, meta, links }) => ({ matches: data, total: meta.total, next: links.next }))
+
+export type MatchesDocument = z.input<typeof matchesDocument>
+
+export const matchesPageSize = 25
+
+// Which matches a list shows besides its search: all of them, the official ones, or those waiting
+// on a player's signature.
+export type MatchesState = 'all' | 'official' | { awaitingSignatureFrom: string }
+
+// The filters, each left out when it keeps everything; paging as GET /api/v1/users'. With no
+// arguments, the path alone, for MSW to match.
+export function getMatchesUrl(params?: {
+  search: string
+  state: MatchesState
+  size: number
+  after?: string
+}) {
+  if (!params) return '/api/v1/matches'
+  const query = new URLSearchParams()
+  if (params.search !== '') query.set('filter[player]', params.search)
+  if (params.state === 'official') query.set('filter[state]', 'official')
+  else if (params.state !== 'all') {
+    query.set('filter[awaitingSignatureFrom]', params.state.awaitingSignatureFrom)
+  }
+  query.set('page[size]', String(params.size))
+  if (params.after !== undefined) query.set('page[after]', params.after)
+  return `/api/v1/matches?${query}`
+}
+
+async function fetchMatches(url: string, signal: AbortSignal) {
+  const response = await fetch(url, { headers: { Accept: jsonApiMediaType }, signal })
+  if (!response.ok) throw new Error(`GET /api/v1/matches: ${response.status}`)
+  return matchesDocument.parse(await response.json())
+}
+
+// The matches with a player whose username contains `search`, already trimmed (every match, when
+// it is empty), that `state` keeps.
+export function matchesQuery(search: string, state: MatchesState) {
+  return infiniteQueryOptions({
+    queryKey: ['matches', { search, state }],
+    queryFn: ({ pageParam, signal }) => fetchMatches(pageParam, signal),
+    initialPageParam: getMatchesUrl({ search, state, size: matchesPageSize }),
+    getNextPageParam: (last) => last.next,
+  })
+}
+
+// How many matches wait on this player's signature: the total alone, from a page of one.
+export function awaitingSignatureCountQuery(playerId: string) {
+  const state = { awaitingSignatureFrom: playerId }
+  return queryOptions({
+    queryKey: ['matches', { search: '', state }, 'total'],
+    queryFn: async ({ signal }) =>
+      (await fetchMatches(getMatchesUrl({ search: '', state, size: 1 }), signal)).total,
+  })
+}

@@ -1,10 +1,17 @@
+import { type ReactNode } from 'react'
 import { Alert } from '../../design-system/Alert.tsx'
 import { Button } from '../../design-system/Button.tsx'
 import { Icon } from '../../design-system/Icon.tsx'
 
-// The users list while the device is offline. Users come only from the server, so there is
-// nothing to show until it is back.
-export function UsersOffline({ onTryAgain }: { onTryAgain: () => void }) {
+// A list while the device is offline with none of it loaded: the rows come only from the server,
+// so there is nothing to show until it is back. `children` says so for this list.
+export function ListOffline({
+  onTryAgain,
+  children,
+}: {
+  onTryAgain: () => void
+  children: ReactNode
+}) {
   return (
     <Alert
       tone="error"
@@ -17,7 +24,7 @@ export function UsersOffline({ onTryAgain }: { onTryAgain: () => void }) {
         </Button>
       }
     >
-      Users load from the server, so there’s nothing to show until this device is back online.
+      {children}
     </Alert>
   )
 }
