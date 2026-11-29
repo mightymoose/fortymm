@@ -27,8 +27,8 @@ function outcomesOf({ status, sides: [a, b] }: Match): [SideOutcome?, SideOutcom
 }
 
 // One match in the matches list, the whole row one link to it: the kit's match row, its head
-// line saying where its result is (MatchStatusLabel), how many games it was and whether rated, and
-// when it was played; its two sides, a pair's players joined by " / ", with the part of each
+// line as the Match board draws one, the status (MatchStatusLabel) then one meta span, how many
+// games it was, whether rated and when it was played; its two sides, a pair's players joined by " / ", with the part of each
 // username the list's `search` matched marked (Highlight); their games won; and a note for a
 // corrected, not applied or closed result. A provisional username is shown as it is: the status
 // already says a match saved on this phone isn't sent yet. `me` is this device's player id, if it
@@ -70,11 +70,11 @@ export function MatchListRow({
           state="final"
           head={
             <>
-              <MatchStatusLabel status={match.status} me={me} />{' '}
+              <MatchStatusLabel match={match} me={me} />{' '}
               <span>
-                Best of {match.bestOf} · {match.rated ? 'Rated' : 'Unrated'}
-              </span>{' '}
-              <time dateTime={match.playedAt}>{playedAt(new Date(match.playedAt))}</time>
+                Best of {match.bestOf} · {match.rated ? 'Rated' : 'Unrated'} ·{' '}
+                <time dateTime={match.playedAt}>{playedAt(new Date(match.playedAt))}</time>
+              </span>
             </>
           }
           sides={sides}

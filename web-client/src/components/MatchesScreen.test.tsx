@@ -282,11 +282,11 @@ describe('MatchesScreen', () => {
   })
 
   describe('a row', () => {
-    it('says a match’s scores are being entered, how long it is, and when it was played', async () => {
+    it('says a match is live while its scores are entered, how long it is, and when it was played', async () => {
       serveWorld()
       const page = await renderMatches()
       expect(await page.findMatch(' tomas_r Games')).toHaveAccessibleName(
-        'Scores being entered Best of 3 · Unrated 35 minutes ago meera_p Games won: 1 versus tomas_r Games won: 0',
+        'Live Best of 3 · Unrated · 35 minutes ago meera_p Games won: 1 versus tomas_r Games won: 0',
       )
     })
 
@@ -295,15 +295,37 @@ describe('MatchesScreen', () => {
       serveWorld()
       const page = await renderMatches()
       expect(await page.findMatch(' dkowalski Games won: 2')).toHaveAccessibleName(
-        /^Needs your signature Best of 5 · Rated 2 hours ago /,
+        /^Needs your signature Best of 5 · Rated · 2 hours ago /,
       )
     })
 
-    it('says whose signature a match waits for when it isn’t this device’s', async () => {
+    it('says a match waits for an opponent’s signature', async () => {
+      asMe()
+      serveWorld()
+      const page = await renderMatches()
+      expect(await page.findMatch('tomas_r / jbaptiste')).toHaveAccessibleName(
+        /^Waiting for opponent to sign /,
+      )
+    })
+
+    it('says a match waits for a partner’s signature', async () => {
+      asMe()
+      server.use(
+        matches.ok({
+          all: [fakeMatch({ sides: [[me, lin], [tomas, jb]], status: 'awaitingSignature', from: [lin] })],
+        }),
+      )
+      const page = await renderMatches()
+      expect(await page.findMatch('tomas_r / jbaptiste')).toHaveAccessibleName(
+        /^Waiting for partner to sign /,
+      )
+    })
+
+    it('says a match waits for a signature when this device’s player isn’t in it', async () => {
       serveWorld()
       const page = await renderMatches()
       expect(await page.findMatch(' dkowalski Games won: 2')).toHaveAccessibleName(
-        /^Waiting for meera_p to sign /,
+        /^Waiting for a signature /,
       )
     })
 
@@ -311,7 +333,7 @@ describe('MatchesScreen', () => {
       serveWorld()
       const page = await renderMatches()
       expect(await page.findMatch('tomas_r / jbaptiste')).toHaveAccessibleName(
-        'Waiting for tomas_r to sign Best of 5 · Rated Nov 24 meera_p / lin.chen Games won: 3 versus tomas_r / jbaptiste Games won: 0',
+        'Waiting for a signature Best of 5 · Rated · Nov 24 meera_p / lin.chen Games won: 3 versus tomas_r / jbaptiste Games won: 0',
       )
     })
 
@@ -319,7 +341,7 @@ describe('MatchesScreen', () => {
       serveWorld()
       const page = await renderMatches()
       expect(await page.findMatch(' lin.chen Games won: 3 versus meera_p')).toHaveAccessibleName(
-        /^Official Best of 5 · Rated yesterday at 7:40\sPM /,
+        /^Official Best of 5 · Rated · yesterday at 7:40\sPM /,
       )
     })
 
@@ -393,7 +415,7 @@ describe('MatchesScreen', () => {
       serveWorld()
       const page = await renderMatches()
       expect(await page.findMatch(' brave-heron-91tq')).toHaveAccessibleName(
-        'Closed Best of 5 · Rated Nov 18 dkowalski versus brave-heron-91tq Closed without a result.',
+        'Closed Best of 5 · Rated · Nov 18 dkowalski versus brave-heron-91tq Closed without a result.',
       )
     })
 
@@ -909,7 +931,7 @@ describe('MatchesScreen', () => {
       await savePhone(phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: twelveMinutesAgo }))
       const page = await renderMatches()
       expect(await page.findMatch(' lin.chen Games won: 2')).toHaveAccessibleName(
-        `On this phone · not sent yet Best of 3 · Unrated 12 minutes ago lin.chen Games won: 2 versus ${wren.username} Games won: 1`,
+        `On this phone · not sent yet Best of 3 · Unrated · 12 minutes ago lin.chen Games won: 2 versus ${wren.username} Games won: 1`,
       )
     })
 
@@ -923,7 +945,7 @@ describe('MatchesScreen', () => {
       await savePhone(phoneMatch({ sides: [[unseen(wren)], [unseen(finch)]], playedAt: twelveMinutesAgo }))
       const page = await renderMatches()
       expect(await page.findMatch(wren.username)).toHaveAccessibleName(
-        `On this phone · not sent yet Best of 3 · Unrated 12 minutes ago ${wren.username} Games won: 2 versus ${finch.username} Games won: 1`,
+        `On this phone · not sent yet Best of 3 · Unrated · 12 minutes ago ${wren.username} Games won: 2 versus ${finch.username} Games won: 1`,
       )
     })
 
@@ -979,7 +1001,7 @@ describe('MatchesScreen', () => {
       act(() => phoneRow.focus())
       server.use(matches.ok({ all: [serverOf(id), ...world] }))
       act(() => focusManager.setFocused(true))
-      expect(await page.findMatch('Official Best of 3 · Unrated 12 minutes ago')).toHaveFocus()
+      expect(await page.findMatch('Official Best of 3 · Unrated · 12 minutes ago')).toHaveFocus()
     })
 
     it('shows once it is saved', async () => {

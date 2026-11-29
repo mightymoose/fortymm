@@ -71,17 +71,6 @@
 .match-row .fm-match__p {
   min-height: 28px;
 }
-/* A long username in "Waiting for … to sign" wraps anywhere, like the names. */
-.match-row .fm-status {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.match-row .fm-status--you {
-  color: var(--fg-1);
-}
-.match-row .fm-status--quiet {
-  color: var(--fg-3);
-}
 .match-row__chevron {
   display: flex;
   color: var(--fg-3);
@@ -123,11 +112,6 @@
         var(--s-3) + var(--s-5) + var(--s-3) + 1px + var(--s-3) + 12px + var(--s-2) + 1px
     );
   }
-}
-
-/* A match saved on this phone: quieter words than an error. */
-.match-row .fm-status--phone {
-  color: var(--fg-2);
 }
 
 /* The list's visible heading, when it is only this phone's matches under an alert. */
