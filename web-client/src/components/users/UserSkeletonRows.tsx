@@ -32,7 +32,7 @@ export function UserSkeletonRows({ count }: { count: number }) {
         <span className="user-skeleton__wide user-skeleton__number">
           <SkeletonBlock width="32px" height={12} />
         </span>
-        <span className="user-skeleton__wide">
+        <span className="user-skeleton__wide user-skeleton__played">
           <SkeletonBlock width="88px" height={12} />
         </span>
       </span>

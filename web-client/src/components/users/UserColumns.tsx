@@ -18,7 +18,7 @@ export function UserColumns({ search }: { search: string }) {
       <span>Username</span>
       <span>Account</span>
       <span className="user-columns__number">Matches</span>
-      <span>Last played</span>
+      <span className="user-columns__played">Last played</span>
       <span />
     </div>
   )

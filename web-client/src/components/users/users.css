@@ -101,11 +101,18 @@
 
 @container (min-width: 640px) {
   /* The row's details become its columns: the username, the account, the matches (right-aligned,
-     tabular) and when they last played. */
+     tabular) and when they last played. Last played starts 64px further out than the 12px
+     between the other columns, so a right-aligned count and the time after it (122, 12 hours ago)
+     don't read as one number. */
   .user-row,
   .user-columns,
   .user-skeleton {
-    grid-template-columns: 36px minmax(0, 1fr) 132px 84px 148px 20px;
+    grid-template-columns: 36px minmax(0, 1fr) 132px 84px calc(var(--s-16) + 148px) 20px;
+  }
+  .user-row__played,
+  .user-columns__played,
+  .user-skeleton__played {
+    padding-left: var(--s-16);
   }
   .user-row__main,
   .user-row__meta,
