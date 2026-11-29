@@ -7,6 +7,7 @@ import {
   type MatchesDocument,
   type MatchesState,
   matchesPageSize,
+  newestFirst,
   type MatchResource,
   type MatchStatus,
   type Player,
@@ -30,7 +31,7 @@ const minute = 60_000
 
 // The kinds of result a fake match can have: a status, or an official result that was corrected.
 type FakeStatus =
-  | Exclude<MatchStatus['kind'], 'notApplied'>
+  | Exclude<MatchStatus['kind'], 'notApplied' | 'onThisPhone'>
   | 'corrected'
   | 'notApplied:closed'
   | 'notApplied:superseded'
@@ -147,12 +148,6 @@ function minutesAgoOf(index: number) {
   return Math.round(index ** 2 * 0.27 * 24 * 60 + faker.number.int({ min: 0, max: 600 }))
 }
 
-// The server's order: newest first, then id.
-function newestFirst(a: Match, b: Match) {
-  if (a.playedAt !== b.playedAt) return a.playedAt > b.playedAt ? -1 : 1
-  return a.id < b.id ? -1 : 1
-}
-
 // 41 matches: every status, singles and every fourth one doubles, two pairs with long
 // usernames (one waiting for a signature, one official).
 export const allMatches: Match[] = Array.from({ length: 41 }, (_, index) => {
@@ -190,7 +185,9 @@ export function withPlayer(matches: Match[], me: Player): Match[] {
   })
 }
 
+// A match saved on a phone is never the server's, so it has no resource.
 export function matchResource({ id, status, ...attributes }: Match): MatchResource {
+  if (status.kind === 'onThisPhone') throw new Error('A match on this phone isn’t the server’s')
   return {
     type: 'matches',
     id,
