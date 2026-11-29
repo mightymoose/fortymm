@@ -23,6 +23,7 @@ import { Route as DesignSystemOverlaysRouteImport } from './routes/design-system
 import { Route as DesignSystemRolesRouteImport } from './routes/design-system/roles'
 import { Route as DesignSystemStatesRouteImport } from './routes/design-system/states'
 import { Route as AppMatchesIndexRouteImport } from './routes/_app/matches/index'
+import { Route as AppMatchesMatchIdRouteImport } from './routes/_app/matches/$matchId'
 import { Route as AppMatchesNewRouteImport } from './routes/_app/matches/new'
 import { Route as AppUsersIndexRouteImport } from './routes/_app/users/index'
 import { Route as AppUsersUserIdRouteImport } from './routes/_app/users/$userId'
@@ -96,6 +97,11 @@ const AppMatchesIndexRoute = AppMatchesIndexRouteImport.update({
   path: '/matches/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMatchesMatchIdRoute = AppMatchesMatchIdRouteImport.update({
+  id: '/matches/$matchId',
+  path: '/matches/$matchId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMatchesNewRoute = AppMatchesNewRouteImport.update({
   id: '/matches/new',
   path: '/matches/new',
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/design-system/roles': typeof DesignSystemRolesRoute
   '/design-system/states': typeof DesignSystemStatesRoute
   '/design-system/': typeof DesignSystemIndexRoute
+  '/matches/$matchId': typeof AppMatchesMatchIdRoute
   '/matches/new': typeof AppMatchesNewRoute
   '/users/$userId': typeof AppUsersUserIdRoute
   '/matches/': typeof AppMatchesIndexRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/design-system/states': typeof DesignSystemStatesRoute
   '/': typeof AppIndexRoute
   '/design-system': typeof DesignSystemIndexRoute
+  '/matches/$matchId': typeof AppMatchesMatchIdRoute
   '/matches/new': typeof AppMatchesNewRoute
   '/users/$userId': typeof AppUsersUserIdRoute
   '/matches': typeof AppMatchesIndexRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/design-system/states': typeof DesignSystemStatesRoute
   '/_app/': typeof AppIndexRoute
   '/design-system/': typeof DesignSystemIndexRoute
+  '/_app/matches/$matchId': typeof AppMatchesMatchIdRoute
   '/_app/matches/new': typeof AppMatchesNewRoute
   '/_app/users/$userId': typeof AppUsersUserIdRoute
   '/_app/matches/': typeof AppMatchesIndexRoute
@@ -183,6 +192,7 @@ export interface FileRouteTypes {
     | '/design-system/roles'
     | '/design-system/states'
     | '/design-system/'
+    | '/matches/$matchId'
     | '/matches/new'
     | '/users/$userId'
     | '/matches/'
@@ -201,6 +211,7 @@ export interface FileRouteTypes {
     | '/design-system/states'
     | '/'
     | '/design-system'
+    | '/matches/$matchId'
     | '/matches/new'
     | '/users/$userId'
     | '/matches'
@@ -220,6 +231,7 @@ export interface FileRouteTypes {
     | '/design-system/states'
     | '/_app/'
     | '/design-system/'
+    | '/_app/matches/$matchId'
     | '/_app/matches/new'
     | '/_app/users/$userId'
     | '/_app/matches/'
@@ -339,6 +351,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMatchesIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/matches/$matchId': {
+      id: '/_app/matches/$matchId'
+      path: '/matches/$matchId'
+      fullPath: '/matches/$matchId'
+      preLoaderRoute: typeof AppMatchesMatchIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/matches/new': {
       id: '/_app/matches/new'
       path: '/matches/new'
@@ -367,6 +386,7 @@ interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppMatchesMatchIdRoute: typeof AppMatchesMatchIdRoute
   AppMatchesNewRoute: typeof AppMatchesNewRoute
   AppUsersUserIdRoute: typeof AppUsersUserIdRoute
   AppMatchesIndexRoute: typeof AppMatchesIndexRoute
@@ -377,6 +397,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAdminRoute: AppAdminRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
+  AppMatchesMatchIdRoute: AppMatchesMatchIdRoute,
   AppMatchesNewRoute: AppMatchesNewRoute,
   AppUsersUserIdRoute: AppUsersUserIdRoute,
   AppMatchesIndexRoute: AppMatchesIndexRoute,

@@ -38,25 +38,30 @@ type FakeStatus =
 
 // A match between `sides`' players, `minutesAgo` before now, with `status`'s kind of result.
 // Its games fit its status: a winner with enough games once it counts, fewer while being scored,
-// none when closed.
+// none when closed. `games` and, waiting for signatures, `from` say exactly.
 export function fakeMatch({
   sides = singles(),
   status = 'official',
+  games: givenGames,
+  from,
   minutesAgo = faker.number.int({ min: 1, max: 60 * 24 * 300 }),
   bestOf = faker.helpers.arrayElement([3, 5, 5, 5, 7]),
   ...overrides
 }: {
   sides?: [Player[], Player[]]
   status?: FakeStatus
+  games?: [number | null, number | null]
+  from?: Player[]
   minutesAgo?: number
   bestOf?: number
-} & Partial<Pick<Match, 'id' | 'rated'>> = {}): Match {
+} & Partial<Pick<Match, 'id' | 'rated' | 'playedAt'>> = {}): Match {
   const needed = (bestOf + 1) / 2
   const won = () => faker.number.int({ min: 0, max: needed - 1 })
   const winnerFirst = faker.datatype.boolean()
   const result = (): [number, number] => (winnerFirst ? [needed, won()] : [won(), needed])
   const games: [number | null, number | null] =
-    status === 'closed' ? [null, null] : status === 'scoring' ? [won(), won()] : result()
+    givenGames ??
+    (status === 'closed' ? [null, null] : status === 'scoring' ? [won(), won()] : result())
   return {
     id: faker.string.hexadecimal({ length: 64, casing: 'lower', prefix: '' }),
     playedAt: new Date(Date.now() - minutesAgo * minute).toISOString(),
@@ -66,19 +71,19 @@ export function fakeMatch({
       { players: sides[0], gamesWon: games[0] },
       { players: sides[1], gamesWon: games[1] },
     ],
-    status: statusOf(status, sides, games),
+    status: statusOf(status, from ?? [faker.helpers.arrayElement(sides[1])], games),
     ...overrides,
   }
 }
 
 function statusOf(
   status: FakeStatus,
-  sides: [Player[], Player[]],
+  from: Player[],
   games: [number | null, number | null],
 ): MatchStatus {
   switch (status) {
     case 'awaitingSignature':
-      return { kind: 'awaitingSignature', from: [faker.helpers.arrayElement(sides[1])] }
+      return { kind: 'awaitingSignature', from }
     case 'corrected':
       return { kind: 'official', replaced: [games[1] ?? 0, games[0] ?? 0] }
     case 'official':
@@ -94,6 +99,12 @@ function statusOf(
     case 'closed':
       return { kind: 'closed' }
   }
+}
+
+// A player of the users list's world, or, given a username, a new one.
+export function fakePlayer(username?: string): Player {
+  if (username === undefined) return faker.helpers.arrayElement(players)
+  return { id: faker.string.hexadecimal({ length: 64, casing: 'lower', prefix: '' }), username }
 }
 
 // Two players, one a side.

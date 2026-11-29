@@ -10,7 +10,7 @@ describe('App', () => {
 
   it('shows the matches list at /matches', async () => {
     const app = await AppPage.render('/matches')
-    expect(app.matches.heading).toBeInTheDocument()
+    expect(await app.matches.findHeading()).toBeInTheDocument()
   })
 
   it('shows the new match screen at /matches/new', async () => {
@@ -36,7 +36,8 @@ describe('App', () => {
   describe('layout', () => {
     it('shows a screen inside the layout’s <main>', async () => {
       const app = await AppPage.render('/matches')
-      expect(await app.layout.findMain()).toContainElement(app.matches.heading)
+      const heading = await app.matches.findHeading()
+      expect(await app.layout.findMain()).toContainElement(heading)
     })
 
     it('collapses the sidebar from the top bar’s toggle', async ({ user }) => {
