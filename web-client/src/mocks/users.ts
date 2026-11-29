@@ -129,6 +129,14 @@ export const users = {
         ? jsonApi(documentOf(allUsers, request))
         : new HttpResponse(null, { status: 500 }),
     ),
+  // The first page loads; every later one gets no answer until `until` settles, then loads, or
+  // with `fails` fails. For what is on screen while a next page loads, such as a Retry's.
+  heldNextPage: ({ until, fails = false }: { until: Promise<unknown>; fails?: boolean }) =>
+    http.get(getUsersUrl(), async ({ request }) => {
+      if (isFirstPage(request)) return jsonApi(documentOf(allUsers, request))
+      await until
+      return fails ? new HttpResponse(null, { status: 500 }) : jsonApi(documentOf(allUsers, request))
+    }),
   // No response at all, as when the device is offline: fetch rejects with a TypeError.
   networkError: () => http.get(getUsersUrl(), () => HttpResponse.error()),
 }

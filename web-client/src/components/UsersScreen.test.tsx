@@ -1,5 +1,6 @@
 import { onlineManager } from '@tanstack/react-query'
 import { act } from '@testing-library/react'
+import { type UserEvent } from '@testing-library/user-event'
 import { mockAllIsIntersecting } from 'react-intersection-observer/test-utils'
 import { describe, expect } from 'vitest'
 import { AppPage } from '../App.page.tsx'
@@ -482,6 +483,65 @@ describe('UsersScreen', () => {
       server.use(users.ok())
       await user.click(retry)
       expect(await page.findUser(next)).toBeInTheDocument()
+    })
+
+    describe('while Retry loads it', () => {
+      // A failed next page, then its Retry held until the returned `release`; with `fails`, it
+      // fails again.
+      async function retryHeld({ user }: { user: UserEvent }, { fails = false } = {}) {
+        server.use(users.nextPageError())
+        const page = await renderUsers()
+        await user.click(await page.findLoadMore())
+        const retry = await page.findRetry()
+        let resolve = () => {}
+        const until = new Promise<void>((settle) => (resolve = settle))
+        server.use(users.heldNextPage({ until, fails }))
+        retry.focus()
+        await user.keyboard('{Enter}')
+        return { page, release: () => act(() => resolve()) }
+      }
+
+      it('shows the Load more button busy, as any next page', async ({ user }) => {
+        const { page } = await retryHeld({ user })
+        expect(await page.findLoadingMore()).toHaveAttribute('aria-busy', 'true')
+      })
+
+      it('takes the error away', async ({ user }) => {
+        const { page } = await retryHeld({ user })
+        await page.findLoadingMore()
+        expect(page.queryAlert('Couldn’t load more users')).not.toBeInTheDocument()
+      })
+
+      it('marks the list busy', async ({ user }) => {
+        const { page } = await retryHeld({ user })
+        expect(await page.findList({ busy: true })).toBeInTheDocument()
+      })
+
+      it('moves focus from Retry to the Load more button', async ({ user }) => {
+        const { page } = await retryHeld({ user })
+        expect(await page.findLoadingMore()).toHaveFocus()
+      })
+
+      it('shows the next page once it is in', async ({ user }) => {
+        const { page, release } = await retryHeld({ user })
+        await page.findLoadingMore()
+        release()
+        expect(await page.findUser(next)).toBeInTheDocument()
+      })
+
+      it('shows the error again if it fails', async ({ user }) => {
+        const { page, release } = await retryHeld({ user }, { fails: true })
+        await page.findLoadingMore()
+        release()
+        expect(await page.findAlert('Couldn’t load more users')).toBeInTheDocument()
+      })
+
+      it('moves focus back to Retry if it fails', async ({ user }) => {
+        const { page, release } = await retryHeld({ user }, { fails: true })
+        await page.findLoadingMore()
+        release()
+        expect(await page.findRetry()).toHaveFocus()
+      })
     })
   })
 

@@ -100,6 +100,13 @@ export class UsersScreenPage {
     )
   }
 
+  queryAlert(title: string) {
+    return screen.queryByText(
+      (_, element) =>
+        element?.getAttribute('role') === 'alert' && !!element.textContent?.startsWith(title),
+    )
+  }
+
   findRetry() {
     return screen.findByRole('button', { name: 'Retry' })
   }
