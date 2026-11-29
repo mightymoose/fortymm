@@ -12,6 +12,9 @@
   --app-layout-brand-justify: center;
   --app-layout-username-display: none;
   --app-layout-bottom-bar-display: flex;
+  /* For a screen's own shortcut to what the bottom bar offers (the matches list's New match):
+     shown only where the bottom bar isn't, so the two never show together. */
+  --app-layout-wide-only-display: none;
   /* How far from the viewport's bottom the end of the page's content stays: on phones, above the
      bottom bar (its height and the safe area); wider, above the safe area alone. */
   --app-layout-bottom-bar-height: 56px;
@@ -40,6 +43,7 @@ body:has(.app-layout) .fm-toast-region {
     --app-layout-brand-justify: flex-start;
     --app-layout-username-display: inline;
     --app-layout-bottom-bar-display: none;
+    --app-layout-wide-only-display: inline-flex;
     --app-layout-bottom-clear: env(safe-area-inset-bottom, 0px);
 
     grid-template-columns: auto minmax(0, 1fr);

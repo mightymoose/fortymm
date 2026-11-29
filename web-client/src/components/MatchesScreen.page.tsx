@@ -26,6 +26,11 @@ export class MatchesScreenPage {
     return screen.findByRole('heading', { level: 1, name: 'Matches' })
   }
 
+  // The screen's own New match, beside its heading (the bottom bar has one too).
+  findNewMatch() {
+    return within(screen.getByRole('main')).findByRole('link', { name: 'New match' })
+  }
+
   get searchField() {
     return screen.getByRole('searchbox', { name: 'Search by player' })
   }

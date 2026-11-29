@@ -2,6 +2,8 @@ import { useInfiniteQuery, useQueryClient, useSuspenseQuery } from '@tanstack/re
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useDeferredValue, useEffect, useId, useRef } from 'react'
 import { subscribeLocalMatches } from '../device/local-matches.ts'
+import { ButtonLink } from '../design-system/ButtonLink.tsx'
+import { Icon } from '../design-system/Icon.tsx'
 import { whoamiQuery } from '../device/whoami-query.ts'
 import { useOnline } from '../lib/useOnline.ts'
 import { ListBoundary } from './lists/ListBoundary.tsx'
@@ -32,7 +34,8 @@ function stateOf(chip: MatchesChip | undefined, me: string | undefined): Matches
 // with nothing loaded (ListBoundary), the matches on this phone alone. As on the users list, only
 // the search field stays pinned to the top while the list scrolls under it (wide, the "Games"
 // label too, under the field); the title, the state filter and the count scroll away (lists.css).
-// The field's label is only its accessible name; its placeholder says what to type.
+// The field's label is only its accessible name; its placeholder says what to type. Beside the
+// title, New match, shown only where the bottom bar (which has its own) isn't (matches.css).
 //
 // The search is the address's `?q=` and the state filter's chip its `?state=`, so back and reload
 // keep them; typing replaces the history entry, and a chip adds one. The list shows deferred
@@ -72,7 +75,13 @@ export function MatchesScreen() {
   }
   return (
     <div className="list-screen">
-      <h1 className="list-screen__title">Matches</h1>
+      <div className="matches-head">
+        <h1 className="list-screen__title">Matches</h1>
+        <ButtonLink variant="primary" to="/matches/new">
+          <Icon name="plus" />
+          New match
+        </ButtonLink>
+      </div>
       <div className="list-pin">
         <SearchField
           label="Search by player"

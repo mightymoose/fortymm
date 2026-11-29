@@ -237,6 +237,11 @@ describe('MatchesScreen', () => {
     expect(await page.findHeading()).toBeInTheDocument()
   })
 
+  it('links to a new match from beside its heading', async () => {
+    const page = await renderMatches()
+    expect(await page.findNewMatch()).toHaveAttribute('href', '/matches/new')
+  })
+
   // React reveals the screen and the list together if the first page comes in soon after the
   // device's identity, so the first page is held back to see what is there before it.
   describe('first load', () => {
