@@ -13,6 +13,22 @@
   display: var(--app-layout-wide-only-display, inline-flex);
 }
 
+/* The signature flash (SignatureFlash), the kit's info toast set in the page under the heading:
+   on one line as wide as the search field under it (.list-search), and left-aligned with it. */
+.matches-flash {
+  margin-top: var(--s-3);
+}
+.matches-flash > .fm-toast {
+  display: flex;
+  width: 100%;
+  max-width: none;
+}
+@container (min-width: 640px) {
+  .matches-flash {
+    max-width: 400px;
+  }
+}
+
 .match-list {
   list-style: none;
   padding: 0;

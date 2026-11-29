@@ -493,6 +493,125 @@ describe('MatchesScreen', () => {
     })
   })
 
+  describe('signature flash', () => {
+    it('says one match needs your signature', async () => {
+      asMe()
+      serveWorld()
+      const page = await renderMatches()
+      expect(await page.findFlash('1 match needs your signature')).toBeInTheDocument()
+    })
+
+    it('says how many matches need your signature', async () => {
+      asMe()
+      const waiting = Array.from({ length: 3 }, () =>
+        fakeMatch({ sides: [[me], [dk]], status: 'awaitingSignature', from: [me] }),
+      )
+      server.use(matches.ok({ all: [...waiting, ...world] }))
+      const page = await renderMatches()
+      expect(await page.findFlash('4 matches need your signature')).toBeInTheDocument()
+    })
+
+    it('goes once no match needs your signature', async () => {
+      asMe()
+      serveWorld()
+      const page = await renderMatches()
+      const flash = await page.findFlash('1 match needs your signature')
+      server.use(matches.ok({ all: world.filter((m) => m.status.kind !== 'awaitingSignature') }))
+      act(() => focusManager.setFocused(true))
+      await page.findFlashGone()
+      expect(flash).not.toBeInTheDocument()
+    })
+
+    it('is not there without the device’s identity', async () => {
+      serveWorld()
+      const page = await renderMatches()
+      await page.findCount('10 matches')
+      expect(page.queryFlash()).not.toBeInTheDocument()
+    })
+
+    it('goes offline, since only the server can filter by it', async () => {
+      asMe()
+      serveWorld()
+      const page = await renderMatches()
+      await page.findFlash('1 match needs your signature')
+      act(() => onlineManager.setOnline(false))
+      expect(page.queryFlash()).not.toBeInTheDocument()
+    })
+
+    it('shows only the matches needing your signature on Review', async ({ user }) => {
+      asMe()
+      serveWorld()
+      const page = await renderMatches()
+      await page.findCount('10 matches')
+      await user.click(await page.findFlashAction('Review'))
+      expect(await page.findCount('1 match')).toBeInTheDocument()
+    })
+
+    it('puts the filter in the address on Review', async ({ user }) => {
+      asMe()
+      serveWorld()
+      const app = await AppPage.render('/matches')
+      await user.click(await app.matches.findFlashAction('Review'))
+      await app.matches.findCount('1 match')
+      expect(app.path).toBe('/matches?state=needs-my-signature')
+    })
+
+    it('says it is loading while those matches load', async ({ user }) => {
+      asMe()
+      server.use(matches.ok({ all: world, latency: 100 }))
+      const page = await renderMatches()
+      await page.findCount('10 matches')
+      await user.click(await page.findFlashAction('Review'))
+      expect(await page.findCount('Loading matches…')).toBeInTheDocument()
+    })
+
+    it('keeps the last rows while those matches load', async ({ user }) => {
+      asMe()
+      server.use(matches.ok({ all: world, latency: 100 }))
+      const page = await renderMatches()
+      await page.findCount('10 matches')
+      await user.click(await page.findFlashAction('Review'))
+      await page.findCount('Loading matches…')
+      expect(page.queryMatch(' tomas_r Games')).toBeInTheDocument()
+    })
+
+    it('stays while it filters the list', async ({ user }) => {
+      asMe()
+      serveWorld()
+      const page = await renderMatches()
+      await user.click(await page.findFlashAction('Review'))
+      await page.findCount('1 match')
+      expect(await page.findFlash('1 match needs your signature')).toBeInTheDocument()
+    })
+
+    it('offers Show all while it filters the list', async ({ user }) => {
+      asMe()
+      serveWorld()
+      const page = await renderMatches()
+      await user.click(await page.findFlashAction('Review'))
+      expect(await page.findFlashAction('Show all')).toBeInTheDocument()
+    })
+
+    it('shows every match again on Show all', async ({ user }) => {
+      asMe()
+      serveWorld()
+      const page = await renderMatches('/matches?state=needs-my-signature')
+      await page.findCount('1 match')
+      await user.click(await page.findFlashAction('Show all'))
+      expect(await page.findCount('10 matches')).toBeInTheDocument()
+    })
+
+    it('shows every match again on Back after Review', async ({ user }) => {
+      asMe()
+      serveWorld()
+      const app = await AppPage.render('/matches')
+      await user.click(await app.matches.findFlashAction('Review'))
+      await app.matches.findCount('1 match')
+      app.back()
+      expect(await app.matches.findCount('10 matches')).toBeInTheDocument()
+    })
+  })
+
   describe('needs my signature filter', () => {
     it('shows only the matches waiting on this device’s player', async () => {
       asMe()

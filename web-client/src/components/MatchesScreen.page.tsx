@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitForElementToBeRemoved, within } from '@testing-library/react'
 
 // The innermost element whose whole text is `text`, however it is split into spans ("25 of 41
 // shown").
@@ -51,6 +51,26 @@ export class MatchesScreenPage {
 
   findShowAll() {
     return screen.findByRole('button', { name: 'Show all matches' })
+  }
+
+  // The flash under the heading saying how many matches need your signature, once it says `text`
+  // ("3 matches need your signature").
+  findFlash(text: string) {
+    return screen.findByText(wholeText(text))
+  }
+
+  queryFlash() {
+    return screen.queryByText(/^matche?s? needs? your signature$/)
+  }
+
+  // Resolves once the flash, on the page now, has gone.
+  findFlashGone() {
+    return waitForElementToBeRemoved(() => this.queryFlash())
+  }
+
+  // The flash's action: Review, or Show all while it filters the list.
+  findFlashAction(name: 'Review' | 'Show all') {
+    return screen.findByRole('button', { name })
   }
 
   // The result count, once it says `text`.
