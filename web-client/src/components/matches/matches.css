@@ -2,8 +2,12 @@
    (lists.css), from the list components board's match list row and skeleton. */
 
 /* The title, and at the right New match, centred on it; it scrolls away with the title. The
-   button shows only where the bottom bar, with its own New match, doesn't (AppLayout.css). */
+   button shows only where the bottom bar, with its own New match, doesn't (AppLayout.css). It is
+   over the pinned search strip (.list-pin, lists.css), which starts right under it and would
+   otherwise paint its background over the bottom of the button's focus ring. */
 .matches-head {
+  position: relative;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
