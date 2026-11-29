@@ -877,6 +877,20 @@ describe('MatchesScreen', () => {
     })
   })
 
+  describe('preload failed', () => {
+    it('loads the matches on arriving', async ({ user }) => {
+      server.use(matches.serverError())
+      const app = await AppPage.render('/settings')
+      const link = await app.layout.findSidebarLink('Matches')
+      const answered = new Promise((settle) => server.events.on('response:mocked', settle))
+      await user.hover(link)
+      await act(() => answered)
+      server.use(matches.ok())
+      await user.click(link)
+      expect(await app.matches.findMatch(firstOf41)).toBeInTheDocument()
+    })
+  })
+
   describe('next page failed', () => {
     it('says more matches couldn’t load', async ({ user }) => {
       server.use(matches.nextPageError())
