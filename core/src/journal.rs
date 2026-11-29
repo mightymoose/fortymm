@@ -32,7 +32,7 @@ pub enum Kind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Answer {
     /// The server holds the record.
-    Held,
+    Holds,
     /// The server applied the request.
     Applied,
     /// The server refused the record, with this reason code.
@@ -116,8 +116,8 @@ pub struct Applied {
 fn fits(kind: Kind, answer: Answer) -> bool {
     match kind {
         Kind::Request => matches!(answer, Answer::Applied | Answer::Refused(_)),
-        Kind::Grant => matches!(answer, Answer::Held | Answer::Refused(_)),
-        Kind::Score | Kind::Player | Kind::Other => answer == Answer::Held,
+        Kind::Grant => matches!(answer, Answer::Holds | Answer::Refused(_)),
+        Kind::Score | Kind::Player | Kind::Other => answer == Answer::Holds,
         Kind::Unknown => true,
     }
 }
@@ -216,7 +216,7 @@ mod tests {
 
     fn witness() -> Vec<Entry> {
         vec![
-            entry(1, Kind::Other, State::Acknowledged(Answer::Held)),
+            entry(1, Kind::Other, State::Acknowledged(Answer::Holds)),
             held(2, Kind::Score),
             held(3, Kind::Request),
             held(4, Kind::Other),
@@ -305,7 +305,7 @@ mod tests {
         assert_eq!(
             same_epoch(&witness(), &witness_reply()).entries,
             vec![
-                acked(1, Kind::Other, Answer::Held),
+                acked(1, Kind::Other, Answer::Holds),
                 entry(2, Kind::Score, State::AcknowledgedNoAnswer),
                 acked(3, Kind::Request, Answer::Applied),
                 held(4, Kind::Other),
@@ -323,7 +323,7 @@ mod tests {
     fn epoch_journal() -> Vec<Entry> {
         vec![
             acked(1, Kind::Request, Answer::Applied),
-            acked(2, Kind::Other, Answer::Held),
+            acked(2, Kind::Other, Answer::Holds),
             held(3, Kind::Score),
         ]
     }
@@ -356,7 +356,7 @@ mod tests {
                 &epoch_journal(),
                 Some(Epoch(2)),
                 Epoch(1),
-                &[answered(2, Answer::Held)]
+                &[answered(2, Answer::Holds)]
             ),
             Applied {
                 entries: epoch_journal(),
@@ -376,7 +376,7 @@ mod tests {
         ];
         let reply = [
             answered(2, Answer::Applied),
-            answered(3, Answer::Held),
+            answered(3, Answer::Holds),
             answered(4, Answer::Refused(1)),
         ];
         assert_eq!(
@@ -384,7 +384,7 @@ mod tests {
             vec![
                 held(1, Kind::Score),
                 acked(2, Kind::Unknown, Answer::Applied),
-                acked(3, Kind::Unknown, Answer::Held),
+                acked(3, Kind::Unknown, Answer::Holds),
                 acked(4, Kind::Unknown, Answer::Refused(1)),
             ]
         );
@@ -392,7 +392,7 @@ mod tests {
 
     #[test]
     fn a_fitting_answer_before_a_wrong_kind_one_is_kept_and_listed() {
-        let reply = [answered(1, Answer::Applied), answered(1, Answer::Held)];
+        let reply = [answered(1, Answer::Applied), answered(1, Answer::Holds)];
         assert_eq!(
             same_epoch(&[held(1, Kind::Request)], &reply),
             Applied {
@@ -405,7 +405,7 @@ mod tests {
 
     #[test]
     fn a_fitting_answer_after_a_wrong_kind_one_is_kept_and_listed() {
-        let reply = [answered(1, Answer::Held), answered(1, Answer::Refused(3))];
+        let reply = [answered(1, Answer::Holds), answered(1, Answer::Refused(3))];
         assert_eq!(
             same_epoch(&[held(1, Kind::Request)], &reply),
             Applied {

@@ -13,7 +13,7 @@ import init, {
 // at 1.
 export type RecordKind = 'score' | 'request' | 'grant' | 'player' | 'other' | 'unknown'
 export type Answer =
-  | { answer: 'held' }
+  | { answer: 'holds' }
   | { answer: 'applied' }
   | { answer: 'refused'; reason: number }
 export type RecordState =

@@ -50,8 +50,7 @@ function id(n: number): Uint8Array {
 function answer(name: string): Answer {
   const refused = /^refused\((\d+)\)$/.exec(name)
   if (refused) return { answer: 'refused', reason: Number(refused[1]) }
-  if (name === 'holds') return { answer: 'held' }
-  if (name === 'applied') return { answer: 'applied' }
+  if (name === 'holds' || name === 'applied') return { answer: name }
   throw new Error(`not an answer: ${name}`)
 }
 

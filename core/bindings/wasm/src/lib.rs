@@ -81,11 +81,11 @@ enum KindJs {
     Unknown,
 }
 
-/// `{ answer: 'held' } | { answer: 'applied' } | { answer: 'refused', reason }`.
+/// `{ answer: 'holds' } | { answer: 'applied' } | { answer: 'refused', reason }`.
 #[derive(Serialize, Deserialize)]
 #[serde(tag = "answer", rename_all = "kebab-case")]
 enum AnswerJs {
-    Held,
+    Holds,
     Applied,
     Refused { reason: u32 },
 }
@@ -93,7 +93,7 @@ enum AnswerJs {
 impl From<AnswerJs> for Answer {
     fn from(answer: AnswerJs) -> Self {
         match answer {
-            AnswerJs::Held => Self::Held,
+            AnswerJs::Holds => Self::Holds,
             AnswerJs::Applied => Self::Applied,
             AnswerJs::Refused { reason } => Self::Refused(reason),
         }
@@ -103,7 +103,7 @@ impl From<AnswerJs> for Answer {
 impl From<Answer> for AnswerJs {
     fn from(answer: Answer) -> Self {
         match answer {
-            Answer::Held => Self::Held,
+            Answer::Holds => Self::Holds,
             Answer::Applied => Self::Applied,
             Answer::Refused(reason) => Self::Refused { reason },
         }
@@ -174,7 +174,7 @@ impl From<Entry> for EntryJs {
 #[derive(Deserialize)]
 #[serde(tag = "answer", rename_all = "kebab-case")]
 enum ReplyAnswerJs {
-    Held,
+    Holds,
     Applied,
     Refused { reason: u32 },
     RetryLater,
@@ -183,7 +183,7 @@ enum ReplyAnswerJs {
 impl From<ReplyAnswerJs> for ReplyAnswer {
     fn from(answer: ReplyAnswerJs) -> Self {
         match answer {
-            ReplyAnswerJs::Held => Self::Answered(Answer::Held),
+            ReplyAnswerJs::Holds => Self::Answered(Answer::Holds),
             ReplyAnswerJs::Applied => Self::Answered(Answer::Applied),
             ReplyAnswerJs::Refused { reason } => Self::Answered(Answer::Refused(reason)),
             ReplyAnswerJs::RetryLater => Self::RetryLater,

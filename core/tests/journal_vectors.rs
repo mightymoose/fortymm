@@ -43,7 +43,7 @@ fn kind(name: &str) -> Kind {
 
 fn answer(name: &str) -> Answer {
     match name {
-        "holds" => Answer::Held,
+        "holds" => Answer::Holds,
         "applied" => Answer::Applied,
         _ => {
             let reason = name
@@ -440,13 +440,13 @@ fn applied_with(
             .collect();
         let fits = |kind, a| match kind {
             Kind::Request => matches!(a, Answer::Applied | Answer::Refused(_)),
-            Kind::Grant => matches!(a, Answer::Held | Answer::Refused(_)),
+            Kind::Grant => matches!(a, Answer::Holds | Answer::Refused(_)),
             Kind::Unknown if !is(Mistake::UnknownLikeOther) => true,
-            _ => a == Answer::Held,
+            _ => a == Answer::Holds,
         };
         let given = |item: &(RecordId, ReplyAnswer)| match item.1 {
             ReplyAnswer::Answered(a) => Some(a),
-            ReplyAnswer::RetryLater if is(Mistake::RetryAcknowledges) => Some(Answer::Held),
+            ReplyAnswer::RetryLater if is(Mistake::RetryAcknowledges) => Some(Answer::Holds),
             ReplyAnswer::RetryLater => None,
         };
         let answers = |e: &Entry| -> Vec<Answer> {
