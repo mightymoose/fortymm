@@ -5,9 +5,11 @@
 import { readFileSync } from 'node:fs'
 import {
   account_id,
+  apply_reply,
   compress_public_key,
   hello_world,
   initSync,
+  next_batch,
   own_player_id,
   username,
 } from 'fortymm-core-wasm'
@@ -19,7 +21,15 @@ let core: Core | undefined
 export const loadCore = vi.fn(async (): Promise<Core> => {
   if (!core) {
     initSync({ module: readFileSync('node_modules/fortymm-core-wasm/fortymm_core_wasm_bg.wasm') })
-    core = { hello_world, compress_public_key, account_id, own_player_id, username }
+    core = {
+      hello_world,
+      compress_public_key,
+      account_id,
+      own_player_id,
+      username,
+      next_batch,
+      apply_reply,
+    }
   }
   return core
 })

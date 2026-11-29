@@ -39,13 +39,15 @@ macro_rules! id {
             }
         }
 
-        impl fmt::Debug for $name {
-            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        impl ::std::fmt::Debug for $name {
+            fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
                 write!(f, "{}({})", stringify!($name), crate::hex::encode(&self.0))
             }
         }
     };
 }
+
+pub(crate) use id;
 
 id!(
     /// The id of the account a key belongs to before any merge.
