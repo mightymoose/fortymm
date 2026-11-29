@@ -379,11 +379,11 @@ describe('MatchesScreen', () => {
       ).toBeNull()
     })
 
-    it('says an official result was corrected, and what it replaced', async () => {
+    it('says an official result was corrected', async () => {
       serveWorld()
       const page = await renderMatches()
       expect(await page.findMatch(' rosa.m ')).toHaveAccessibleName(
-        /^Official · corrected .* rosa\.m Games won: 2 Replaced an earlier result of 2–3\.$/,
+        /^Official · corrected .* rosa\.m Games won: 2$/,
       )
     })
 
@@ -399,27 +399,11 @@ describe('MatchesScreen', () => {
       expect((await page.findName(' dkowalski Games won: 2', 'meera_p')).closest('strong')).toBeNull()
     })
 
-    it('says a result wasn’t applied because the match was closed first', async () => {
+    it('says a result wasn’t applied', async () => {
       serveWorld()
       const page = await renderMatches()
       expect(await page.findMatch(' quiet-lynx-0p3d ')).toHaveAccessibleName(
-        /^Not applied .* The match was closed before this result took effect\.$/,
-      )
-    })
-
-    it('says a result wasn’t applied because something else became official', async () => {
-      serveWorld()
-      const page = await renderMatches()
-      expect(await page.findMatch(' wes_okafor ')).toHaveAccessibleName(
-        /^Not applied .* Something else became official first\.$/,
-      )
-    })
-
-    it('says a result wasn’t applied because only an official can change it', async () => {
-      serveWorld()
-      const page = await renderMatches()
-      expect(await page.findMatch(' swift-otter-k2m7 ')).toHaveAccessibleName(
-        /^Not applied .* Only an official can change this result\.$/,
+        /^Not applied .* quiet-lynx-0p3d Games won: \d$/,
       )
     })
 
@@ -429,11 +413,11 @@ describe('MatchesScreen', () => {
       expect((await page.findName(' wes_okafor ', 'wes_okafor')).closest('strong')).toBeNull()
     })
 
-    it('says a match was closed without a result, and shows no games', async () => {
+    it('says a match was closed, and shows no games', async () => {
       serveWorld()
       const page = await renderMatches()
       expect(await page.findMatch(' brave-heron-91tq')).toHaveAccessibleName(
-        'Closed Best of 5 · Rated · Nov 18 dkowalski versus brave-heron-91tq Closed without a result.',
+        'Closed Best of 5 · Rated · Nov 18 dkowalski versus brave-heron-91tq',
       )
     })
 

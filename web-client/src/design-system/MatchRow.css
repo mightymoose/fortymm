@@ -1,12 +1,6 @@
 /* Additions to kit.css's match row (.fm-match) from the list components board
-   (ListComponents.dc.html, "Match list row"), until the kit has them: a note line under the
-   sides, and the games boxes of a result that doesn't count yet (outlined) or never did (faint,
+   (ListComponents.dc.html, "Match list row"), until the kit has them: the games boxes of a result that doesn't count yet (outlined) or never did (faint,
    with a quiet name). */
-.fm-match__note {
-  margin: 0;
-  font: 400 13px/1.4 var(--font-ui);
-  color: var(--fg-3);
-}
 .fm-match__p.p .fm-match__games {
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--border-control);

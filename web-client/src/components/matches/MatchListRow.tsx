@@ -5,7 +5,6 @@ import { MatchRow, type MatchSide, type SideOutcome } from '../../design-system/
 import { usePlayedAt } from '../../lib/recency.ts'
 import { Highlight } from '../lists/Highlight.tsx'
 import type { Match } from '../matches-query.ts'
-import { matchNote } from './match-note.ts'
 import { MatchStatusLabel } from './MatchStatusLabel.tsx'
 
 // How each side's result is drawn: only an official result (corrected or not) has a winner;
@@ -81,7 +80,6 @@ export function MatchListRow({
             </>
           }
           sides={sides}
-          note={matchNote(match.status)}
         />
         <span className="match-row__chevron">
           <Icon name="chevron-right" />
