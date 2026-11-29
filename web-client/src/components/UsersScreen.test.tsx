@@ -128,10 +128,16 @@ describe('UsersScreen', () => {
       expect(await page.findUser('meera_p')).toHaveAccessibleName(/ Last played Sep 2, 2025$/)
     })
 
-    it('says when they have no matches yet', async () => {
+    it('counts no matches as 0, like any other count', async () => {
       serveOnly({ username: 'swift-otter-k2m7', matchCount: 0, lastPlayedAt: null })
       const page = await renderUsers()
-      expect(await page.findUser('swift-otter-k2m7')).toHaveAccessibleName(/ No matches yet /)
+      expect(await page.findUser('swift-otter-k2m7')).toHaveAccessibleName(/ 0 matches /)
+    })
+
+    it('says when they have not played yet', async () => {
+      serveOnly({ username: 'swift-otter-k2m7', matchCount: 0, lastPlayedAt: null })
+      const page = await renderUsers()
+      expect(await page.findUser('swift-otter-k2m7')).toHaveAccessibleName(/ Not played yet$/)
     })
 
     it('shows a long username whole', async () => {
