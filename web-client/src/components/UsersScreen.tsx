@@ -16,8 +16,10 @@ import './users/users.css'
 
 // The users list, at /users: every player the server knows, A–Z. Skeleton rows while the first
 // page loads; if it fails, an error with Retry instead of the list; offline with nothing loaded,
-// a message that says so (ListBoundary). The header (the title, the search field, the count and,
-// wide, the column labels) stays pinned to the top while the list scrolls under it (lists.css).
+// a message that says so (ListBoundary). Only the search field stays pinned to the top while the
+// list scrolls under it (wide, the column labels too, under the field); the title and the count
+// scroll away (lists.css, users.css). The field's label is only its accessible name, so it takes no
+// room; its placeholder says what to type.
 //
 // The search is the URL's `?q=`, so back and reload keep it; typing replaces the history entry
 // rather than adding one per keystroke. The list shows a deferred copy of it: a new search's
@@ -50,23 +52,22 @@ export function UsersScreen() {
   )
   return (
     <div className="list-screen">
-      <header className="list-screen__head">
-        <div className="list-screen__intro">
-          <h1 className="list-screen__title">Users</h1>
-          <SearchField
-            label="Search by username"
-            placeholder="Username"
-            value={q}
-            onChange={setQ}
-            controls={listId}
-            isDisabled={!online}
-            description={online ? undefined : 'Search needs a connection.'}
-            inputRef={fieldRef}
-          />
-          <UserCount isOnline={online} search={search} shownSearch={shownSearch} />
-        </div>
-        <UserColumns search={shownSearch} />
-      </header>
+      <h1 className="list-screen__title">Users</h1>
+      <div className="list-pin">
+        <SearchField
+          label="Search by username"
+          isLabelHidden
+          placeholder="Username"
+          value={q}
+          onChange={setQ}
+          controls={listId}
+          isDisabled={!online}
+          description={online ? undefined : 'Search needs a connection.'}
+          inputRef={fieldRef}
+        />
+      </div>
+      <UserCount isOnline={online} search={search} shownSearch={shownSearch} />
+      <UserColumns search={shownSearch} />
       <ListBoundary
         hasFirstPage={hasFirstPage}
         resetKeys={[shownSearch]}
