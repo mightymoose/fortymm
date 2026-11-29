@@ -139,6 +139,13 @@ describe('FilterChips', () => {
     expect(chip('Under 18')).toHaveAttribute('aria-pressed', 'false')
   })
 
+  it('disables every chip', () => {
+    render(
+      <FilterChips aria-label="Filter by event" allLabel="All events" options={events} isDisabled />,
+    )
+    expect(chip('Under 18')).toBeDisabled()
+  })
+
   it('shows an option’s badge after its label', () => {
     render(
       <FilterChips

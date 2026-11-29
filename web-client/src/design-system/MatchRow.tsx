@@ -111,7 +111,7 @@ function SideRow({ side, state, isFirst }: { side: MatchSide; state: MatchState;
         <span className="fm-match__name">
           {side.outcome === 'won' && state === 'final' ? <strong>{side.name}</strong> : side.name}
           {side.club && <small>{side.club}</small>}
-        </span>
+        </span>{' '}
         {hasGames && (
           <>
             <span>
@@ -120,8 +120,7 @@ function SideRow({ side, state, isFirst }: { side: MatchSide; state: MatchState;
               )}
             </span>
             <span className="fm-match__games">
-              <span className="fm-sr">Games won: </span>
-              {side.games ?? 0}
+              <span className="fm-sr">Games won:</span> {side.games ?? 0}
             </span>
           </>
         )}

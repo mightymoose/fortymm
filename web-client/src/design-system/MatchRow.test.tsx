@@ -28,7 +28,7 @@ describe('MatchRow', () => {
 
   it('reads the sides with versus between them', () => {
     const { container } = render(<MatchRow state="final" sides={final} />)
-    expect(container).toHaveTextContent(/^lin\.chenGames won: 3versusmeera_pGames won: 1$/)
+    expect(container).toHaveTextContent(/^lin\.chen Games won: 3versusmeera_p Games won: 1$/)
   })
 
   it('names the games a side has won', () => {

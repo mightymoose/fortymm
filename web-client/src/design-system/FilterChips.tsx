@@ -15,12 +15,13 @@ export interface FilterChipOption extends Option {
 // them, and switches back on when none are left. React Aria's multiple-selection
 // ToggleButtonGroup: a toolbar of buttons that are pressed or not, either way. `selectedIds`
 // makes the caller the owner of which are on; otherwise the chips keep it, from
-// `defaultSelectedIds`.
+// `defaultSelectedIds`. `isDisabled` turns them all off for input, keeping which are on.
 export function FilterChips({
   'aria-label': ariaLabel,
   allLabel,
   options,
   isExclusive = false,
+  isDisabled,
   selectedIds,
   defaultSelectedIds = [],
   onChange,
@@ -29,6 +30,7 @@ export function FilterChips({
   allLabel: string
   options: readonly FilterChipOption[]
   isExclusive?: boolean
+  isDisabled?: boolean
   selectedIds?: readonly string[]
   defaultSelectedIds?: readonly string[]
   onChange?: (ids: string[]) => void
@@ -40,6 +42,7 @@ export function FilterChips({
       className="fm-chips"
       aria-label={ariaLabel}
       selectionMode="multiple"
+      isDisabled={isDisabled}
       selectedKeys={selected.length ? selected : [all]}
       onSelectionChange={(keys) => {
         const on = [...keys].map(String).filter((k) => k !== all)
