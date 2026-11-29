@@ -160,7 +160,7 @@ function holdSearch(search: string) {
 
 // The newest of the default 41 matches, by its sides (" meera_p Games won: 3 versus tomas_r").
 const [newestA, newestB] = allMatches[0].sides.map(
-  (side) => `${side.players.map((p) => p.username).join(' / ')} Games won: ${side.gamesWon ?? 0}`,
+  (side) => `${side.players.map((p) => p.username).join(' and ')} Games won: ${side.gamesWon ?? 0}`,
 )
 const firstOf41 = ` ${newestA} versus ${newestB}`
 
@@ -318,15 +318,15 @@ describe('MatchesScreen', () => {
       asMe()
       serveWorld()
       const page = await renderMatches()
-      await page.findMatch('tomas_r / jbaptiste')
-      expect(page.querySign('meera_p / lin.chen versus tomas_r / jbaptiste')).toBeNull()
+      await page.findMatch('tomas_r and jbaptiste')
+      expect(page.querySign('meera_p and lin.chen versus tomas_r and jbaptiste')).toBeNull()
     })
 
     it('says a match waits for an opponent’s signature', async () => {
       asMe()
       serveWorld()
       const page = await renderMatches()
-      expect(await page.findMatch('tomas_r / jbaptiste')).toHaveAccessibleName(
+      expect(await page.findMatch('tomas_r and jbaptiste')).toHaveAccessibleName(
         /^Waiting for opponent to sign /,
       )
     })
@@ -339,7 +339,7 @@ describe('MatchesScreen', () => {
         }),
       )
       const page = await renderMatches()
-      expect(await page.findMatch('tomas_r / jbaptiste')).toHaveAccessibleName(
+      expect(await page.findMatch('tomas_r and jbaptiste')).toHaveAccessibleName(
         /^Waiting for partner to sign /,
       )
     })
@@ -352,11 +352,11 @@ describe('MatchesScreen', () => {
       )
     })
 
-    it('joins a pair’s players', async () => {
+    it('says a pair’s players one after the other', async () => {
       serveWorld()
       const page = await renderMatches()
-      expect(await page.findMatch('tomas_r / jbaptiste')).toHaveAccessibleName(
-        'Waiting for a signature Best of 5 · Rated · Nov 24 meera_p / lin.chen Games won: 3 versus tomas_r / jbaptiste Games won: 0',
+      expect(await page.findMatch('tomas_r and jbaptiste')).toHaveAccessibleName(
+        'Waiting for a signature Best of 5 · Rated · Nov 24 meera_p and lin.chen Games won: 3 versus tomas_r and jbaptiste Games won: 0',
       )
     })
 
@@ -645,13 +645,13 @@ describe('MatchesScreen', () => {
     it('matches any player of either side, ignoring case', async () => {
       serveWorld()
       const page = await renderMatches('/matches?q=JBAP')
-      expect(await page.findMatch('tomas_r / jbaptiste')).toBeInTheDocument()
+      expect(await page.findMatch('tomas_r and jbaptiste')).toBeInTheDocument()
     })
 
     it('marks the part of each username that matched', async () => {
       serveWorld()
       const page = await renderMatches('/matches?q=li')
-      expect(await page.findMarked('tomas_r / jbaptiste')).toHaveTextContent(/^li$/)
+      expect(await page.findMarked('tomas_r and jbaptiste')).toHaveTextContent(/^li$/)
     })
 
     it('fills the field from the address', async () => {
