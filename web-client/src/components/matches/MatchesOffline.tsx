@@ -24,7 +24,6 @@ export function MatchesOffline({
   me,
   onTryAgain,
   onClearSearch,
-  onShowAll,
 }: {
   id: string
   search: string
@@ -32,7 +31,6 @@ export function MatchesOffline({
   me: string | undefined
   onTryAgain: () => void
   onClearSearch: () => void
-  onShowAll: () => void
 }) {
   const online = useOnline()
   const saved = useSuspenseQuery(localMatchesQuery).data
@@ -57,7 +55,6 @@ export function MatchesOffline({
           state={state}
           onThisPhone
           onClearSearch={onClearSearch}
-          onShowAll={onShowAll}
         />
       ) : (
         <>

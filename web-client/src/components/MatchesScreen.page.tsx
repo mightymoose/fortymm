@@ -49,9 +49,6 @@ export class MatchesScreenPage {
     )
   }
 
-  findShowAll() {
-    return screen.findByRole('button', { name: 'Show all matches' })
-  }
 
   // The flash under the heading saying how many matches need your signature, once it says `text`
   // ("3 matches need your signature").

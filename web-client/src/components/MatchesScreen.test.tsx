@@ -601,13 +601,22 @@ describe('MatchesScreen', () => {
       expect(await page.findCount('10 matches')).toBeInTheDocument()
     })
 
-    it('keeps the search on All matches', async ({ user }) => {
+    it('drops the search on All matches', async ({ user }) => {
       asMe()
       serveWorld()
       const app = await AppPage.render('/matches?q=lin&state=needs-my-signature')
       await user.click(await app.matches.findAllMatches())
       await app.matches.findTitle('Matches')
-      expect(app.path).toBe('/matches?q=lin')
+      expect(app.path).toBe('/matches')
+    })
+
+    it('drops the search on Review', async ({ user }) => {
+      asMe()
+      serveWorld()
+      const app = await AppPage.render('/matches?q=lin')
+      await user.click(await app.matches.findFlashAction('Review'))
+      await app.matches.findTitle('Matches to sign')
+      expect(app.path).toBe('/matches?state=needs-my-signature')
     })
 
     it('shows every match again on Back after Review', async ({ user }) => {
@@ -673,14 +682,6 @@ describe('MatchesScreen', () => {
       expect(
         await page.findCount('No matches waiting for your signature with a player matching “lynx”'),
       ).toBeInTheDocument()
-    })
-
-    it('shows every match again on Show all matches', async ({ user }) => {
-      asMe()
-      server.use(matches.ok({ all: world.filter((m) => m.status.kind !== 'awaitingSignature') }))
-      const page = await renderMatches('/matches?state=needs-my-signature')
-      await user.click(await page.findShowAll())
-      expect(await page.findCount('8 matches')).toBeInTheDocument()
     })
   })
 

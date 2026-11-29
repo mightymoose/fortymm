@@ -65,7 +65,6 @@ export function MatchesScreen() {
 
   const setQ = (value: string) =>
     navigate({ search: (prev) => ({ ...prev, q: value === '' ? undefined : value }), replace: true })
-  const showAll = () => navigate({ search: (prev) => ({ ...prev, state: undefined }) })
   // Filtered to the matches waiting on this device's player, the list is its own view: its own
   // title, and a way back to every match where breadcrumbs go, instead of the flash.
   const isToSign = filter === 'needs-my-signature' && me !== undefined
@@ -77,8 +76,11 @@ export function MatchesScreen() {
     <div className="list-screen">
       {isToSign && (
         <nav className="fm-crumbs matches-crumbs" aria-label="Breadcrumb">
-          <Link to="/matches" search={{ q: q === '' ? undefined : q }}>
-            <span aria-hidden="true">←</span> All matches
+          <Link to="/matches" search={{}} activeOptions={{ exact: true }}>
+            <span className="matches-crumbs__arrow" aria-hidden="true">
+              ←
+            </span>{' '}
+            All matches
           </Link>
         </nav>
       )}
@@ -92,7 +94,7 @@ export function MatchesScreen() {
       {!isToSign && (
         <SignatureFlash
           me={me}
-          onReview={() => navigate({ search: (prev) => ({ ...prev, state: 'needs-my-signature' }) })}
+          onReview={() => navigate({ search: { state: 'needs-my-signature' } })}
         />
       )}
       <div className="list-pin">
@@ -131,7 +133,6 @@ export function MatchesScreen() {
             me={me}
             onTryAgain={onTryAgain}
             onClearSearch={clearSearch}
-            onShowAll={showAll}
           />
         )}
         loadFailed={(onRetry) => (
@@ -142,7 +143,6 @@ export function MatchesScreen() {
             me={me}
             onRetry={onRetry}
             onClearSearch={clearSearch}
-            onShowAll={showAll}
           />
         )}
       >
@@ -153,7 +153,6 @@ export function MatchesScreen() {
           me={me}
           isBusy={search !== shownSearch || filter !== shownFilter}
           onClearSearch={clearSearch}
-          onShowAll={showAll}
         />
       </ListBoundary>
     </div>
