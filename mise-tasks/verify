@@ -71,6 +71,8 @@ check core-format   in_core cargo fmt --check
 check core-test     in_core cargo test --locked --workspace
 # The Dafny requirements in requirements/. Not a dev server, so dev doesn't build its image: build it here.
 check requirements  docker compose run --rm --build check-requirements
+# Drift: the committed core/vectors/journal.json must match what the compiled spec gives.
+check requirements-vectors ./bin/mise run requirements:oracle-vectors -- --check
 
 if [ ${#failed[@]} -gt 0 ]; then
   echo "verify failed: ${failed[*]}" >&2
