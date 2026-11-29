@@ -2,7 +2,7 @@
    end. A list screen is a size container, so these switch to their wide layout from the width the
    screen has, not the viewport's: 640px is where a row's desktop columns fit. */
 
-/* The result count: a quiet 13px line. Busy draws the static ring from the kit's busy buttons
+/* The result count: a quiet 13px line. Busy draws the turning ring from the kit's busy buttons
    (.fm-btn[aria-busy=true]), at 12px. */
 .result-count {
   display: flex;
@@ -22,6 +22,11 @@
   border-radius: 50%;
   border: 2px solid currentColor;
   border-right-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result-count--busy::before {
+    animation: fm-spin 0.8s linear infinite;
+  }
 }
 
 /* The list's end: full-width actions on phones, centred wider. An alert keeps its own width and
