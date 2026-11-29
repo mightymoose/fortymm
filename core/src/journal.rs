@@ -1,5 +1,6 @@
 //! The journal's sync decisions (design section 5, "Backlogs" and "A new epoch"): which held
-//! records a sync cycle sends. Pure: the host keeps the journal and does the sending.
+//! records a sync cycle sends, and how the server's reply changes the journal. Pure: the host
+//! keeps the journal and does the sending.
 
 use crate::ids::id;
 
@@ -89,6 +90,106 @@ pub fn next_batch(entries: &[Entry], epoch: Option<Epoch>, limit: usize) -> Batc
     Batch { ids, epoch }
 }
 
+/// One record's answer in a parcels reply (design section 7, "Answers").
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ReplyAnswer {
+    /// The server stored the record with this answer.
+    Answered(Answer),
+    /// The server stored nothing, so a later delivery of the record is judged afresh.
+    RetryLater,
+}
+
+/// The journal after a reply.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Applied {
+    /// The entries, in the same journal order.
+    pub entries: Vec<Entry>,
+    /// The highest epoch the journal has seen, now the reply's or a higher one.
+    pub epoch: Epoch,
+    /// The records whose answer could not be used, so the fault can be reported: those the reply
+    /// could change and gave an answer their kind never gets, in journal order.
+    pub unusable: Vec<RecordId>,
+}
+
+/// Whether the server gives `kind` the answer `answer`. A kind this app does not know takes any
+/// answer, because the server knows the kind and judges it by that.
+fn fits(kind: Kind, answer: Answer) -> bool {
+    match kind {
+        Kind::Request => matches!(answer, Answer::Applied | Answer::Refused(_)),
+        Kind::Grant => matches!(answer, Answer::Held | Answer::Refused(_)),
+        Kind::Score | Kind::Player | Kind::Other => answer == Answer::Held,
+        Kind::Unknown => true,
+    }
+}
+
+/// The journal `entries` at `epoch` (none if it has never heard one) after a reply answered in
+/// `reply_epoch`. A reply from a lower epoch comes from a cycle that overlapped a new epoch and
+/// is ignored whole. A higher epoch first returns every record to held in its place, because the
+/// server may have lost what it acknowledged. Then a held record takes the first answer naming it
+/// that fits its kind. With none, an answer its kind never gets still says the server holds it, so
+/// it is acknowledged with no answer kept and is not sent again. "Retry later" changes nothing,
+/// and a record that is no longer held never changes within an epoch.
+pub fn apply_reply(
+    entries: &[Entry],
+    epoch: Option<Epoch>,
+    reply_epoch: Epoch,
+    reply: &[(RecordId, ReplyAnswer)],
+) -> Applied {
+    if let Some(journal_epoch) = epoch
+        && reply_epoch < journal_epoch
+    {
+        return Applied {
+            entries: entries.to_vec(),
+            epoch: journal_epoch,
+            unusable: Vec::new(),
+        };
+    }
+    let reset = epoch != Some(reply_epoch);
+    let answers = |id: RecordId| {
+        reply.iter().filter_map(move |&(named, a)| match a {
+            ReplyAnswer::Answered(answer) if named == id => Some(answer),
+            _ => None,
+        })
+    };
+    let seen: Vec<Entry> = entries
+        .iter()
+        .map(|&e| {
+            if reset {
+                Entry {
+                    state: State::Held,
+                    ..e
+                }
+            } else {
+                e
+            }
+        })
+        .collect();
+    let unusable = seen
+        .iter()
+        .filter(|e| e.state == State::Held && answers(e.id).any(|a| !fits(e.kind, a)))
+        .map(|e| e.id)
+        .collect();
+    let entries = seen
+        .into_iter()
+        .map(|e| {
+            if e.state != State::Held {
+                return e;
+            }
+            let state = match answers(e.id).find(|&a| fits(e.kind, a)) {
+                Some(answer) => State::Acknowledged(answer),
+                None if answers(e.id).next().is_some() => State::AcknowledgedNoAnswer,
+                None => State::Held,
+            };
+            Entry { state, ..e }
+        })
+        .collect();
+    Applied {
+        entries,
+        epoch: reply_epoch,
+        unusable,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -174,6 +275,161 @@ mod tests {
         assert_eq!(
             next_batch(&witness(), Some(Epoch(3)), 9).epoch,
             Some(Epoch(3))
+        );
+    }
+
+    fn acked(n: u8, kind: Kind, answer: Answer) -> Entry {
+        entry(n, kind, State::Acknowledged(answer))
+    }
+
+    fn answered(n: u8, answer: Answer) -> (RecordId, ReplyAnswer) {
+        (id(n), ReplyAnswer::Answered(answer))
+    }
+
+    fn witness_reply() -> Vec<(RecordId, ReplyAnswer)> {
+        vec![
+            answered(3, Answer::Applied),
+            (id(4), ReplyAnswer::RetryLater),
+            answered(1, Answer::Refused(2)),
+            answered(5, Answer::Refused(7)),
+            answered(2, Answer::Applied),
+        ]
+    }
+
+    fn same_epoch(entries: &[Entry], reply: &[(RecordId, ReplyAnswer)]) -> Applied {
+        apply_reply(entries, Some(Epoch(1)), Epoch(1), reply)
+    }
+
+    #[test]
+    fn a_reply_acknowledges_the_records_its_answers_fit() {
+        assert_eq!(
+            same_epoch(&witness(), &witness_reply()).entries,
+            vec![
+                acked(1, Kind::Other, Answer::Held),
+                entry(2, Kind::Score, State::AcknowledgedNoAnswer),
+                acked(3, Kind::Request, Answer::Applied),
+                held(4, Kind::Other),
+                acked(5, Kind::Grant, Answer::Refused(7)),
+                held(6, Kind::Score),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_reply_lists_the_held_records_it_gave_an_answer_their_kind_never_gets() {
+        assert_eq!(same_epoch(&witness(), &witness_reply()).unusable, ids(&[2]));
+    }
+
+    fn epoch_journal() -> Vec<Entry> {
+        vec![
+            acked(1, Kind::Request, Answer::Applied),
+            acked(2, Kind::Other, Answer::Held),
+            held(3, Kind::Score),
+        ]
+    }
+
+    #[test]
+    fn a_higher_epoch_returns_every_record_to_held_before_its_answers_apply() {
+        assert_eq!(
+            apply_reply(
+                &epoch_journal(),
+                Some(Epoch(1)),
+                Epoch(2),
+                &[answered(1, Answer::Refused(4))]
+            ),
+            Applied {
+                entries: vec![
+                    acked(1, Kind::Request, Answer::Refused(4)),
+                    held(2, Kind::Other),
+                    held(3, Kind::Score),
+                ],
+                epoch: Epoch(2),
+                unusable: vec![],
+            }
+        );
+    }
+
+    #[test]
+    fn a_reply_from_a_lower_epoch_changes_nothing() {
+        assert_eq!(
+            apply_reply(
+                &epoch_journal(),
+                Some(Epoch(2)),
+                Epoch(1),
+                &[answered(2, Answer::Held)]
+            ),
+            Applied {
+                entries: epoch_journal(),
+                epoch: Epoch(2),
+                unusable: vec![],
+            }
+        );
+    }
+
+    #[test]
+    fn an_unknown_kind_takes_whatever_the_server_answers() {
+        let journal = [
+            held(1, Kind::Score),
+            held(2, Kind::Unknown),
+            held(3, Kind::Unknown),
+            held(4, Kind::Unknown),
+        ];
+        let reply = [
+            answered(2, Answer::Applied),
+            answered(3, Answer::Held),
+            answered(4, Answer::Refused(1)),
+        ];
+        assert_eq!(
+            same_epoch(&journal, &reply).entries,
+            vec![
+                held(1, Kind::Score),
+                acked(2, Kind::Unknown, Answer::Applied),
+                acked(3, Kind::Unknown, Answer::Held),
+                acked(4, Kind::Unknown, Answer::Refused(1)),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_fitting_answer_before_a_wrong_kind_one_is_kept_and_listed() {
+        let reply = [answered(1, Answer::Applied), answered(1, Answer::Held)];
+        assert_eq!(
+            same_epoch(&[held(1, Kind::Request)], &reply),
+            Applied {
+                entries: vec![acked(1, Kind::Request, Answer::Applied)],
+                epoch: Epoch(1),
+                unusable: ids(&[1]),
+            }
+        );
+    }
+
+    #[test]
+    fn a_fitting_answer_after_a_wrong_kind_one_is_kept_and_listed() {
+        let reply = [answered(1, Answer::Held), answered(1, Answer::Refused(3))];
+        assert_eq!(
+            same_epoch(&[held(1, Kind::Request)], &reply),
+            Applied {
+                entries: vec![acked(1, Kind::Request, Answer::Refused(3))],
+                epoch: Epoch(1),
+                unusable: ids(&[1]),
+            }
+        );
+    }
+
+    #[test]
+    fn a_higher_epoch_returns_a_record_acknowledged_with_no_answer_to_held() {
+        let journal = [entry(1, Kind::Score, State::AcknowledgedNoAnswer)];
+        assert_eq!(
+            apply_reply(&journal, Some(Epoch(1)), Epoch(2), &[]).entries,
+            vec![held(1, Kind::Score)]
+        );
+    }
+
+    #[test]
+    fn a_journal_that_never_heard_an_epoch_takes_the_first_reply_s() {
+        assert_eq!(
+            apply_reply(&[held(1, Kind::Score)], None, Epoch(1), &[]).epoch,
+            Epoch(1)
         );
     }
 }
