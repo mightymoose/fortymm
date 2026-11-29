@@ -79,13 +79,20 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 20px;
   align-items: center;
-  gap: var(--s-3);
-  padding: 0 var(--s-2);
+  gap: 6px var(--s-3);
+  padding: 14px var(--s-2);
   color: inherit;
   text-decoration: none;
 }
+/* The kit's match row's lines (its head, then a line per side) are the link's own rows, in the
+   first column, with the kit's 14px above and below them, so the chevron can be centred on the
+   two sides alone (both pairs' names, in doubles), not on the head line too: it reads as
+   belonging to them. */
 .match-row .fm-match {
-  gap: 6px;
+  display: contents;
+}
+.match-row .fm-match > * {
+  grid-column: 1;
 }
 .match-row .fm-match__p {
   min-height: 28px;
@@ -112,6 +119,8 @@
   margin-inline: calc((16px - 10px) / 2);
 }
 .match-row__chevron {
+  grid-column: 2;
+  grid-row: 2 / span 2;
   display: flex;
   color: var(--fg-3);
 }
