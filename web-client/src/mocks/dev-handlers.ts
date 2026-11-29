@@ -35,4 +35,7 @@ const answers: Record<Scenario, () => AnyHandler[]> = {
   'next-page-error': () => [users.nextPageError(), matches.nextPageError()],
   'no-response': () => [users.networkError(), matches.networkError()],
   'no-phone-matches': () => answered(800),
+  // Offline nothing would reach the server; anything sent anyway gets no response.
+  offline: () => [users.networkError(), matches.networkError()],
+  'goes-offline': () => answered(800),
 }

@@ -7,7 +7,7 @@ describe('parseScenario', () => {
   })
 
   it('falls back to ok for an unknown name', () => {
-    expect(parseScenario('offline')).toBe('ok')
+    expect(parseScenario('offline-ish')).toBe('ok')
   })
 
   it('falls back to ok for an empty name', () => {
