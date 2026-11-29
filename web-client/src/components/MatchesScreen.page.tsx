@@ -53,16 +53,6 @@ export class MatchesScreenPage {
     return screen.findByRole('button', { name: 'Show all matches' })
   }
 
-  // A chip of the state filter: "All", "Official", or "Needs my signature" (with its count after).
-  async findChip(name: string | RegExp) {
-    const chips = await screen.findByRole('toolbar', { name: 'Show matches' })
-    return within(chips).findByRole('button', { name })
-  }
-
-  queryChips() {
-    return screen.queryByRole('toolbar', { name: 'Show matches' })
-  }
-
   // The result count, once it says `text`.
   findCount(text: string) {
     return screen.findByText(

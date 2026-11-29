@@ -209,15 +209,13 @@ function searchOf(request: Request) {
 function stateOf(request: Request): MatchesState {
   const params = new URL(request.url).searchParams
   const from = params.get('filter[awaitingSignatureFrom]')
-  if (from !== null) return { awaitingSignatureFrom: from }
-  return params.get('filter[state]') === 'official' ? 'official' : 'all'
+  return from === null ? 'all' : { awaitingSignatureFrom: from }
 }
 
 function keeps(match: Match, search: string, state: MatchesState) {
   const players = match.sides.flatMap((side) => side.players)
   if (search !== '' && !players.some((p) => findIgnoringCase(p.username, search))) return false
   if (state === 'all') return true
-  if (state === 'official') return match.status.kind === 'official'
   return (
     match.status.kind === 'awaitingSignature' &&
     match.status.from.some((p) => p.id === state.awaitingSignatureFrom)

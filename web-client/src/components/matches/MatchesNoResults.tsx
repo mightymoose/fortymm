@@ -2,7 +2,7 @@ import { Button } from '../../design-system/Button.tsx'
 import type { MatchesState } from '../matches-query.ts'
 import { noMatchesTitle } from './no-matches-title.ts'
 
-// The matches list when the search or state filter keeps none (of those saved on this phone,
+// The matches list when the search or filter keeps none (of those saved on this phone,
 // `onThisPhone`, when they are all there is): it names them, says how to search, and offers to
 // clear the search, or to show every match again.
 export function MatchesNoResults({

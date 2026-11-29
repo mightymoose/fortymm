@@ -5,11 +5,10 @@ import { jsonApiMediaType } from './users-query.ts'
 // GET /api/v1/matches: every match the server can show, newest first by when it was played (then
 // id), a page at a time, as a JSON:API document like GET /api/v1/users'. Filters:
 // `filter[player]`, the matches with a player whose username contains it, ignoring case;
-// `filter[state]=official`, the official ones (corrected too); `filter[awaitingSignatureFrom]`,
-// those waiting on that player's signature. `meta.total` counts the matches the filters keep. The
-// api doesn't serve it yet: this schema is the contract, and MSW serves it (src/mocks/matches.ts)
-// in tests and on the dev server. Parsing flattens each resource into a Match, so nothing past
-// here sees JSON:API.
+// `filter[awaitingSignatureFrom]`, those waiting on that player's signature. `meta.total` counts
+// the matches the filters keep. The api doesn't serve it yet: this schema is the contract, and MSW
+// serves it (src/mocks/matches.ts) in tests and on the dev server. Parsing flattens each resource
+// into a Match, so nothing past here sees JSON:API.
 
 const id = z.string().regex(/^[0-9a-f]{64}$/)
 
@@ -108,9 +107,9 @@ export type MatchesDocument = z.input<typeof matchesDocument>
 
 export const matchesPageSize = 25
 
-// Which matches a list shows besides its search: all of them, the official ones, or those waiting
-// on a player's signature.
-export type MatchesState = 'all' | 'official' | { awaitingSignatureFrom: string }
+// Which matches a list shows besides its search: all of them, or those waiting on a player's
+// signature.
+export type MatchesState = 'all' | { awaitingSignatureFrom: string }
 
 // The filters, each left out when it keeps everything; paging as GET /api/v1/users'. With no
 // arguments, the path alone, for MSW to match.
@@ -123,8 +122,7 @@ export function getMatchesUrl(params?: {
   if (!params) return '/api/v1/matches'
   const query = new URLSearchParams()
   if (params.search !== '') query.set('filter[player]', params.search)
-  if (params.state === 'official') query.set('filter[state]', 'official')
-  else if (params.state !== 'all') {
+  if (params.state !== 'all') {
     query.set('filter[awaitingSignatureFrom]', params.state.awaitingSignatureFrom)
   }
   query.set('page[size]', String(params.size))

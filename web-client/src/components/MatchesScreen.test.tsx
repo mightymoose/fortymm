@@ -493,145 +493,66 @@ describe('MatchesScreen', () => {
     })
   })
 
-  describe('state filter', () => {
-    it('starts on All', async () => {
+  describe('needs my signature filter', () => {
+    it('shows only the matches waiting on this device’s player', async () => {
+      asMe()
       serveWorld()
-      const page = await renderMatches()
-      expect(await page.findChip('All')).toHaveAttribute('aria-pressed', 'true')
+      const page = await renderMatches('/matches?state=needs-my-signature')
+      expect(await page.findCount('1 match')).toBeInTheDocument()
     })
 
-    it('shows only official matches, corrected ones too, on Official', async ({ user }) => {
+    it('goes back to every match on Back', async () => {
+      asMe()
       serveWorld()
-      const page = await renderMatches()
-      await page.findCount('10 matches')
-      await user.click(await page.findChip('Official'))
-      expect(await page.findCount('3 matches')).toBeInTheDocument()
-    })
-
-    it('puts the chip in the address', async ({ user }) => {
-      serveWorld()
-      const app = await AppPage.render('/matches')
-      await user.click(await app.matches.findChip('Official'))
-      await app.matches.findCount('3 matches')
-      expect(app.path).toBe('/matches?state=official')
-    })
-
-    it('reads the chip from the address', async () => {
-      serveWorld()
-      const page = await renderMatches('/matches?state=official')
-      expect(await page.findChip('Official')).toHaveAttribute('aria-pressed', 'true')
-    })
-
-    it('goes back to the last chip on Back', async () => {
-      serveWorld()
-      const app = await AppPage.render('/matches', '/matches?state=official')
-      await app.matches.findCount('3 matches')
+      const app = await AppPage.render('/matches', '/matches?state=needs-my-signature')
+      await app.matches.findCount('1 match')
       app.back()
       expect(await app.matches.findCount('10 matches')).toBeInTheDocument()
     })
 
-    it('shows every match again on All', async ({ user }) => {
-      serveWorld()
-      const page = await renderMatches('/matches?state=official')
-      await page.findCount('3 matches')
-      await user.click(await page.findChip('All'))
-      expect(await page.findCount('10 matches')).toBeInTheDocument()
-    })
-
-    it('shows every match again when the chip on is pressed again', async ({ user }) => {
-      serveWorld()
-      const page = await renderMatches('/matches?state=official')
-      await page.findCount('3 matches')
-      await user.click(await page.findChip('Official'))
-      expect(await page.findCount('10 matches')).toBeInTheDocument()
-    })
-
-    it('says it is loading while a chip’s matches load', async ({ user }) => {
-      server.use(matches.ok({ all: world, latency: 100 }))
-      const page = await renderMatches()
-      await page.findCount('10 matches')
-      await user.click(await page.findChip('Official'))
-      expect(await page.findCount('Loading matches…')).toBeInTheDocument()
-    })
-
-    it('keeps the last rows while a chip’s matches load', async ({ user }) => {
-      server.use(matches.ok({ all: world, latency: 100 }))
-      const page = await renderMatches()
-      await page.findCount('10 matches')
-      await user.click(await page.findChip('Official'))
-      await page.findCount('Loading matches…')
-      expect(page.queryMatch(' tomas_r Games')).toBeInTheDocument()
-    })
-
-    it('has no Needs my signature chip without the device’s identity', async () => {
-      serveWorld()
-      const page = await renderMatches()
-      await page.findChip('Official')
-      expect(page.queryChips()).not.toHaveTextContent('Needs my signature')
-    })
-
-    it('counts the matches waiting on this device’s player', async () => {
-      asMe()
-      serveWorld()
-      const page = await renderMatches()
-      expect(await page.findChip('Needs my signature 1')).toBeInTheDocument()
-    })
-
-    it('shows only the matches waiting on this device’s player on Needs my signature', async ({
-      user,
-    }) => {
-      asMe()
-      serveWorld()
-      const page = await renderMatches()
-      await page.findCount('10 matches')
-      await user.click(await page.findChip(/^Needs my signature/))
-      expect(await page.findCount('1 match')).toBeInTheDocument()
-    })
-
-    it('switches the other chip off when one goes on', async ({ user }) => {
-      asMe()
-      serveWorld()
-      const page = await renderMatches('/matches?state=official')
-      await page.findCount('3 matches')
-      await user.click(await page.findChip(/^Needs my signature/))
-      expect(await page.findChip('Official')).toHaveAttribute('aria-pressed', 'false')
-    })
-
-    it('ignores Needs my signature in the address without the device’s identity', async () => {
+    it('is ignored without the device’s identity', async () => {
       serveWorld()
       const page = await renderMatches('/matches?state=needs-my-signature')
       expect(await page.findCount('10 matches')).toBeInTheDocument()
     })
 
     it('filters with the search together', async () => {
+      asMe()
       serveWorld()
-      const page = await renderMatches('/matches?q=lin&state=official')
-      expect(await page.findCount('1 match with a player matching “lin”')).toBeInTheDocument()
+      const page = await renderMatches('/matches?q=dk&state=needs-my-signature')
+      expect(await page.findCount('1 match with a player matching “dk”')).toBeInTheDocument()
     })
 
-    it('keeps the search and the chip on the next page', async ({ user }) => {
+    it('keeps the search and the filter on the next page', async ({ user }) => {
+      asMe()
       const otters = Array.from({ length: 30 }, (_, i) =>
-        fakeMatch({ sides: [[fakePlayer(`otter_${i}`)], [lin]], status: 'official' }),
+        fakeMatch({
+          sides: [[fakePlayer(`otter_${i}`)], [me]],
+          status: 'awaitingSignature',
+          from: [me],
+        }),
       )
       server.use(matches.ok({ all: [...otters, ...world] }))
-      const page = await renderMatches('/matches?q=otter&state=official')
+      const page = await renderMatches('/matches?q=otter&state=needs-my-signature')
       await user.click(await page.findLoadMore())
       expect(await page.findText('End of list · 30 matches')).toBeInTheDocument()
     })
 
-    it('says no official matches have a player matching the search', async () => {
+    it('says no matches waiting for your signature have a player matching the search', async () => {
+      asMe()
       serveWorld()
-      const page = await renderMatches('/matches?q=lynx&state=official')
+      const page = await renderMatches('/matches?q=lynx&state=needs-my-signature')
       expect(
-        await page.findCount('No official matches with a player matching “lynx”'),
+        await page.findCount('No matches waiting for your signature with a player matching “lynx”'),
       ).toBeInTheDocument()
     })
 
     it('shows every match again on Show all matches', async ({ user }) => {
-      server.use(matches.ok({ all: world.filter((m) => m.status.kind !== 'official') }))
-      const page = await renderMatches('/matches?state=official')
+      asMe()
+      server.use(matches.ok({ all: world.filter((m) => m.status.kind !== 'awaitingSignature') }))
+      const page = await renderMatches('/matches?state=needs-my-signature')
       await user.click(await page.findShowAll())
-      expect(await page.findCount('7 matches')).toBeInTheDocument()
+      expect(await page.findCount('8 matches')).toBeInTheDocument()
     })
   })
 
@@ -661,12 +582,13 @@ describe('MatchesScreen', () => {
       expect(await page.findSearchField()).toHaveValue('lin')
     })
 
-    it('puts the search in the address as you type, beside the chip', async ({ user }) => {
+    it('puts the search in the address as you type, beside the filter', async ({ user }) => {
+      asMe()
       serveWorld()
-      const app = await AppPage.render('/matches?state=official')
-      await user.type(await app.matches.findSearchField(), 'lin')
-      await app.matches.findCount('1 match with a player matching “lin”')
-      expect(app.path).toBe('/matches?state=official&q=lin')
+      const app = await AppPage.render('/matches?state=needs-my-signature')
+      await user.type(await app.matches.findSearchField(), 'dk')
+      await app.matches.findCount('1 match with a player matching “dk”')
+      expect(app.path).toBe('/matches?state=needs-my-signature&q=dk')
     })
 
     it('replaces the history entry as you type rather than adding to it', async ({ user }) => {
@@ -749,11 +671,6 @@ describe('MatchesScreen', () => {
         ).toBeInTheDocument()
       })
 
-      it('keeps the state filter', async () => {
-        const page = await renderMatches('/matches?q=zzq')
-        expect(await page.findChip('All')).toBeInTheDocument()
-      })
-
       it('shows every match again on Clear search', async ({ user }) => {
         const page = await renderMatches('/matches?q=zzq')
         await user.click(await page.findNoResultsClear())
@@ -783,13 +700,6 @@ describe('MatchesScreen', () => {
         expect(page.searchField).toHaveAccessibleDescription(
           'Offline: searching matches on this phone only.',
         )
-      })
-
-      it('disables the chips too', async () => {
-        const page = await renderMatches()
-        await page.findMatch(firstOf41)
-        act(() => onlineManager.setOnline(false))
-        expect(await page.findChip('Official')).toBeDisabled()
       })
     })
   })
@@ -824,13 +734,6 @@ describe('MatchesScreen', () => {
       const app = await AppPage.render('/matches')
       await user.click(await app.matches.findStartMatch())
       expect(await app.newMatch.findHeading()).toBeInTheDocument()
-    })
-
-    it('hides the state filter', async () => {
-      server.use(matches.empty())
-      const page = await renderMatches()
-      await page.findCount('No matches yet')
-      expect(page.queryChips()).not.toBeInTheDocument()
     })
   })
 
@@ -1061,11 +964,12 @@ describe('MatchesScreen', () => {
       expect(await page.findMarked(wren.username)).toHaveTextContent(wrenWord)
     })
 
-    it('is left out on Official, since it isn’t', async () => {
+    it('is left out of the matches needing your signature, since it waits on no one', async () => {
+      asMe()
       serveWorld()
       await savePhone(phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: twelveMinutesAgo }))
-      const page = await renderMatches('/matches?state=official')
-      await page.findCount('3 matches')
+      const page = await renderMatches('/matches?state=needs-my-signature')
+      await page.findCount('1 match')
       expect(page.queryMatch(wren.username)).not.toBeInTheDocument()
     })
 

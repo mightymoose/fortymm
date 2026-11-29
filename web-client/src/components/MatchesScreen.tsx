@@ -17,15 +17,12 @@ import { MatchesOffline } from './matches/MatchesOffline.tsx'
 import { MatchList } from './matches/MatchList.tsx'
 import { MatchListShell } from './matches/MatchListShell.tsx'
 import { MatchSkeletonRows } from './matches/MatchSkeletonRows.tsx'
-import { type MatchesChip, MatchStateChips } from './matches/MatchStateChips.tsx'
 import './matches/matches.css'
 
-// The state filter's chip as the query has it. Needs my signature is the matches waiting on this
+// The address's filter as the query has it. Needs my signature is the matches waiting on this
 // device's player, so with no player (no identity) there is no such filter.
-function stateOf(chip: MatchesChip | undefined, me: string | undefined): MatchesState {
-  if (chip === 'official') return 'official'
-  if (chip === 'needs-my-signature' && me !== undefined) return { awaitingSignatureFrom: me }
-  return 'all'
+function stateOf(filter: 'needs-my-signature' | undefined, me: string | undefined): MatchesState {
+  return filter === 'needs-my-signature' && me !== undefined ? { awaitingSignatureFrom: me } : 'all'
 }
 
 // The matches list, at /matches: every match the server can show, newest first, as the users list
@@ -33,16 +30,15 @@ function stateOf(chip: MatchesChip | undefined, me: string | undefined): Matches
 // them: skeleton rows while the first page loads, an error with Retry if it fails, and offline
 // with nothing loaded (ListBoundary), the matches on this phone alone. As on the users list, only
 // the search field stays pinned to the top while the list scrolls under it (wide, the "Games"
-// label too, under the field); the title, the state filter and the count scroll away (lists.css).
-// The field's label is only its accessible name; its placeholder says what to type. Beside the
-// title, New match, shown only where the bottom bar (which has its own) isn't (matches.css).
+// label too, under the field); the title and the count scroll away (lists.css). The field's label
+// is only its accessible name; its placeholder says what to type. Beside the title, New match,
+// shown only where the bottom bar (which has its own) isn't (matches.css).
 //
-// The search is the address's `?q=` and the state filter's chip its `?state=`, so back and reload
-// keep them; typing replaces the history entry, and a chip adds one. The list shows deferred
-// copies of both, so the last rows stay on screen while new ones load. This device's player
-// (whoamiQuery) says which matches need its signature. Offline the search looks only through the
-// matches on this phone, and the chips are disabled: none of those is official or waiting on a
-// signature, so only the server can filter by them.
+// The search is the address's `?q=` and the filter (only the matches needing this device's
+// player's signature) its `?state=`, so back and reload keep them; typing replaces the history
+// entry. The list shows deferred copies of both, so the last rows stay on screen while new ones
+// load. This device's player (whoamiQuery) says which matches need its signature. Offline the
+// search looks only through the matches on this phone; none of those waits on a signature.
 export function MatchesScreen() {
   const online = useOnline()
   const queryClient = useQueryClient()
@@ -50,14 +46,14 @@ export function MatchesScreen() {
     const reread = () => queryClient.invalidateQueries({ queryKey: localMatchesQuery.queryKey })
     return subscribeLocalMatches(reread)
   }, [queryClient])
-  const { q = '', state: chip } = useSearch({ from: '/_app/matches/' })
+  const { q = '', state: filter } = useSearch({ from: '/_app/matches/' })
   const navigate = useNavigate({ from: '/matches/' })
   const whoami = useSuspenseQuery(whoamiQuery).data
   const me = whoami.ok ? whoami.identity.playerId : undefined
   const search = q.trim()
   const shownSearch = useDeferredValue(search)
-  const shownChip = useDeferredValue(chip)
-  const state = stateOf(shownChip, me)
+  const shownFilter = useDeferredValue(filter)
+  const state = stateOf(shownFilter, me)
   const listId = useId()
   const fieldRef = useRef<HTMLInputElement>(null)
   // Whether the first page has arrived (an empty list is a page too), read from the cache only;
@@ -67,8 +63,7 @@ export function MatchesScreen() {
 
   const setQ = (value: string) =>
     navigate({ search: (prev) => ({ ...prev, q: value === '' ? undefined : value }), replace: true })
-  const setChip = (next: MatchesChip | undefined) =>
-    navigate({ search: (prev) => ({ ...prev, state: next }) })
+  const showAll = () => navigate({ search: (prev) => ({ ...prev, state: undefined }) })
   const clearSearch = () => {
     setQ('')
     fieldRef.current?.focus()
@@ -94,25 +89,17 @@ export function MatchesScreen() {
           inputRef={fieldRef}
         />
       </div>
-      <MatchStateChips
-        chip={chip}
-        me={me}
-        onChange={setChip}
-        isDisabled={!online}
-        shownSearch={shownSearch}
-        state={state}
-      />
       <MatchCount
         isOnline={online}
         search={search}
         shownSearch={shownSearch}
         state={state}
-        isFiltering={chip !== shownChip}
+        isFiltering={filter !== shownFilter}
       />
       <MatchColumns search={shownSearch} state={state} />
       <ListBoundary
         hasFirstPage={hasFirstPage}
-        resetKeys={[shownSearch, shownChip]}
+        resetKeys={[shownSearch, shownFilter]}
         skeleton={
           <MatchListShell id={listId} isBusy>
             <MatchSkeletonRows count={10} />
@@ -126,7 +113,7 @@ export function MatchesScreen() {
             me={me}
             onTryAgain={onTryAgain}
             onClearSearch={clearSearch}
-            onShowAll={() => setChip(undefined)}
+            onShowAll={showAll}
           />
         )}
         loadFailed={(onRetry) => (
@@ -137,7 +124,7 @@ export function MatchesScreen() {
             me={me}
             onRetry={onRetry}
             onClearSearch={clearSearch}
-            onShowAll={() => setChip(undefined)}
+            onShowAll={showAll}
           />
         )}
       >
@@ -146,9 +133,9 @@ export function MatchesScreen() {
           search={shownSearch}
           state={state}
           me={me}
-          isBusy={search !== shownSearch || chip !== shownChip}
+          isBusy={search !== shownSearch || filter !== shownFilter}
           onClearSearch={clearSearch}
-          onShowAll={() => setChip(undefined)}
+          onShowAll={showAll}
         />
       </ListBoundary>
     </div>

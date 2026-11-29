@@ -2,8 +2,8 @@ import { findIgnoringCase } from '../../lib/find-ignoring-case.ts'
 import { type Match, type MatchesState, newestFirst } from '../matches-query.ts'
 
 // The matches saved on this phone that a list with `search` and `state` keeps, as the server keeps
-// its own: a player's username (as shown) contains the search, ignoring case. A state filter keeps
-// none, since a match the server hasn't got is neither official nor waiting on a signature.
+// its own: a player's username (as shown) contains the search, ignoring case. The filter keeps none,
+// since a match the server hasn't got waits on no signature.
 export function phoneMatchesKept(phone: Match[], search: string, state: MatchesState) {
   if (state !== 'all') return []
   if (search === '') return phone

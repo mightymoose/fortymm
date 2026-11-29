@@ -1,5 +1,5 @@
 /* The matches list (MatchesScreen and its parts in matches/), in the list screen frame
-   (lists.css), from the list components board's match list row, state filter and skeleton. */
+   (lists.css), from the list components board's match list row and skeleton. */
 
 /* The title, and at the right New match, centred on it; it scrolls away with the title. The
    button shows only where the bottom bar, with its own New match, doesn't (AppLayout.css). */
@@ -11,11 +11,6 @@
 }
 .matches-head > .fm-btn {
   display: var(--app-layout-wide-only-display, inline-flex);
-}
-
-/* The state filter, under the pinned search field; it scrolls away with the heading and count. */
-.list-pin + .fm-chips {
-  margin-top: var(--s-3);
 }
 
 .match-list {
