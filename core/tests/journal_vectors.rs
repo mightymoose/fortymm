@@ -1,11 +1,14 @@
-//! `next_batch` against the SyncDecisions Dafny spec: core/vectors/journal.json holds cases the
-//! compiled spec decided (requirements/oracle/vectors.py, `./bin/mise run requirements:oracle-vectors`),
-//! and every case must give the same batch here. The wrong versions below show the cases are
-//! enough to catch each mistake they stand for.
+//! `next_batch` and `apply_reply` against the SyncDecisions Dafny spec: core/vectors/journal.json
+//! holds cases the compiled spec decided (requirements/oracle/vectors.py,
+//! `./bin/mise run requirements:oracle-vectors`), and every case must give the same result here.
+//! The wrong versions below show the cases are enough to catch each mistake they stand for.
 
 use std::sync::LazyLock;
 
-use fortymm_core::{Answer, Batch, Entry, Epoch, Kind, RecordId, State, next_batch};
+use fortymm_core::{
+    Answer, Applied, Batch, Entry, Epoch, Kind, RecordId, ReplyAnswer, State, apply_reply,
+    next_batch,
+};
 use serde_json::Value as Json;
 
 const PATH: &str = "vectors/journal.json";
@@ -38,19 +41,25 @@ fn kind(name: &str) -> Kind {
     }
 }
 
-fn state(name: &str) -> State {
+fn answer(name: &str) -> Answer {
     match name {
-        "held" => State::Held,
-        "no_answer" => State::AcknowledgedNoAnswer,
-        "holds" => State::Acknowledged(Answer::Held),
-        "applied" => State::Acknowledged(Answer::Applied),
+        "holds" => Answer::Held,
+        "applied" => Answer::Applied,
         _ => {
             let reason = name
                 .strip_prefix("refused(")
                 .and_then(|r| r.strip_suffix(')'))
-                .unwrap_or_else(|| panic!("not a state: {name}"));
-            State::Acknowledged(Answer::Refused(reason.parse().unwrap()))
+                .unwrap_or_else(|| panic!("not an answer: {name}"));
+            Answer::Refused(reason.parse().unwrap())
         }
+    }
+}
+
+fn state(name: &str) -> State {
+    match name {
+        "held" => State::Held,
+        "no_answer" => State::AcknowledgedNoAnswer,
+        _ => State::Acknowledged(answer(name)),
     }
 }
 
@@ -88,16 +97,16 @@ fn case(value: &Json) -> Case {
     }
 }
 
-static CASES: LazyLock<Vec<Case>> = LazyLock::new(|| {
+static FILE: LazyLock<Json> = LazyLock::new(|| {
     let text = std::fs::read_to_string(PATH).expect("vectors/journal.json exists");
-    let file: Json = serde_json::from_str(&text).unwrap();
-    file["next_batch"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(case)
-        .collect()
+    serde_json::from_str(&text).unwrap()
 });
+
+fn cases<T>(name: &str, parse: fn(&Json) -> T) -> Vec<T> {
+    FILE[name].as_array().unwrap().iter().map(parse).collect()
+}
+
+static CASES: LazyLock<Vec<Case>> = LazyLock::new(|| cases("next_batch", case));
 
 /// The cases where `f` gives a batch other than the spec's, each with the batch it gave.
 fn differences(f: NextBatch) -> Vec<(&'static Case, Batch)> {
@@ -309,4 +318,267 @@ fn the_cases_catch_dropping_the_epoch() {
 #[test]
 fn the_cases_catch_an_epoch_of_zero_for_a_journal_that_never_heard_one() {
     assert!(!differences(epoch_zero_when_none).is_empty());
+}
+
+#[derive(Debug)]
+struct ReplyCase {
+    journal: Vec<Entry>,
+    epoch: Option<Epoch>,
+    reply_epoch: Epoch,
+    reply: Vec<(RecordId, ReplyAnswer)>,
+    expected: Applied,
+}
+
+fn reply_answer(name: &str) -> ReplyAnswer {
+    match name {
+        "retry_later" => ReplyAnswer::RetryLater,
+        _ => ReplyAnswer::Answered(answer(name)),
+    }
+}
+
+fn entries(value: &Json) -> Vec<Entry> {
+    value.as_array().unwrap().iter().map(entry).collect()
+}
+
+fn reply_case(value: &Json) -> ReplyCase {
+    let expected = &value["expected"];
+    ReplyCase {
+        journal: entries(&value["journal"]),
+        epoch: epoch(&value["epoch"]),
+        reply_epoch: Epoch(value["reply_epoch"].as_u64().unwrap()),
+        reply: value["reply"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|item| (record_id(&item[0]), reply_answer(item[1].as_str().unwrap())))
+            .collect(),
+        expected: Applied {
+            entries: entries(&expected["journal"]),
+            epoch: Epoch(expected["epoch"].as_u64().unwrap()),
+            unusable: expected["unusable"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(record_id)
+                .collect(),
+        },
+    }
+}
+
+type Reply = [(RecordId, ReplyAnswer)];
+
+static REPLY_CASES: LazyLock<Vec<ReplyCase>> = LazyLock::new(|| cases("apply_reply", reply_case));
+
+/// The cases where `f` gives a journal other than the spec's, each with what it gave.
+fn reply_differences(
+    f: impl Fn(&[Entry], Option<Epoch>, Epoch, &Reply) -> Applied,
+) -> Vec<(&'static ReplyCase, Applied)> {
+    REPLY_CASES
+        .iter()
+        .filter_map(|case| {
+            let got = f(&case.journal, case.epoch, case.reply_epoch, &case.reply);
+            (got != case.expected).then_some((case, got))
+        })
+        .collect()
+}
+
+#[test]
+fn apply_reply_matches_the_spec_on_every_case() {
+    let found = reply_differences(apply_reply);
+    assert!(
+        found.is_empty(),
+        "{} cases differ, the first: {:#?}",
+        found.len(),
+        found.first()
+    );
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Mistake {
+    LastFittingWins,
+    WrongKindKept,
+    AcknowledgedListed,
+    RetryAcknowledges,
+    AcknowledgedChanged,
+    LowerEpochApplied,
+    NoReset,
+    NoAnswerNotReset,
+    UnusableBeforeReset,
+    UnknownLikeOther,
+    EpochNotUpdated,
+    UnusableInReplyOrder,
+}
+
+/// `apply_reply` written again with at most one mistake, so each wrong version changes one thing.
+fn applied_with(
+    mistake: Option<Mistake>,
+) -> impl Fn(&[Entry], Option<Epoch>, Epoch, &Reply) -> Applied {
+    let is = move |m| mistake == Some(m);
+    move |entries, epoch, reply_epoch, reply| {
+        if epoch > Some(reply_epoch) && !is(Mistake::LowerEpochApplied) {
+            return Applied {
+                entries: entries.to_vec(),
+                epoch: epoch.unwrap(),
+                unusable: vec![],
+            };
+        }
+        let higher = epoch < Some(reply_epoch);
+        let reset: Vec<Entry> = entries
+            .iter()
+            .map(|&e| {
+                let kept = is(Mistake::NoReset)
+                    || (is(Mistake::NoAnswerNotReset) && e.state == State::AcknowledgedNoAnswer);
+                if higher && !kept {
+                    Entry {
+                        state: State::Held,
+                        ..e
+                    }
+                } else {
+                    e
+                }
+            })
+            .collect();
+        let fits = |kind, a| match kind {
+            Kind::Request => matches!(a, Answer::Applied | Answer::Refused(_)),
+            Kind::Grant => matches!(a, Answer::Held | Answer::Refused(_)),
+            Kind::Unknown if !is(Mistake::UnknownLikeOther) => true,
+            _ => a == Answer::Held,
+        };
+        let given = |item: &(RecordId, ReplyAnswer)| match item.1 {
+            ReplyAnswer::Answered(a) => Some(a),
+            ReplyAnswer::RetryLater if is(Mistake::RetryAcknowledges) => Some(Answer::Held),
+            ReplyAnswer::RetryLater => None,
+        };
+        let answers = |e: &Entry| -> Vec<Answer> {
+            reply
+                .iter()
+                .filter(|item| item.0 == e.id)
+                .filter_map(given)
+                .collect()
+        };
+        let can_list = |e: &Entry| e.state == State::Held || is(Mistake::AcknowledgedListed);
+        let misfit = |e: &Entry| answers(e).into_iter().any(|a| !fits(e.kind, a));
+        let listed_from = if is(Mistake::UnusableBeforeReset) {
+            entries
+        } else {
+            &reset
+        };
+        let mut unusable: Vec<RecordId> = listed_from
+            .iter()
+            .filter(|e| can_list(e) && misfit(e))
+            .map(|e| e.id)
+            .collect();
+        if is(Mistake::UnusableInReplyOrder) {
+            let mut in_reply: Vec<RecordId> = vec![];
+            for item in reply {
+                if unusable.contains(&item.0) && !in_reply.contains(&item.0) {
+                    in_reply.push(item.0);
+                }
+            }
+            unusable = in_reply;
+        }
+        let entries = reset
+            .iter()
+            .map(|&e| {
+                if e.state != State::Held && !is(Mistake::AcknowledgedChanged) {
+                    return e;
+                }
+                let given = answers(&e);
+                let pick = if is(Mistake::WrongKindKept) {
+                    given.first().copied()
+                } else if is(Mistake::LastFittingWins) {
+                    given.iter().rev().copied().find(|&a| fits(e.kind, a))
+                } else {
+                    given.iter().copied().find(|&a| fits(e.kind, a))
+                };
+                let state = match pick {
+                    Some(a) => State::Acknowledged(a),
+                    None if !given.is_empty() && e.state == State::Held => {
+                        State::AcknowledgedNoAnswer
+                    }
+                    None => e.state,
+                };
+                Entry { state, ..e }
+            })
+            .collect();
+        let epoch = if is(Mistake::EpochNotUpdated) {
+            epoch.unwrap_or(reply_epoch)
+        } else {
+            epoch.max(Some(reply_epoch)).unwrap()
+        };
+        Applied {
+            entries,
+            epoch,
+            unusable,
+        }
+    }
+}
+
+fn caught(mistake: Mistake) -> bool {
+    !reply_differences(applied_with(Some(mistake))).is_empty()
+}
+
+#[test]
+fn the_wrong_versions_differ_from_the_spec_only_by_their_mistake() {
+    assert!(reply_differences(applied_with(None)).is_empty());
+}
+
+#[test]
+fn the_cases_catch_keeping_the_last_fitting_answer() {
+    assert!(caught(Mistake::LastFittingWins));
+}
+
+#[test]
+fn the_cases_catch_keeping_an_answer_the_kind_never_gets() {
+    assert!(caught(Mistake::WrongKindKept));
+}
+
+#[test]
+fn the_cases_catch_listing_an_already_acknowledged_record() {
+    assert!(caught(Mistake::AcknowledgedListed));
+}
+
+#[test]
+fn the_cases_catch_retry_later_acknowledging_a_record() {
+    assert!(caught(Mistake::RetryAcknowledges));
+}
+
+#[test]
+fn the_cases_catch_a_later_answer_changing_an_acknowledged_record() {
+    assert!(caught(Mistake::AcknowledgedChanged));
+}
+
+#[test]
+fn the_cases_catch_applying_a_reply_from_a_lower_epoch() {
+    assert!(caught(Mistake::LowerEpochApplied));
+}
+
+#[test]
+fn the_cases_catch_a_higher_epoch_not_returning_records_to_held() {
+    assert!(caught(Mistake::NoReset));
+}
+
+#[test]
+fn the_cases_catch_a_higher_epoch_not_returning_no_answer_records_to_held() {
+    assert!(caught(Mistake::NoAnswerNotReset));
+}
+
+#[test]
+fn the_cases_catch_listing_unusable_answers_before_the_new_epoch() {
+    assert!(caught(Mistake::UnusableBeforeReset));
+}
+
+#[test]
+fn the_cases_catch_an_unknown_kind_taking_only_what_other_kinds_take() {
+    assert!(caught(Mistake::UnknownLikeOther));
+}
+
+#[test]
+fn the_cases_catch_keeping_the_journal_s_epoch_after_a_higher_one() {
+    assert!(caught(Mistake::EpochNotUpdated));
+}
+
+#[test]
+fn the_cases_catch_listing_unusable_answers_in_reply_order() {
+    assert!(caught(Mistake::UnusableInReplyOrder));
 }
