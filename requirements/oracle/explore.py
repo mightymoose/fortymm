@@ -8,10 +8,15 @@ of examples that covers every feature is written to build/examples/.
 Two scenarios:
   cycle    one sync cycle: an arbitrary journal, NextBatch at a limit, then ApplyReply with an
            arbitrary reply (not only one the server would send).
-  session  a device over time: commits, overlapping cycles (lock takeover, 5.4), replies delivered
-           late, out of order or lost, then a drain on a good network. The server is a STUB, not
-           part of the spec: it answers each sent record retry_later or with an answer it then
-           keeps for that id (L3). It does not apply the J7 request rule (Kind has no Request).
+  session  a device over time. A plan is drawn once (commits of its own records, records taken in
+           from other phones, sends, overlapping cycles, replies delivered late, out of order or
+           lost, budget refills), then played against a server.
+
+The server (DESIGN-primitives.md, section 7 intake): which records of a parcel are answered
+early, told retry_later or stored is the compiled ServerIntake spec. The rest is a STUB, not part
+of any spec: each signer key's budget lasts until a refill; a stored request is refused (reason 9)
+if a record it depends on is not stored yet, and applied otherwise; everything else is answered
+"holds". Signers: "me" (this device) and "b" are keys of one account, "a" is another person's.
 """
 
 import argparse
@@ -30,20 +35,50 @@ from sync import Journal, Reply
 
 OUT = Path(__file__).parent.parent / "build/examples"
 
+MISSING_DEPENDENCY = 9
+MAX_STEPS = 14  # set from --max-steps
+
+ACCOUNT = {"me": "A", "b": "A", "a": "B"}
+SIGNER = {"me": 1, "b": 2, "a": 3}
+ACCOUNT_NO = {s: ord(a) for s, a in ACCOUNT.items()}
+
 # ---------------------------------------------------------------------------------------------
 # Strategies
 
-kinds = st.sampled_from(["score", "other"])
+KIND_NAMES = ["score", "request", "grant", "other"]
+kinds = st.sampled_from(KIND_NAMES)
 answers = st.one_of(
     st.sampled_from(["holds", "applied"]), st.integers(0, 3).map(lambda r: f"refused({r})")
 )
-states = st.one_of(st.just("held"), answers)
+
+
+def fitting(kind: str) -> st.SearchStrategy[str]:
+    """Answers the server gives a kind (REQ-ANSWER-FITS-KIND)."""
+    refused = st.integers(0, 3).map(lambda r: f"refused({r})")
+    if kind == "request":
+        return st.one_of(st.just("applied"), refused)
+    if kind == "grant":
+        return st.one_of(st.just("holds"), refused)
+    return st.just("holds")
+
+
+def fits(kind: str, a: str) -> bool:
+    if kind == "request":
+        return a == "applied" or a.startswith("refused")
+    if kind == "grant":
+        return a == "holds" or a.startswith("refused")
+    return a == "holds"
 
 
 @st.composite
 def journals(draw: st.DrawFn, max_size: int = 10) -> Journal:
     ids = draw(st.lists(st.integers(1, 40), unique=True, max_size=max_size))
-    return [(i, draw(kinds), draw(st.one_of(st.just("held"), st.just("held"), states))) for i in ids]
+    out: Journal = []
+    for i in ids:
+        k = draw(kinds)
+        s = draw(st.one_of(st.just("held"), st.just("held"), fitting(k)))
+        out.append((i, k, s))
+    return out
 
 
 # ---------------------------------------------------------------------------------------------
@@ -87,9 +122,10 @@ def cycle(data: st.DataObject) -> Example:
 
     f = ex.features
     hs = held(j)
+    kinds_ = kind_of(j)
     f.add(f"held:{min(len(hs), 4)}")
     f.add(f"limit_vs_held:{'<' if limit < len(hs) else '=' if limit == len(hs) else '>'}")
-    if {"score", "other"} <= {kind_of(j)[i] for i in hs}:
+    if len({kinds_[i] for i in hs}) > 1:
         f.add("held:mixed_kinds")
     if limit == 0 and hs:
         f.add("flag:limit_zero_sends_nothing")
@@ -103,6 +139,10 @@ def cycle(data: st.DataObject) -> Example:
             f.add("flag:reply_names_unknown_id")
             continue
         acks = [a for a in given_ if a != "retry_later"]
+        if any(not fits(kinds_[i], a) for a in acks):
+            f.add("reply:answer_misfits_kind")
+            if before[i] == "held" and now[i] == "held":
+                f.add("flag:misfit_answer_left_record_held")
         if len(set(acks)) > 1:
             f.add("flag:reply_two_answers_one_id")
         if "retry_later" in given_ and acks:
@@ -111,6 +151,9 @@ def cycle(data: st.DataObject) -> Example:
             f.add("flag:acked_though_not_in_batch")
         if before[i] != "held" and acks and acks[0] != before[i]:
             f.add("flag:reply_contradicts_stored_ack")
+    for i, k, s in after:
+        if s != "held" and not fits(k, s):
+            f.add("flag:kept_answer_misfits_kind")
     for i in batch:
         if i not in named:
             f.add("flag:batch_member_unanswered")
@@ -119,107 +162,206 @@ def cycle(data: st.DataObject) -> Example:
     return ex
 
 
+# ---------------------------------------------------------------------------------------------
+# Session: a plan, played under each rule
+
+
+@dataclass
+class Rec:
+    kind: str
+    signer: str
+    deps: list[int]  # for a request: earlier records it depends on
+    removal: bool  # for a request: a release or revoke, which cuts off the account's later records
+
+
 @dataclass
 class Server:
-    """The stub server: a stored answer per id, kept for ever (L3), and the order it stored them."""
-
+    budget: dict[str, int]
     stored: dict[int, str] = field(default_factory=dict)
     order: list[int] = field(default_factory=list)
+    epoch: int = 1
+    answered: dict[int, str] = field(default_factory=dict)  # every answer ever given, across epochs
+
+    def restore(self, lost: int) -> list[int]:
+        """Restore a backup: the newest `lost` stored records are gone, and the epoch goes up."""
+        gone = self.order[len(self.order) - lost :] if lost else []
+        for i in gone:
+            del self.stored[i]
+        self.order = self.order[: len(self.order) - len(gone)]
+        self.epoch += 1
+        return gone
+
+    def post(self, batch: list[int], recs: dict[int, Rec], f: set[str], epoch: int | None) -> Reply:
+        # Which records are stored, held back or answered early: the proven intake decision. The
+        # parcel carries the device's epoch, or none if it has never heard one.
+        stale = epoch is not None and epoch < self.epoch
+        if stale:
+            f.add("epoch:stale_parcel")
+        parcel = [(i, recs[i].kind, SIGNER[recs[i].signer], ACCOUNT_NO[recs[i].signer], i in self.stored) for i in batch]
+        outcomes = sync.intake(parcel, {SIGNER[s]: n for s, n in self.budget.items()}, stale)
+        reply: Reply = []
+        for i, o in zip(batch, outcomes, strict=True):
+            r = recs[i]
+            if o == "early":
+                f.add("server:repeat_gets_stored_answer")
+                reply.append((i, self.stored[i]))
+                continue
+            if o == "retry":
+                f.add("server:over_budget" if self.budget[r.signer] <= 0 else "server:held_back_by_rule")
+                if self.budget[r.signer] > 0 and ACCOUNT[r.signer] != "A":
+                    f.add("server:held_back_another_account")
+                reply.append((i, "retry_later"))
+                continue
+            if self.budget[r.signer] <= 0:
+                f.add("flag:stored_over_budget")
+            self.budget[r.signer] -= 1
+            if r.kind == "request":
+                missing = [d for d in r.deps if d not in self.stored]
+                a = f"refused({MISSING_DEPENDENCY})" if missing else "applied"
+            else:
+                a = "holds"
+            # A record stored while an earlier removal of its account is not: it lands on the
+            # wrong side of the cut.
+            for e in recs:
+                if e >= i:
+                    break
+                er = recs[e]
+                if er.removal and e not in self.stored and ACCOUNT[er.signer] == ACCOUNT[r.signer]:
+                    f.add("flag:stored_before_earlier_removal")
+            if i in self.answered and self.answered[i] != a:
+                f.add("epoch:answer_changed_after_restore")
+            self.answered[i] = a
+            self.stored[i] = a
+            self.order.append(i)
+            reply.append((i, a))
+        return reply
+
+
+@st.composite
+def plans(draw: st.DrawFn) -> dict[str, Any]:
+    steps: list[dict[str, Any]] = []
+    n = 0
+    for _ in range(draw(st.integers(1, MAX_STEPS))):
+        action = draw(
+            st.sampled_from(["commit", "commit", "intake", "send", "send", "deliver", "lose", "refill", "restore", "pull", "replay"])
+        )
+        if action in ("commit", "intake"):
+            n += 1
+            signer = "me" if action == "commit" else draw(st.sampled_from(["a", "b"]))
+            kind = draw(kinds if action == "commit" else st.sampled_from(["other", "grant", "request"]))
+            # Nothing depends on a temporary score (section 5, Backlogs).
+            earlier = [s["id"] for s in steps if "id" in s and s["kind"] != "score"]
+            deps = draw(st.lists(st.sampled_from(earlier), unique=True, max_size=2)) if kind == "request" and earlier else []
+            removal = kind == "request" and draw(st.booleans())
+            steps.append({"do": action, "id": n, "kind": kind, "signer": signer, "deps": deps, "removal": removal})
+        elif action == "send":
+            steps.append({"do": "send", "limit": draw(st.integers(1, 4))})
+        elif action in ("deliver", "lose", "replay"):
+            steps.append({"do": action, "which": draw(st.integers(0, 3))})
+        elif action == "restore":
+            steps.append({"do": "restore", "lost": draw(st.integers(0, 3))})
+        else:
+            steps.append({"do": action})
+    budget = {s: draw(st.integers(0, 3)) for s in ("me", "a", "b")}
+    return {"budget": budget, "steps": steps, "drain_limit": draw(st.integers(1, 4))}
+
+
+def play(plan: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
+    f: set[str] = set()
+    j: Journal = []
+    recs: dict[int, Rec] = {}
+    server = Server(dict(plan["budget"]))
+    e = 0  # the highest epoch the device has seen
+    in_flight: list[tuple[int, int, Reply]] = []  # cycle, epoch it was answered in, reply
+    delivered: list[tuple[int, int, Reply]] = []
+    trace: list[str] = []
+    cycles = 0
+
+    def deliver(re: int, reply: Reply) -> None:
+        nonlocal e, j
+        if re < e:
+            f.add("epoch:stale_reply_ignored")
+        elif re > e and e > 0:
+            f.add("epoch:reply_starts_new_epoch")
+        e, j = sync.apply_epoch_reply(e, j, re, reply)
+
+    for s in plan["steps"]:
+        if s["do"] in ("commit", "intake"):
+            recs[s["id"]] = Rec(s["kind"], s["signer"], s["deps"], s["removal"])
+            j = sync.commit(j, s["id"], s["kind"])
+        elif s["do"] == "send":
+            batch = sync.next_batch(j, s["limit"])
+            if not batch:
+                continue
+            cycles += 1
+            reply = server.post(batch, recs, f, e or None)
+            in_flight.append((cycles, server.epoch, reply))
+            trace.append(f"cycle {cycles} sends {batch} -> epoch {server.epoch} {reply}")
+        elif s["do"] == "refill":
+            server.budget = dict(plan["budget"])
+            trace.append("budgets refill")
+        elif s["do"] == "restore":
+            gone = server.restore(s["lost"])
+            f.add("epoch:server_restored")
+            if any(i in gone for i, _, st_ in j if st_ != "held"):
+                f.add("epoch:lost_a_record_the_device_had_acked")
+            trace.append(f"server restored to epoch {server.epoch}, lost {gone}")
+        elif s["do"] == "pull":
+            if server.epoch > e > 0:
+                f.add("epoch:pull_starts_new_epoch")
+            e, j = sync.see_epoch(e, j, server.epoch)
+            trace.append(f"pull: epoch {server.epoch}")
+        elif s["do"] == "replay" and delivered:
+            # A reply delivered a second time, as when two overlapping cycles get the same answers.
+            c, re, reply = delivered[s["which"] % len(delivered)]
+            before = (e, j)
+            deliver(re, reply)
+            f.add("net:reply_delivered_again")
+            if (e, j) != before and re == before[0]:
+                f.add("flag:replay_changed_journal")
+            trace.append(f"reply of cycle {c} delivered again")
+        elif s["do"] in ("deliver", "lose") and in_flight:
+            c, re, reply = in_flight.pop(s["which"] % len(in_flight))
+            if s["do"] == "lose":
+                f.add("net:reply_lost")
+                trace.append(f"reply of cycle {c} lost")
+                continue
+            deliver(re, reply)
+            delivered.append((c, re, reply))
+            trace.append(f"reply of cycle {c} delivered, device at epoch {e}")
+
+    # Drain: a pull, then budgets refill for good; nothing is over budget, so nothing is held back.
+    e, j = sync.see_epoch(e, j, server.epoch)
+    server.budget = {s: 10**9 for s in server.budget}
+    for _ in range(len(j) + 1):  # each drain cycle acknowledges at least one record
+        batch = sync.next_batch(j, plan["drain_limit"])
+        if not batch:
+            break
+        reply = server.post(batch, recs, f, e or None)
+        deliver(server.epoch, reply)
+        trace.append(f"drain sends {batch} -> {reply}")
+    if held(j):
+        f.add("flag:not_drained")
+    for i, k, st_ in j:
+        if st_ != "held" and server.stored.get(i) != st_:
+            f.add("flag:device_answer_differs_from_server")
+        if st_ == f"refused({MISSING_DEPENDENCY})":
+            f.add("flag:request_refused_missing_dependency")
+    f.add(f"cycles:{min(cycles, 3)}")
+    return {"trace": trace, "end": j, "server_stored_order": server.order}, f
 
 
 def session(data: st.DataObject) -> Example:
-    j: Journal = data.draw(journals(max_size=4), "start")
-    start = j
-    next_id = max([i for i, _, _ in j], default=0) + 1
-    server = Server({i: s for i, _, s in j if s != "held"})
-    in_flight: list[tuple[int, list[int], Reply]] = []
-    steps: list[dict[str, Any]] = []
-    f: set[str] = set()
-    cycles = 0
-
-    def post(batch: list[int], may_retry: bool) -> Reply:
-        reply: Reply = []
-        for i in batch:
-            if i in server.stored:
-                f.add("server:repeat_gets_stored_answer")
-                reply.append((i, server.stored[i]))
-            elif may_retry and data.draw(st.booleans(), f"retry {i}"):
-                reply.append((i, "retry_later"))
-            else:
-                a = data.draw(answers, f"answer {i}")
-                server.stored[i] = a
-                server.order.append(i)
-                reply.append((i, a))
-        return reply
-
-    for _ in range(data.draw(st.integers(1, 14), "steps")):
-        choices = ["commit", "send"] + (["deliver", "lose"] if in_flight else [])
-        action = data.draw(st.sampled_from(choices), "action")
-        if action == "commit":
-            k = data.draw(kinds, "kind")
-            j = sync.commit(j, next_id, k)
-            steps.append({"commit": next_id, "kind": k})
-            next_id += 1
-        elif action == "send":
-            limit = data.draw(st.integers(0, 4), "limit")
-            batch = sync.next_batch(j, limit)
-            if not batch:
-                steps.append({"send": [], "limit": limit, "note": "nothing to send"})
-                if held(j):
-                    f.add("flag:held_but_nothing_sent")
-                continue
-            if any(i in b for _, b, _ in in_flight for i in batch):
-                f.add("overlap:resends_in_flight_record")
-            cycles += 1
-            reply = post(batch, may_retry=True)
-            in_flight.append((cycles, batch, reply))
-            steps.append({"send": batch, "limit": limit, "cycle": cycles, "server_reply": reply})
-        else:
-            pos = data.draw(st.integers(0, len(in_flight) - 1), "which")
-            c, batch, reply = in_flight.pop(pos)
-            if pos > 0:
-                f.add("overlap:reply_out_of_order")
-            if action == "lose":
-                f.add("net:reply_lost")
-                steps.append({"lose_reply_of_cycle": c})
-                continue
-            before = j
-            j = sync.apply_reply(j, reply)
-            changed = [a[0] for a, b in zip(before, j, strict=True) if a != b]
-            if not changed:
-                f.add("deliver:changed_nothing")
-            steps.append({"deliver_reply_of_cycle": c, "acknowledged": changed})
-
-    # Drain: a good network and no retry_later. Every held record should end acknowledged.
-    drain_limit = data.draw(st.integers(1, 4), "drain limit")
-    for _ in range(20):
-        batch = sync.next_batch(j, drain_limit)
-        if not batch:
-            break
-        j = sync.apply_reply(j, post(batch, may_retry=False))
-        steps.append({"drain_send": batch})
-    if held(j):
-        f.add("flag:not_drained")
-
-    for i, _, s in j:
-        if s != "held" and server.stored.get(i) != s:
-            f.add("flag:device_answer_differs_from_server")
-    # J7 at the server: the order records were first stored, against journal order (scores apart).
-    pos = {i: n for n, (i, _, _) in enumerate(j)}
-    kinds_ = kind_of(j)
-    others = [i for i in server.order if kinds_.get(i) == "other"]
-    if any(pos[a] > pos[b] for a, b in zip(others, others[1:])):
-        f.add("flag:server_stored_others_out_of_journal_order")
-    scores = [i for i in server.order if kinds_.get(i) == "score"]
-    if any(pos[a] > pos[b] for a, b in zip(scores, scores[1:])):
-        f.add("flag:server_stored_scores_out_of_journal_order")
-    f.add(f"cycles:{min(cycles, 3)}")
-
-    return Example(
-        "session",
-        {"start": start, "steps": steps, "end": j, "server_stored_order": server.order},
-        f,
-    )
+    plan = data.draw(plans(), "plan")
+    result, features = play(plan)
+    out: dict[str, Any] = {"plan": plan, "run": result}
+    # Plan shapes, so the cover also shows plain cases.
+    kinds_ = {s["kind"] for s in plan["steps"] if "kind" in s}
+    if {"request", "grant"} & kinds_:
+        features.add("plan:has_request_or_grant")
+    if any(s["do"] == "intake" for s in plan["steps"]):
+        features.add("plan:takes_in_records")
+    return Example("session", out, features)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -252,7 +394,6 @@ def pick(examples: list[Example], per_feature: int) -> list[Example]:
     unique = {json.dumps(e.data): e for e in examples}.values()
     pool = sorted(unique, key=Example.size)
     while +need and pool:
-        # Prefer a combination of features not shown yet, then the smallest example.
         seen = {frozenset(c.features) for c in chosen}
         best = max(
             pool,
@@ -271,12 +412,17 @@ def pick(examples: list[Example], per_feature: int) -> list[Example]:
 
 
 def render(e: Example, n: int) -> str:
-    lines = [f"### {e.scenario} {n}", "", "features: " + ", ".join(sorted(e.features)), ""]
-    lines.append("```")
+    lines = [f"### {e.scenario} {n}", "", "features: " + ", ".join(sorted(e.features)), "", "```"]
     for key, value in e.data.items():
-        if key == "steps":
-            lines.append("steps:")
-            lines += [f"  {n}. {json.dumps(step)}" for n, step in enumerate(value, 1)]
+        if key == "plan":
+            lines.append(f"budget: {json.dumps(value['budget'])}, drain limit {value['drain_limit']}")
+            lines.append("plan:")
+            lines += [f"  {k}. {json.dumps(step)}" for k, step in enumerate(value["steps"], 1)]
+        elif isinstance(value, dict) and "trace" in value:
+            lines.append(f"{key}:")
+            lines += [f"  {t}" for t in value["trace"]]
+            lines.append(f"  end: {json.dumps(value['end'])}")
+            lines.append(f"  server stored: {value['server_stored_order']}")
         else:
             lines.append(f"{key}: {json.dumps(value)}")
     lines += ["```", ""]
@@ -288,21 +434,26 @@ def main() -> None:
     p.add_argument("--examples", type=int, default=1500, help="generated per scenario")
     p.add_argument("--per-feature", type=int, default=2, help="examples kept per feature")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--out", type=Path, default=OUT, help="where to write the examples")
+    p.add_argument("--max-steps", type=int, default=14, help="most steps in a session plan")
     args = p.parse_args()
+    global MAX_STEPS
+    MAX_STEPS = args.max_steps
 
-    OUT.mkdir(parents=True, exist_ok=True)
+    out = args.out
+    out.mkdir(parents=True, exist_ok=True)
     summary = ["# Oracle explorer summary", "", f"seed {args.seed}, {args.examples} per scenario", ""]
     for name, scenario in [("cycle", cycle), ("session", session)]:
         examples = collect(scenario, args.examples, args.seed)
         counts = Counter(f for e in examples for f in e.features)
         chosen = pick(examples, args.per_feature)
-        (OUT / f"{name}.md").write_text(
+        (out / f"{name}.md").write_text(
             f"# {name} examples\n\n" + "\n".join(render(e, n) for n, e in enumerate(chosen, 1))
         )
         summary += [f"## {name}: {len(examples)} generated, {len(chosen)} kept", ""]
         summary += [f"- {f}: {c}" for f, c in sorted(counts.items())] + [""]
         print(f"{name}: {len(examples)} generated, {len(chosen)} kept")
-    (OUT / "summary.md").write_text("\n".join(summary))
+    (out / "summary.md").write_text("\n".join(summary))
     print("\n".join(summary))
 
 
