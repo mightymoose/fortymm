@@ -1,4 +1,9 @@
-import { type LocalMatchRow, readLocalMatches, saveLocalMatch } from '../device/local-matches.ts'
+import {
+  localMatchesDatabase,
+  type LocalMatchRow,
+  readLocalMatches,
+  saveLocalMatch,
+} from '../device/local-matches.ts'
 import { whoami } from '../device/whoami.ts'
 import { allUsers } from './users.ts'
 
@@ -57,4 +62,13 @@ export async function seedLocalMatches() {
     },
   ]
   for (const row of rows) await saveLocalMatch(row)
+}
+
+// For `?mock=no-phone-matches` (see dev-scenario.ts): the matches list with the server's only.
+export function clearLocalMatches() {
+  return new Promise<void>((resolve, reject) => {
+    const request = indexedDB.deleteDatabase(localMatchesDatabase)
+    request.onsuccess = () => resolve()
+    request.onerror = () => reject(request.error)
+  })
 }

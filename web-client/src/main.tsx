@@ -13,11 +13,15 @@ import { createAppRouter } from './router.ts'
 if (import.meta.env.DEV) {
   const { network } = await import('virtual:msw')
   const { devHandlers } = await import('./mocks/dev-handlers.ts')
-  network.configure({ handlers: devHandlers, onUnhandledFrame: 'bypass' })
+  // Before the router starts, since it takes `?mock=` off the address (src/mocks/dev-scenario.ts).
+  const { takeScenario } = await import('./mocks/dev-scenario.ts')
+  const scenario = takeScenario()
+  network.configure({ handlers: devHandlers(scenario), onUnhandledFrame: 'bypass' })
   await network.enable()
   // Temporary, until the journal saves matches on this phone (src/mocks/dev-local-matches.ts).
-  const { seedLocalMatches } = await import('./mocks/dev-local-matches.ts')
-  void seedLocalMatches()
+  const { clearLocalMatches, seedLocalMatches } = await import('./mocks/dev-local-matches.ts')
+  if (scenario === 'no-phone-matches') await clearLocalMatches()
+  else void seedLocalMatches()
 }
 
 followBrowserOnline()
