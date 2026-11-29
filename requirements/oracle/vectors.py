@@ -1,12 +1,20 @@
-"""Write core/vectors/journal.json: NextBatch cases from the compiled SyncDecisions spec, which the
-core's Rust test (core/tests/journal_vectors.rs) replays against its `next_batch`.
+"""Write core/vectors/journal.json: NextBatch and ApplyEpochReply cases from the compiled
+SyncDecisions spec, which the core's Rust test (core/tests/journal_vectors.rs) replays against its
+`next_batch` and `apply_reply`.
 
 Each case is a journal of plain `(id, kind, state)` entries (see sync.py), an epoch (none or a
 number), a limit, and the batch expected: the ids NextBatch gives and the epoch carried through.
 NextBatch takes no epoch. The batch carries the journal's epoch, or none if it has never heard
 one, by DESIGN section 5, "A new epoch", not by the spec.
 
-Cases are random journals from the explorer's strategy, and every small journal, exhaustively.
+Each apply_reply case is a journal, its epoch (none or a number), a reply's epoch and answers, and
+what ApplyEpochReply gives: the journal and its epoch after the reply. The spec's epoch 0 stands
+for none; a server's epochs start at 1, so no reply carries 0. UnusableIds takes no epoch, so
+which records a reply could not use is the generator's, from DESIGN section 5: none for a reply
+from a lower epoch, which is ignored whole, else UnusableIds on the journal after the reply's epoch
+is seen (a higher one returns every record to held first).
+
+Cases are random inputs from the explorer's strategy, and every small one, exhaustively.
 Each run prints how often the cases show each feature, and refuses to write if one is rare.
 """
 
@@ -23,20 +31,27 @@ from hypothesis import HealthCheck, Phase, given, settings
 from hypothesis import strategies as st
 
 import sync
-from explore import KIND_NAMES, journals
-from sync import Journal
+from explore import KIND_NAMES, answers, fits, journals
+from sync import Journal, Reply
 
 OUT = Path(__file__).parent.parent.parent / "core/vectors/journal.json"
 RANDOM_CASES = 1000
+RANDOM_REPLY_CASES = 2000
 MIN_PER_FEATURE = 20
 
 ABOUT = (
-    "NextBatch cases from the compiled SyncDecisions spec (requirements/journal/SyncDecisions.dfy), "
+    "NextBatch and ApplyEpochReply cases from the compiled SyncDecisions spec "
+    "(requirements/journal/SyncDecisions.dfy), "
     "written by requirements/oracle/vectors.py; regenerate with ./bin/mise run requirements:oracle-vectors. "
     "An entry is [id, kind, state]: state is held, no_answer, or the answer it was acknowledged with "
     "(holds, applied, refused(<reason>)). expected.ids is NextBatch(journal, limit). NextBatch takes no "
     "epoch: expected.epoch is the case's epoch carried through (null if the journal never heard one), "
-    "from DESIGN section 5, A new epoch, not from the spec."
+    "from DESIGN section 5, A new epoch, not from the spec. "
+    "apply_reply cases are ApplyEpochReply: a reply item is [id, answer or retry_later]; epoch is the "
+    "journal's (null if it never heard one, the spec's 0); expected.journal and expected.epoch are "
+    "ApplyEpochReply(epoch, journal, reply_epoch, reply). UnusableIds takes no epoch: expected.unusable "
+    "is [] for a reply from a lower epoch, else UnusableIds on the journal after SeeEpoch, from DESIGN "
+    "section 5, Backlogs and A new epoch, not from the spec."
 )
 
 type Case = dict[str, Any]
@@ -153,9 +168,164 @@ FEATURES: dict[str, Callable[[Case], bool]] = {
 }
 
 
-def render(cases: list[Case]) -> str:
-    lines = ",\n".join("    " + json.dumps(c) for c in cases)
-    return f'{{\n  "about": {json.dumps(ABOUT)},\n  "next_batch": [\n{lines}\n  ]\n}}\n'
+REPLY_ANSWERS = ["holds", "applied", "refused(1)", "retry_later"]
+
+
+def reply_case(j: Journal, epoch: int | None, reply_epoch: int, reply: Reply) -> Case:
+    e = 0 if epoch is None else epoch
+    after_epoch, after = sync.apply_epoch_reply(e, j, reply_epoch, reply)
+    # UnusableIds takes no epoch; ignoring a lower-epoch reply whole and listing on the journal
+    # after the epoch is seen is DESIGN section 5, "Backlogs" and "A new epoch".
+    unusable = [] if reply_epoch < e else sync.unusable_ids(sync.see_epoch(e, j, reply_epoch)[1], reply)
+    return {
+        "journal": [list(x) for x in j],
+        "epoch": epoch,
+        "reply_epoch": reply_epoch,
+        "reply": [list(r) for r in reply],
+        "expected": {"journal": [list(x) for x in after], "epoch": after_epoch, "unusable": unusable},
+    }
+
+
+def random_reply_cases() -> list[Case]:
+    out: dict[str, Case] = {}
+
+    @settings(
+        derandomize=True,
+        database=None,
+        max_examples=RANDOM_REPLY_CASES * 2,
+        deadline=None,
+        phases=[Phase.generate],
+        suppress_health_check=list(HealthCheck),
+    )
+    @given(st.data())
+    def run(data: st.DataObject) -> None:
+        epoch = data.draw(st.one_of(st.none(), st.integers(1, 4)))
+        j = data.draw(journals())
+        if epoch is None:
+            # A device that never heard an epoch has nothing acknowledged.
+            j = [(i, k, "held") for i, k, _ in j]
+        known = [i for i, _, _ in j]
+        strangers = st.integers(41, 45)
+        ids = st.one_of(*[st.sampled_from(known)] * 3, strangers) if known else strangers
+        said = st.one_of(st.just("retry_later"), answers)
+        reply = data.draw(st.lists(st.tuples(ids, said), max_size=12))
+        c = reply_case(j, epoch, data.draw(st.integers(1, 5)), reply)
+        out.setdefault(json.dumps(c), c)
+
+    run()
+    if len(out) < RANDOM_REPLY_CASES:
+        sys.exit(f"only {len(out)} distinct random reply cases; raise max_examples")
+    return list(out.values())[:RANDOM_REPLY_CASES]
+
+
+def exhaustive_reply_cases() -> list[Case]:
+    items = [(i, a) for i in (1, 99) for a in REPLY_ANSWERS]
+    replies = [list(r) for n in range(3) for r in itertools.product(items, repeat=n)]
+    out: list[Case] = []
+    for kind in KIND_NAMES:
+        for state in ("held", FITTING[kind], "no_answer"):
+            epochs = [(2, 1), (2, 2), (2, 3)] + ([(None, 1)] if state == "held" else [])
+            for (epoch, reply_epoch), reply in itertools.product(epochs, replies):
+                out.append(reply_case([(1, kind, state)], epoch, reply_epoch, reply))
+    return out
+
+
+def higher(c: Case) -> bool:
+    return c["epoch"] is not None and c["reply_epoch"] > c["epoch"]
+
+
+def applied_to(c: Case) -> list[tuple[int, str, str, str]] | None:
+    """(id, kind, state the answers meet, state after) for each entry, or None for an ignored reply."""
+    e = 0 if c["epoch"] is None else c["epoch"]
+    if c["reply_epoch"] < e:
+        return None
+    after = [s for _, _, s in c["expected"]["journal"]]
+    return [
+        (i, k, "held" if c["reply_epoch"] > e else s, a) for (i, k, s), a in zip(c["journal"], after, strict=True)
+    ]
+
+
+def said(c: Case, id_: int) -> list[str]:
+    return [a for i, a in c["reply"] if i == id_]
+
+
+def given_answers(c: Case, id_: int) -> list[str]:
+    return [a for a in said(c, id_) if a != "retry_later"]
+
+
+def held_entry(has: Callable[[Case, int, str, str], bool]) -> Callable[[Case], bool]:
+    """Some entry the reply could change has `has(case, id, kind, state after)`."""
+    return lambda c: any(s == "held" and has(c, i, k, a) for i, k, s, a in applied_to(c) or [])
+
+
+def named_twice(first_fits: bool, then_fits: bool) -> Callable[[Case], bool]:
+    def has(c: Case, i: int, k: str, _: str) -> bool:
+        given_ = given_answers(c, i)
+        return any(
+            fits(k, given_[p]) == first_fits and fits(k, given_[q]) == then_fits
+            for p in range(len(given_))
+            for q in range(p + 1, len(given_))
+        )
+
+    return held_entry(has)
+
+
+def acknowledged_named(c: Case) -> bool:
+    return any(s != "held" and given_answers(c, i) for i, _, s, _ in applied_to(c) or [])
+
+
+def reset_listed(c: Case) -> bool:
+    return higher(c) and any(s != "held" and i in c["expected"]["unusable"] for i, _, s in c["journal"])
+
+
+REPLY_FEATURES: dict[str, Callable[[Case], bool]] = {
+    "fitting answer acknowledges a held record": held_entry(lambda c, i, k, a: a not in ("held", "no_answer")),
+    "wrong-kind answer only (no_answer)": held_entry(lambda c, i, k, a: a == "no_answer"),
+    "named twice, fitting then wrong-kind": named_twice(True, False),
+    "named twice, wrong-kind then fitting": named_twice(False, True),
+    "named twice with two different fitting answers": held_entry(
+        lambda c, i, k, a: len({x for x in given_answers(c, i) if fits(k, x)}) > 1
+    ),
+    "retry later only": held_entry(lambda c, i, k, a: bool(said(c, i)) and not given_answers(c, i)),
+    "reply names an id the journal lacks": lambda c: bool({i for i, _ in c["reply"]} - {i for i, _, _ in c["journal"]}),
+    "reply names an already-acknowledged record": acknowledged_named,
+    "unknown kind given applied": held_entry(lambda c, i, k, a: k == "unknown" and "applied" in said(c, i)),
+    "unknown kind given holds or refused": held_entry(
+        lambda c, i, k, a: k == "unknown" and any(x != "applied" for x in given_answers(c, i))
+    ),
+    "lower-epoch reply ignored": lambda c: applied_to(c) is None,
+    "equal epoch": lambda c: c["epoch"] == c["reply_epoch"],
+    "higher epoch resets an acknowledged record": lambda c: higher(c)
+    and any(s not in ("held", "no_answer") for _, _, s in c["journal"]),
+    "higher epoch resets a no_answer record": lambda c: higher(c) and any(s == "no_answer" for _, _, s in c["journal"]),
+    "reset makes a wrong-kind answer listable": reset_listed,
+    "never-heard journal takes the first reply": lambda c: c["epoch"] is None,
+    "empty reply": lambda c: not c["reply"],
+    "unusable list with two or more ids": lambda c: len(c["expected"]["unusable"]) >= 2,
+}
+
+
+def render(cases: list[Case], reply_cases: list[Case]) -> str:
+    def array(cs: list[Case]) -> str:
+        return ",\n".join("    " + json.dumps(c) for c in cs)
+
+    return (
+        f'{{\n  "about": {json.dumps(ABOUT)},\n  "next_batch": [\n{array(cases)}\n  ],\n'
+        f'  "apply_reply": [\n{array(reply_cases)}\n  ]\n}}\n'
+    )
+
+
+type Features = dict[str, Callable[[Case], bool]]
+
+
+def counted(name: str, exhaustive: list[Case], drawn: list[Case], features: Features) -> list[str]:
+    """Print the case totals and feature counts; return the features fewer than the floor show."""
+    cases = exhaustive + drawn
+    print(f"{name}: {len(exhaustive)} exhaustive + {len(drawn)} random = {len(cases)} cases")
+    counts = Counter({f: sum(1 for c in cases if has(c)) for f, has in features.items()})
+    for f, n in counts.items():
+        print(f"  {n:5}  {f}")
+    return [f for f, n in counts.items() if n < MIN_PER_FEATURE]
 
 
 def main() -> None:
@@ -164,18 +334,14 @@ def main() -> None:
     p.add_argument("--out", type=Path, default=OUT)
     args = p.parse_args()
 
-    exhaustive = exhaustive_cases()
-    drawn = random_cases()
-    cases = exhaustive + drawn
-    print(f"{len(exhaustive)} exhaustive + {len(drawn)} random = {len(cases)} cases")
-    counts = Counter({name: sum(1 for c in cases if has(c)) for name, has in FEATURES.items()})
-    for name, n in counts.items():
-        print(f"  {n:5}  {name}")
-    rare = [name for name, n in counts.items() if n < MIN_PER_FEATURE]
+    exhaustive, drawn = exhaustive_cases(), random_cases()
+    reply_exhaustive, reply_drawn = exhaustive_reply_cases(), random_reply_cases()
+    rare = counted("next_batch", exhaustive, drawn, FEATURES)
+    rare += counted("apply_reply", reply_exhaustive, reply_drawn, REPLY_FEATURES)
     if rare:
         sys.exit(f"fewer than {MIN_PER_FEATURE} cases show: {', '.join(rare)}")
 
-    text = render(cases)
+    text = render(exhaustive + drawn, reply_exhaustive + reply_drawn)
     if args.check:
         if not args.out.exists() or args.out.read_text() != text:
             sys.exit(f"{args.out} is stale: run ./bin/mise run requirements:oracle-vectors")
