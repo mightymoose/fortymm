@@ -22,8 +22,8 @@ if (import.meta.env.DEV) {
 
 followBrowserOnline()
 
-const router = createAppRouter()
 const queryClient = new QueryClient()
+const router = createAppRouter({ queryClient })
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

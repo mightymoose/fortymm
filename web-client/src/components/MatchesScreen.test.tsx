@@ -611,6 +611,17 @@ describe('MatchesScreen', () => {
       expect(await app.matches.findCount('10 matches')).toBeInTheDocument()
     })
 
+    it('starts loading the matches to sign before going there', async () => {
+      asMe()
+      serveWorld()
+      const app = await AppPage.render('/settings')
+      const requests = AppPage.watchRequests()
+      await app.preloadMatchesToSign()
+      expect(
+        await requests.find('/api/v1/matches', { 'filter[awaitingSignatureFrom]': me.id }),
+      ).toBeDefined()
+    })
+
     it('is ignored without the device’s identity', async () => {
       serveWorld()
       const page = await renderMatches('/matches?state=needs-my-signature')
