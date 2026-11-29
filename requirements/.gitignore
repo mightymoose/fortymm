@@ -1,0 +1,3 @@
+# Specs compiled to Python, and the examples the oracle explorer writes (oracle/).
+build/
+__pycache__/
