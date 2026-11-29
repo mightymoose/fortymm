@@ -3,6 +3,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App.tsx'
 import { land } from './device/land.ts'
+import { followBrowserOnline } from './lib/follow-browser-online.ts'
 import './index.css'
 import { createAppRouter } from './router.ts'
 
@@ -18,6 +19,8 @@ if (import.meta.env.DEV) {
   const { seedLocalMatches } = await import('./mocks/dev-local-matches.ts')
   void seedLocalMatches()
 }
+
+followBrowserOnline()
 
 const router = createAppRouter()
 const queryClient = new QueryClient()
