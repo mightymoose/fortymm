@@ -1,3 +1,6 @@
 # Tools for the requirements container. The Dafny release zip bundles the Z3 it is tested against.
 [tools]
 "github:dafny-lang/dafny" = "4.11.0"
+# The oracle explorer (oracle/): the specs compiled to Python, driven by Hypothesis.
+python = "3.15.2"
+uv = "0.13.10"
