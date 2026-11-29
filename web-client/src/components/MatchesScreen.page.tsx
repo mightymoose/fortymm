@@ -69,8 +69,19 @@ export class MatchesScreenPage {
   }
 
   // The flash's action: Review, or Show all while it filters the list.
-  findFlashAction(name: 'Review' | 'Show all') {
+  findFlashAction(name: 'Review') {
     return screen.findByRole('button', { name })
+  }
+
+  // The page's title, "Matches", or "Matches to sign" while the list shows only those.
+  findTitle(name: 'Matches' | 'Matches to sign') {
+    return screen.findByRole('heading', { level: 1, name })
+  }
+
+  // The way back to every match, where breadcrumbs go, while the list shows the matches to sign.
+  async findAllMatches() {
+    const crumbs = await screen.findByRole('navigation', { name: 'Breadcrumb' })
+    return within(crumbs).getByRole('link', { name: 'All matches' })
   }
 
   // The result count, once it says `text`.

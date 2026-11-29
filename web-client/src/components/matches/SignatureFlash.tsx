@@ -6,20 +6,15 @@ import { awaitingSignatureCountQuery } from '../matches-query.ts'
 
 // How many matches wait on this device's player's (`me`) signature, as the design system's info
 // toast, inline under the matches list's heading: a pen, "3 matches need your signature", and
-// Review, which shows only those (`onReview`); while they are all that is shown (`isFiltered`),
-// Show all instead (`onShowAll`). It goes once none wait, and is not there without an identity,
+// Review, which shows only those (`onReview`). It goes once none wait, and is not there without an identity,
 // before the count is in, or offline, since only the server can filter by it. Its words change
-// only with the count or the filter, so that is when it is announced.
+// only with the count, so that is when it is announced.
 export function SignatureFlash({
   me,
-  isFiltered,
   onReview,
-  onShowAll,
 }: {
   me: string | undefined
-  isFiltered: boolean
   onReview: () => void
-  onShowAll: () => void
 }) {
   const online = useOnline()
   const { data: count } = useQuery({
@@ -33,8 +28,8 @@ export function SignatureFlash({
       <Toast
         tone="info"
         icon="pen-line"
-        actionLabel={isFiltered ? 'Show all' : 'Review'}
-        onAction={isFiltered ? onShowAll : onReview}
+        actionLabel="Review"
+        onAction={onReview}
       >
         <span className="num">{format(count)}</span> {noun(count)} your signature
       </Toast>

@@ -17,6 +17,12 @@
   display: var(--app-layout-wide-only-display, inline-flex);
 }
 
+/* While the list shows only the matches to sign, the way back to every match sits above the
+   title, where breadcrumbs go. */
+.matches-crumbs {
+  margin-bottom: var(--s-2);
+}
+
 /* The signature flash (SignatureFlash), the kit's info toast set in the page under the heading:
    on one line as wide as the search field under it (.list-search), and left-aligned with it. */
 .matches-flash {

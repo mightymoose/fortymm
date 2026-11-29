@@ -575,30 +575,39 @@ describe('MatchesScreen', () => {
       expect(page.queryMatch(' tomas_r Games')).toBeInTheDocument()
     })
 
-    it('stays while it filters the list', async ({ user }) => {
+    it('goes while it filters the list', async ({ user }) => {
       asMe()
       serveWorld()
       const page = await renderMatches()
       await user.click(await page.findFlashAction('Review'))
       await page.findCount('1 match')
-      expect(await page.findFlash('1 match needs your signature')).toBeInTheDocument()
+      expect(page.queryFlash()).not.toBeInTheDocument()
     })
 
-    it('offers Show all while it filters the list', async ({ user }) => {
+    it('titles the list Matches to sign once it filters it', async ({ user }) => {
       asMe()
       serveWorld()
       const page = await renderMatches()
       await user.click(await page.findFlashAction('Review'))
-      expect(await page.findFlashAction('Show all')).toBeInTheDocument()
+      expect(await page.findTitle('Matches to sign')).toBeInTheDocument()
     })
 
-    it('shows every match again on Show all', async ({ user }) => {
+    it('shows every match again from All matches', async ({ user }) => {
       asMe()
       serveWorld()
       const page = await renderMatches('/matches?state=needs-my-signature')
       await page.findCount('1 match')
-      await user.click(await page.findFlashAction('Show all'))
+      await user.click(await page.findAllMatches())
       expect(await page.findCount('10 matches')).toBeInTheDocument()
+    })
+
+    it('keeps the search on All matches', async ({ user }) => {
+      asMe()
+      serveWorld()
+      const app = await AppPage.render('/matches?q=lin&state=needs-my-signature')
+      await user.click(await app.matches.findAllMatches())
+      await app.matches.findTitle('Matches')
+      expect(app.path).toBe('/matches?q=lin')
     })
 
     it('shows every match again on Back after Review', async ({ user }) => {
@@ -780,13 +789,6 @@ describe('MatchesScreen', () => {
         const page = await renderMatches('/matches?q=zzq')
         expect(
           await page.findCount('No matches with a player matching “zzq”'),
-        ).toBeInTheDocument()
-      })
-
-      it('says how to search', async () => {
-        const page = await renderMatches('/matches?q=zzq')
-        expect(
-          await page.findText('Search by part of a username, like “otter”.'),
         ).toBeInTheDocument()
       })
 

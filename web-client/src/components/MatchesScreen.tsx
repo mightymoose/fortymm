@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import { useNavigate, useSearch } from '@tanstack/react-router'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useDeferredValue, useEffect, useId, useRef } from 'react'
 import { subscribeLocalMatches } from '../device/local-matches.ts'
 import { ButtonLink } from '../design-system/ButtonLink.tsx'
@@ -38,8 +38,8 @@ function stateOf(filter: 'needs-my-signature' | undefined, me: string | undefine
 //
 // The search is the address's `?q=` and the filter (only the matches needing this device's
 // player's signature, from the flash's Review) its `?state=`, so back and reload keep them; typing
-// replaces the history entry, and Review and Show all add one. The list shows deferred copies of both, so the last rows stay on screen while new ones
-// load. This device's player (whoamiQuery) says which matches need its signature. Offline the
+// replaces the history entry, and Review and All matches add one. The list shows deferred copies
+// of both, so the last rows stay on screen while new ones load. This device's player (whoamiQuery) says which matches need its signature. Offline the
 // search looks only through the matches on this phone; none of those waits on a signature.
 export function MatchesScreen() {
   const online = useOnline()
@@ -66,25 +66,35 @@ export function MatchesScreen() {
   const setQ = (value: string) =>
     navigate({ search: (prev) => ({ ...prev, q: value === '' ? undefined : value }), replace: true })
   const showAll = () => navigate({ search: (prev) => ({ ...prev, state: undefined }) })
+  // Filtered to the matches waiting on this device's player, the list is its own view: its own
+  // title, and a way back to every match where breadcrumbs go, instead of the flash.
+  const isToSign = filter === 'needs-my-signature' && me !== undefined
   const clearSearch = () => {
     setQ('')
     fieldRef.current?.focus()
   }
   return (
     <div className="list-screen">
+      {isToSign && (
+        <nav className="fm-crumbs matches-crumbs" aria-label="Breadcrumb">
+          <Link to="/matches" search={{ q: q === '' ? undefined : q }}>
+            <span aria-hidden="true">←</span> All matches
+          </Link>
+        </nav>
+      )}
       <div className="matches-head">
-        <h1 className="list-screen__title">Matches</h1>
+        <h1 className="list-screen__title">{isToSign ? 'Matches to sign' : 'Matches'}</h1>
         <ButtonLink variant="primary" to="/matches/new">
           <Icon name="plus" />
           New match
         </ButtonLink>
       </div>
-      <SignatureFlash
-        me={me}
-        isFiltered={filter === 'needs-my-signature'}
-        onReview={() => navigate({ search: (prev) => ({ ...prev, state: 'needs-my-signature' }) })}
-        onShowAll={showAll}
-      />
+      {!isToSign && (
+        <SignatureFlash
+          me={me}
+          onReview={() => navigate({ search: (prev) => ({ ...prev, state: 'needs-my-signature' }) })}
+        />
+      )}
       <div className="list-pin">
         <SearchField
           label="Search by player"
