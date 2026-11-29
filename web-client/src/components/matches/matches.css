@@ -18,9 +18,21 @@
 }
 
 /* While the list shows only the matches to sign, the way back to every match sits above the
-   title, where breadcrumbs go. */
+   title, where breadcrumbs go, close enough that the two read as one: quiet small text, a link
+   by its underline on hover. */
 .matches-crumbs {
-  margin-bottom: var(--s-2);
+  margin-bottom: var(--s-1);
+}
+.matches-crumbs a {
+  font: 400 var(--text-sm) / 1.45 var(--font-ui);
+  color: var(--fg-2);
+}
+.matches-crumbs a:hover {
+  color: var(--fg-1);
+  text-decoration: underline;
+}
+.matches-crumbs__arrow {
+  font-size: var(--text-xs);
 }
 
 /* The signature flash (SignatureFlash), the kit's info toast set in the page under the heading:
