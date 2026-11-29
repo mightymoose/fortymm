@@ -1,6 +1,5 @@
 import { Link } from '@tanstack/react-router'
 import { Fragment } from 'react'
-import { ButtonLink } from '../../design-system/ButtonLink.tsx'
 import { Icon } from '../../design-system/Icon.tsx'
 import { MatchRow, type MatchSide, type SideOutcome } from '../../design-system/MatchRow.tsx'
 import { usePlayedAt } from '../../lib/recency.ts'
@@ -34,12 +33,8 @@ function outcomesOf({ status, sides: [a, b] }: Match): [SideOutcome?, SideOutcom
 // anywhere), and read out as "a and b", with the part
 // of each username the list's `search` matched marked (Highlight); their
 // games won; and a note for a corrected, not applied or closed result. A provisional username is
-// shown as it is: the status already says a match saved on this phone isn't sent yet.
-//
-// A match waiting on this device's player (`me`) has a Sign action under its sides, the primary
-// button: beside the row's link rather than in it, since a link can't hold another. Its name
-// says which match, as several rows can have one. There is no signing screen yet, so it opens
-// the match.
+// shown as it is: the status already says a match saved on this phone isn't sent yet. `me` is this
+// device's player, so the status can say when the match waits on its signature.
 export function MatchListRow({
   match,
   search,
@@ -71,11 +66,6 @@ export function MatchListRow({
     }
   }
   const sides: [MatchSide, MatchSide] = [sideOf(0), sideOf(1)]
-  const needsMe =
-    match.status.kind === 'awaitingSignature' && match.status.from.some((p) => p.id === me)
-  const versus = match.sides
-    .map((side) => side.players.map((player) => player.username).join(' and '))
-    .join(' versus ')
   return (
     <li>
       <Link className="match-row list-row" to="/matches/$matchId" params={{ matchId: match.id }}>
@@ -97,19 +87,6 @@ export function MatchListRow({
           <Icon name="chevron-right" />
         </span>
       </Link>
-      {needsMe && (
-        <div className="match-row__action">
-          <ButtonLink
-            variant="primary"
-            size="sm"
-            to="/matches/$matchId"
-            params={{ matchId: match.id }}
-            aria-label={`Sign: ${versus}`}
-          >
-            Sign
-          </ButtonLink>
-        </div>
-      )}
     </li>
   )
 }

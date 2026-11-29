@@ -27,9 +27,10 @@ function Status({ icon, children }: { icon?: IconName; children: string }) {
 
 // Where a match's result is, as the design system's match row heads draw a status: Live (the live
 // marker) while its scores are being entered; "Needs your signature" when it waits on this
-// device's player (`me`), with the row's Sign action beside it; otherwise "Waiting for opponent to
-// sign" (or partner, or "a signature" for a match `me` isn't in), with the inline notice's info
-// icon, as it is only information; "Official", as the board's Final is, words alone;
+// device's player (`me`), with a pen, the one status that is strong (matches.css draws it in the
+// status weight and the others in the head line's); otherwise "Waiting for opponent to sign" (or
+// partner, or "a signature" for a match `me` isn't in), with the inline notice's info icon, as it
+// is only information; "Official", as the board's Final is, words alone;
 // "Official · corrected", "Not applied" and "Closed", with an icon each; and "On this phone · not
 // sent yet" in the Disconnected pattern (the hollow dot), since it is only not on the server yet.
 export function MatchStatusLabel({ match, me }: { match: Match; me: string | undefined }) {
@@ -39,7 +40,10 @@ export function MatchStatusLabel({ match, me }: { match: Match; me: string | und
       return <LiveMarker />
     case 'awaitingSignature':
       return status.from.some((player) => player.id === me) ? (
-        <Status icon="pen-line">Needs your signature</Status>
+        <strong className="fm-status">
+          <Icon name="pen-line" />
+          Needs your signature
+        </strong>
       ) : (
         <Status icon="info">{waitingWords(match, me)}</Status>
       )

@@ -304,27 +304,24 @@ describe('MatchesScreen', () => {
       )
     })
 
-    it('offers to sign a match waiting on this device’s player', async () => {
+    it('makes Needs your signature strong', async () => {
       asMe()
       serveWorld()
       const page = await renderMatches()
-      expect(await page.findSign('meera_p versus dkowalski')).toBeInTheDocument()
+      expect(
+        (await page.findName(' dkowalski Games won: 2', 'Needs your signature')).closest('strong'),
+      ).not.toBeNull()
     })
 
-    it('opens the match from Sign', async ({ user }) => {
-      asMe()
-      serveWorld()
-      const app = await AppPage.render('/matches')
-      await user.click(await app.matches.findSign('meera_p versus dkowalski'))
-      expect(await app.match.findHeading()).toBeInTheDocument()
-    })
-
-    it('doesn’t offer to sign a match waiting on someone else', async () => {
+    it('doesn’t make a match waiting on someone else’s signature strong', async () => {
       asMe()
       serveWorld()
       const page = await renderMatches()
-      await page.findMatch('tomas_r and jbaptiste')
-      expect(page.querySign('meera_p and lin.chen versus tomas_r and jbaptiste')).toBeNull()
+      expect(
+        (await page.findName('tomas_r and jbaptiste', 'Waiting for opponent to sign')).closest(
+          'strong',
+        ),
+      ).toBeNull()
     })
 
     it('says a match waits for an opponent’s signature', async () => {
