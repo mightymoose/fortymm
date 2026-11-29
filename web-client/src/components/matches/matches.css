@@ -122,3 +122,27 @@
     );
   }
 }
+
+/* A match saved on this phone: quieter words than an error, and dashed games boxes, the system's
+   cue for unconfirmed (from the list components board). */
+.match-row .fm-status--phone {
+  color: var(--fg-2);
+}
+.match-row[data-origin='phone'] .fm-match__games {
+  background: transparent;
+  box-shadow: none;
+  border: 1px dashed var(--border-field);
+  color: var(--fg-2);
+}
+
+/* The list's visible heading, when it is only this phone's matches under an alert. */
+.match-list__title {
+  margin: var(--s-5) 0 0;
+  font: 600 15px/1.3 var(--font-ui);
+  color: var(--fg-1);
+}
+
+/* The offline notice over the matches on this phone, clear of the header's rule. */
+.list-screen .fm-notice {
+  margin-top: var(--s-4);
+}

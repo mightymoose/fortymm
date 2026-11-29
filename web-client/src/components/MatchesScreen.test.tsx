@@ -1,15 +1,21 @@
-import { onlineManager } from '@tanstack/react-query'
+/// <reference types="node" />
+import { readFileSync } from 'node:fs'
+import { focusManager, onlineManager } from '@tanstack/react-query'
 import { act } from '@testing-library/react'
+import { IDBFactory } from 'fake-indexeddb'
 import { mockAllIsIntersecting } from 'react-intersection-observer/test-utils'
-import { afterAll, beforeAll, beforeEach, describe, expect, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, vi } from 'vitest'
 import { AppPage } from '../App.page.tsx'
+import { type LocalMatchRow, saveLocalMatch } from '../device/local-matches.ts'
 import { whoami } from '../device/whoami.ts'
 import { allMatches, fakeMatch, fakePlayer, matches, matchResource } from '../mocks/matches.ts'
 import { server } from '../mocks/server.ts'
 import { it } from '../setupTests.ts'
 
 // jsdom has no IndexedDB or Web Locks, so the device's identity is stood in for here: by default
-// it has none, as in a browser with no WebCrypto; a test that needs one says so (asMe).
+// it has none, as in a browser with no WebCrypto; a test that needs one says so (asMe). The
+// matches saved on this phone are kept in a fresh in-memory IndexedDB (fake-indexeddb) per test,
+// written under a Web Locks stand-in that grants every request at once.
 vi.mock('../device/whoami.ts')
 
 // Rows say when a match was played relative to now, so now is fixed.
@@ -124,6 +130,15 @@ function asMe() {
 
 beforeEach(() => {
   vi.mocked(whoami).mockResolvedValue({ ok: false, reason: 'storage-unavailable' })
+  vi.stubGlobal('indexedDB', new IDBFactory())
+  Object.defineProperty(navigator, 'locks', {
+    configurable: true,
+    value: { request: (_name: string, granted: () => Promise<unknown>) => granted() },
+  })
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+  focusManager.setFocused(undefined)
 })
 
 async function renderMatches(path = '/matches') {
@@ -148,6 +163,78 @@ const [newestA, newestB] = allMatches[0].sides.map(
   (side) => `${side.players.map((p) => p.username).join(' / ')} Games won: ${side.gamesWon ?? 0}`,
 )
 const firstOf41 = ` ${newestA} versus ${newestB}`
+
+// Players the server hasn't seen, with their generated usernames from the core's golden vectors
+// (core/vectors), which the Rust and Python builds check too.
+type UsernameVector = { player_id: string; suffix_length: number; username: string }
+const [wren, finch] = (
+  JSON.parse(readFileSync('node_modules/fortymm-core-wasm/vectors.json', 'utf8')) as {
+    usernames: UsernameVector[]
+  }
+).usernames
+  .filter((vector) => vector.suffix_length === 4)
+  .map((vector) => ({ id: vector.player_id, username: vector.username }))
+// The first word of wren's username.
+const wrenWord = wren.username.split('-')[0]
+
+// A provisional username as assistive technology hears it.
+function provisional({ username }: { username: string }) {
+  return `${username}, provisional username; only the ending ${username.slice(-4)} is final`
+}
+
+// A player the server hasn't seen, as this phone keeps it: by id alone.
+function unseen({ id }: { id: string }) {
+  return { id }
+}
+
+// A player whose username the server has confirmed, as this phone keeps it.
+function confirmed({ id, username }: { id: string; username: string }) {
+  return { id, username }
+}
+
+const twelveMinutesAgo = '2026-11-28T14:48:00Z'
+// Older than every one of the default 41 matches.
+const longAgo = '2020-01-01T00:00:00Z'
+
+// A match saved on this phone: best of 3, unrated, 2–1.
+function phoneMatch({
+  id = fakeMatch().id,
+  sides,
+  playedAt,
+}: {
+  id?: string
+  sides: [{ id: string; username?: string }[], { id: string; username?: string }[]]
+  playedAt: string
+}): LocalMatchRow {
+  return {
+    id,
+    playedAt,
+    bestOf: 3,
+    rated: false,
+    sides: [
+      { players: sides[0], gamesWon: 2 },
+      { players: sides[1], gamesWon: 1 },
+    ],
+    savedAt: playedAt,
+  }
+}
+
+async function savePhone(...rows: LocalMatchRow[]) {
+  for (const row of rows) await saveLocalMatch(row)
+}
+
+// The server's row for the match with `id`, once it has it: lin.chen's 2–1 over rosa.m, official.
+function serverOf(id: string) {
+  return fakeMatch({
+    id,
+    sides: [[lin], [rosa]],
+    status: 'official',
+    games: [2, 1],
+    bestOf: 3,
+    rated: false,
+    playedAt: twelveMinutesAgo,
+  })
+}
 
 describe('MatchesScreen', () => {
   it('shows its heading', async () => {
@@ -640,19 +727,19 @@ describe('MatchesScreen', () => {
     })
 
     describe('offline', () => {
-      it('is disabled', async () => {
+      it('stays enabled, for the matches on this phone', async () => {
         const page = await renderMatches()
         await page.findMatch(firstOf41)
         act(() => onlineManager.setOnline(false))
-        expect(page.searchField).toBeDisabled()
+        expect(page.searchField).toBeEnabled()
       })
 
-      it('says search and filters need a connection', async () => {
+      it('says it searches only the matches on this phone', async () => {
         const page = await renderMatches()
         await page.findMatch(firstOf41)
         act(() => onlineManager.setOnline(false))
         expect(page.searchField).toHaveAccessibleDescription(
-          'Search and filters need a connection.',
+          'Offline: searching matches on this phone only.',
         )
       })
 
@@ -810,6 +897,240 @@ describe('MatchesScreen', () => {
       await page.findTryAgain()
       act(() => onlineManager.setOnline(true))
       expect(await page.findMatch(firstOf41)).toBeInTheDocument()
+    })
+  })
+
+  describe('on this phone', () => {
+    it('says a match saved on this phone isn’t sent yet, with a provisional username', async () => {
+      await savePhone(phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: twelveMinutesAgo }))
+      const page = await renderMatches()
+      expect(await page.findMatch(' lin.chen Games won: 2')).toHaveAccessibleName(
+        `On this phone · not sent yet Best of 3 · Unrated 12 minutes ago lin.chen Games won: 2 versus ${provisional(wren)} Games won: 1`,
+      )
+    })
+
+    it('doesn’t make its leader strong, since it isn’t official', async () => {
+      await savePhone(phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: twelveMinutesAgo }))
+      const page = await renderMatches()
+      expect((await page.findName(' lin.chen Games won: 2', 'lin.chen')).closest('strong')).toBeNull()
+    })
+
+    it('gives every player only a provisional username without the device’s identity', async () => {
+      await savePhone(phoneMatch({ sides: [[unseen(wren)], [unseen(finch)]], playedAt: twelveMinutesAgo }))
+      const page = await renderMatches()
+      expect(await page.findMatch(wren.username)).toHaveAccessibleName(
+        `On this phone · not sent yet Best of 3 · Unrated 12 minutes ago ${provisional(wren)} Games won: 2 versus ${provisional(finch)} Games won: 1`,
+      )
+    })
+
+    it('sorts among the server’s matches by when it was played', async () => {
+      serveWorld()
+      await savePhone(phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: '2026-11-28T10:00:00Z' }))
+      const page = await renderMatches()
+      const phoneRow = await page.findMatch(wren.username)
+      expect((await page.findMatch(' dkowalski Games won: 2')).closest('li')?.nextElementSibling).toContainElement(phoneRow)
+    })
+
+    it('counts the matches not sent yet', async () => {
+      serveWorld()
+      await savePhone(
+        phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: twelveMinutesAgo }),
+        phoneMatch({ sides: [[confirmed(rosa)], [unseen(finch)]], playedAt: '2026-11-20T10:00:00Z' }),
+      )
+      const page = await renderMatches()
+      expect(await page.findCount('12 matches · 2 not sent yet')).toBeInTheDocument()
+    })
+
+    it('waits for the page it falls in, so a next page doesn’t move it', async () => {
+      await savePhone(phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: longAgo }))
+      const page = await renderMatches()
+      await page.findText('25 of 42 shown')
+      expect(page.queryMatch(wren.username)).not.toBeInTheDocument()
+    })
+
+    it('shows once the page it falls in has loaded', async ({ user }) => {
+      await savePhone(phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: longAgo }))
+      const page = await renderMatches()
+      await user.click(await page.findLoadMore())
+      expect(await page.findMatch(wren.username)).toBeInTheDocument()
+    })
+
+    it('gives way to the server’s row for the same match', async () => {
+      server.use(matches.ok({ all: [serverOf(world[0].id), ...world.slice(1)] }))
+      await savePhone(
+        phoneMatch({ id: world[0].id, sides: [[confirmed(lin)], [confirmed(rosa)]], playedAt: twelveMinutesAgo }),
+      )
+      const page = await renderMatches()
+      expect(await page.findCount('10 matches')).toBeInTheDocument()
+    })
+
+    it('keeps focus when the server’s row for it arrives', async () => {
+      const id = fakeMatch().id
+      serveWorld()
+      await savePhone(
+        phoneMatch({ id, sides: [[confirmed(lin)], [confirmed(rosa)]], playedAt: twelveMinutesAgo }),
+      )
+      const page = await renderMatches()
+      const phoneRow = await page.findMatch('On this phone · not sent yet')
+      act(() => phoneRow.focus())
+      server.use(matches.ok({ all: [serverOf(id), ...world] }))
+      act(() => focusManager.setFocused(true))
+      expect(await page.findMatch('Official Best of 3 · Unrated 12 minutes ago')).toHaveFocus()
+    })
+
+    it('shows once it is saved', async () => {
+      serveWorld()
+      const page = await renderMatches()
+      await page.findCount('10 matches')
+      await act(() =>
+        saveLocalMatch(phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: twelveMinutesAgo })),
+      )
+      expect(await page.findMatch(wren.username)).toBeInTheDocument()
+    })
+
+    it('is found by the search, by any player', async () => {
+      serveWorld()
+      await savePhone(phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: twelveMinutesAgo }))
+      const page = await renderMatches(`/matches?q=${wrenWord.toUpperCase()}`)
+      expect(await page.findMatch(wren.username)).toBeInTheDocument()
+    })
+
+    it('is left out by the search when no player matches', async () => {
+      serveWorld()
+      await savePhone(phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: twelveMinutesAgo }))
+      const page = await renderMatches('/matches?q=rosa')
+      await page.findCount('1 match with a player matching “rosa”')
+      expect(page.queryMatch(wren.username)).not.toBeInTheDocument()
+    })
+
+    it('marks the part of a provisional username the search matched', async () => {
+      serveWorld()
+      await savePhone(phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: twelveMinutesAgo }))
+      const page = await renderMatches(`/matches?q=${wrenWord}`)
+      expect(await page.findMarked(wren.username)).toHaveTextContent(wrenWord)
+    })
+
+    it('is left out on Official, since it isn’t', async () => {
+      serveWorld()
+      await savePhone(phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: twelveMinutesAgo }))
+      const page = await renderMatches('/matches?state=official')
+      await page.findCount('3 matches')
+      expect(page.queryMatch(wren.username)).not.toBeInTheDocument()
+    })
+
+    describe('with no matches on the server', () => {
+      it('shows the matches on this phone rather than none', async () => {
+        server.use(matches.empty())
+        await savePhone(phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: twelveMinutesAgo }))
+        const page = await renderMatches()
+        expect(await page.findMatch(wren.username)).toBeInTheDocument()
+      })
+
+      it('counts them', async () => {
+        server.use(matches.empty())
+        await savePhone(phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: twelveMinutesAgo }))
+        const page = await renderMatches()
+        expect(await page.findCount('1 match · 1 not sent yet')).toBeInTheDocument()
+      })
+    })
+
+    describe('when the first page failed', () => {
+      it('says the server’s matches couldn’t load', async () => {
+        server.use(matches.serverError())
+        await savePhone(phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: twelveMinutesAgo }))
+        const page = await renderMatches()
+        expect(await page.findAlert('Couldn’t load matches from the server')).toBeInTheDocument()
+      })
+
+      it('shows the matches on this phone below', async () => {
+        server.use(matches.serverError())
+        await savePhone(phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: twelveMinutesAgo }))
+        const page = await renderMatches()
+        expect(await page.findListNamed('On this phone')).toContainElement(
+          await page.findMatch(wren.username),
+        )
+      })
+
+      it('counts the matches on this phone', async () => {
+        server.use(matches.serverError())
+        await savePhone(phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: twelveMinutesAgo }))
+        const page = await renderMatches()
+        expect(await page.findCount('1 match on this phone')).toBeInTheDocument()
+      })
+    })
+
+    describe('offline', () => {
+      async function renderOffline(path?: string) {
+        await savePhone(
+          phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: twelveMinutesAgo }),
+          phoneMatch({ sides: [[confirmed(rosa)], [unseen(finch)]], playedAt: '2026-11-27T20:05:00Z' }),
+        )
+        act(() => onlineManager.setOnline(false))
+        return renderMatches(path)
+      }
+
+      it('says only the matches on this phone are shown', async () => {
+        const page = await renderOffline()
+        expect(
+          await page.findText(
+            'You’re offline. These are the matches saved on this phone. The rest will load when you’re back online.',
+          ),
+        ).toBeInTheDocument()
+      })
+
+      it('shows the matches on this phone', async () => {
+        const page = await renderOffline()
+        expect(await page.findListNamed('Matches on this phone')).toContainElement(
+          await page.findMatch(finch.username),
+        )
+      })
+
+      it('counts them', async () => {
+        const page = await renderOffline()
+        expect(await page.findCount('2 matches on this phone')).toBeInTheDocument()
+      })
+
+      it('searches them', async ({ user }) => {
+        const page = await renderOffline()
+        await user.type(await page.findSearchField(), 'ROSA')
+        expect(
+          await page.findCount('1 match on this phone with a player matching “ROSA”'),
+        ).toBeInTheDocument()
+      })
+
+      it('says when the search keeps none of them', async () => {
+        const page = await renderOffline('/matches?q=zzq')
+        expect(
+          await page.findCount('No matches on this phone with a player matching “zzq”'),
+        ).toBeInTheDocument()
+      })
+
+      it('marks the end of them', async () => {
+        const page = await renderOffline()
+        expect(await page.findText('End of matches on this phone')).toBeInTheDocument()
+      })
+
+      it('waits for the device to be back online rather than offering Try again', async () => {
+        const page = await renderOffline()
+        await page.findText('End of matches on this phone')
+        expect(page.queryTryAgain()).not.toBeInTheDocument()
+      })
+
+      it('offers Try again when a request got no response', async () => {
+        server.use(matches.networkError())
+        await savePhone(
+          phoneMatch({ sides: [[confirmed(lin)], [unseen(wren)]], playedAt: twelveMinutesAgo }),
+        )
+        const page = await renderMatches()
+        expect(await page.findTryAgain()).toBeInTheDocument()
+      })
+
+      it('shows the server’s matches once the device is back online', async () => {
+        const page = await renderOffline()
+        await page.findCount('2 matches on this phone')
+        act(() => onlineManager.setOnline(true))
+        expect(await page.findCount('43 matches · 2 not sent yet')).toBeInTheDocument()
+      })
     })
   })
 })

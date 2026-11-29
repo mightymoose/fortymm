@@ -9,8 +9,9 @@ import { useOnline } from '../../lib/useOnline.ts'
 // with a Retry instead; if it got no response at all, `offline`. Offline (TanStack Query's online
 // state) before the first page has arrived there is nothing to show, so `offline` again; rows
 // already loaded stay. Try again, from TanStack's offline, tries anyway: the request then says
-// whether the device is back. `resetKeys` are what the list shows (its search, its filter): a
-// new one tries again after a failure.
+// whether the device is back. `offline` and `loadFailed` may suspend too (on what the device has
+// saved itself, say): `skeleton` stands in for them as well. `resetKeys` are what the list shows
+// (its search, its filter): a new one tries again after a failure.
 export function ListBoundary({
   hasFirstPage,
   resetKeys,
@@ -28,15 +29,19 @@ export function ListBoundary({
 }) {
   const online = useOnline()
   const { reset } = useQueryErrorResetBoundary()
-  if (!online && !hasFirstPage) return offline(() => onlineManager.setOnline(true))
+  if (!online && !hasFirstPage) {
+    return <Suspense fallback={skeleton}>{offline(() => onlineManager.setOnline(true))}</Suspense>
+  }
 
   return (
     <ErrorBoundary
       onReset={reset}
       resetKeys={resetKeys}
-      fallbackRender={({ error, resetErrorBoundary }) =>
-        isNetworkError(error) ? offline(resetErrorBoundary) : loadFailed(resetErrorBoundary)
-      }
+      fallbackRender={({ error, resetErrorBoundary }) => (
+        <Suspense fallback={skeleton}>
+          {isNetworkError(error) ? offline(resetErrorBoundary) : loadFailed(resetErrorBoundary)}
+        </Suspense>
+      )}
     >
       <Suspense fallback={skeleton}>{children}</Suspense>
     </ErrorBoundary>

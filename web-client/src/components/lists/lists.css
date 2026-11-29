@@ -127,6 +127,29 @@
   text-underline-offset: 3px;
 }
 
+/* A provisional username, from the list components board: the words before its certain ending
+   grey and dashed-underlined, then a "Provisional" tag. */
+.list-provisional__words {
+  color: var(--fg-3);
+  text-decoration: underline dashed;
+  text-decoration-color: var(--fg-3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.list-provisional__tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: var(--r-sm);
+  box-shadow: inset 0 0 0 1px var(--border-control);
+  font: 500 12px/1 var(--font-ui);
+  color: var(--fg-3);
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+
 /* A list screen (users, matches): a size container at most 840px wide, centred. Its parts switch
    to their wide layout from the width it has, so the sidebar being open or closed decides it too. */
 .list-screen {
