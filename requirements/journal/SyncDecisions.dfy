@@ -20,8 +20,10 @@ module SyncDecisions {
   type Id = nat
 
   // What the sync decisions need to know about a record: a temporary score, a request (8.3), one
-  // signature on a grant (8.3, Grants), or anything else (a result, a match, a player...).
-  datatype Kind = Score | Request | Grant | Other
+  // signature on a grant (8.3, Grants), anything else (a result, a match, a player...), or a kind
+  // this app does not know: a record taken in from a newer app, which a carrier need not
+  // understand (P5). Kinds are never removed (13, process 10), so an app knows every older kind.
+  datatype Kind = Score | Request | Grant | Player | Other | Unknown
 
   // An answer the server stores with a record and gives again on every repeat (7, Answers):
   // `held` (Holds), `applied`, or `refused` with a reason code, which is kept with the record too.
@@ -33,19 +35,26 @@ module SyncDecisions {
   //   - A request is applied or refused. It is never just "held".
   //   - A signature on a grant is held, or refused when it arrives too old.
   //   - Everything else is held. A score or a result is never applied and never refused.
+  //   - A kind this app does not know takes any answer: the server knows the kind and judges it by
+  //     that, so whatever it answers is right, and the record is never resent for ever.
   predicate Fits(kind: Kind, a: Answer) {
     match kind
     case Request => a.Applied? || a.Refused?
     case Grant => a.Holds? || a.Refused?
     case Score => a.Holds?
+    case Player => a.Holds?
     case Other => a.Holds?
+    case Unknown => true
   }
 
   // One record's answer in a reply (6.3). RetryLater stores nothing on the server (7): a later
   // delivery of the same record is judged afresh.
   datatype ReplyAnswer = Answered(answer: Answer) | RetryLater
 
-  datatype State = Held | Acknowledged(answer: Answer)
+  // Held: the server has not said it holds the record. Acknowledged: it has, with this answer.
+  // AcknowledgedNoAnswer: it has, but gave an answer the record's kind never gets, so the answer is
+  // not kept and views show the record as unconfirmed (5, states table and Backlogs).
+  datatype State = Held | Acknowledged(answer: Answer) | AcknowledgedNoAnswer
 
   datatype Entry = Entry(id: Id, kind: Kind, state: State)
 
@@ -244,12 +253,13 @@ module SyncDecisions {
   // ---------------------------------------------------------------------------------------------
   // ApplyReply (5; 7, Answers): mark the records the server acknowledged.
 
-  // REQ-APPLY-MISFIT-IS-NO-ANSWER: a reply entry acknowledges a record only if it is an answer the
-  // server gives that record's kind (REQ-ANSWER-FITS-KIND). The server never sends any other, so
-  // one that arrives is a defect somewhere, not a report that the server holds the record. Only a
-  // server acknowledgement changes a held record's state (J4), so the device treats a misfit like
-  // an entry that is not there: the record stays held, is sent again, and the server's stored
-  // answer (7: given again on every delivery) is what it gets next time.
+  // An answer acknowledges a record with that answer only if it is one the server gives the
+  // record's kind (REQ-ANSWER-FITS-KIND). An answer that does not fit (a "misfit") is a fault at
+  // the server, but the server has still said it holds the record (5, Backlogs). So a held record
+  // with no fitting answer and at least one misfit becomes AcknowledgedNoAnswer: it is not sent
+  // again (its stored answer would be the same every time, and a record that can never be
+  // acknowledged would take a place in every cycle), and it goes on the list of records whose
+  // answer could not be used (UnusableIds). A new epoch returns it to held.
   predicate Acknowledges(ra: ReplyAnswer, kind: Kind) { ra.Answered? && Fits(kind, ra.answer) }
 
   // The first acknowledging answer the reply gives for `id`. Any acknowledgement naming a record's
@@ -263,11 +273,19 @@ module SyncDecisions {
     else FirstAck(reply[1..], id, kind)
   }
 
+  predicate Misfits(ra: ReplyAnswer, kind: Kind) { ra.Answered? && !Fits(kind, ra.answer) }
+
+  // Whether the reply gives the record `id` of kind `kind` an answer its kind never gets.
+  function HasMisfit(reply: Reply, id: Id, kind: Kind): bool {
+    if |reply| == 0 then false
+    else (reply[0].0 == id && Misfits(reply[0].1, kind)) || HasMisfit(reply[1..], id, kind)
+  }
+
   function ApplyOne(e: Entry, reply: Reply): Entry {
     if IsHeld(e) then
       match FirstAck(reply, e.id, e.kind)
       case Some(a) => e.(state := Acknowledged(a))
-      case None => e
+      case None => if HasMisfit(reply, e.id, e.kind) then e.(state := AcknowledgedNoAnswer) else e
     else e
   }
 
@@ -275,7 +293,22 @@ module SyncDecisions {
     seq(|j|, i requires 0 <= i < |j| => ApplyOne(j[i], reply))
   }
 
+  // The records this reply gave an answer their kind never gets, among those it could change (the
+  // held ones), in journal order: the device adds them to its list of answers it could not use,
+  // so the fault can be reported (5, Backlogs). A record acknowledged by a fitting answer is listed
+  // too if the same reply also gave it a misfit.
+  function UnusableIds(j: Journal, reply: Reply): seq<Id> {
+    if |j| == 0 then []
+    else (if IsHeld(j[0]) && HasMisfit(reply, j[0].id, j[0].kind) then [j[0].id] else [])
+         + UnusableIds(j[1..], reply)
+  }
+
   ghost predicate Names(reply: Reply, id: Id) { exists p :: 0 <= p < |reply| && reply[p].0 == id }
+
+  // The reply gives the record `id` of kind `kind` a misfit somewhere. Stated over the reply alone.
+  ghost predicate SomeMisfit(reply: Reply, id: Id, kind: Kind) {
+    exists p :: 0 <= p < |reply| && reply[p].0 == id && Misfits(reply[p].1, kind)
+  }
 
   // The reply's first answer for the record `id` of kind `kind` is at position p: p acknowledges
   // it, and no entry before p that names it does. Stated over the reply alone, not over FirstAck.
@@ -295,10 +328,14 @@ module SyncDecisions {
   // REQ-APPLY-ONLY-NAMED (J4): an entry changes only if the reply names its id.
   // REQ-APPLY-ACK (5, states table): a held record the reply answers becomes Acknowledged, keeping
   //   the first answer the reply gives it that fits its kind.
-  // REQ-APPLY-RETRY: a held record the reply does not answer stays held: retry_later, an answer
-  //   that does not fit its kind, or not named at all.
-  // REQ-APPLY-FINAL (J4, D22): an acknowledged record never changes again: not back to held, and
-  //   its answer is never rewritten, so a stale reply from an overlapping cycle (5.4) does nothing.
+  // REQ-APPLY-MISFIT (5, Backlogs): a held record the reply gives no fitting answer but at least
+  //   one answer its kind never gets becomes acknowledged with no answer kept.
+  // REQ-APPLY-RETRY: a held record the reply names only with retry_later, or not at all, stays held.
+  // REQ-APPLY-FINAL (J4, D22): a record that is no longer held never changes again: not back to
+  //   held, and its answer is never rewritten or added, so a stale reply from an overlapping cycle
+  //   (5.4) does nothing.
+  // REQ-APPLY-UNUSABLE: UnusableIds is exactly the held records the reply gives a misfit, in
+  //   journal order.
   lemma ApplyReplyRequirements(j: Journal, reply: Reply)
     requires Valid(j)
     ensures var j' := ApplyReply(j, reply);
@@ -310,12 +347,22 @@ module SyncDecisions {
             && FirstAnswerAt(reply, j[i].id, j[i].kind, p)
             ==> j'[i] == j[i].(state := Acknowledged(reply[p].1.answer)))
       && (forall i :: 0 <= i < |j| && IsHeld(j[i]) && NoAnswer(reply, j[i].id, j[i].kind)
+            && SomeMisfit(reply, j[i].id, j[i].kind)
+            ==> j'[i] == j[i].(state := AcknowledgedNoAnswer))
+      && (forall i :: 0 <= i < |j| && IsHeld(j[i]) && NoAnswer(reply, j[i].id, j[i].kind)
+            && !SomeMisfit(reply, j[i].id, j[i].kind)
             ==> j'[i] == j[i])
       && (forall i :: 0 <= i < |j| && !IsHeld(j[i]) ==> j'[i] == j[i])
   {
     var j' := ApplyReply(j, reply);
+    forall i | 0 <= i < |j| ensures HasMisfit(reply, j[i].id, j[i].kind) == SomeMisfit(reply, j[i].id, j[i].kind) {
+      HasMisfitMeans(reply, j[i].id, j[i].kind);
+    }
     forall i | 0 <= i < |j| && j'[i] != j[i] ensures Names(reply, j[i].id) {
       FirstAckNames(reply, j[i].id, j[i].kind);
+      if FirstAck(reply, j[i].id, j[i].kind).None? {
+        var p :| 0 <= p < |reply| && reply[p].0 == j[i].id && Misfits(reply[p].1, j[i].kind);
+      }
     }
     forall i, p | 0 <= i < |j| && 0 <= p && IsHeld(j[i])
       && FirstAnswerAt(reply, j[i].id, j[i].kind, p)
@@ -356,6 +403,41 @@ module SyncDecisions {
     {
       var p := FirstAckFrom(r1, id, kind);
       var q := FirstAckFrom(r2, id, kind);
+    }
+    // Agreeing replies never give one record a fitting answer in one and a misfit in the other.
+    forall id, kind | FirstAck(r1, id, kind).Some? && HasMisfit(r2, id, kind) ensures false {
+      var p := FirstAckFrom(r1, id, kind);
+      HasMisfitMeans(r2, id, kind);
+      var q :| 0 <= q < |r2| && r2[q].0 == id && Misfits(r2[q].1, kind);
+    }
+    forall id, kind | FirstAck(r2, id, kind).Some? && HasMisfit(r1, id, kind) ensures false {
+      var p := FirstAckFrom(r2, id, kind);
+      HasMisfitMeans(r1, id, kind);
+      var q :| 0 <= q < |r1| && r1[q].0 == id && Misfits(r1[q].1, kind);
+    }
+  }
+
+  // REQ-APPLY-UNUSABLE, proven: the list names exactly the held records given a misfit.
+  lemma UnusableIdsRequirements(j: Journal, reply: Reply)
+    ensures forall id :: id in UnusableIds(j, reply) <==>
+      exists i :: 0 <= i < |j| && j[i].id == id && IsHeld(j[i]) && SomeMisfit(reply, j[i].id, j[i].kind)
+    decreases |j|
+  {
+    if |j| > 0 {
+      UnusableIdsRequirements(j[1..], reply);
+      HasMisfitMeans(reply, j[0].id, j[0].kind);
+      forall id ensures id in UnusableIds(j, reply) <==>
+        exists i :: 0 <= i < |j| && j[i].id == id && IsHeld(j[i]) && SomeMisfit(reply, j[i].id, j[i].kind)
+      {
+        if id in UnusableIds(j[1..], reply) {
+          var i :| 0 <= i < |j[1..]| && j[1..][i].id == id && IsHeld(j[1..][i]) && SomeMisfit(reply, j[1..][i].id, j[1..][i].kind);
+          assert j[i + 1] == j[1..][i];
+        }
+        if exists i :: 0 <= i < |j| && j[i].id == id && IsHeld(j[i]) && SomeMisfit(reply, j[i].id, j[i].kind) {
+          var i :| 0 <= i < |j| && j[i].id == id && IsHeld(j[i]) && SomeMisfit(reply, j[i].id, j[i].kind);
+          if i > 0 { assert j[1..][i - 1] == j[i]; }
+        }
+      }
     }
   }
 
@@ -451,7 +533,8 @@ module SyncDecisions {
   // Consistency: one journal where every requirement holds at once, with a record of each kind and
   // each state. Its reply shows each way an entry can go: a request applied (3), retry later (4),
   // a stale answer for an acknowledged record (1), a grant signature refused (5), an answer that
-  // does not fit a temporary score (2), and a record not named (6).
+  // does not fit a temporary score (2: acknowledged with no answer, and listed), and a record not
+  // named (6).
 
   lemma RequirementsAreConsistent()
     ensures var j := [Entry(1, Other, Acknowledged(Holds)), Entry(2, Score, Held),
@@ -462,9 +545,11 @@ module SyncDecisions {
       && NextBatch(j, 9) == [3, 4, 5, 2, 6]
       && ApplyReply(j, [(3, Answered(Applied)), (4, RetryLater), (1, Answered(Refused(2))),
                         (5, Answered(Refused(7))), (2, Answered(Applied))])
-         == [Entry(1, Other, Acknowledged(Holds)), Entry(2, Score, Held),
+         == [Entry(1, Other, Acknowledged(Holds)), Entry(2, Score, AcknowledgedNoAnswer),
              Entry(3, Request, Acknowledged(Applied)), Entry(4, Other, Held),
              Entry(5, Grant, Acknowledged(Refused(7))), Entry(6, Score, Held)]
+      && UnusableIds(j, [(3, Answered(Applied)), (4, RetryLater), (1, Answered(Refused(2))),
+                          (5, Answered(Refused(7))), (2, Answered(Applied))]) == [2]
   {
     var j := [Entry(1, Other, Acknowledged(Holds)), Entry(2, Score, Held),
               Entry(3, Request, Held), Entry(4, Other, Held),
@@ -499,6 +584,24 @@ module SyncDecisions {
     }
     assert HeldOf(j', false, 0) == [1];
     assert HeldOf(j', true, 0) == [2];
+  }
+
+  // Consistency of a kind this app does not know: sent before a score, and acknowledged by
+  // whatever the server answers ("applied" for one the server knows is a request, "held" for one
+  // it knows is a result, "refused" for an old grant signature).
+  lemma UnknownIsConsistent()
+    ensures var j := [Entry(1, Score, Held), Entry(2, Unknown, Held), Entry(3, Unknown, Held),
+                      Entry(4, Unknown, Held)];
+      && Valid(j)
+      && NextBatch(j, 9) == [2, 3, 4, 1]
+      && ApplyReply(j, [(2, Answered(Applied)), (3, Answered(Holds)), (4, Answered(Refused(1)))])
+         == [Entry(1, Score, Held), Entry(2, Unknown, Acknowledged(Applied)),
+             Entry(3, Unknown, Acknowledged(Holds)), Entry(4, Unknown, Acknowledged(Refused(1)))]
+  {
+    var j := [Entry(1, Score, Held), Entry(2, Unknown, Held), Entry(3, Unknown, Held),
+              Entry(4, Unknown, Held)];
+    assert HeldOf(j, false, 0) == [1, 2, 3];
+    assert HeldOf(j, true, 0) == [0];
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -666,6 +769,22 @@ module SyncDecisions {
     } else {
       var p' := FirstAckFrom(reply[1..], id, kind);
       p := p' + 1;
+    }
+  }
+
+  lemma HasMisfitMeans(reply: Reply, id: Id, kind: Kind)
+    ensures HasMisfit(reply, id, kind) == SomeMisfit(reply, id, kind)
+  {
+    if |reply| > 0 {
+      HasMisfitMeans(reply[1..], id, kind);
+      if SomeMisfit(reply, id, kind) && !(reply[0].0 == id && Misfits(reply[0].1, kind)) {
+        var p :| 0 <= p < |reply| && reply[p].0 == id && Misfits(reply[p].1, kind);
+        assert reply[1..][p - 1] == reply[p];
+      }
+      if SomeMisfit(reply[1..], id, kind) {
+        var p :| 0 <= p < |reply[1..]| && reply[1..][p].0 == id && Misfits(reply[1..][p].1, kind);
+        assert reply[p + 1] == reply[1..][p];
+      }
     }
   }
 

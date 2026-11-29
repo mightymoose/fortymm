@@ -38,14 +38,14 @@ OUT = Path(__file__).parent.parent / "build/examples"
 MISSING_DEPENDENCY = 9
 MAX_STEPS = 14  # set from --max-steps
 
-ACCOUNT = {"me": "A", "b": "A", "a": "B"}
-SIGNER = {"me": 1, "b": 2, "a": 3}
+ACCOUNT = {"me": "A", "b": "A", "a": "B", "srv": "S"}  # "srv": the server's key, signing staff actions
+SIGNER = {"me": 1, "b": 2, "a": 3, "srv": 9}
 ACCOUNT_NO = {s: ord(a) for s, a in ACCOUNT.items()}
 
 # ---------------------------------------------------------------------------------------------
 # Strategies
 
-KIND_NAMES = ["score", "request", "grant", "other"]
+KIND_NAMES = ["score", "request", "grant", "player", "other", "unknown"]
 kinds = st.sampled_from(KIND_NAMES)
 answers = st.one_of(
     st.sampled_from(["holds", "applied"]), st.integers(0, 3).map(lambda r: f"refused({r})")
@@ -59,6 +59,8 @@ def fitting(kind: str) -> st.SearchStrategy[str]:
         return st.one_of(st.just("applied"), refused)
     if kind == "grant":
         return st.one_of(st.just("holds"), refused)
+    if kind == "unknown":
+        return answers
     return st.just("holds")
 
 
@@ -67,6 +69,8 @@ def fits(kind: str, a: str) -> bool:
         return a == "applied" or a.startswith("refused")
     if kind == "grant":
         return a == "holds" or a.startswith("refused")
+    if kind == "unknown":
+        return True
     return a == "holds"
 
 
@@ -76,7 +80,7 @@ def journals(draw: st.DrawFn, max_size: int = 10) -> Journal:
     out: Journal = []
     for i in ids:
         k = draw(kinds)
-        s = draw(st.one_of(st.just("held"), st.just("held"), fitting(k)))
+        s = draw(st.one_of(st.just("held"), st.just("held"), fitting(k), st.just("no_answer")))
         out.append((i, k, s))
     return out
 
@@ -118,7 +122,11 @@ def cycle(data: st.DataObject) -> Example:
         st.lists(st.tuples(ids, st.one_of(st.just("retry_later"), answers)), max_size=8), "reply"
     )
     after = sync.apply_reply(j, reply)
-    ex = Example("cycle", {"journal": j, "limit": limit, "batch": batch, "reply": reply, "after": after})
+    unusable = sync.unusable_ids(j, reply)
+    ex = Example(
+        "cycle",
+        {"journal": j, "limit": limit, "batch": batch, "reply": reply, "after": after, "unusable": unusable},
+    )
 
     f = ex.features
     hs = held(j)
@@ -139,10 +147,18 @@ def cycle(data: st.DataObject) -> Example:
             f.add("flag:reply_names_unknown_id")
             continue
         acks = [a for a in given_ if a != "retry_later"]
-        if any(not fits(kinds_[i], a) for a in acks):
+        fitting = [a for a in acks if fits(kinds_[i], a)]
+        if len(fitting) < len(acks):
             f.add("reply:answer_misfits_kind")
-            if before[i] == "held" and now[i] == "held":
-                f.add("flag:misfit_answer_left_record_held")
+            if before[i] == "held":
+                f.add("reply:misfit_for_a_held_record" + ("_with_a_fitting_one" if fitting else ""))
+                # The design: the first fitting answer wins; with none, acknowledged with no answer.
+                if now[i] != (fitting[0] if fitting else "no_answer"):
+                    f.add("flag:misfit_handled_against_the_design")
+                if i not in unusable:
+                    f.add("flag:misfit_not_listed")
+        elif i in unusable:
+            f.add("flag:listed_without_a_misfit")
         if len(set(acks)) > 1:
             f.add("flag:reply_two_answers_one_id")
         if "retry_later" in given_ and acks:
@@ -152,7 +168,7 @@ def cycle(data: st.DataObject) -> Example:
         if before[i] != "held" and acks and acks[0] != before[i]:
             f.add("flag:reply_contradicts_stored_ack")
     for i, k, s in after:
-        if s != "held" and not fits(k, s):
+        if s not in ("held", "no_answer") and not fits(k, s):
             f.add("flag:kept_answer_misfits_kind")
     for i in batch:
         if i not in named:
@@ -171,7 +187,8 @@ class Rec:
     kind: str
     signer: str
     deps: list[int]  # for a request: earlier records it depends on
-    removal: bool  # for a request: a release or revoke, which cuts off the account's later records
+    removal: bool  # for a request: a release, revoke or suspend, which cuts off later records
+    names: list[str]  # other accounts a request changes, e.g. the account a staff suspend is for
 
 
 @dataclass
@@ -197,7 +214,7 @@ class Server:
         stale = epoch is not None and epoch < self.epoch
         if stale:
             f.add("epoch:stale_parcel")
-        parcel = [(i, recs[i].kind, SIGNER[recs[i].signer], ACCOUNT_NO[recs[i].signer], i in self.stored) for i in batch]
+        parcel = [(i, recs[i].kind, SIGNER[recs[i].signer], ACCOUNT_NO[recs[i].signer], {ord(a) for a in recs[i].names}, i in self.stored) for i in batch]
         outcomes = sync.intake(parcel, {SIGNER[s]: n for s, n in self.budget.items()}, stale)
         reply: Reply = []
         for i, o in zip(batch, outcomes, strict=True):
@@ -226,7 +243,7 @@ class Server:
                 if e >= i:
                     break
                 er = recs[e]
-                if er.removal and e not in self.stored and ACCOUNT[er.signer] == ACCOUNT[r.signer]:
+                if er.removal and e not in self.stored and ACCOUNT[r.signer] in {ACCOUNT[er.signer], *er.names}:
                     f.add("flag:stored_before_earlier_removal")
             if i in self.answered and self.answered[i] != a:
                 f.add("epoch:answer_changed_after_restore")
@@ -247,13 +264,16 @@ def plans(draw: st.DrawFn) -> dict[str, Any]:
         )
         if action in ("commit", "intake"):
             n += 1
-            signer = "me" if action == "commit" else draw(st.sampled_from(["a", "b"]))
-            kind = draw(kinds if action == "commit" else st.sampled_from(["other", "grant", "request"]))
-            # Nothing depends on a temporary score (section 5, Backlogs).
-            earlier = [s["id"] for s in steps if "id" in s and s["kind"] != "score"]
+            signer = "me" if action == "commit" else draw(st.sampled_from(["a", "b", "srv"]))
+            kind = "request" if signer == "srv" else draw(st.sampled_from(KIND_NAMES[:5]) if action == "commit" else st.sampled_from(["other", "grant", "request", "player"]))
+            # A record taken in from a newer app: this device does not know its kind (P5).
+            newer = action == "intake" and draw(st.integers(0, 3)) == 0
+            # A request rests only on earlier requests, grant signatures and player records (6.1).
+            earlier = [s["id"] for s in steps if "id" in s and s["kind"] in ("request", "grant", "player")]
             deps = draw(st.lists(st.sampled_from(earlier), unique=True, max_size=2)) if kind == "request" and earlier else []
-            removal = kind == "request" and draw(st.booleans())
-            steps.append({"do": action, "id": n, "kind": kind, "signer": signer, "deps": deps, "removal": removal})
+            removal = kind == "request" and (signer == "srv" or draw(st.booleans()))
+            names = [draw(st.sampled_from(["A", "B"]))] if signer == "srv" else []
+            steps.append({"do": action, "id": n, "kind": kind, "signer": signer, "deps": deps, "removal": removal, "names": names, "newer": newer})
         elif action == "send":
             steps.append({"do": "send", "limit": draw(st.integers(1, 4))})
         elif action in ("deliver", "lose", "replay"):
@@ -262,7 +282,7 @@ def plans(draw: st.DrawFn) -> dict[str, Any]:
             steps.append({"do": "restore", "lost": draw(st.integers(0, 3))})
         else:
             steps.append({"do": action})
-    budget = {s: draw(st.integers(0, 3)) for s in ("me", "a", "b")}
+    budget = {s: draw(st.integers(0, 3)) for s in ("me", "a", "b", "srv")}
     return {"budget": budget, "steps": steps, "drain_limit": draw(st.integers(1, 4))}
 
 
@@ -287,8 +307,10 @@ def play(plan: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
 
     for s in plan["steps"]:
         if s["do"] in ("commit", "intake"):
-            recs[s["id"]] = Rec(s["kind"], s["signer"], s["deps"], s["removal"])
-            j = sync.commit(j, s["id"], s["kind"])
+            recs[s["id"]] = Rec(s["kind"], s["signer"], s["deps"], s["removal"], s["names"])
+            j = sync.commit(j, s["id"], "unknown" if s["newer"] else s["kind"])
+            if s["newer"]:
+                f.add("plan:record_of_a_newer_kind")
         elif s["do"] == "send":
             batch = sync.next_batch(j, s["limit"])
             if not batch:

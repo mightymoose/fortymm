@@ -1,7 +1,9 @@
 """The compiled SyncDecisions spec (journal/SyncDecisions.dfy) behind plain Python values.
 
-An entry is `(id, kind, state)`: kind is "score", "request", "grant" or "other"; state is "held"
-or the answer it was acknowledged with. An answer is "holds", "applied" or "refused(<reason>)".
+An entry is `(id, kind, state)`: kind is "score", "request", "grant", "player", "other" or
+"unknown"; state is "held", "no_answer" (acknowledged, but the answer did not fit the kind and was
+not kept), or the answer it was acknowledged with. An answer is "holds", "applied" or
+"refused(<reason>)".
 A reply is a list of `(id, answer or "retry_later")`.
 
 The compiled code checks no `requires`, so callers keep the spec's preconditions: ids in a
@@ -27,7 +29,9 @@ KINDS = {
     "score": S.Kind_Score(),
     "request": S.Kind_Request(),
     "grant": S.Kind_Grant(),
+    "player": S.Kind_Player(),
     "other": S.Kind_Other(),
+    "unknown": S.Kind_Unknown(),
 }
 REFUSED = re.compile(r"refused\((\d+)\)")
 
@@ -54,12 +58,16 @@ def _plain_answer(a: S.Answer) -> str:
 def _state(s: str) -> S.State:
     if s == "held":
         return S.State_Held()
+    if s == "no_answer":
+        return S.State_AcknowledgedNoAnswer()
     return S.State_Acknowledged(_answer(s))
 
 
 def _plain_state(s: S.State) -> str:
     if s.is_Held:
         return "held"
+    if s.is_AcknowledgedNoAnswer:
+        return "no_answer"
     return _plain_answer(s.answer)
 
 
@@ -68,6 +76,10 @@ def _plain_kind(k: S.Kind) -> str:
         return "score"
     if k.is_Request:
         return "request"
+    if k.is_Player:
+        return "player"
+    if k.is_Unknown:
+        return "unknown"
     if k.is_Grant:
         return "grant"
     return "other"
@@ -116,17 +128,22 @@ def apply_reply(j: Journal, reply: Reply) -> Journal:
     return _plain_journal(S.default__.ApplyReply(_journal(j), _reply(reply)))
 
 
+def unusable_ids(j: Journal, reply: Reply) -> list[int]:
+    """The held records the reply gave an answer their kind never gets, in journal order."""
+    return list(S.default__.UnusableIds(_journal(j), _reply(reply)))
+
+
 # ---------------------------------------------------------------------------------------------
 # The server's intake order decisions (journal/ServerIntake.dfy).
 
 
-type Item = tuple[int, str, int, int, bool]  # id, kind, signer, account, already held
+type Item = tuple[int, str, int, int, set[int], bool]  # id, kind, signer, account, names, already held
 
 
 def intake(parcel: list[Item], budget: dict[int, int], stale: bool) -> list[str]:
     """For each record of the parcel, in order: "early", "retry" or "store". `stale`: the parcel
     carries an epoch lower than the server's."""
-    items = _seq([I.Item_Item(i, KINDS[k], s, a, h) for i, k, s, a, h in parcel])
+    items = _seq([I.Item_Item(i, KINDS[k], s, a, _dafny.Set(n), h) for i, k, s, a, n, h in parcel])
     out = I.default__.Intake(items, _dafny.Map(budget), stale)
     return ["early" if o.is_Early else "retry" if o.is_Retry else "store" for o in out]
 
