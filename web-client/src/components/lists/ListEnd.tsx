@@ -1,13 +1,80 @@
-import { type ReactNode, type Ref } from 'react'
+import { Alert } from '../../design-system/Alert.tsx'
+import { Button } from '../../design-system/Button.tsx'
+import { Icon } from '../../design-system/Icon.tsx'
+import { useCount } from '../../lib/useCount.ts'
+import { useLoadOnView } from '../../lib/useLoadOnView.ts'
+import { EndOfList } from './EndOfList.tsx'
 import './lists.css'
 
-// What sits after a list's last row: a Load more button, the error when the next page failed, or
-// the end of the list (EndOfList). `ref` is for useLoadOnView, to load the next page once it is
-// scrolled near.
-export function ListEnd({ ref, children }: { ref?: Ref<HTMLDivElement>; children: ReactNode }) {
+// What sits after a list's last row, from its infinite query: Load more (with "25 of 140 shown")
+// while there are more pages, busy while the next one loads; the error, with Retry, when it
+// failed; or the end of the list (EndOfList). The next page also loads on its own once this is
+// scrolled near (useLoadOnView); Load more is the same action, for keyboard and screen reader
+// users. `noun` is what the list holds ({ one: 'user', other: 'users' }), `shown` how many rows
+// are loaded and `total` how many there are.
+export function ListEnd({
+  noun,
+  shown,
+  total,
+  hasNextPage,
+  isFetchingNextPage,
+  isFetchNextPageError,
+  fetchNextPage,
+}: {
+  noun: { one: string; other: string }
+  shown: number
+  total: number
+  hasNextPage: boolean
+  isFetchingNextPage: boolean
+  isFetchNextPageError: boolean
+  fetchNextPage: () => unknown
+}) {
+  const { format, noun: nounFor } = useCount(noun)
+  const ref = useLoadOnView({
+    canLoad: hasNextPage && !isFetchingNextPage && !isFetchNextPageError,
+    load: fetchNextPage,
+  })
   return (
     <div className="list-end" ref={ref}>
-      {children}
+      {isFetchNextPageError ? (
+        <Alert
+          tone="error"
+          title={`Couldn’t load more ${noun.other}`}
+          actions={
+            <Button
+              variant="primary"
+              size="sm"
+              isPending={isFetchingNextPage}
+              onPress={() => fetchNextPage()}
+            >
+              <Icon name="rotate-cw" />
+              Retry
+            </Button>
+          }
+        >
+          The server didn’t answer. The <span className="num">{format(shown)}</span>{' '}
+          {nounFor(shown)} above are still here.
+        </Alert>
+      ) : hasNextPage ? (
+        <>
+          <Button variant="secondary" isPending={isFetchingNextPage} onPress={() => fetchNextPage()}>
+            {isFetchingNextPage ? `Loading more ${noun.other}…` : `Load more ${noun.other}`}
+          </Button>
+          {!isFetchingNextPage && (
+            <p className="fm-help">
+              <span className="num">{format(shown)}</span> of{' '}
+              <span className="num">{format(total)}</span> shown
+            </p>
+          )}
+        </>
+      ) : (
+        <EndOfList>
+          End of list · <span className="num">{format(total)}</span> {nounFor(total)}
+        </EndOfList>
+      )}
+      <p className="fm-sr" role="status">
+        {isFetchingNextPage ? `Loading more ${noun.other}` : ''}
+      </p>
     </div>
   )
 }

@@ -1,28 +1,23 @@
-import { onlineManager, useInfiniteQuery, useQueryErrorResetBoundary } from '@tanstack/react-query'
+import { useInfiniteQuery } from '@tanstack/react-query'
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { Suspense, useDeferredValue, useId, useRef, useSyncExternalStore } from 'react'
-import { ErrorBoundary } from 'react-error-boundary'
-import { isNetworkError } from '../lib/network-error.ts'
+import { useDeferredValue, useId, useRef } from 'react'
+import { useOnline } from '../lib/useOnline.ts'
+import { ListBoundary } from './lists/ListBoundary.tsx'
+import { ListLoadFailed } from './lists/ListLoadFailed.tsx'
+import { ListOffline } from './lists/ListOffline.tsx'
 import { SearchField } from './lists/SearchField.tsx'
 import { usersQuery } from './users-query.ts'
 import { UserColumns } from './users/UserColumns.tsx'
 import { UserCount } from './users/UserCount.tsx'
 import { UserList } from './users/UserList.tsx'
 import { UserListShell } from './users/UserListShell.tsx'
-import { UsersLoadFailed } from './users/UsersLoadFailed.tsx'
-import { UsersOffline } from './users/UsersOffline.tsx'
 import { UserSkeletonRows } from './users/UserSkeletonRows.tsx'
 import './users/users.css'
 
-const subscribeOnline = (onChange: () => void) => onlineManager.subscribe(onChange)
-const isOnline = () => onlineManager.isOnline()
-
 // The users list, at /users: every player the server knows, A–Z. Skeleton rows while the first
-// page loads; if it fails, an error with Retry instead of the list. Offline (TanStack Query's
-// online state, or a request that got no response) with nothing loaded there is nothing to show;
-// users already loaded stay. Try again, from TanStack's offline, tries anyway: the request then
-// says whether the device is back. The header (the title, the search field, the count and, wide,
-// the column labels) stays pinned to the top while the list scrolls under it (users.css).
+// page loads; if it fails, an error with Retry instead of the list; offline with nothing loaded,
+// a message that says so (ListBoundary). The header (the title, the search field, the count and,
+// wide, the column labels) stays pinned to the top while the list scrolls under it (lists.css).
 //
 // The search is the URL's `?q=`, so back and reload keep it; typing replaces the history entry
 // rather than adding one per keystroke. The list shows a deferred copy of it: a new search's
@@ -30,7 +25,7 @@ const isOnline = () => onlineManager.isOnline()
 // (no skeleton) until it is in, and the search is in progress while the two differ. Offline the
 // field is disabled, since a search needs the server.
 export function UsersScreen() {
-  const online = useSyncExternalStore(subscribeOnline, isOnline)
+  const online = useOnline()
   const { q = '' } = useSearch({ from: '/_app/users/' })
   const navigate = useNavigate({ from: '/users/' })
   const search = q.trim()
@@ -41,7 +36,6 @@ export function UsersScreen() {
   // the list below does the fetching. Offline replaces the list only before then.
   const hasFirstPage =
     useInfiniteQuery({ ...usersQuery(shownSearch), enabled: false }).data !== undefined
-  const { reset } = useQueryErrorResetBoundary()
 
   const setQ = (value: string) =>
     navigate({ search: { q: value === '' ? undefined : value }, replace: true })
@@ -49,11 +43,16 @@ export function UsersScreen() {
     setQ('')
     fieldRef.current?.focus()
   }
+  const offline = (onTryAgain: () => void) => (
+    <ListOffline onTryAgain={onTryAgain}>
+      Users load from the server, so there’s nothing to show until this device is back online.
+    </ListOffline>
+  )
   return (
-    <div className="users-screen">
-      <header className="users-screen__head">
-        <div className="users-screen__intro">
-          <h1 className="users-screen__title">Users</h1>
+    <div className="list-screen">
+      <header className="list-screen__head">
+        <div className="list-screen__intro">
+          <h1 className="list-screen__title">Users</h1>
           <SearchField
             label="Search by username"
             placeholder="Username"
@@ -68,36 +67,24 @@ export function UsersScreen() {
         </div>
         <UserColumns search={shownSearch} />
       </header>
-      {online || hasFirstPage ? (
-        <ErrorBoundary
-          onReset={reset}
-          resetKeys={[shownSearch]}
-          fallbackRender={({ error, resetErrorBoundary }) =>
-            isNetworkError(error) ? (
-              <UsersOffline onTryAgain={resetErrorBoundary} />
-            ) : (
-              <UsersLoadFailed onRetry={resetErrorBoundary} />
-            )
-          }
-        >
-          <Suspense
-            fallback={
-              <UserListShell id={listId} isBusy>
-                <UserSkeletonRows count={10} />
-              </UserListShell>
-            }
-          >
-            <UserList
-              id={listId}
-              search={shownSearch}
-              isSearching={search !== shownSearch}
-              onClearSearch={clearSearch}
-            />
-          </Suspense>
-        </ErrorBoundary>
-      ) : (
-        <UsersOffline onTryAgain={() => onlineManager.setOnline(true)} />
-      )}
+      <ListBoundary
+        hasFirstPage={hasFirstPage}
+        resetKeys={[shownSearch]}
+        skeleton={
+          <UserListShell id={listId} isBusy>
+            <UserSkeletonRows count={10} />
+          </UserListShell>
+        }
+        offline={offline}
+        loadFailed={(onRetry) => <ListLoadFailed title="Couldn’t load users" onRetry={onRetry} />}
+      >
+        <UserList
+          id={listId}
+          search={shownSearch}
+          isSearching={search !== shownSearch}
+          onClearSearch={clearSearch}
+        />
+      </ListBoundary>
     </div>
   )
 }
