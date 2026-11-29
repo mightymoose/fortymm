@@ -65,9 +65,14 @@ export function MatchListRow({
     }
   }
   const sides: [MatchSide, MatchSide] = [sideOf(0), sideOf(1)]
+  const isDoubles = match.sides.some((side) => side.players.length > 1)
   return (
     <li>
-      <Link className="match-row list-row" to="/matches/$matchId" params={{ matchId: match.id }}>
+      <Link
+        className={isDoubles ? 'match-row match-row--doubles list-row' : 'match-row list-row'}
+        to="/matches/$matchId"
+        params={{ matchId: match.id }}
+      >
         <MatchRow
           state="final"
           head={

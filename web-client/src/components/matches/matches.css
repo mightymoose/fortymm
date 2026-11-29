@@ -87,16 +87,16 @@
 .match-row .fm-match__p {
   min-height: 28px;
 }
+/* In doubles, partners are a line apart, so the two pairs are set further apart than that, and
+   read as pairs. */
+.match-row--doubles .fm-match__p ~ .fm-match__p {
+  margin-top: var(--s-2);
+}
 /* A row's status (MatchStatusLabel) is in the head line's regular weight, in the kit's status
    colour; Live keeps its red. */
 .match-row :is(.fm-status, .live-marker) {
   font-weight: 400;
 }
-.match-row__chevron {
-  display: flex;
-  color: var(--fg-3);
-}
-
 .match-status--quiet-icon > .fm-ic {
   color: var(--fg-3);
 }
@@ -108,6 +108,11 @@
 .match-row .fm-status--offline::before {
   margin-inline: calc((16px - 10px) / 2);
 }
+.match-row__chevron {
+  display: flex;
+  color: var(--fg-3);
+}
+
 /* A skeleton row, shaped like a row: the head line across, then each side's name and games box,
    clear of the chevron's column. */
 .match-skeleton {
