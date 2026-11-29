@@ -1,16 +1,20 @@
-import { useInfiniteQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useCount } from '../../lib/useCount.ts'
 import { ResultCount } from '../lists/ResultCount.tsx'
+import { localMatchesQuery } from '../local-matches-query.ts'
 import { type MatchesState, matchesQuery } from '../matches-query.ts'
 import { noMatchesTitle } from './no-matches-title.ts'
+import { phoneMatchesKept, shownMatches } from './shown-matches.ts'
 
-// The matches list's result count: how many matches the server has, or how many the search and
-// state filter keep, once it has said ("41 matches", "5 matches with a player matching “lin”");
-// "Loading matches…" while the first page loads, or "Searching for “lin”…" while a search does;
-// nothing while there is nothing to count (offline with none loaded, or the first page failed).
-// `shownSearch` and `state` are what the list is showing; while `search` differs from it, or
-// `isFiltering` (a new state filter loads), it is loading. It watches the list's query, outside the
-// list's Suspense and error boundaries, so the live region stays put while the list below changes.
+// The matches list's result count: how many matches there are, or how many the search and state
+// filter keep, once the server has said ("41 matches", "5 matches with a player matching “lin”"),
+// counting those saved on this phone that it hasn't got and saying how many those are
+// ("44 matches · 3 not sent yet"); "Loading matches…" while the first page loads, or "Searching
+// for “lin”…" while a search does. Without the server's (offline, or it failed), the matches on
+// this phone ("3 matches on this phone"), or nothing if none are saved. `shownSearch` and `state`
+// are what the list is showing; while `search` differs from it, or `isFiltering` (a new state
+// filter loads), it is loading. It watches the list's queries, outside the list's Suspense and
+// error boundaries, so the live region stays put while the list below changes.
 export function MatchCount({
   isOnline,
   search,
@@ -24,18 +28,35 @@ export function MatchCount({
   state: MatchesState
   isFiltering: boolean
 }) {
-  const { data, isFetching } = useInfiniteQuery(matchesQuery(shownSearch, state))
+  const { data, isFetching, hasNextPage } = useInfiniteQuery(matchesQuery(shownSearch, state))
+  const saved = useQuery(localMatchesQuery).data ?? []
+  const phone = phoneMatchesKept(saved, shownSearch, state)
   const { format, noun } = useCount({ one: 'match', other: 'matches' })
+  const matching = search === '' ? null : <> with a player matching “{search}”</>
   const loading = (
     <ResultCount isBusy>
       {search === '' ? 'Loading matches…' : <>Searching for “{search}”…</>}
     </ResultCount>
   )
   if (search !== shownSearch || isFiltering) return loading
-  if (!isOnline && !data) return <ResultCount />
-  if (!data) return isFetching ? loading : <ResultCount />
+  if (!data) {
+    if (isOnline && isFetching) return loading
+    if (saved.length === 0) return <ResultCount />
+    if (phone.length === 0) return <ResultCount>{noMatchesTitle(search, state, true)}</ResultCount>
+    return (
+      <ResultCount>
+        <span className="num">{format(phone.length)}</span> {noun(phone.length)} on this phone
+        {matching}
+      </ResultCount>
+    )
+  }
 
-  const { total } = data.pages[data.pages.length - 1]
+  const { notSent } = shownMatches(
+    data.pages.flatMap((page) => page.matches),
+    hasNextPage,
+    phone,
+  )
+  const total = data.pages[data.pages.length - 1].total + notSent
   if (total === 0) {
     return (
       <ResultCount>
@@ -46,7 +67,13 @@ export function MatchCount({
   return (
     <ResultCount>
       <span className="num">{format(total)}</span> {noun(total)}
-      {search !== '' && <> with a player matching “{search}”</>}
+      {matching}
+      {notSent > 0 && (
+        <>
+          {' '}
+          · <span className="num">{format(notSent)}</span> not sent yet
+        </>
+      )}
     </ResultCount>
   )
 }

@@ -69,14 +69,30 @@ export const matchResource = matchObject.transform(
 )
 
 export type MatchResource = z.input<typeof matchResource>
-export type Player = z.output<typeof player>
-// As the server says it, but waiting for the players themselves (at least one) rather than ids.
+// A player of a match saved on this phone may have only its generated username, which is
+// provisional until the server first sees the player: then only its four-character ending is
+// certain (on a clash the server lengthens it).
+export type Player = z.output<typeof player> & { provisional?: true }
+// As the server says it, but waiting for the players themselves (at least one) rather than ids;
+// or a match saved on this phone that the server hasn't got yet, whose result counts for nothing
+// until it has.
 export type MatchStatus =
   | Exclude<z.output<typeof status>, { kind: 'awaitingSignature' }>
   | { kind: 'awaitingSignature'; from: Player[] }
-export type Match = Omit<z.output<typeof matchObject>['attributes'], 'status'> & {
+  | { kind: 'onThisPhone' }
+export type MatchSide = { players: Player[]; gamesWon: number | null }
+export type Match = Omit<z.output<typeof matchObject>['attributes'], 'status' | 'sides'> & {
   id: string
+  sides: [MatchSide, MatchSide]
   status: MatchStatus
+}
+
+// The server's order: newest first by when it was played, then id.
+export function newestFirst(a: Match, b: Match) {
+  // As instants: the strings may have different offsets.
+  const [at, bt] = [Date.parse(a.playedAt), Date.parse(b.playedAt)]
+  if (at !== bt) return at > bt ? -1 : 1
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
 }
 
 export const matchesDocument = z

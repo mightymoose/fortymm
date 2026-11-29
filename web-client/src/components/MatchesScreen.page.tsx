@@ -70,6 +70,11 @@ export class MatchesScreenPage {
     return screen.findByRole('list', { name: 'All matches', busy })
   }
 
+  // A list by its name: "On this phone", or "Matches on this phone" offline.
+  findListNamed(name: string) {
+    return screen.findByRole('list', { name })
+  }
+
   // The row of the one match whose link's name has `text` in it.
   findMatch(text: string) {
     return screen.findByRole('link', matchLink(text))
@@ -121,5 +126,9 @@ export class MatchesScreenPage {
 
   findTryAgain() {
     return screen.findByRole('button', { name: 'Try again' })
+  }
+
+  queryTryAgain() {
+    return screen.queryByRole('button', { name: 'Try again' })
   }
 }

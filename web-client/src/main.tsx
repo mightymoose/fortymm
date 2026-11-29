@@ -14,6 +14,9 @@ if (import.meta.env.DEV) {
   const { devHandlers } = await import('./mocks/dev-handlers.ts')
   network.configure({ handlers: devHandlers, onUnhandledFrame: 'bypass' })
   await network.enable()
+  // Temporary, until the journal saves matches on this phone (src/mocks/dev-local-matches.ts).
+  const { seedLocalMatches } = await import('./mocks/dev-local-matches.ts')
+  void seedLocalMatches()
 }
 
 const router = createAppRouter()

@@ -1,15 +1,17 @@
-import { useInfiniteQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { useDeferredValue, useId, useRef } from 'react'
+import { useDeferredValue, useEffect, useId, useRef } from 'react'
+import { subscribeLocalMatches } from '../device/local-matches.ts'
 import { whoamiQuery } from '../device/whoami-query.ts'
 import { useOnline } from '../lib/useOnline.ts'
 import { ListBoundary } from './lists/ListBoundary.tsx'
-import { ListLoadFailed } from './lists/ListLoadFailed.tsx'
-import { ListOffline } from './lists/ListOffline.tsx'
 import { SearchField } from './lists/SearchField.tsx'
+import { localMatchesQuery } from './local-matches-query.ts'
 import { type MatchesState, matchesQuery } from './matches-query.ts'
 import { MatchColumns } from './matches/MatchColumns.tsx'
 import { MatchCount } from './matches/MatchCount.tsx'
+import { MatchesLoadFailed } from './matches/MatchesLoadFailed.tsx'
+import { MatchesOffline } from './matches/MatchesOffline.tsx'
 import { MatchList } from './matches/MatchList.tsx'
 import { MatchListShell } from './matches/MatchListShell.tsx'
 import { MatchSkeletonRows } from './matches/MatchSkeletonRows.tsx'
@@ -25,17 +27,24 @@ function stateOf(chip: MatchesChip | undefined, me: string | undefined): Matches
 }
 
 // The matches list, at /matches: every match the server can show, newest first, as the users list
-// shows users (UsersScreen): skeleton rows while the first page loads, an error with Retry if it
-// fails, a message offline with nothing loaded (ListBoundary); the header (the title, the search
-// field, the state filter, the count and the "Games" label) pinned while the list scrolls.
+// shows users (UsersScreen), with the matches saved on this phone that the server hasn't got among
+// them: skeleton rows while the first page loads, an error with Retry if it fails, and offline
+// with nothing loaded (ListBoundary), the matches on this phone alone; the header (the title, the
+// search field, the state filter, the count and the "Games" label) pinned while the list scrolls.
 //
 // The search is the address's `?q=` and the state filter's chip its `?state=`, so back and reload
 // keep them; typing replaces the history entry, and a chip adds one. The list shows deferred
 // copies of both, so the last rows stay on screen while new ones load. This device's player
-// (whoamiQuery) says which matches need its signature. Offline the search and the chips are
-// disabled, since both need the server.
+// (whoamiQuery) says which matches need its signature. Offline the search looks only through the
+// matches on this phone, and the chips are disabled: none of those is official or waiting on a
+// signature, so only the server can filter by them.
 export function MatchesScreen() {
   const online = useOnline()
+  const queryClient = useQueryClient()
+  useEffect(() => {
+    const reread = () => queryClient.invalidateQueries({ queryKey: localMatchesQuery.queryKey })
+    return subscribeLocalMatches(reread)
+  }, [queryClient])
   const { q = '', state: chip } = useSearch({ from: '/_app/matches/' })
   const navigate = useNavigate({ from: '/matches/' })
   const whoami = useSuspenseQuery(whoamiQuery).data
@@ -71,8 +80,7 @@ export function MatchesScreen() {
               value={q}
               onChange={setQ}
               controls={listId}
-              isDisabled={!online}
-              description={online ? undefined : 'Search and filters need a connection.'}
+              description={online ? undefined : 'Offline: searching matches on this phone only.'}
               inputRef={fieldRef}
             />
             <MatchStateChips
@@ -103,12 +111,27 @@ export function MatchesScreen() {
           </MatchListShell>
         }
         offline={(onTryAgain) => (
-          <ListOffline onTryAgain={onTryAgain}>
-            Matches load from the server, so there’s nothing to show until this device is back
-            online.
-          </ListOffline>
+          <MatchesOffline
+            id={listId}
+            search={shownSearch}
+            state={state}
+            me={me}
+            onTryAgain={onTryAgain}
+            onClearSearch={clearSearch}
+            onShowAll={() => setChip(undefined)}
+          />
         )}
-        loadFailed={(onRetry) => <ListLoadFailed title="Couldn’t load matches" onRetry={onRetry} />}
+        loadFailed={(onRetry) => (
+          <MatchesLoadFailed
+            id={listId}
+            search={shownSearch}
+            state={state}
+            me={me}
+            onRetry={onRetry}
+            onClearSearch={clearSearch}
+            onShowAll={() => setChip(undefined)}
+          />
+        )}
       >
         <MatchList
           id={listId}
