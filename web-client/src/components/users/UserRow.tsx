@@ -7,8 +7,9 @@ import { Highlight } from '../lists/Highlight.tsx'
 import type { User } from '../users-query.ts'
 
 // One user in the users list, the whole row one link to them: their avatar, their username in
-// full (a long one wraps anywhere), their kind of account as quiet text with an icon (on phones
-// only read out, so the details fit one line), how many matches they've played and when they
+// full (a long one wraps anywhere), Verified as quiet text with an icon if their account is (on
+// phones only read out, so the details fit one line; a guest's, the default, says nothing, its
+// column left empty so the rest stay in theirs), how many matches they've played and when they
 // last did. On phones the details are a second line; wide,
 // they are columns (UserColumns names them, for sighted users only), so the words the columns
 // stand for ("matches", "Last played") are still read out (users.css). The spaces between the
@@ -29,15 +30,10 @@ export function UserRow({ user, search }: { user: User; search: string }) {
           </span>{' '}
           <span className="user-row__meta">
             <span className="user-row__kind">
-              {user.account === 'approved' ? (
+              {user.account === 'approved' && (
                 <>
                   <Icon name="mail-check" size="sm" />
                   Verified
-                </>
-              ) : (
-                <>
-                  <Icon name="user-round" size="sm" />
-                  Guest
                 </>
               )}
             </span>{' '}

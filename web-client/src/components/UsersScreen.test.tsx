@@ -98,12 +98,10 @@ describe('UsersScreen', () => {
       expect(await page.findUser('meera_p')).toHaveAccessibleName(/^meera_p Verified /)
     })
 
-    it('says a guest is a guest', async () => {
+    it('says nothing about a guest’s account', async () => {
       serveOnly({ username: 'agile-meerkat-4b8z', account: 'guest' })
       const page = await renderUsers()
-      expect(await page.findUser('agile-meerkat-4b8z')).toHaveAccessibleName(
-        /^agile-meerkat-4b8z Guest /,
-      )
+      expect(await page.findUser('agile-meerkat-4b8z')).not.toHaveTextContent(/Guest/)
     })
 
     it('shows the avatar’s initials', async () => {
