@@ -220,6 +220,14 @@ fn unknown_as_score(entries: &[Entry], epoch: Option<Epoch>, limit: usize) -> Ba
     }
 }
 
+fn only_other_before_scores(entries: &[Entry], epoch: Option<Epoch>, limit: usize) -> Batch {
+    let is_score = |e: &Entry| e.kind != Kind::Other;
+    Batch {
+        ids: others_then_scores(held(entries), is_score, limit),
+        epoch,
+    }
+}
+
 fn unknown_skipped(entries: &[Entry], epoch: Option<Epoch>, limit: usize) -> Batch {
     let sent = held(entries).filter(|e| e.kind != Kind::Unknown);
     Batch {
@@ -281,6 +289,11 @@ fn the_cases_catch_a_limit_for_each_group() {
 #[test]
 fn the_cases_catch_sending_an_unknown_kind_with_the_scores() {
     assert!(!differences(unknown_as_score).is_empty());
+}
+
+#[test]
+fn the_cases_catch_sending_requests_grants_and_players_with_the_scores() {
+    assert!(!differences(only_other_before_scores).is_empty());
 }
 
 #[test]
