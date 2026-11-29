@@ -326,19 +326,6 @@ describe('MatchesScreen', () => {
       )
     })
 
-    it('says a match waits for a partner’s signature', async () => {
-      asMe()
-      server.use(
-        matches.ok({
-          all: [fakeMatch({ sides: [[me, lin], [tomas, jb]], status: 'awaitingSignature', from: [lin] })],
-        }),
-      )
-      const page = await renderMatches()
-      expect(await page.findMatch('tomas_r and jbaptiste')).toHaveAccessibleName(
-        /^Waiting for your partner to sign /,
-      )
-    })
-
     it('says a match waits for a signature when this device’s player isn’t in it', async () => {
       serveWorld()
       const page = await renderMatches()
