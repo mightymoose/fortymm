@@ -7,8 +7,9 @@ import { Highlight } from '../lists/Highlight.tsx'
 import type { User } from '../users-query.ts'
 
 // One user in the users list, the whole row one link to them: their avatar, their username in
-// full (a long one wraps anywhere), their kind of account as quiet text with an icon, how many
-// matches they've played and when they last did. On phones the details are a second line; wide,
+// full (a long one wraps anywhere), their kind of account as quiet text with an icon (on phones
+// only read out, so the details fit one line), how many matches they've played and when they
+// last did. On phones the details are a second line; wide,
 // they are columns (UserColumns names them, for sighted users only), so the words the columns
 // stand for ("matches", "Last played") are still read out (users.css). The spaces between the
 // parts are for the link's name; a flex or grid container doesn't draw them. The part of the

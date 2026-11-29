@@ -75,6 +75,18 @@
   width: 14px;
   height: 14px;
 }
+/* On phones it is read out but not shown (the kit's .fm-sr), so the matches and when they last
+   played fit on one line. */
+@container (width < 640px) {
+  .user-row__kind {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
 .user-row__chevron {
   display: flex;
   color: var(--fg-3);
