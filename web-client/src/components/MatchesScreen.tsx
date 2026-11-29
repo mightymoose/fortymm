@@ -29,8 +29,10 @@ function stateOf(chip: MatchesChip | undefined, me: string | undefined): Matches
 // The matches list, at /matches: every match the server can show, newest first, as the users list
 // shows users (UsersScreen), with the matches saved on this phone that the server hasn't got among
 // them: skeleton rows while the first page loads, an error with Retry if it fails, and offline
-// with nothing loaded (ListBoundary), the matches on this phone alone; the header (the title, the
-// search field, the state filter, the count and the "Games" label) pinned while the list scrolls.
+// with nothing loaded (ListBoundary), the matches on this phone alone. As on the users list, only
+// the search field stays pinned to the top while the list scrolls under it (wide, the "Games"
+// label too, under the field); the title, the state filter and the count scroll away (lists.css).
+// The field's label is only its accessible name; its placeholder says what to type.
 //
 // The search is the address's `?q=` and the state filter's chip its `?state=`, so back and reload
 // keep them; typing replaces the history entry, and a chip adds one. The list shows deferred
@@ -70,38 +72,35 @@ export function MatchesScreen() {
   }
   return (
     <div className="list-screen">
-      <header className="list-screen__head">
-        <div className="list-screen__intro">
-          <h1 className="list-screen__title">Matches</h1>
-          <div className="match-tools">
-            <SearchField
-              label="Search by player"
-              placeholder="Username"
-              value={q}
-              onChange={setQ}
-              controls={listId}
-              description={online ? undefined : 'Offline: searching matches on this phone only.'}
-              inputRef={fieldRef}
-            />
-            <MatchStateChips
-              chip={chip}
-              me={me}
-              onChange={setChip}
-              isDisabled={!online}
-              shownSearch={shownSearch}
-              state={state}
-            />
-          </div>
-          <MatchCount
-            isOnline={online}
-            search={search}
-            shownSearch={shownSearch}
-            state={state}
-            isFiltering={chip !== shownChip}
-          />
-        </div>
-        <MatchColumns search={shownSearch} state={state} />
-      </header>
+      <h1 className="list-screen__title">Matches</h1>
+      <div className="list-pin">
+        <SearchField
+          label="Search by player"
+          isLabelHidden
+          placeholder="Username"
+          value={q}
+          onChange={setQ}
+          controls={listId}
+          description={online ? undefined : 'Offline: searching matches on this phone only.'}
+          inputRef={fieldRef}
+        />
+      </div>
+      <MatchStateChips
+        chip={chip}
+        me={me}
+        onChange={setChip}
+        isDisabled={!online}
+        shownSearch={shownSearch}
+        state={state}
+      />
+      <MatchCount
+        isOnline={online}
+        search={search}
+        shownSearch={shownSearch}
+        state={state}
+        isFiltering={chip !== shownChip}
+      />
+      <MatchColumns search={shownSearch} state={state} />
       <ListBoundary
         hasFirstPage={hasFirstPage}
         resetKeys={[shownSearch, shownChip]}

@@ -4,8 +4,8 @@ import { type MatchesState, matchesQuery } from '../matches-query.ts'
 import { GamesColumnLabel } from './GamesColumnLabel.tsx'
 import { phoneMatchesKept } from './shown-matches.ts'
 
-// The matches list's column label (GamesColumnLabel), at the foot of the screen's pinned header so
-// it stays over the rows. Shown while there are rows or skeleton rows under it: once the server's
+// The matches list's column label (GamesColumnLabel), over the rows; wide, pinned under the
+// screen's search field, as the users list's labels are (lists.css). Shown while there are rows or skeleton rows under it: once the server's
 // matches have loaded and there are any, here or on this phone, or while the first page loads.
 // Without the server's (offline, or it failed) the list draws its own, under what it says first.
 // It watches the list's queries, as MatchCount does, since the header is outside the list's

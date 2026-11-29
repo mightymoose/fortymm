@@ -19,7 +19,7 @@ export function UserRow({ user, search }: { user: User; search: string }) {
   const matches = useCount({ one: 'match', other: 'matches' })
   return (
     <li>
-      <Link className="user-row" to="/users/$userId" params={{ userId: user.id }}>
+      <Link className="user-row list-row" to="/users/$userId" params={{ userId: user.id }}>
         <span className="fm-avatar" aria-hidden="true">
           {initialsOf(user.username)}
         </span>

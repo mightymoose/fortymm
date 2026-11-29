@@ -2,11 +2,6 @@
    640px and wider, where the desktop columns fit, each row lays its details out in columns under
    UserColumns' labels; narrower, they are a second line under the username. */
 
-/* The column labels' height (wide): 12px, their 12px line, 8px and their rule. */
-.list-screen {
-  --user-columns-height: calc(var(--s-3) + var(--text-xs) + var(--s-2) + 1px);
-}
-
 .user-list {
   list-style: none;
   margin: 0;
@@ -18,7 +13,7 @@
 
 /* A row: the avatar, the username over its details, and a chevron, as one link. Its hover and
    pressed fills reach 8px past the text on either side. Scrolled into view by keyboard focus, it
-   clears the pinned search field by 8px (lists.css), and wide the column labels too. */
+   clears what is pinned (.list-row, lists.css). */
 .user-row {
   position: relative;
   display: grid;
@@ -32,7 +27,6 @@
   border-radius: var(--r-md);
   color: inherit;
   text-decoration: none;
-  scroll-margin-top: calc(var(--list-pin-height) + var(--s-2));
   transition: background-color var(--dur-change) var(--ease-out);
 }
 .user-row:hover {
@@ -122,10 +116,6 @@
 }
 
 @container (min-width: 640px) {
-  .user-row {
-    scroll-margin-top: calc(var(--list-pin-height) + var(--user-columns-height) + var(--s-2));
-  }
-
   /* The row's details become its columns: the username, the account, the matches (right-aligned,
      tabular) and when they last played. */
   .user-row,
@@ -169,21 +159,12 @@
     white-space: nowrap;
   }
 
-  /* Pinned right under the search field, on the page's background like it, reaching 8px out
-     either side as it does. */
+  /* Laid out as the rows are; pinned under the search field as every list's labels are
+     (.list-columns, lists.css). */
   .user-columns {
-    position: sticky;
-    top: var(--list-pin-height);
-    z-index: 2;
     display: grid;
     align-items: end;
     gap: var(--s-3);
-    margin: 0 calc(-1 * var(--s-2));
-    padding: var(--s-3) var(--s-2) var(--s-2);
-    background: var(--bg-app);
-    font: 500 var(--text-xs) / 1 var(--font-ui);
-    color: var(--fg-3);
-    border-bottom: 1px solid var(--border-control);
   }
   .user-columns__number {
     text-align: right;

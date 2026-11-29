@@ -1,25 +1,12 @@
 /* The matches list (MatchesScreen and its parts in matches/), in the list screen frame
    (lists.css), from the list components board's match list row, state filter and skeleton. */
 
-/* The search field and the state filter: one under the other on phones; wide, side by side, the
-   chips lined up with the input's middle. */
-.match-tools {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
+/* The state filter, under the pinned search field; it scrolls away with the heading and count. */
+.list-pin + .fm-chips {
+  margin-top: var(--s-3);
 }
 
-/* How much of the viewport's top the pinned header covers, worked out from its parts' heights:
-   12px above the heading, the heading's line, 12px, the search field, 12px, the chips (34px),
-   12px, the result count (20px), 12px and its rule, then the "Games" label: 12px, its 12px
-   line, 8px and its rule, as the users list's column labels have. A row scrolled into view by keyboard focus clears it by 8px. Change this with the
-   header. */
 .match-list {
-  --matches-head-height: calc(
-    var(--s-3) + var(--text-xl) * var(--lh-snug) + var(--s-3) + var(--list-field-height) +
-      var(--s-3) + 34px + var(--s-3) + var(--s-5) + var(--s-3) + 1px + var(--s-3) + 12px +
-      var(--s-2) + 1px
-  );
   list-style: none;
   margin: 0;
   padding: 0;
@@ -28,18 +15,19 @@
   border-top: 1px solid var(--border-subtle);
 }
 
-/* The "Games" label, over the rows' games boxes (past the chevron's column). */
+/* The "Games" label (a list's column labels, lists.css), over the rows' games boxes: past the
+   chevron's column, as a row's are. */
 .match-columns.fm-match {
-  padding: var(--s-3) var(--s-8) var(--s-2) 0;
+  padding: var(--s-3) calc(var(--s-8) + var(--s-2)) var(--s-2) var(--s-2);
   gap: 0;
-  border-bottom: 1px solid var(--border-control);
 }
 .match-columns .fm-match__p {
   min-height: 0;
 }
 
 /* A row: the match row and a chevron, as one link. Its hover and pressed fills reach 8px past
-   the text on either side. */
+   the text on either side. Scrolled into view by keyboard focus, it clears what is pinned
+   (.list-row, lists.css). */
 .match-row {
   position: relative;
   display: grid;
@@ -51,7 +39,6 @@
   border-radius: var(--r-md);
   color: inherit;
   text-decoration: none;
-  scroll-margin-top: calc(var(--matches-head-height) + var(--s-2));
   transition: background-color var(--dur-change) var(--ease-out);
 }
 .match-row:hover {
@@ -99,28 +86,6 @@
   border-radius: 4px;
 }
 
-@container (min-width: 640px) {
-  .match-tools {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--s-4) var(--s-6);
-  }
-  .match-tools > .list-search {
-    flex: 0 1 400px;
-  }
-  .match-tools > .fm-chips {
-    padding-bottom: 5px;
-  }
-  /* The bigger heading, and the chips beside the field rather than under it. */
-  .match-list {
-    --matches-head-height: calc(
-      var(--s-3) + var(--text-2xl) * var(--lh-snug) + var(--s-3) + var(--list-field-height) +
-        var(--s-3) + var(--s-5) + var(--s-3) + 1px + var(--s-3) + 12px + var(--s-2) + 1px
-    );
-  }
-}
-
 /* The list's visible heading, when it is only this phone's matches under an alert. */
 .match-list__title {
   margin: var(--s-5) 0 0;
@@ -128,7 +93,7 @@
   color: var(--fg-1);
 }
 
-/* The offline notice over the matches on this phone, clear of the header's rule. */
+/* The offline notice over the matches on this phone, clear of the rule above it. */
 .list-screen .fm-notice {
   margin-top: var(--s-4);
 }

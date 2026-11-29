@@ -78,7 +78,7 @@ export function MatchListRow({
     .join(' versus ')
   return (
     <li>
-      <Link className="match-row" to="/matches/$matchId" params={{ matchId: match.id }}>
+      <Link className="match-row list-row" to="/matches/$matchId" params={{ matchId: match.id }}>
         <MatchRow
           state="final"
           head={

@@ -4,7 +4,7 @@ import { GamesColumnLabel } from './GamesColumnLabel.tsx'
 // The matches list, around its rows or the skeleton standing in for them: named by a heading,
 // "All matches" by default, that only assistive technology sees unless `isTitleShown`, and
 // aria-busy while rows are loading into it. With `hasColumns` the "Games" label is between the
-// heading and the rows, for a list with no pinned header label over it (MatchColumns). `id` is
+// heading and the rows, for a list with no screen label over it (MatchColumns). `id` is
 // for the search field that filters it.
 export function MatchListShell({
   id,

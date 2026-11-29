@@ -2,7 +2,7 @@
 // is hidden from assistive technology.
 export function GamesColumnLabel() {
   return (
-    <div className="fm-match match-columns" data-state="final" aria-hidden="true">
+    <div className="fm-match list-columns match-columns" data-state="final" aria-hidden="true">
       <div className="fm-match__p fm-match__cols">
         <span />
         <span />

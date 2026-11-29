@@ -156,34 +156,6 @@
   container-type: inline-size;
   max-width: 840px;
   margin-inline: auto;
-  /* The search field's height, for a pinned header's (the matches list works out its own, so a row
-     scrolled into view by keyboard focus clears it): the kit's label line (14px at 1.3), 6px and
-     the 44px input, and offline its help too, 6px and a 13px line at 1.45. */
-  --list-field-height: calc(14px * 1.3 + 6px + 44px);
-}
-.list-screen:has(.list-screen__head .fm-help) {
-  --list-field-height: calc(14px * 1.3 + 6px + 44px + 6px + 13px * 1.45);
-}
-
-/* The header: the heading, the search field and the result count, ruled off from the list, then
-   (wide) any column labels. It sticks to the top of the viewport while the page scrolls (the top
-   bar above it scrolls away), on the page's background so rows don't show through. It reaches up
-   over the screen's top padding and 8px out either side, past the rows' hover fill, so nothing
-   peeks out around it; pinned, it keeps 12px of that padding above the heading. */
-.list-screen__head {
-  position: sticky;
-  top: calc(var(--s-3) - var(--s-6));
-  z-index: 2;
-  margin: calc(-1 * var(--s-6)) calc(-1 * var(--s-2)) 0;
-  padding: var(--s-6) var(--s-2) 0;
-  background: var(--bg-app);
-}
-.list-screen__intro {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
-  padding-bottom: var(--s-3);
-  border-bottom: 1px solid var(--border-subtle);
 }
 .list-screen__title {
   margin: 0;
@@ -199,12 +171,12 @@
   }
 }
 
-/* A list screen whose search field alone is pinned (the users list): the field sticks to the top
-   of the viewport while the page scrolls, and the heading and the result count scroll away. It is
-   on the page's background with a rule below, so rows neither show through nor run into it, and
-   reaches 8px out either side, past the rows' hover fill. --list-pin-height is its height: 12px,
-   the 44px input, 12px and the rule, and offline the help under the input too (6px and a 13px line
-   at 1.45). Anything pinned under it sits that far down, and a row scrolled into view by keyboard
+/* Only a list screen's search field is pinned: it sticks to the top of the viewport while the page
+   scrolls, and the heading, anything else under it and the result count scroll away. It is on the
+   page's background with a rule below, so rows neither show through nor run into it, and reaches
+   8px out either side, past the rows' hover fill. --list-pin-height is its height: 12px, the 44px
+   input, 12px and the rule, and offline the help under the input too (6px and a 13px line at
+   1.45). Anything pinned under it sits that far down, and a row scrolled into view by keyboard
    focus clears it. */
 .list-screen {
   --list-pin-height: calc(var(--s-3) + 44px + var(--s-3) + 1px);
@@ -221,6 +193,39 @@
   background: var(--bg-app);
   border-bottom: 1px solid var(--border-subtle);
 }
-.list-pin + .result-count {
+.list-pin ~ .result-count {
   margin: var(--s-3) 0 var(--s-2);
+}
+
+/* A list's column labels (UserColumns, the matches list's "Games"), over its rows: quiet 12px
+   words with a rule under them, on the page's background, reaching 8px out either side as the
+   pinned field does. Wide, they are pinned right under the field. --list-columns-height is their
+   height: 12px, their 12px line, 8px and the rule. */
+.list-screen {
+  --list-columns-height: calc(var(--s-3) + var(--text-xs) + var(--s-2) + 1px);
+}
+.list-columns {
+  margin: 0 calc(-1 * var(--s-2));
+  padding: var(--s-3) var(--s-2) var(--s-2);
+  background: var(--bg-app);
+  font: 500 var(--text-xs) / 1 var(--font-ui);
+  color: var(--fg-3);
+  border-bottom: 1px solid var(--border-control);
+}
+
+/* A row (each list's row link), scrolled into view by keyboard focus, clears what is pinned by
+   8px: the field, and wide the column labels too. */
+.list-row {
+  scroll-margin-top: calc(var(--list-pin-height) + var(--s-2));
+}
+
+@container (min-width: 640px) {
+  .list-columns {
+    position: sticky;
+    top: var(--list-pin-height);
+    z-index: 2;
+  }
+  .list-screen:has(.list-columns) .list-row {
+    scroll-margin-top: calc(var(--list-pin-height) + var(--list-columns-height) + var(--s-2));
+  }
 }
