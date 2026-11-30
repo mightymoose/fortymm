@@ -13,31 +13,47 @@ export interface DocumentHealth {
   data: Health;
 }
 
+export type ValidationErrorCtx = { [key: string]: unknown };
+
+export interface ValidationError {
+  loc: (string | number)[];
+  msg: string;
+  type: string;
+  input?: unknown;
+  ctx?: ValidationErrorCtx;
+}
+
+export interface HTTPValidationError {
+  detail?: ValidationError[];
+}
+
 export type RecordAttributesAnswer = typeof RecordAttributesAnswer[keyof typeof RecordAttributesAnswer];
 
 
 export const RecordAttributesAnswer = {
-  held: 'held',
+  holds: 'holds',
   applied: 'applied',
-  malformed: 'malformed',
   retry_later: 'retry_later',
 } as const;
 
 /**
- * What the server did with the record: `held` (the ledger holds it), `applied` (a request
- * that took effect), `malformed` (it doesn't verify; nothing stored) or `retry_later` (the
- * server can't take it now; nothing stored).
+ * What the server did with the record: `holds` (the ledger holds it; any record that is not a
+ * request), `applied` (a request that took effect) or `retry_later` (the server can't take it
+ * now, and nothing is stored). A record the server can't decode strictly or verify, or whose
+ * kind it doesn't know, is answered `retry_later`.
  */
 export interface RecordAttributes {
   answer: RecordAttributesAnswer;
 }
 
 /**
- * The record, a request, did not take effect and never will. It is still held.
+ * The record, a request or a signature on a grant that arrived too old, did not take effect
+ * and never will. It is still held. `reason` is a code.
  */
 export interface RefusedRecordAttributes {
   answer: 'refused';
-  reason: string;
+  /** @minimum 0 */
+  reason: number;
 }
 
 /**
@@ -52,21 +68,32 @@ export interface RecordResource {
 }
 
 /**
- * `stamp` is the server's current stamp, 8 bytes in lower-case hex.
+ * `stamp` is the server's current stamp, 8 bytes in lower-case hex. `epoch` is the server's
+ * epoch, which only ever goes up.
  */
 export interface ParcelsMeta {
   /** @pattern ^[0-9a-f]{16}$ */
   stamp: string;
+  /** @minimum 1 */
+  epoch: number;
 }
 
 /**
  * One entry per record of the parcel, in the parcel's order, and the server's current
- * stamp.
+ * stamp and epoch.
  */
 export interface ParcelsDocument {
   data: RecordResource[];
   meta: ParcelsMeta;
 }
+
+export type PostParcelsParams = {
+  /**
+   * The highest epoch the device has heard. Left out if it has never heard one. Exported parcels carry none.
+   * @minimum 1
+   */
+  epoch?: number;
+};
 
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
   const seen = new Set<string>();
@@ -136,27 +163,42 @@ export type postParcelsResponse200 = {
   status: 200
 }
 
+export type postParcelsResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
 export type postParcelsResponseSuccess = (postParcelsResponse200) & {
   headers: Headers;
 };
-;
+export type postParcelsResponseError = (postParcelsResponse422) & {
+  headers: Headers;
+};
 
-export type postParcelsResponse = (postParcelsResponseSuccess)
+export type postParcelsResponse = (postParcelsResponseSuccess | postParcelsResponseError)
 
-export const getPostParcelsUrl = () => {
+export const getPostParcelsUrl = (params?: PostParcelsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/parcels`
+  return stringifiedParams.length > 0 ? `/api/v1/parcels?${stringifiedParams}` : `/api/v1/parcels`
 }
 
 /**
  * @summary Hand the server a parcel, and learn what it did with each record
  */
-export const postParcels = async (postParcelsBody: Blob, options?: RequestInit): Promise<postParcelsResponse> => {
+export const postParcels = async (postParcelsBody: Blob,
+    params?: PostParcelsParams, options?: RequestInit): Promise<postParcelsResponse> => {
 
-  const res = await fetch(getPostParcelsUrl(),
+  const res = await fetch(getPostParcelsUrl(params),
   {
     ...options,
     method: 'POST',
