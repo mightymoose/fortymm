@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Slow, occasional TLC checks in requirements/tla/deep/ (3 faults; liveness at 4 records); not part of requirements:tla"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+cfgs=()
+for f in requirements/tla/deep/*.cfg; do cfgs+=("${f#requirements/tla/}"); done
+exec docker compose run --rm --build check-tla "${cfgs[@]}"
