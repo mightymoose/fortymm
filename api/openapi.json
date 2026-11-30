@@ -27,13 +27,20 @@
       "post": {
         "summary": "Hand the server a parcel, and learn what it did with each record",
         "operationId": "post_parcels",
-        "requestBody": {
-          "description": "The parcel's bytes, as the core's to_binary writes them.",
-          "content": {
-            "application/octet-stream": {}
-          },
-          "required": true
-        },
+        "parameters": [
+          {
+            "name": "epoch",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The highest epoch the device has heard. Left out if it has never heard one. Exported parcels carry none.",
+              "title": "Epoch"
+            },
+            "description": "The highest epoch the device has heard. Left out if it has never heard one. Exported parcels carry none."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -44,6 +51,23 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "description": "The parcel's bytes, as the core's to_binary writes them.",
+          "content": {
+            "application/octet-stream": {}
           }
         }
       }
@@ -62,6 +86,19 @@
           "data"
         ],
         "title": "Document[Health]"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
       },
       "Health": {
         "properties": {
@@ -102,7 +139,7 @@
           "meta"
         ],
         "title": "ParcelsDocument",
-        "description": "One entry per record of the parcel, in the parcel's order, and the server's current\nstamp."
+        "description": "One entry per record of the parcel, in the parcel's order, and the server's current\nstamp and epoch."
       },
       "ParcelsMeta": {
         "properties": {
@@ -110,24 +147,29 @@
             "type": "string",
             "pattern": "^[0-9a-f]{16}$",
             "title": "Stamp"
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Epoch"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "stamp"
+          "stamp",
+          "epoch"
         ],
         "title": "ParcelsMeta",
-        "description": "`stamp` is the server's current stamp, 8 bytes in lower-case hex."
+        "description": "`stamp` is the server's current stamp, 8 bytes in lower-case hex. `epoch` is the server's\nepoch, which only ever goes up."
       },
       "RecordAttributes": {
         "properties": {
           "answer": {
             "type": "string",
             "enum": [
-              "held",
+              "holds",
               "applied",
-              "malformed",
               "retry_later"
             ],
             "title": "Answer"
@@ -139,7 +181,7 @@
           "answer"
         ],
         "title": "RecordAttributes",
-        "description": "What the server did with the record: `held` (the ledger holds it), `applied` (a request\nthat took effect), `malformed` (it doesn't verify; nothing stored) or `retry_later` (the\nserver can't take it now; nothing stored)."
+        "description": "What the server did with the record: `holds` (the ledger holds it; any record that is not a\nrequest), `applied` (a request that took effect) or `retry_later` (the server can't take it\nnow, and nothing is stored). A record the server can't decode strictly or verify, or whose\nkind it doesn't know, is answered `retry_later`."
       },
       "RecordResource": {
         "properties": {
@@ -167,8 +209,7 @@
               "propertyName": "answer",
               "mapping": {
                 "applied": "#/components/schemas/RecordAttributes",
-                "held": "#/components/schemas/RecordAttributes",
-                "malformed": "#/components/schemas/RecordAttributes",
+                "holds": "#/components/schemas/RecordAttributes",
                 "refused": "#/components/schemas/RefusedRecordAttributes",
                 "retry_later": "#/components/schemas/RecordAttributes"
               }
@@ -193,7 +234,8 @@
             "title": "Answer"
           },
           "reason": {
-            "type": "string",
+            "type": "integer",
+            "minimum": 0.0,
             "title": "Reason"
           }
         },
@@ -204,7 +246,47 @@
           "reason"
         ],
         "title": "RefusedRecordAttributes",
-        "description": "The record, a request, did not take effect and never will. It is still held."
+        "description": "The record, a request or a signature on a grant that arrived too old, did not take effect\nand never will. It is still held. `reason` is a code."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       }
     }
   }
