@@ -232,7 +232,7 @@ impl<'a> Reader<'a> {
             }
             MAJOR_ARRAY => {
                 let count = self.count(argument, 1)?;
-                let mut items = Vec::with_capacity(count);
+                let mut items = Vec::new();
                 for _ in 0..count {
                     items.push(self.value(depth + 1)?);
                 }
@@ -240,7 +240,7 @@ impl<'a> Reader<'a> {
             }
             MAJOR_MAP => {
                 let count = self.count(argument, 2)?;
-                let mut entries: Vec<(u64, Value)> = Vec::with_capacity(count);
+                let mut entries: Vec<(u64, Value)> = Vec::new();
                 for _ in 0..count {
                     let key = match self.head()? {
                         (MAJOR_UINT, key) => key,

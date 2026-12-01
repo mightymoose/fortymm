@@ -35,6 +35,6 @@ The design (section 4, "Algorithms") fixes the profile's types: unsigned integer
 - Negative integers, text, tags, floats and simple values (`true`, `false`, `null`) are refused. So are indefinite lengths and the reserved length codes 28 to 30.
 - Arrays and maps nest at most 16 deep (`cbor::MAX_DEPTH`). The outermost value is depth 0.
 - The decoder accepts exactly one value that fills the input. Trailing bytes are refused.
-- A declared length or count longer than the bytes that are left is refused as truncated before anything is reserved for it, so a few bytes claiming billions of elements cost nothing.
+- A declared length or count longer than the bytes that are left is refused as truncated before anything is reserved for it, so a few bytes claiming billions of elements cost nothing. A count that does fit reserves nothing either: an array or map grows as its items are read, so memory follows the bytes read, not the counts claimed.
 
 Under these rules each value has exactly one encoding. `tests/cbor.rs` checks the decoder against a second reader built on `ciborium`, which applies each rule above on its own.
