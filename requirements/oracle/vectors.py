@@ -8,11 +8,11 @@ NextBatch takes no epoch. The batch carries the journal's epoch, or none if it h
 one, by DESIGN section 5, "A new epoch", not by the spec.
 
 Each apply_reply case is a journal, its epoch (none or a number), a reply's epoch and answers, and
-what ApplyEpochReply gives: the journal and its epoch after the reply. The spec's epoch 0 stands
-for none; a server's epochs start at 1, so no reply carries 0. UnusableIds takes no epoch, so
-which records a reply could not use is the generator's, from DESIGN section 5: none for a reply
-from a lower epoch, which is ignored whole, else UnusableIds on the journal after the reply's epoch
-is seen (a higher one returns every record to held first).
+what ReceiveReply gives: the journal and its epoch after the reply, and the records whose answer
+could not be used. The spec's epoch 0 stands for none; a server's epochs start at 1, so no reply
+carries 0. The list is the spec's too: none for a reply from a lower epoch, which is ignored
+whole, else the misfits on the journal after the reply's epoch is seen (a higher one returns every
+record to held first).
 
 Cases are random inputs from the explorer's strategy, and every small one, exhaustively.
 Each run prints how often the cases show each feature, and refuses to write if one is rare.
@@ -47,11 +47,11 @@ ABOUT = (
     "(holds, applied, refused(<reason>)). expected.ids is NextBatch(journal, limit). NextBatch takes no "
     "epoch: expected.epoch is the case's epoch carried through (null if the journal never heard one), "
     "from DESIGN section 5, A new epoch, not from the spec. "
-    "apply_reply cases are ApplyEpochReply: a reply item is [id, answer or retry_later]; epoch is the "
-    "journal's (null if it never heard one, the spec's 0); expected.journal and expected.epoch are "
-    "ApplyEpochReply(epoch, journal, reply_epoch, reply). UnusableIds takes no epoch: expected.unusable "
-    "is [] for a reply from a lower epoch, else UnusableIds on the journal after SeeEpoch, from DESIGN "
-    "section 5, Backlogs and A new epoch, not from the spec."
+    "apply_reply cases are ReceiveReply: a reply item is [id, answer or retry_later]; epoch is the "
+    "journal's (null if it never heard one, the spec's 0); expected.epoch, expected.journal and "
+    "expected.unusable are ReceiveReply(epoch, journal, reply_epoch, reply): its epoch and journal are "
+    "ApplyEpochReply's, and its unusable list is [] for a reply from a lower epoch, else UnusableIds on "
+    "the journal after SeeEpoch."
 )
 
 type Case = dict[str, Any]
@@ -173,10 +173,7 @@ REPLY_ANSWERS = ["holds", "applied", "refused(1)", "retry_later"]
 
 def reply_case(j: Journal, epoch: int | None, reply_epoch: int, reply: Reply) -> Case:
     e = 0 if epoch is None else epoch
-    after_epoch, after = sync.apply_epoch_reply(e, j, reply_epoch, reply)
-    # UnusableIds takes no epoch; ignoring a lower-epoch reply whole and listing on the journal
-    # after the epoch is seen is DESIGN section 5, "Backlogs" and "A new epoch".
-    unusable = [] if reply_epoch < e else sync.unusable_ids(sync.see_epoch(e, j, reply_epoch)[1], reply)
+    after_epoch, after, unusable = sync.receive_reply(e, j, reply_epoch, reply)
     return {
         "journal": [list(x) for x in j],
         "epoch": epoch,

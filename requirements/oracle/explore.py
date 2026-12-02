@@ -210,12 +210,12 @@ class Server:
 
     def post(self, batch: list[int], recs: dict[int, Rec], f: set[str], epoch: int | None) -> Reply:
         # Which records are stored, held back or answered early: the proven intake decision. The
-        # parcel carries the device's epoch, or none if it has never heard one.
-        stale = epoch is not None and epoch < self.epoch
-        if stale:
+        # parcel carries the device's epoch, or none if it has never heard one; the spec decides
+        # whether it is stale.
+        if epoch is not None and epoch != self.epoch:
             f.add("epoch:stale_parcel")
         parcel = [(i, recs[i].kind, SIGNER[recs[i].signer], ACCOUNT_NO[recs[i].signer], {ord(a) for a in recs[i].names}, i in self.stored) for i in batch]
-        outcomes = sync.intake(parcel, {SIGNER[s]: n for s, n in self.budget.items()}, stale)
+        outcomes = sync.intake_parcel(parcel, {SIGNER[s]: n for s, n in self.budget.items()}, epoch, self.epoch)
         reply: Reply = []
         for i, o in zip(batch, outcomes, strict=True):
             r = recs[i]
