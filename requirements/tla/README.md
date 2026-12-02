@@ -6,7 +6,7 @@ worker, the two Web Locks (with a frozen tab's sync lock taken over), crashes at
 network that loses, repeats, delays and reorders, and a server that crashes mid-post and rate
 limits per signing key. Each action is one real-world event, so traces can drive tests.
 
-Run every check with `./bin/mise run requirements:tla` (about 1 hour 40 min; one config with
+Run every check with `./bin/mise run requirements:tla` (about 3 hours; one config with
 `./bin/mise run requirements:tla Journal.cfg`). Generate JSON test traces with
 `./bin/mise run requirements:tla-simulate -- --num 100 --seed 42` (into `traces/`, or
 `--out <dir>`); a check run never touches them. Slower checks that are worth running now and
@@ -19,6 +19,9 @@ then, such as before a release, are in `deep/`: `./bin/mise run requirements:tla
 | `JournalLiveness.cfg` | Every saved record is eventually acknowledged; every save finishes (one tab and the service worker, 3 records) | about 1 hour |
 | `JournalOrderBatch3.cfg` | The J7 rule with 3 records per post, where it has room to go wrong | about 2 min |
 | `JournalRestore.cfg` | A server restored from a backup: nothing is stored ahead of a lost record it depends on, and the device ends agreeing with the server | about 2 min |
+| `JournalLivenessRestore.cfg` | `JournalLiveness.cfg` with one restore: every record is acknowledged again after a restore loses it | about 1 hour 15 min |
+| `JournalRestoreScore.cfg`, `JournalRestoreGrant.cfg`, `JournalRestoreNamed.cfg` | `JournalRestore.cfg` with a temporary score, a grant signature, or a request that names another account | under 1 min each |
+| `JournalRestoreTwice.cfg` | Two restores, so a device can jump from epoch 1 straight to 3 | under 1 min |
 | `JournalWitness.cfg` | The requirements can all hold at once, in a run where a lot went wrong | seconds |
 | `JournalOrderNoWait.cfg` | Without the server's J7 rule, a request can be decided too early (expected to fail) | seconds |
 | `JournalOrderOneSigner.cfg` | With one signing key, the J7 rule isn't needed | seconds |
@@ -68,7 +71,12 @@ then, such as before a release, are in `deep/`: `./bin/mise run requirements:tla
    server lost; without the server's rule ("retry later" for everything new in a parcel from an
    older epoch) that record is stored ahead of it (TLC, 15 steps). A device that doesn't turn its
    acknowledged records back to held on a new epoch ends believing the server holds what it lost
-   (14 steps). `JournalRestore.cfg` checks the rule; the other configs have no restores.
+   (14 steps). The `JournalRestore*.cfg` configs check the rule, and
+   `JournalLivenessRestore.cfg` that every record is acknowledged again afterwards; the other
+   configs have no restores. Not covered: a record sent twice in one parcel (the journal never
+   holds a record twice, so a parcel never does), liveness with a restore and 2 tabs, and a
+   parcel from an epoch higher than the server's (each restore raises the epoch past every one
+   given out before, so a device is never ahead of the server).
 
 ## Bounds and toolchain
 
