@@ -10,6 +10,10 @@
 //! disagree with the case file often enough to show the cases can tell. The floors make sure
 //! every kind number and every reason a body is refused is there in numbers.
 //!
+//! A body that decodes also states the reading `record::read` should give, worked out by
+//! `reading_of` from its plain CBOR values, with the id hashed here. The wrong versions of `read`
+//! change one thing in its reading each.
+//!
 //! The earlier core's vector file is copied unchanged as `vectors/earlier-core.json`. Its bodies
 //! are checked against the values that file states, not against this generator.
 
@@ -20,6 +24,7 @@ use fortymm_core::cbor::{self, CborError, Value};
 use fortymm_core::record::{self, Body, Content, Kind, Unreadable};
 use p256::elliptic_curve::sec1::ToEncodedPoint;
 use serde_json::{Value as Json, json};
+use sha2::{Digest, Sha256};
 
 const PATH: &str = "vectors/records.json";
 const EARLIER: &str = "vectors/earlier-core.json";
@@ -315,8 +320,65 @@ fn unreadable(reason: Unreadable) -> Json {
     json!({"unreadable": format!("{reason:?}")})
 }
 
+/// A case. A body that decodes also has the reading it should give (`reading_of`).
 fn case(name: String, body: &[u8], expected: Json) -> Json {
-    json!({"name": name, "body": hex(body), "expected": expected})
+    if expected.get("content").is_some() {
+        json!({"name": name, "body": hex(body), "expected": expected, "reading": reading_of(body)})
+    } else {
+        json!({"name": name, "body": hex(body), "expected": expected})
+    }
+}
+
+/// How the sync decisions class each kind at format version 1 (FORMAT.md section 4, "Reading"),
+/// written out a second time. Every other kind number, the five requests not decoded among them,
+/// is unknown.
+fn class_of(kind: u64) -> &'static str {
+    match kind {
+        SCORE => "score",
+        PLAYER => "player",
+        GRANT => "grant",
+        SAME_PERSON | RELEASE | REVOKE | SUSPEND | REINSTATE | CLEAR_NAME => "request",
+        HELLO | MATCH | RESULT | RULING | CLOSE_MATCH => "other",
+        _ => "unknown",
+    }
+}
+
+/// The reading a body that decodes should give, worked out from its plain CBOR values: the
+/// SHA-256 of the body, taken here, the key at key 3, the class of its kind, and the account it
+/// names. A `suspend` or `reinstate` names one by the player at key 8, a `revoke` by the key at
+/// key 8, and a handover by the player at key 2 of its subject.
+fn reading_of(body: &[u8]) -> Json {
+    let Ok(Value::Map(entries)) = cbor::decode(body) else {
+        unreachable!("a body that decodes is a map")
+    };
+    let at = |key: u64| &entries.iter().find(|(k, _)| *k == key).unwrap().1;
+    let uint = |key: u64| match at(key) {
+        Value::Uint(n) => *n,
+        _ => unreachable!("keys 0 and 1 are numbers"),
+    };
+    let bytes = |value: &Value| match value {
+        Value::Bytes(bytes) => hex(bytes),
+        _ => unreachable!("an id or key is bytes"),
+    };
+    let kind = if uint(0) == 1 { uint(1) } else { u64::MAX };
+    let affects = match kind {
+        SUSPEND | REINSTATE => json!({"player": bytes(at(8))}),
+        REVOKE => json!({"key": bytes(at(8))}),
+        GRANT => match at(8) {
+            Value::Map(subject) => subject
+                .iter()
+                .find(|(key, _)| *key == 2)
+                .map_or(Json::Null, |(_, leaver)| json!({"player": bytes(leaver)})),
+            _ => unreachable!("a grant subject is a map"),
+        },
+        _ => Json::Null,
+    };
+    json!({
+        "id": hex(&Sha256::digest(body)),
+        "signer": bytes(at(3)),
+        "kind": class_of(kind),
+        "affects": affects,
+    })
 }
 
 fn encoded(entries: &[(u64, Value)]) -> Vec<u8> {
@@ -873,6 +935,64 @@ fn beyond_the_decoder_cases(rng: &mut Rng, keys: &[Vec<u8>], cases: &mut Vec<Jso
     }
 }
 
+/// Grants with and without an account that leaves, on each side; a handover whose account that
+/// leaves is named by the receiver's player; and `suspend` and `reinstate` naming the staff
+/// member's own account or giving reason 0. Each still names the account the reading says.
+fn reading_edge_cases(rng: &mut Rng, keys: &[Vec<u8>], cases: &mut Vec<Json>) {
+    for n in 0..FLOOR {
+        for side in [1, 2] {
+            for (name, leaver) in [("handover", true), ("not-handover", false)] {
+                let mut entries = body_entries(rng, 1, GRANT, keys);
+                *place(&mut entries, 9, &[]) = Value::Uint(side);
+                let Value::Map(subject) = place(&mut entries, 8, &[]) else {
+                    unreachable!("a grant subject is a map")
+                };
+                subject.retain(|(key, _)| *key != 2);
+                if leaver {
+                    subject.insert(2, (2, id(rng)));
+                }
+                cases.push(case(
+                    format!("grant-{name}-side-{side}-{n}"),
+                    &encoded(&entries),
+                    readable(content_name(GRANT), &entries),
+                ));
+            }
+        }
+
+        let mut entries = body_entries(rng, 1, GRANT, keys);
+        let Value::Map(subject) = place(&mut entries, 8, &[]) else {
+            unreachable!("a grant subject is a map")
+        };
+        subject.retain(|(key, _)| *key != 2);
+        let receiver = subject[1].1.clone();
+        subject.insert(2, (2, receiver));
+        cases.push(case(
+            format!("grant-leaver-is-receiver-{n}"),
+            &encoded(&entries),
+            readable(content_name(GRANT), &entries),
+        ));
+
+        for kind in [SUSPEND, REINSTATE] {
+            let mut entries = body_entries(rng, 1, kind, keys);
+            let target = place(&mut entries, 8, &[]).clone();
+            *place(&mut entries, 9, &[]) = target;
+            cases.push(case(
+                format!("kind-{kind}-staff-is-target-{n}"),
+                &encoded(&entries),
+                readable(content_name(kind), &entries),
+            ));
+
+            let mut entries = body_entries(rng, 1, kind, keys);
+            *place(&mut entries, 10, &[]) = Value::Uint(0);
+            cases.push(case(
+                format!("kind-{kind}-reason-0-{n}"),
+                &encoded(&entries),
+                readable(content_name(kind), &entries),
+            ));
+        }
+    }
+}
+
 fn build() -> Json {
     let keys = keys();
     let mut rng = Rng(2026);
@@ -1022,10 +1142,12 @@ fn build() -> Json {
     }
     every_field_cases(&mut rng, &keys, &mut cases);
     beyond_the_decoder_cases(&mut rng, &keys, &mut cases);
+    reading_edge_cases(&mut rng, &keys, &mut cases);
     json!({
         "about": "Record bodies and how each decodes (core/FORMAT.md section 4). Written by \
                   core/tests/records.rs from plain CBOR values; the expected result of each case \
-                  comes from how it was built. Hex is lower case.",
+                  comes from how it was built, and a body that decodes also states its reading (section 4, \
+                  \"Reading\"). Hex is lower case.",
         "cases": cases,
     })
 }
@@ -1928,4 +2050,281 @@ fn the_earlier_core_faults_catch_a_decoder_that_refuses_each_for_another_reason(
         earlier_faults_with_another_reason(another).len(),
         EARLIER_BODY_FAULTS.len()
     );
+}
+
+// Reading (FORMAT.md section 4, "Reading"): the class of each body's kind, its id, its signer and
+// the account it names, against the reading the generator worked out without `read`.
+
+fn reading(result: Result<record::Reading, Unreadable>) -> Json {
+    let party = |party: record::Party| match party {
+        record::Party::Player(player) => json!({"player": hex(player.as_bytes())}),
+        record::Party::Key(key) => json!({"key": hex(key.as_bytes())}),
+    };
+    match result {
+        Ok(read) => json!({
+            "id": hex(read.id.as_bytes()),
+            "signer": hex(read.signer.as_bytes()),
+            "kind": format!("{:?}", read.kind).to_lowercase(),
+            "affects": read.affects.map_or(Json::Null, party),
+        }),
+        Err(reason) => unreadable(reason),
+    }
+}
+
+/// Each case's body and the reading it should give: the generator's reading for a body that
+/// decodes, and for one that does not, the same refusal as decoding.
+fn reading_cases() -> Vec<(String, Vec<u8>, Json)> {
+    let file: Json =
+        serde_json::from_str(&std::fs::read_to_string(PATH).expect("vectors/records.json exists"))
+            .unwrap();
+    file["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|case| {
+            (
+                case["name"].as_str().unwrap().to_string(),
+                unhex(case["body"].as_str().unwrap()),
+                case.get("reading").unwrap_or(&case["expected"]).clone(),
+            )
+        })
+        .collect()
+}
+
+/// How many cases a wrong version of `read`, given each body and the real reading, gets wrong
+/// among the bodies whose kind number is `kind` (any kind for `None`).
+fn misreadings(kind: Option<u64>, change: impl Fn(&[u8], &mut Json)) -> usize {
+    reading_cases()
+        .into_iter()
+        .filter(|(_, body, expected)| {
+            let mut wrong = reading(record::read(body));
+            if wrong.get("kind").is_some() && kind.is_none_or(|kind| kind_in(body) == Some(kind)) {
+                change(body, &mut wrong);
+            }
+            wrong != *expected
+        })
+        .count()
+}
+
+/// A player id from a decoded body's content, as the reading writes an account.
+fn player_in(body: &[u8], pick: impl Fn(&Content) -> Option<fortymm_core::PlayerId>) -> Json {
+    let content = record::decode(body).expect("the body decodes").content;
+    pick(&content).map_or(
+        Json::Null,
+        |player| json!({"player": hex(player.as_bytes())}),
+    )
+}
+
+const FIVE: [u64; 5] = NOT_INTERPRETED;
+const CLASSES: [&str; 6] = ["score", "request", "grant", "player", "other", "unknown"];
+
+#[test]
+fn every_case_reads_as_the_file_says() {
+    let wrong: Vec<String> = reading_cases()
+        .into_iter()
+        .filter(|(_, body, expected)| reading(record::read(body)) != *expected)
+        .map(|(name, _, _)| name)
+        .collect();
+    assert_eq!(wrong, Vec::<String>::new());
+}
+
+#[test]
+fn every_class_is_in_the_cases_at_least_the_floor() {
+    let short: Vec<&str> = CLASSES
+        .into_iter()
+        .filter(|class| {
+            reading_cases()
+                .iter()
+                .filter(|(_, _, expected)| expected["kind"] == *class)
+                .count()
+                < FLOOR
+        })
+        .collect();
+    assert_eq!(short, Vec::<&str>::new());
+}
+
+#[test]
+fn every_kind_that_names_an_account_is_in_the_cases_at_least_the_floor() {
+    let short: Vec<u64> = [SUSPEND, REINSTATE, REVOKE, GRANT]
+        .into_iter()
+        .filter(|&kind| {
+            reading_cases()
+                .iter()
+                .filter(|(_, body, expected)| {
+                    !expected["affects"].is_null() && kind_in(body) == Some(kind)
+                })
+                .count()
+                < FLOOR
+        })
+        .collect();
+    assert_eq!(short, Vec::<u64>::new());
+}
+
+#[test]
+fn handovers_on_each_side_are_in_the_cases_at_least_the_floor() {
+    let short: Vec<u64> = [1, 2]
+        .into_iter()
+        .filter(|&side| {
+            reading_cases()
+                .iter()
+                .filter(|(_, body, expected)| {
+                    !expected["affects"].is_null()
+                        && matches!(
+                            record::decode(body).map(|body| body.content),
+                            Ok(Content::Grant { side: record_side, .. })
+                                if (record_side == record::GrantSide::Giving) == (side == 1)
+                        )
+                })
+                .count()
+                < FLOOR
+        })
+        .collect();
+    assert_eq!(short, Vec::<u64>::new());
+}
+
+#[test]
+fn the_cases_catch_a_score_request_grant_or_player_read_as_other() {
+    let uncaught: Vec<&str> = ["score", "request", "grant", "player"]
+        .into_iter()
+        .filter(|class| {
+            misreadings(None, |_, wrong| {
+                if wrong["kind"] == *class {
+                    wrong["kind"] = json!("other");
+                }
+            }) < FLOOR
+        })
+        .collect();
+    assert_eq!(uncaught, Vec::<&str>::new());
+}
+
+#[test]
+fn the_cases_catch_dropping_the_account_a_suspend_reinstate_revoke_or_handover_names() {
+    let uncaught: Vec<u64> = [SUSPEND, REINSTATE, REVOKE, GRANT]
+        .into_iter()
+        .filter(|&kind| misreadings(Some(kind), |_, wrong| wrong["affects"] = Json::Null) < FLOOR)
+        .collect();
+    assert_eq!(uncaught, Vec::<u64>::new());
+}
+
+#[test]
+fn the_cases_catch_a_grant_that_is_not_a_handover_naming_an_account() {
+    let caught = misreadings(Some(GRANT), |body, wrong| {
+        if wrong["affects"].is_null() {
+            wrong["affects"] = player_in(body, |content| match content {
+                Content::Grant { subject, .. } => Some(subject.receiver),
+                _ => None,
+            });
+        }
+    });
+    assert!(caught >= FLOOR);
+}
+
+#[test]
+fn the_cases_catch_naming_the_staff_member_s_account_on_a_suspend() {
+    let caught = misreadings(Some(SUSPEND), |body, wrong| {
+        wrong["affects"] = player_in(body, |content| match content {
+            Content::Suspend(fields) => Some(fields.staff),
+            _ => None,
+        });
+    });
+    assert!(caught >= FLOOR);
+}
+
+#[test]
+fn the_cases_catch_naming_the_receiver_s_account_on_a_handover() {
+    let caught = misreadings(Some(GRANT), |body, wrong| {
+        if !wrong["affects"].is_null() {
+            wrong["affects"] = player_in(body, |content| match content {
+                Content::Grant { subject, .. } => Some(subject.receiver),
+                _ => None,
+            });
+        }
+    });
+    assert!(caught >= FLOOR);
+}
+
+#[test]
+fn the_cases_catch_a_clear_name_release_or_same_person_naming_an_account() {
+    let uncaught: Vec<u64> = [CLEAR_NAME, RELEASE, SAME_PERSON]
+        .into_iter()
+        .filter(|&kind| {
+            misreadings(Some(kind), |body, wrong| {
+                wrong["affects"] = player_in(body, |content| match content {
+                    Content::ClearName(fields) => Some(fields.target),
+                    Content::Release { player } => Some(*player),
+                    Content::SamePerson { first, .. } => Some(*first),
+                    _ => None,
+                });
+            }) < FLOOR
+        })
+        .collect();
+    assert_eq!(uncaught, Vec::<u64>::new());
+}
+
+#[test]
+fn the_cases_catch_a_hello_match_result_ruling_or_close_match_read_as_a_request() {
+    let uncaught: Vec<u64> = [HELLO, MATCH, RESULT, RULING, CLOSE_MATCH]
+        .into_iter()
+        .filter(|&kind| {
+            misreadings(Some(kind), |_, wrong| {
+                if wrong["kind"] == "other" {
+                    wrong["kind"] = json!("request");
+                }
+            }) < FLOOR
+        })
+        .collect();
+    assert_eq!(uncaught, Vec::<u64>::new());
+}
+
+#[test]
+fn the_cases_catch_any_of_the_five_requests_not_decoded_read_as_anything_but_unknown() {
+    let uncaught: Vec<(u64, &str)> = FIVE
+        .into_iter()
+        .flat_map(|kind| CLASSES[..5].iter().map(move |&class| (kind, class)))
+        .filter(|&(kind, class)| {
+            misreadings(Some(kind), |_, wrong| {
+                if wrong["kind"] == "unknown" {
+                    wrong["kind"] = json!(class);
+                }
+            }) < FLOOR
+        })
+        .collect();
+    assert_eq!(uncaught, Vec::<(u64, &str)>::new());
+}
+
+#[test]
+fn the_cases_catch_an_id_hashed_with_a_label() {
+    let caught = misreadings(None, |body, wrong| {
+        let mut hasher = Sha256::new();
+        hasher.update(b"fortymm.record.v1\0");
+        hasher.update(body);
+        wrong["id"] = json!(hex(&hasher.finalize()));
+    });
+    assert!(caught >= FLOOR);
+}
+
+#[test]
+fn the_cases_catch_an_id_of_the_body_without_its_last_byte() {
+    let caught = misreadings(None, |body, wrong| {
+        wrong["id"] = json!(hex(&Sha256::digest(&body[..body.len() - 1])));
+    });
+    assert!(caught >= FLOOR);
+}
+
+#[test]
+fn the_cases_catch_a_signer_with_its_other_prefix() {
+    let caught = misreadings(None, |_, wrong| {
+        let mut signer = unhex(wrong["signer"].as_str().unwrap());
+        signer[0] ^= 0x01;
+        wrong["signer"] = json!(hex(&signer));
+    });
+    assert!(caught >= FLOOR);
+}
+
+#[test]
+fn the_cases_catch_taking_a_revoke_s_key_as_its_signer() {
+    let caught = misreadings(Some(REVOKE), |_, wrong| {
+        wrong["signer"] = wrong["affects"]["key"].clone();
+    });
+    assert!(caught >= FLOOR);
 }

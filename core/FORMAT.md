@@ -4,12 +4,13 @@ The design (`~/Development/fortymm/DESIGN-primitives.md`) describes the format i
 
 ## 1. Ids
 
-Every id is SHA-256 (design section 4). This implementation chose the labels. Each ends in a zero byte, so no label is a prefix of another.
+Every id is SHA-256 (design section 4). This implementation chose the labels. Each ends in a zero byte, so no label is a prefix of another. A record id has no label: the design defines it as the hash of the body.
 
 | Id | Preimage |
 |---|---|
 | Account id of a key | `"fortymm.account.v1\0"` followed by the 33-byte key |
 | Own player id of a key | `"fortymm.own-player.v1\0"` followed by the 33-byte key |
+| Record id | The record body's bytes, with no label. The signature is not part of it (design section 4). `record::read` gives it only for a body that decodes. |
 
 **Public keys.** A key is P-256 in compressed SEC1 form, 33 bytes: `0x02` or `0x03`, then the X coordinate. WebCrypto exports a key's public half uncompressed (`0x04`, X, Y: 65 bytes); the core checks that point is on the curve and compresses it. Every build computes ids itself; no build needs a host to hash.
 
@@ -134,7 +135,7 @@ One consequence was accepted as temporary (2 December). The server's intake hold
 - A `grant` whose subject names both the account that leaves and the player this one becomes the same as. That is valid: it is a handover to the player's own account (design section 8.3, "A player leaving an account"). Whether the receiving account manages that player is checked when the server judges the receiving side.
 - A `score` that lists the same id twice in "replaces", or a `result` that does so in "supersedes". Both lists are for display only (design section 4 and D9), so a repeat changes nothing. The body keeps the list as signed.
 - A `match` with a player on both sides. The design leaves this open: section 12 lists a match in which both sides resolve to one player. Nothing checks it yet.
-- A `same-person` that names one player twice. The design does not say. Its effect, two players becoming one, would do nothing. Nothing checks it yet. Whether intake refuses it is a decision for part two.
+- A `same-person` that names one player twice. The design does not say. Its effect, two players becoming one, would do nothing. Nothing checks it yet. Whether to refuse it is left to the server's intake decision.
 
 **Checks.** `tests/records.rs` decodes the cases in `vectors/records.json`, which a generator there writes from plain CBOR values, each with the result it was built to have, reason and key included. Every field of every interpreted kind is there missing, of the wrong type and, where its length is fixed, one byte short and one byte long. So is every value inside a field. Some bodies have two faults, so that the first in key order is the one reported. Some bodies over the limit are not records at all, and some bodies read as `Content::Other` have a faulty header. A second reader built on `ciborium-ll` reads the same fields from every body. Wrong versions of the decoder must each be caught by the cases:
 - reading an unknown kind, or format version 2, as an error;
@@ -151,3 +152,30 @@ One consequence was accepted as temporary (2 December). The server's intake hold
 - giving the earlier core's reason for a stray key 7.
 
 `vectors/earlier-core.json` is the earlier core's vector file, unchanged. Its record bodies must decode to what it states, and each of its twelve faulty bodies must be refused for the reason the earlier core gives. That file states no reasons, so the reasons in the test come from running the earlier core.
+
+**Reading.** `record::read` decodes a body and gives what the server's intake needs about it (design section 7): its record id, its class, its signer, and the account it changes besides its signer's (`record::Reading`). A body that does not decode is refused for the same reason as by `record::decode`.
+- **Record id.** The SHA-256 digest of the body, with no label.
+- **Class** (`journal::Kind`), at format version 1:
+
+| Kinds | Class |
+|---|---|
+| `score` | score |
+| `player` | player |
+| `grant` | grant |
+| `same-person`, `release`, `revoke`, `suspend`, `reinstate`, `clear-name` | request |
+| `hello`, `match`, `result`, `ruling`, `close-match` | other |
+| any kind at another format version, an unknown kind number, and the five requests not decoded | unknown |
+
+- **The account it names.** A record never holds an account id, so it names an account by one of its players or one of its keys (`record::Party`). Which account that is depends on the server's current state, so intake works it out. A `suspend` or `reinstate` names the account at key 8, by its own player, and not the staff member's at key 9. A `revoke` names the account of the key at key 8. A handover names the account that leaves, at key 2 of its subject, and not the receiving account. Nothing else names one, so a `release`, `clear-name` or `same-person` names none, and neither does a grant that is not a handover.
+
+The five requests not decoded are unknown, not requests, on purpose. The server's intake answers "retry later" to every unknown record it does not already hold, and stores nothing, and such a record already makes later requests wait (`requirements/journal/ServerIntake.dfy`). A request can be stored and answered, but the server cannot judge these five yet. For an unknown record only its signer's account waits, which is the join and close-account gap above.
+
+**Checks for reading.** Each case in `vectors/records.json` whose body decodes also states its reading. The generator works it out from the body's plain CBOR values with the table above written out a second time, and takes the SHA-256 itself. Every class, and every kind that names an account, is there at least 20 times. So are handovers signed for each side, handovers whose account that leaves is named by the receiver's player, and `suspend` and `reinstate` records whose staff member is their target or whose reason is 0. Wrong versions of `read` must each be caught by the cases:
+- a score, request, grant or player read as other;
+- a `hello`, `match`, `result`, `ruling` or `close-match` read as a request;
+- any of the five requests not decoded read as anything but unknown;
+- dropping the account a `suspend`, `reinstate`, `revoke` or handover names;
+- naming the wrong account: the staff member's on a `suspend`, or the receiver's on a handover;
+- naming an account on a `clear-name`, `release`, `same-person`, or a grant that is not a handover;
+- an id hashed with a label, or over the body without its last byte;
+- a signer with its other prefix, or a `revoke`'s key taken as its signer.

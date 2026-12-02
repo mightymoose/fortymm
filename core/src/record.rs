@@ -13,9 +13,11 @@
 
 use std::fmt;
 
+use sha2::{Digest, Sha256};
+
 use crate::cbor::{self, CborError, Value};
 use crate::ids::{MatchId, PlayerId, PublicKey, Tag};
-use crate::journal::RecordId;
+use crate::journal::{self, RecordId};
 use crate::layout::record::{
     self as layout, field, grant_side, grant_subject, header as key, kind as number,
 };
@@ -843,4 +845,62 @@ pub fn decode(body: &[u8]) -> Result<Body, Unreadable> {
         return Err(Unreadable::NotCanonical);
     }
     Ok(Body { header, content })
+}
+
+/// An account a record names, by one of its players or one of its keys. A record never holds an
+/// account id, and which account a player or key belongs to takes the server's current state, so
+/// intake works the account out (design section 7, intake step 4).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Party {
+    /// The account that manages this player.
+    Player(PlayerId),
+    /// The account this key belongs to.
+    Key(PublicKey),
+}
+
+/// What intake needs to know about a body: its id, how the sync decisions class its kind, its
+/// signer, and the account it names besides its signer's (FORMAT.md section 4, "Reading").
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Reading {
+    /// The record id: the SHA-256 digest of the body.
+    pub id: RecordId,
+    /// The kind's class.
+    pub kind: journal::Kind,
+    /// The key that signed the record.
+    pub signer: PublicKey,
+    /// The account whose authority the record changes besides its signer's, if any: the account
+    /// a `suspend` or `reinstate` is for, the account of the key a `revoke` names, or the account
+    /// a handover leaves.
+    pub affects: Option<Party>,
+}
+
+/// Read a body: decode it strictly ([`decode`]), then class it. A body this build reads as
+/// [`Content::Other`] (an unknown kind, another format version, or one of the five requests not
+/// yet decoded) is [`journal::Kind::Unknown`]: the server can only make it wait (design section 7).
+pub fn read(body: &[u8]) -> Result<Reading, Unreadable> {
+    let Body { header, content } = decode(body)?;
+    let (kind, affects) = match content {
+        Content::Score { .. } => (journal::Kind::Score, None),
+        Content::Player => (journal::Kind::Player, None),
+        Content::Grant { subject, .. } => (journal::Kind::Grant, subject.leaver.map(Party::Player)),
+        Content::Suspend(fields) | Content::Reinstate(fields) => {
+            (journal::Kind::Request, Some(Party::Player(fields.target)))
+        }
+        Content::Revoke { key } => (journal::Kind::Request, Some(Party::Key(key))),
+        Content::SamePerson { .. } | Content::Release { .. } | Content::ClearName(_) => {
+            (journal::Kind::Request, None)
+        }
+        Content::Hello
+        | Content::Match { .. }
+        | Content::Result { .. }
+        | Content::Ruling { .. }
+        | Content::CloseMatch { .. } => (journal::Kind::Other, None),
+        Content::Other(_) => (journal::Kind::Unknown, None),
+    };
+    Ok(Reading {
+        id: RecordId::from_bytes(Sha256::digest(body).into()),
+        kind,
+        signer: header.signer,
+        affects,
+    })
 }
