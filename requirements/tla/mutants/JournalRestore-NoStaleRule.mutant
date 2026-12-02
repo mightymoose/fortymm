@@ -1,0 +1,5 @@
+# The server takes in a parcel from an older epoch like any other (README, finding 5).
+TARGET: JournalRestore.cfg
+EXPECT: violation NothingOvertakesARequest
+REPLACE: StaleParcelsWait == TRUE
+WITH: StaleParcelsWait == FALSE

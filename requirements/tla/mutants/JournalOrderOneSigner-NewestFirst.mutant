@@ -1,0 +1,5 @@
+# The device sends its held records newest first.
+TARGET: JournalOrderOneSigner.cfg
+EXPECT: violation RequestsArriveInOrder
+REPLACE:     IN SubSeq(order, 1, Min(limit, Len(order)))
+WITH:     IN SubSeq([i \in 1..Len(order) |-> order[Len(order) - i + 1]], 1, Min(limit, Len(order)))

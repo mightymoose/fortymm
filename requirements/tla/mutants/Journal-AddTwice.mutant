@@ -1,0 +1,5 @@
+# Taking in a record the journal already holds adds a second entry for it.
+TARGET: Journal.cfg
+EXPECT: violation UniqueIds
+REPLACE:        IN journal' = IF r \in OnDisk THEN journal
+WITH:        IN journal' = IF FALSE THEN journal

@@ -1,6 +1,6 @@
 ------------------------------ MODULE JournalFlood -----------------------------
 (***************************************************************************)
-(* The cost of the J7 rule, kept on record (README, finding 3).            *)
+(* The cost of the J7 rule, kept on record (README, finding 2).            *)
 (*                                                                         *)
 (* Journal.tla counts another key's budget running out as one of this      *)
 (* device's faults, so it happens only a bounded number of times: that is  *)

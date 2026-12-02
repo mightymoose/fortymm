@@ -1,0 +1,6 @@
+# The server's J7 rule forgets player records: a request is not held back behind a player
+# record told "retry later".
+TARGET: Journal.cfg
+EXPECT: violation RequestsArriveInOrder
+REPLACE: ServerWaitsBehind == Judged \cup Player
+WITH: ServerWaitsBehind == Judged

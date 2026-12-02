@@ -1,0 +1,6 @@
+# A cycle that takes a response never releases the sync lock, so no cycle can start again:
+# the deadlock check catches it.
+TARGET: JournalLiveness.cfg
+EXPECT: deadlock
+REPLACE:     /\ Release(c)⏎    /\ EndFetch(c)⏎    /\ cycleStep' = [cycleStep EXCEPT ![c] = "Idle"]⏎    /\ cycleBatch' = [cycleBatch EXCEPT ![c] = <<>>]⏎    /\ UNCHANGED <<keyStore, appendResolved,
+WITH:     /\ UNCHANGED syncLockHolder⏎    /\ EndFetch(c)⏎    /\ cycleStep' = [cycleStep EXCEPT ![c] = "Idle"]⏎    /\ cycleBatch' = [cycleBatch EXCEPT ![c] = <<>>]⏎    /\ UNCHANGED <<keyStore, appendResolved,

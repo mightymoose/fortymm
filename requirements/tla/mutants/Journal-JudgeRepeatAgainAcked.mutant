@@ -1,0 +1,6 @@
+# As Journal-JudgeRepeatAgain: a repeat's fresh judgment reaches the device, which keeps an
+# answer the server does not hold.
+TARGET: Journal.cfg
+EXPECT: violation AckedAgreesWithServer
+REPLACE:            answer(i) == IF ~new(i) THEN recordsTable[recs[i]].answer
+WITH:            answer(i) == IF ~new(i) THEN first(recs[i])

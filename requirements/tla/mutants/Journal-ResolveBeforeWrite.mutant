@@ -1,0 +1,5 @@
+# commit() resolves before the IndexedDB write has committed.
+TARGET: Journal.cfg
+EXPECT: violation ResolvedIsOnDisk
+REPLACE:     /\ appendStep[c] = "Written"
+WITH:     /\ appendStep[c] \in {"Signed", "Written"}

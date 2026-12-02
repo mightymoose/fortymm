@@ -1,0 +1,6 @@
+# The server's J7 rule forgets the accounts a request names: a held-back request naming another
+# account does not hold back that account's later records.
+TARGET: JournalOrderBatch3.cfg
+EXPECT: violation NothingOvertakesARequest
+REPLACE: ServerChanges(r) == Changes(r)
+WITH: ServerChanges(r) == {Signer(r)}

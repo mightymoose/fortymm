@@ -1,0 +1,6 @@
+# Taking in a record the journal already holds replaces it at the end, held again (an IndexedDB
+# put on an auto-increment store): it moves behind records saved after it.
+TARGET: Journal.cfg
+EXPECT: violation HeldNeverRemoved
+REPLACE:        IN journal' = IF r \in OnDisk THEN journal
+WITH:        IN journal' = IF r \in OnDisk THEN Append(SelectSeq(journal, LAMBDA e : e.id # r), [id |-> r, kind |-> Kind(r), state |-> "Held", answer |-> None])

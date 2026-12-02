@@ -1,0 +1,6 @@
+# The server writes every record it is sent, also one it already holds (an upsert, not
+# insert-if-absent).
+TARGET: Journal.cfg
+EXPECT: violation StoredIsWriteOnce
+REPLACE:            keep == {recs[i] : i \in {k \in 1..storedUpTo : new(k) /\ ~deferred(k)}}
+WITH:            keep == {recs[i] : i \in {k \in 1..storedUpTo : ~deferred(k)}}

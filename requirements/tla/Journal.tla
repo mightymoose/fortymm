@@ -798,13 +798,14 @@ RequestsArriveInOrder ==
         (Pos(a) < Pos(b) /\ b \in Stored) =>
             a \in Stored /\ recordsTable[a].arrival < recordsTable[b].arrival
 
-\* J7, the other way (1, item 2; 5.5 "the same as with no faults"): nothing
-\* the device took after a request or grant signature, from an account
-\* whose authority it changes, reaches the server before it, so a budget
-\* running out cannot move a record to the other side of that account's
-\* removal. Other accounts' records may.
+\* J7, the other way (1, item 2; 5.5 "the same as with no faults"; 7, intake
+\* step 4 "of any kind"): nothing the device took after a request or grant
+\* signature, of any kind (a temporary score too), from an account whose
+\* authority it changes, reaches the server before it, so neither a budget
+\* running out nor a restore can move a record to the other side of that
+\* account's removal. Other accounts' records may.
 NothingOvertakesARequest ==
-    \A b \in OnDisk \cap Judged, a \in OnDisk \ Score :
+    \A b \in OnDisk \cap Judged, a \in OnDisk :
         (Pos(b) < Pos(a) /\ Signer(a) \in Changes(b) /\ a \in Stored) =>
             b \in Stored /\ recordsTable[b].arrival < recordsTable[a].arrival
 

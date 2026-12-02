@@ -1,0 +1,5 @@
+# The device takes "retry later" as an answer and acknowledges the record with it.
+TARGET: Journal.cfg
+EXPECT: violation TypeOK
+REPLACE:     LET ks == {k \in DOMAIN reply : reply[k].id = id /\ reply[k].answer # "RetryLater"}
+WITH:     LET ks == {k \in DOMAIN reply : reply[k].id = id}

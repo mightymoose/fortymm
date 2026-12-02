@@ -1,0 +1,6 @@
+# The sync lock is a flag the device stores rather than a Web Lock, so a context that dies
+# mid-cycle leaves it taken and no cycle runs again.
+TARGET: JournalLiveness.cfg
+EXPECT: violation EventuallyAcknowledged
+REPLACE:     /\ appendLockHolder' = IF appendLockHolder = c THEN None ELSE appendLockHolder⏎    /\ Release(c)
+WITH:     /\ appendLockHolder' = IF appendLockHolder = c THEN None ELSE appendLockHolder⏎    /\ UNCHANGED syncLockHolder

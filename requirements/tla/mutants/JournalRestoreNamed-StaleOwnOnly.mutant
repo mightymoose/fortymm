@@ -1,0 +1,6 @@
+# The server's epoch rule holds back only the sender's own records: another account's record
+# from a parcel of an older epoch is stored though a request naming it was lost.
+TARGET: JournalRestoreNamed.cfg
+EXPECT: violation NothingOvertakesARequest
+REPLACE:                \/ stale /\ new(i)
+WITH:                \/ stale /\ new(i) /\ Signer(recs[i]) = "device"

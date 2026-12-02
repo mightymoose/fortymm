@@ -1,0 +1,5 @@
+# On a new epoch the device deletes its acknowledged records instead of offering them again.
+TARGET: JournalRestore.cfg
+EXPECT: violation StoredIsFromJournal
+REPLACE: NewEpoch(j) == [i \in DOMAIN j |-> [j[i] EXCEPT !.state = "Held", !.answer = None]]
+WITH: NewEpoch(j) == SelectSeq(j, LAMBDA e : e.state = "Held")

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Generate test traces from the TLA+ spec with TLC simulation (JSON in requirements/tla/traces/); args: [--num N] [--depth D] [--seed S] [config.cfg]"
+#MISE description="Generate test traces from the TLA+ spec with TLC simulation (JSON in requirements/tla/traces/); args: [--num N] [--depth D] [--seed S] [config.cfg]; only replaces traces/trace-*.json"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
 exec docker compose run --rm --build --entrypoint /app/bin/mise check-tla exec -- /app/requirements/tla/scripts/simulate.sh "$@"

@@ -1,0 +1,8 @@
+# The server stores the "retry later" it gave a held-back request as if it were the answer, so
+# every repeat gets "retry later" again.
+TARGET: JournalLivenessWaits.cfg
+EXPECT: violation EventuallyAcknowledged
+REPLACE:            keep == {recs[i] : i \in {k \in 1..storedUpTo : new(k) /\ ~deferred(k)}}
+WITH:            keep == {recs[i] : i \in {k \in 1..storedUpTo : new(k) /\ ~over(k) /\ ~(stale /\ new(k))}}
+REPLACE:            first(r) == IF r \in Judged THEN judged[r] ELSE "Holds"
+WITH:            first(r) == IF \E i \in 1..n : recs[i] = r /\ deferred(i) THEN "RetryLater" ELSE IF r \in Judged THEN judged[r] ELSE "Holds"

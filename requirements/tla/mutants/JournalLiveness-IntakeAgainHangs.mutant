@@ -1,0 +1,5 @@
+# intake() of a record the journal already holds never resolves: the write keeps waiting.
+TARGET: JournalLiveness.cfg
+EXPECT: violation AppendsFinish
+REPLACE:     /\ appendStep' = [appendStep EXCEPT ![c] = "Written"]
+WITH:     /\ appendStep' = [appendStep EXCEPT ![c] = IF appendRecord[c] \in OnDisk THEN "Signed" ELSE "Written"]

@@ -2,6 +2,9 @@
 (***************************************************************************)
 (* Journal.tla for TLC's simulation mode, to generate tests.               *)
 (*                                                                         *)
+(* The first step, Init, lists every record with its kind, signer and the *)
+(* accounts it names (Records below).                                      *)
+(*                                                                         *)
 (* Adds one model-only variable, `history`: for each step, the event that  *)
 (* produced it, with its parameters, e.g.                                  *)
 (*   [action |-> "SendParcel", context |-> t1, parcel |-> <<r3, r1>>]      *)
@@ -48,7 +51,18 @@ Snapshot ==
 \* Record the step: the event and the state it led to.
 Step(e) == history' = Append(history, [event |-> e, state |-> Snapshot'])
 
-SimInit == Init /\ history = <<[event |-> [action |-> "Init"], state |-> Snapshot]>>
+\* What each record is, so a driver can make it without reading the config:
+\* its kind (a temporary score, a request, a grant signature, a player
+\* record, or another record such as a result), the key that signs it
+\* ("device", or "other": a record this device carries), and the accounts it
+\* names besides its signer's (a join, a handover, a staff suspension).
+RoleOf(r) == IF r \in Score THEN "Score" ELSE IF r \in Request THEN "Request"
+             ELSE IF r \in Grant THEN "Grant" ELSE IF r \in Player THEN "Player" ELSE "Other"
+Records == {[id |-> r, kind |-> RoleOf(r), signer |-> Signer(r),
+             names |-> IF r \in NamesOther THEN Keys \ {Signer(r)} ELSE {}] : r \in Rec}
+
+SimInit == Init /\ history = <<[event |-> [action |-> "Init", records |-> Records],
+                                state |-> Snapshot]>>
 
 \* How many times an event has happened in this trace so far.
 Happened(a) == Len(SelectSeq(history, LAMBDA h : h.event.action = a))

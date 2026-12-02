@@ -1,0 +1,6 @@
+# The device sends temporary scores first, so a score made after a request reaches the server
+# ahead of it.
+TARGET: Journal.cfg
+EXPECT: violation NothingOvertakesARequest
+REPLACE:     LET order == HeldOfKind(j, "Other") \o HeldOfKind(j, "Score")
+WITH:     LET order == HeldOfKind(j, "Score") \o HeldOfKind(j, "Other")
