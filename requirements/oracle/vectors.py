@@ -336,7 +336,7 @@ def render_intake(cases: list[Case]) -> str:
 
 def write(path: Path, text: str, check: bool) -> None:
     if check:
-        if not path.exists() or path.read_text() != text:
+        if not path.exists() or path.read_bytes() != text.encode():
             sys.exit(f"{path} is stale: run ./bin/mise run requirements:oracle-vectors")
         print(f"{path} is current")
         return

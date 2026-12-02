@@ -243,9 +243,13 @@ enum Mistake {
     StoreSpendsNothing,
     /// A signer with no budget entry has unlimited budget.
     MissingBudgetUnlimited,
+    /// A budget is read through 16 bits, so 65,536 reads as none left.
+    BudgetCutTo16Bits,
+    /// Epochs are compared in their low 32 bits only.
+    EpochCutTo32Bits,
 }
 
-const MISTAKES: [Mistake; 29] = {
+const MISTAKES: [Mistake; 31] = {
     use Mistake::*;
     [
         OlderEpochAccepted,
@@ -277,6 +281,8 @@ const MISTAKES: [Mistake; 29] = {
         HeldRetried,
         StoreSpendsNothing,
         MissingBudgetUnlimited,
+        BudgetCutTo16Bits,
+        EpochCutTo32Bits,
     ]
 };
 
@@ -302,6 +308,7 @@ fn decide(case: &Case, mistake: Option<Mistake>) -> Vec<Outcome> {
     let stale = match case.parcel_epoch {
         None => is(NoEpochStale),
         Some(0) if is(ZeroEpochAsNone) => false,
+        Some(e) if is(EpochCutTo32Bits) => e as u32 != case.server_epoch as u32,
         Some(e) if e < case.server_epoch => !is(OlderEpochAccepted),
         Some(e) if e > case.server_epoch => !is(HigherEpochAccepted),
         Some(_) => is(EqualEpochStale),
@@ -316,6 +323,7 @@ fn decide(case: &Case, mistake: Option<Mistake>) -> Vec<Outcome> {
     for p in &case.parcel {
         let known = p.held || (stored.contains(&p.id) && !is(CopyStoredAgain));
         let remaining = match left.get(&p.signer) {
+            Some(&n) if is(BudgetCutTo16Bits) => u32::from(n as u16),
             Some(&n) => n,
             None if is(MissingBudgetUnlimited) => u32::MAX,
             None => 0,
@@ -523,6 +531,16 @@ fn the_cases_catch_a_held_back_score_player_or_other_making_named_accounts_wait(
 #[test]
 fn the_cases_catch_a_record_waiting_for_an_account_it_names() {
     assert_caught(Mistake::LaterNamesWait);
+}
+
+#[test]
+fn the_cases_catch_a_budget_cut_to_16_bits() {
+    assert_caught(Mistake::BudgetCutTo16Bits);
+}
+
+#[test]
+fn the_cases_catch_epochs_compared_in_32_bits() {
+    assert_caught(Mistake::EpochCutTo32Bits);
 }
 
 /// Prints how many cases catch each wrong version: `cargo test -- --ignored --nocapture`.

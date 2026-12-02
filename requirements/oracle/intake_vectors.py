@@ -13,7 +13,9 @@ and two signers may share one.
 
 Cases are every parcel of up to two records over a small alphabet, every parcel of three
 distinct new records from it, and random larger ones, where a parcel may carry a false epoch of 0,
-budgets reach the largest the core takes, and any kind may name accounts. Each run prints how often the cases show each situation, and refuses to write if one is rare.
+budgets reach the largest the core takes, and any kind may name accounts. Budgets also sit just past
+8 and 16 bits, and epochs may differ from the server's only above 32 bits. Each run prints how
+often the cases show each situation, and refuses to write if one is rare.
 """
 
 import itertools
@@ -57,9 +59,13 @@ def case(parcel: list[Record], budget: dict[int, int], parcel_epoch: int | None,
     }
 
 
-# Budgets far above what any parcel spends, up to the largest the core takes.
+# Budgets far above what any parcel spends, up to the largest the core takes, and budgets just past
+# 8 and 16 bits, so a budget cut to fewer bits gives another answer.
 BIG_BUDGET = 70_000
 U32_MAX = 2**32 - 1
+PAST_BITS = [256, 65_536, 65_537]
+# Added to an epoch, an epoch that matches it in its low 32 bits only.
+HIGH_EPOCH = 2**32
 
 # The four ways a parcel's epoch can stand against the server's.
 EPOCHS = [(None, 2), (2, 2), (1, 2), (3, 2)]
@@ -75,7 +81,8 @@ def exhaustive_cases() -> list[Case]:
     """Every parcel of up to two records over an alphabet of 24 records, against each budget of 0
     or 1 for the two signers, each in one of the four epoch situations; and every parcel of three
     distinct new records from it, against each budget, in a current parcel, with the two signers'
-    accounts apart or shared."""
+    accounts apart or shared; and every parcel of up to two distinct new records against budgets
+    just past 8 and 16 bits, current or stale in an epoch's high bits only."""
     alphabet: list[Record] = []
     for kind, signer, held in itertools.product(KIND_NAMES, (1, 2), (False, True)):
         # Each signer's requests, grant signatures and unknown kinds name the other signer's
@@ -109,6 +116,11 @@ def exhaustive_cases() -> list[Case]:
                 for i, k, s, a, ns, h in parcel
             ]
             out.append(case(records, {1: b1, 2: b2}, pe, se))
+    # Every parcel of up to two new records, against budgets just past 8 and 16 bits for both
+    # signers, in a current parcel or one whose epoch matches the server's in its low 32 bits only.
+    for parcel in (p for k in range(3) for p in itertools.permutations(fresh, k)):
+        for b, pe in itertools.product(PAST_BITS, (None, 2, 2 + HIGH_EPOCH)):
+            out.append(case(list(parcel), {1: b, 2: b}, pe, 2))
     return out
 
 
@@ -392,6 +404,13 @@ FEATURES: dict[str, Callable[[Case], bool]] = {
     "a record stored from a budget above 65,535": lambda c: any(
         o == "store" and budget_at(c, k, it[2]) > 65_535 for k, (it, o) in enumerate(rows(c))
     ),
+    "a record stored from a budget of 65,536 or 65,537": lambda c: any(
+        o == "store" and budget_at(c, k, it[2]) in (65_536, 65_537) for k, (it, o) in enumerate(rows(c))
+    ),
+    "an epoch matching the server's in its low 32 bits only, with a new record": lambda c: c["parcel_epoch"] is not None
+    and c["parcel_epoch"] != c["server_epoch"]
+    and c["parcel_epoch"] % HIGH_EPOCH == c["server_epoch"] % HIGH_EPOCH
+    and any(new(it) for it in c["parcel"]),
     "budget runs out partway through the parcel": budget_runs_out,
     "a signer with no budget entry": lambda c: any(new(it) and it[2] not in {s for s, _ in c["budget"]} for it in c["parcel"]),
     "empty parcel": lambda c: not c["parcel"],
