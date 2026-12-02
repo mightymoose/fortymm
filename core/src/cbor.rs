@@ -352,6 +352,11 @@ mod tests {
             (&[0x9f, 0xff], CborError::IndefiniteLength),
             (&[0xbf, 0xff], CborError::IndefiniteLength),
             (&[0x1c], CborError::IndefiniteLength),
+            (&[0x1d], CborError::IndefiniteLength),
+            (&[0x1e], CborError::IndefiniteLength),
+            (&[0x5d], CborError::IndefiniteLength),
+            (&[0x9e], CborError::IndefiniteLength),
+            (&[0xbd], CborError::IndefiniteLength),
             (&[0x42, 0x01], CborError::Truncated),
             (&[0x82, 0x01], CborError::Truncated),
             (&[0x00, 0x00], CborError::TrailingBytes),
@@ -366,6 +371,9 @@ mod tests {
         assert_eq!(wrong, vec![]);
     }
 
+    /// FORMAT.md's limit, written out so that changing `MAX_DEPTH` fails these tests.
+    const SIXTEEN: usize = 16;
+
     fn nested(depth: usize) -> Vec<u8> {
         let mut bytes = vec![0x81; depth];
         bytes.push(0x00);
@@ -374,11 +382,11 @@ mod tests {
 
     #[test]
     fn nesting_to_the_limit_decodes() {
-        assert!(decode(&nested(MAX_DEPTH)).is_ok());
+        assert!(decode(&nested(SIXTEEN)).is_ok());
     }
 
     #[test]
     fn nesting_past_the_limit_is_refused() {
-        assert_eq!(decode(&nested(MAX_DEPTH + 1)), Err(CborError::TooDeep));
+        assert_eq!(decode(&nested(SIXTEEN + 1)), Err(CborError::TooDeep));
     }
 }

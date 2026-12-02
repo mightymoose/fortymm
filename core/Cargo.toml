@@ -20,6 +20,11 @@ serde_json = "1"
 # Counts what the decoder allocates, with no unsafe code of ours (tests/hostile_lengths.rs).
 stats_alloc = "0.1.10"
 
+# The allocation counter sees every thread, so this test runs without the harness's threads.
+[[test]]
+name = "hostile_lengths"
+harness = false
+
 # The bindings: one crate per host. `cargo test` and `cargo build` without -p act on the
 # library alone; core/Dockerfile's wasm and python stages build the bindings.
 [workspace]

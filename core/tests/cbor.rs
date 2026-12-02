@@ -11,9 +11,13 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use ciborium_ll::{Decoder, Encoder, Header};
-use fortymm_core::cbor::{self, CborError, MAX_DEPTH, Value};
+use fortymm_core::cbor::{self, CborError, Value};
 
 const FLOOR: usize = 20;
+
+/// FORMAT.md's limit, written here rather than taken from the crate, so the second reader checks
+/// the depth rule on its own.
+const MAX_DEPTH: usize = 16;
 
 struct Rng(u64);
 
@@ -284,19 +288,36 @@ fn head(out: &mut Vec<u8>, major: u8, argument: u64, longer: bool) {
     }
 }
 
-fn nodes(value: &Value) -> usize {
-    1 + match value {
+/// How deep the deepest value inside `value` sits, `value` itself at 0. An empty array or map holds
+/// nothing, so it adds no depth.
+fn depth(value: &Value) -> usize {
+    let below = |inner: &Value| 1 + depth(inner);
+    match value {
         Value::Uint(_) | Value::Bytes(_) => 0,
-        Value::Array(items) => items.iter().map(nodes).sum(),
-        Value::Map(entries) => entries.iter().map(|(_, v)| nodes(v)).sum(),
+        Value::Array(items) => items.iter().map(below).max().unwrap_or(0),
+        Value::Map(entries) => entries.iter().map(|(_, v)| below(v)).max().unwrap_or(0),
     }
 }
 
-fn depth(value: &Value) -> usize {
+/// The nodes of `value` in encoding order, the order `write_flawed` counts them in.
+fn preorder<'a>(value: &'a Value, out: &mut Vec<&'a Value>) {
+    out.push(value);
     match value {
-        Value::Uint(_) | Value::Bytes(_) => 0,
-        Value::Array(items) => 1 + items.iter().map(depth).max().unwrap_or(0),
-        Value::Map(entries) => 1 + entries.iter().map(|(_, v)| depth(v)).max().unwrap_or(0),
+        Value::Uint(_) | Value::Bytes(_) => {}
+        Value::Array(items) => items.iter().for_each(|item| preorder(item, out)),
+        Value::Map(entries) => entries.iter().for_each(|(_, item)| preorder(item, out)),
+    }
+}
+
+/// Whether `flaw` written at `node` departs from the profile.
+fn takes(node: &Value, flaw: Flaw) -> bool {
+    match (flaw, node) {
+        (Flaw::LongerHead, Value::Uint(n)) => *n <= u64::from(u32::MAX),
+        (Flaw::LongerHead | Flaw::Foreign(_), _) => true,
+        (Flaw::Indefinite, Value::Uint(_)) => false,
+        (Flaw::Indefinite, _) => true,
+        (Flaw::RepeatedKey | Flaw::FallingKeys, Value::Map(entries)) => entries.len() >= 2,
+        _ => false,
     }
 }
 
@@ -366,22 +387,27 @@ fn write_flawed(value: &Value, flaw: Flaw, at: &mut isize, out: &mut Vec<u8>) {
     }
 }
 
-fn flawed(rng: &mut Rng, value: &Value, flaw: Flaw) -> Vec<u8> {
+/// `value` encoded with `flaw`, or `None` when no node of `value` can take it.
+fn flawed(rng: &mut Rng, value: &Value, flaw: Flaw) -> Option<Vec<u8>> {
     match flaw {
-        Flaw::Trailing => [cbor::encode(value), vec![rng.next() as u8]].concat(),
+        Flaw::Trailing => Some([cbor::encode(value), vec![rng.next() as u8]].concat()),
         Flaw::OneTooDeep => {
             let wraps = (MAX_DEPTH + 1).saturating_sub(depth(value));
-            [vec![0x81; wraps], cbor::encode(value)].concat()
+            Some([vec![0x81; wraps], cbor::encode(value)].concat())
         }
         _ => {
+            let mut nodes = Vec::new();
+            preorder(value, &mut nodes);
+            let places: Vec<usize> = (0..nodes.len())
+                .filter(|&n| takes(nodes[n], flaw))
+                .collect();
+            if places.is_empty() {
+                return None;
+            }
             let mut out = Vec::new();
-            write_flawed(
-                value,
-                flaw,
-                &mut (rng.below(nodes(value)) as isize),
-                &mut out,
-            );
-            out
+            let at = places[rng.below(places.len())];
+            write_flawed(value, flaw, &mut (at as isize), &mut out);
+            Some(out)
         }
     }
 }
@@ -407,8 +433,10 @@ fn mutated(rng: &mut Rng, mut bytes: Vec<u8>) -> Vec<u8> {
 
 struct Corpus {
     inputs: Vec<Vec<u8>>,
-    /// How many of `inputs` are mutations of encoded values.
+    /// Which of `inputs` are mutations of encoded values.
     mutations: std::ops::Range<usize>,
+    /// Which of `inputs` carry one deliberate flaw.
+    flawed: std::ops::Range<usize>,
 }
 
 fn corpus() -> &'static Corpus {
@@ -431,10 +459,15 @@ fn corpus() -> &'static Corpus {
         let mutations = start..inputs.len();
         for value in values.iter().take(5_000) {
             for flaw in FLAWS {
-                inputs.push(flawed(&mut rng, value, flaw));
+                inputs.extend(flawed(&mut rng, value, flaw));
             }
         }
-        Corpus { inputs, mutations }
+        let flawed = mutations.end..inputs.len();
+        Corpus {
+            inputs,
+            mutations,
+            flawed,
+        }
     })
 }
 
@@ -626,4 +659,14 @@ fn some_mutated_values_still_decode() {
         .filter(|input| cbor::decode(input).is_ok())
         .count();
     assert!(decoded > 1_000, "only {decoded} mutated values decoded");
+}
+
+#[test]
+fn every_flawed_input_breaks_the_profile() {
+    let corpus = corpus();
+    let accepted = corpus.inputs[corpus.flawed.clone()]
+        .iter()
+        .filter(|input| second(input, PROFILE).is_some())
+        .count();
+    assert_eq!(accepted, 0);
 }
