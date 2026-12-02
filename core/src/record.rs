@@ -8,7 +8,8 @@
 //!
 //! A body of a kind this library does not interpret, or of another format version, still decodes
 //! as far as the header: its remaining fields are kept as [`Content::Other`] (design section 10,
-//! "Server does not yet understand the kind").
+//! "Server does not yet understand the kind"). A known kind at version 1 must still carry a stamp
+//! exactly when it is a grant or a request.
 
 use std::fmt;
 
@@ -821,15 +822,17 @@ pub fn decode(body: &[u8]) -> Result<Body, Unreadable> {
             .map(|value| fixed(value, key::STAMP).map(Stamp))
             .transpose()?,
     };
-    let interpreted = Kind::from_number(header.kind)
-        .filter(|kind| header.format_version == layout::FORMAT_VERSION && kind.is_interpreted());
-    let content = match interpreted {
+    let known =
+        Kind::from_number(header.kind).filter(|_| header.format_version == layout::FORMAT_VERSION);
+    if let Some(kind) = known {
+        match (kind.carries_stamp(), header.stamp.is_some()) {
+            (true, false) => return Err(Unreadable::MissingField(key::STAMP)),
+            (false, true) => return Err(Unreadable::UnexpectedField(key::STAMP)),
+            _ => {}
+        }
+    }
+    let content = match known.filter(|kind| kind.is_interpreted()) {
         Some(kind) => {
-            match (kind.carries_stamp(), header.stamp.is_some()) {
-                (true, false) => return Err(Unreadable::MissingField(key::STAMP)),
-                (false, true) => return Err(Unreadable::UnexpectedField(key::STAMP)),
-                _ => {}
-            }
             let content = decode_content(kind, &mut fields)?;
             fields.finish()?;
             content

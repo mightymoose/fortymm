@@ -276,7 +276,8 @@ fn body_entries(rng: &mut Rng, version: u64, kind: u64, keys: &[Vec<u8>]) -> Vec
             Value::Uint(1_700_000_000_000 + rng.next() % 100_000_000_000),
         ));
     }
-    let stamp = if interpreted {
+    let known = INTERPRETED.contains(&kind) || NOT_INTERPRETED.contains(&kind);
+    let stamp = if version == 1 && known {
         carries_stamp(kind)
     } else {
         rng.chance(2)
@@ -579,13 +580,7 @@ fn every_field_cases(rng: &mut Rng, keys: &[Vec<u8>], cases: &mut Vec<Json>) {
                 unreadable(Unreadable::UnexpectedField(7)),
             ));
             let entries = body_entries(rng, 1, kind, keys);
-            if carries_stamp(kind) {
-                cases.push(case(
-                    format!("kind-{kind}-stamp-missing-{n}"),
-                    &encoded(&without(&entries, 6)),
-                    unreadable(Unreadable::MissingField(6)),
-                ));
-            } else if n > 0 {
+            if !carries_stamp(kind) && n > 0 {
                 let stamped = with_entry(entries, 6, Value::Bytes(rng.bytes(8)));
                 cases.push(case(
                     format!("kind-{kind}-stamp-not-allowed-{n}"),
@@ -593,6 +588,16 @@ fn every_field_cases(rng: &mut Rng, keys: &[Vec<u8>], cases: &mut Vec<Json>) {
                     unreadable(Unreadable::UnexpectedField(6)),
                 ));
             }
+        }
+    }
+    for kind in STAMPED.into_iter().chain(NOT_INTERPRETED) {
+        for n in 0..FLOOR {
+            let entries = body_entries(rng, 1, kind, keys);
+            cases.push(case(
+                format!("kind-{kind}-stamp-missing-{n}"),
+                &encoded(&without(&entries, 6)),
+                unreadable(Unreadable::MissingField(6)),
+            ));
         }
     }
     for n in 0..3 {
@@ -820,6 +825,54 @@ fn two_fault_cases(rng: &mut Rng, keys: &[Vec<u8>], cases: &mut Vec<Json>) {
     }
 }
 
+/// Bodies that decode although a later layer may refuse them (FORMAT.md section 4, "Left to the
+/// layers above").
+fn beyond_the_decoder_cases(rng: &mut Rng, keys: &[Vec<u8>], cases: &mut Vec<Json>) {
+    for n in 0..3 {
+        let mut entries = body_entries(rng, 1, SAME_PERSON, keys);
+        let first = place(&mut entries, 8, &[]).clone();
+        *place(&mut entries, 9, &[]) = first;
+        cases.push(case(
+            format!("same-person-one-player-twice-{n}"),
+            &encoded(&entries),
+            readable(content_name(SAME_PERSON), &entries),
+        ));
+
+        let mut entries = body_entries(rng, 1, MATCH, keys);
+        let player = id(rng);
+        *place(&mut entries, 8, &[]) = Value::Array(vec![
+            Value::Array(vec![player.clone()]),
+            Value::Array(vec![id(rng), player]),
+        ]);
+        cases.push(case(
+            format!("match-player-on-both-sides-{n}"),
+            &encoded(&entries),
+            readable(content_name(MATCH), &entries),
+        ));
+
+        for (kind, key, name) in [
+            (SCORE, 11, "score-replaces"),
+            (RESULT, 10, "result-supersedes"),
+        ] {
+            let mut entries = body_entries(rng, 1, kind, keys);
+            let repeated = id(rng);
+            *place(&mut entries, key, &[]) = Value::Array(vec![repeated.clone(), repeated]);
+            cases.push(case(
+                format!("{name}-repeated-id-{n}"),
+                &encoded(&entries),
+                readable(content_name(kind), &entries),
+            ));
+        }
+
+        let entries = full_entries(rng, GRANT, keys);
+        cases.push(case(
+            format!("grant-leaver-and-same-as-{n}"),
+            &encoded(&entries),
+            readable(content_name(GRANT), &entries),
+        ));
+    }
+}
+
 fn build() -> Json {
     let keys = keys();
     let mut rng = Rng(2026);
@@ -968,6 +1021,7 @@ fn build() -> Json {
         ));
     }
     every_field_cases(&mut rng, &keys, &mut cases);
+    beyond_the_decoder_cases(&mut rng, &keys, &mut cases);
     json!({
         "about": "Record bodies and how each decodes (core/FORMAT.md section 4). Written by \
                   core/tests/records.rs from plain CBOR values; the expected result of each case \
@@ -1407,6 +1461,7 @@ fn the_cases_catch_any_stamped_kind_going_without_its_stamp() {
     let cases = file_cases();
     let uncaught: Vec<u64> = STAMPED
         .into_iter()
+        .chain(NOT_INTERPRETED)
         .filter(|&kind| {
             let wrong = |body: &[u8]| match record::decode(body) {
                 Err(Unreadable::MissingField(6)) if kind_in(body) == Some(kind) => {
@@ -1418,7 +1473,7 @@ fn the_cases_catch_any_stamped_kind_going_without_its_stamp() {
                 }
                 result => outcome(result),
             };
-            disagreements_among(&cases, "", wrong) < 3
+            disagreements_among(&cases, "", wrong) < FLOOR
         })
         .collect();
     assert_eq!(uncaught, Vec::<u64>::new());
