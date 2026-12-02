@@ -10,7 +10,8 @@ Two scenarios:
            arbitrary reply (not only one the server would send).
   session  a device over time. A plan is drawn once (commits of its own records, records taken in
            from other phones, sends, overlapping cycles, replies delivered late, out of order or
-           lost, budget refills), then played against a server.
+           lost, budget refills, a parcel with one record in it twice, a parcel carrying an epoch
+           ahead of the server's), then played against a server.
 
 The server (DESIGN-primitives.md, section 7 intake): which records of a parcel are answered
 early, told retry_later or stored is the compiled ServerIntake spec. The rest is a STUB, not part
@@ -216,11 +217,14 @@ class Server:
             f.add("epoch:stale_parcel")
         parcel = [(i, recs[i].kind, SIGNER[recs[i].signer], ACCOUNT_NO[recs[i].signer], {ord(a) for a in recs[i].names}, i in self.stored) for i in batch]
         outcomes = sync.intake_parcel(parcel, {SIGNER[s]: n for s, n in self.budget.items()}, epoch, self.epoch)
+        held_before = set(self.stored)
         reply: Reply = []
         for i, o in zip(batch, outcomes, strict=True):
             r = recs[i]
             if o == "early":
                 f.add("server:repeat_gets_stored_answer")
+                if i not in held_before:
+                    f.add("server:copy_gets_answer_stored_earlier_in_parcel")
                 reply.append((i, self.stored[i]))
                 continue
             if o == "retry":
@@ -251,6 +255,16 @@ class Server:
             self.stored[i] = a
             self.order.append(i)
             reply.append((i, a))
+        # A record twice in the parcel: stored at most once, so its budget is spent once, and every
+        # copy gets the same answer.
+        for i in {i for i in batch if batch.count(i) > 1}:
+            if sum(1 for b, o in zip(batch, outcomes, strict=True) if b == i and o == "store") > 1:
+                f.add("flag:record_stored_twice_in_parcel")
+            if len({a for b, a in reply if b == i}) > 1:
+                f.add("flag:copies_answered_differently")
+        # A parcel carrying a higher epoch than the server's is stale too: nothing new is stored.
+        if epoch is not None and epoch > self.epoch and "store" in outcomes:
+            f.add("flag:stored_from_parcel_ahead_of_server")
         return reply
 
 
@@ -260,7 +274,7 @@ def plans(draw: st.DrawFn) -> dict[str, Any]:
     n = 0
     for _ in range(draw(st.integers(1, MAX_STEPS))):
         action = draw(
-            st.sampled_from(["commit", "commit", "intake", "send", "send", "deliver", "lose", "refill", "restore", "pull", "replay"])
+            st.sampled_from(["commit", "commit", "intake", "send", "send", "send_copy", "send_ahead", "deliver", "lose", "refill", "restore", "pull", "replay"])
         )
         if action in ("commit", "intake"):
             n += 1
@@ -274,8 +288,10 @@ def plans(draw: st.DrawFn) -> dict[str, Any]:
             removal = kind == "request" and (signer == "srv" or draw(st.booleans()))
             names = [draw(st.sampled_from(["A", "B"]))] if signer == "srv" else []
             steps.append({"do": action, "id": n, "kind": kind, "signer": signer, "deps": deps, "removal": removal, "names": names, "newer": newer})
-        elif action == "send":
-            steps.append({"do": "send", "limit": draw(st.integers(1, 4))})
+        elif action in ("send", "send_ahead"):
+            steps.append({"do": action, "limit": draw(st.integers(1, 4))})
+        elif action == "send_copy":
+            steps.append({"do": action, "limit": draw(st.integers(1, 4)), "which": draw(st.integers(0, 3))})
         elif action in ("deliver", "lose", "replay"):
             steps.append({"do": action, "which": draw(st.integers(0, 3))})
         elif action == "restore":
@@ -311,12 +327,22 @@ def play(plan: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
             j = sync.commit(j, s["id"], "unknown" if s["newer"] else s["kind"])
             if s["newer"]:
                 f.add("plan:record_of_a_newer_kind")
-        elif s["do"] == "send":
+        elif s["do"] in ("send", "send_copy", "send_ahead"):
             batch = sync.next_batch(j, s["limit"])
             if not batch:
                 continue
             cycles += 1
-            reply = server.post(batch, recs, f, e or None)
+            parcel_epoch = e or None
+            if s["do"] == "send_copy":
+                # The same record twice in one parcel, as a faulty or hostile sender might send it.
+                batch = [*batch, batch[s["which"] % len(batch)]]
+                f.add("net:record_twice_in_parcel")
+            elif s["do"] == "send_ahead":
+                # A parcel carrying an epoch the server has not reached, as from a device that heard
+                # of a server the restore went behind.
+                parcel_epoch = server.epoch + 1
+                f.add("epoch:parcel_ahead_of_server")
+            reply = server.post(batch, recs, f, parcel_epoch)
             in_flight.append((cycles, server.epoch, reply))
             trace.append(f"cycle {cycles} sends {batch} -> epoch {server.epoch} {reply}")
         elif s["do"] == "refill":

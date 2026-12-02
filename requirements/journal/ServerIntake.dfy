@@ -295,34 +295,59 @@ module ServerIntake {
     }
   }
 
+  // A later copy of a record told "retry later" is told "retry later" too. Its reasons to wait
+  // still hold (ReasonsLast), and no copy between them was stored: a stored copy would have had
+  // those same reasons.
   lemma CopyHeldBack(p: Parcel, b: map<Signer, nat>, stale: bool, k: nat, l: nat)
     requires SameRecords(p)
     requires k < l < |p| && p[k].id == p[l].id && OutcomeAt(p, b, stale, k) == Retry
     ensures OutcomeAt(p, b, stale, l) == Retry
-    decreases l
   {
-    RecordRequirements(p, b, stale, k);
-    RecordRequirements(p, b, stale, l);
+    hide OutcomeAt;
+    Answer(p, b, stale, k);
+    Answer(p, b, stale, l);
     assert p[l] == p[k];
-    forall m | k < m < l && p[m].id == p[k].id ensures OutcomeAt(p, b, stale, m) == Retry {
-      CopyHeldBack(p, b, stale, k, m);
-    }
+    ReasonsLast(p, b, stale, k, l);
     assert !StoredEarlier(p, b, stale, l, p[l].id) by {
       if StoredEarlier(p, b, stale, l, p[l].id) {
         var m :| 0 <= m < l && OutcomeAt(p, b, stale, m) == Store && p[m].id == p[l].id;
-        if m < k { assert StoredEarlier(p, b, stale, k, p[k].id); }
+        if m < k {
+          assert StoredEarlier(p, b, stale, k, p[k].id);
+        } else if m > k {
+          ReasonsLast(p, b, stale, k, m);
+          Answer(p, b, stale, m);
+        }
       }
     }
-    StoredBeforeGrows(p, b, stale, k, l, p[k].signer);
+  }
+
+  // The two facts of RecordRequirements the copy proofs use, on their own so the solver sees little
+  // else.
+  lemma Answer(p: Parcel, b: map<Signer, nat>, stale: bool, i: nat)
+    requires i < |p|
+    ensures OutcomeAt(p, b, stale, i) == Early <==> Known(p, b, stale, i)
+    ensures OutcomeAt(p, b, stale, i) == Store <==> !Known(p, b, stale, i) && !Reasons(p, b, stale, i)
+  {
+    RecordRequirements(p, b, stale, i);
+  }
+
+  // No reason to wait goes away later in a parcel: a later copy of a record has every reason the
+  // earlier one had.
+  lemma ReasonsLast(p: Parcel, b: map<Signer, nat>, stale: bool, k: nat, m: nat)
+    requires SameRecords(p)
+    requires k < m < |p| && p[k].id == p[m].id && Reasons(p, b, stale, k)
+    ensures Reasons(p, b, stale, m)
+  {
+    assert p[m] == p[k];
+    StoredBeforeGrows(p, b, stale, k, m, p[k].signer);
     if !stale && Gated(p[k].kind) && RetriedBefore(p, b, stale, k) {
       var w :| 0 <= w < k && OutcomeAt(p, b, stale, w) == Retry && DependedOn(p[w].kind);
-      assert 0 <= w < l;
+      assert 0 <= w < m;
     }
     if AccountWaiting(p, b, stale, k, p[k].account) {
       var w :| 0 <= w < k && OutcomeAt(p, b, stale, w) == Retry && Gated(p[w].kind) && p[k].account in Changes(p[w]);
-      assert 0 <= w < l;
+      assert 0 <= w < m;
     }
-    assert Reasons(p, b, stale, l);
   }
 
   lemma StoredBeforeGrows(p: Parcel, b: map<Signer, nat>, stale: bool, k: nat, l: nat, s: Signer)
