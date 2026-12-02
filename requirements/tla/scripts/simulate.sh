@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Generate test traces: run TLC in simulation mode on a JournalSim-style config and write each
-# trace as JSON to requirements/tla/traces/. Every safety property is checked on every step.
+# trace as JSON to /traces (the tla-traces volume), with counts.json. Every safety property is
+# checked on every step. Used by traces.sh (the fixed set) and check.sh (a smoke run).
 #   simulate.sh [--num N] [--depth D] [--seed S] [--scratch] [config.cfg]
 # Defaults: 100 traces, depth 200, a random seed (printed, so a run can be reproduced).
-# Only the old trace-*.json files in traces/ are removed first; nothing else is touched.
+# Only the old trace-*.json files and counts.json in /traces are removed first.
 # --scratch writes to a new empty folder under /tmp in the container instead (check.sh's smoke
-# run), so the committed traces stay as they are.
+# run), so the fixed set stays as it is.
 # Stops at the first failure: a bad argument, a config it cannot pin, a TLC error or a
 # violated property, or fewer trace files than asked for.
 set -euo pipefail
@@ -38,18 +39,19 @@ spec=$(sed -n 's/^\\\* SPEC: *//p' "$cfg" | head -n1)
 if [ "$scratch" = true ]; then
   out=$(mktemp -d /tmp/traces.XXXXXX)
 else
-  out=$here/traces
-  [ ! -L "$out" ] || fail "$out is a symlink; refusing to write through it"
-  mkdir -p "$out"
-  find "$out" -maxdepth 1 -type f -name 'trace-*.json' -delete
+  out=/traces
+  [ -d "$out" ] && [ ! -L "$out" ] || fail "$out is not the mounted tla-traces volume"
+  find "$out" -maxdepth 1 -type f \( -name 'trace-*.json' -o -name counts.json \) -delete
 fi
 
-# The trace writer must know the depth TLC runs to and where to write: pin SimDepth and TraceDir
-# in a copy of the config, and stop if either line is missing.
+# The trace writer must know the depth and number of traces TLC runs for, and where to write:
+# pin them in a copy of the config, and stop if a line is missing.
 run_cfg=$(mktemp --suffix=.cfg)
-sed -E -e "s/^( *SimDepth = ).*/\1$depth/" -e "s|^( *TraceDir = ).*|\1\"$out\"|" "$cfg" > "$run_cfg"
+sed -E -e "s/^( *SimDepth = ).*/\1$depth/" -e "s|^( *TraceDir = ).*|\1\"$out\"|" \
+  -e "s/^( *SimTraces = ).*/\1$num/" "$cfg" > "$run_cfg"
 grep -Eq "^ *SimDepth = $depth\$" "$run_cfg" || fail "$cfg has no 'SimDepth = ' line to pin"
 grep -Fq "TraceDir = \"$out\"" "$run_cfg" || fail "$cfg has no 'TraceDir = ' line to pin"
+grep -Eq "^ *SimTraces = $num\$" "$run_cfg" || fail "$cfg has no 'SimTraces = ' line to pin"
 
 echo "==> simulating $cfg: $num traces, depth $depth, seed $seed, into $out" >&2
 # One worker, so the seed alone determines the traces. -deadlock: a finished state has no
@@ -61,4 +63,5 @@ java -XX:+UseParallelGC -XX:MaxRAMPercentage=75 -Xss16m -cp \
 
 written=$(find "$out" -maxdepth 1 -type f -name 'trace-*.json' | wc -l)
 [ "$written" -eq "$num" ] || fail "asked for $num traces, but $written were written to $out"
+[ -f "$out/counts.json" ] || fail "the last trace wrote no counts.json to $out"
 echo "<== $written traces in $out (seed $seed)" >&2

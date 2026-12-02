@@ -457,6 +457,74 @@ ServerWaitsBehind == Judged \cup Player
 ServerChanges(r) == Changes(r)
 StaleParcelsWait == TRUE
 
+\* The outcome of a post, for the traces (JournalSim.tla): HandlePost below
+\* written out record by record. JournalSim checks on every post it handles
+\* that this agrees with what HandlePost did (PostResultsMatch), so a change
+\* to one without the other fails the trace run.
+\*
+\* Why the server tells each record of post p "retry later", in parcel order,
+\* in the state the post arrives in: "Stale" (a parcel from an older epoch),
+\* "Budget" (its signer is over budget), "WaitsBehind" (the J7 rule's first
+\* half), "WaitsForAccount" (its second half), or "None". A record the
+\* ledger already holds is never held back. Built as a sequence, one record
+\* at a time, so TLC works out each record's reason once per post.
+RECURSIVE HoldReasonsUpTo(_, _)
+HoldReasonsUpTo(p, i) ==
+    IF i = 0 THEN <<>>
+    ELSE LET recs == p.records
+             reason == HoldReasonsUpTo(p, i - 1)
+             new == recs[i] \notin Stored
+             stale == StaleParcelsWait /\ p.epoch # 0 /\ p.epoch < serverEpoch
+             over == signerBudget[Signer(recs[i])] = "Exhausted"
+             behind(k) == recs[i] \in Judged /\ recs[k] \in ServerWaitsBehind
+             account(k) == recs[k] \in Judged /\ Signer(recs[i]) \in ServerChanges(recs[k])
+         IN Append(reason,
+                   IF ~new THEN "None"
+                   ELSE IF stale THEN "Stale"
+                   ELSE IF over THEN "Budget"
+                   ELSE IF RequestsWait /\ \E k \in 1..(i - 1) : reason[k] # "None" /\ behind(k) THEN "WaitsBehind"
+                   ELSE IF RequestsWait /\ \E k \in 1..(i - 1) : reason[k] # "None" /\ account(k) THEN "WaitsForAccount"
+                   ELSE "None")
+HoldReasons(p) == HoldReasonsUpTo(p, Len(p.records))
+
+\* What the server does with each record of post p, in the state the post
+\* arrives in, if it crashes after storedUpTo records (Len(p.records): no
+\* crash) and judges the requests and grant signatures as in `judged`. For
+\* each record, in parcel order:
+\*   id;
+\*   reached: before the crash point;
+\*   reason: "AlreadyStored", or why it is held back (HoldReasons), or "None";
+\*   answer: the stored answer for a record already held (L3), RetryLater for
+\*     one held back, else Holds or its judgment (what a response carries);
+\*   stored: newly stored by this post (reached, new and not held back);
+\*   arrival: its arrival number if stored, else 0.
+\* (Built as a sequence, one record at a time, like HoldReasons.)
+RECURSIVE ResultsUpTo(_, _, _, _, _)
+ResultsUpTo(p, storedUpTo, judged, reason, i) ==
+    IF i = 0 THEN <<>>
+    ELSE LET recs == p.records
+             judgment(r) == IF r \in Judged THEN judged[r] ELSE "Holds"
+             stores(j) == j <= storedUpTo /\ recs[j] \notin Stored /\ reason[j] = "None"
+         IN Append(ResultsUpTo(p, storedUpTo, judged, reason, i - 1),
+                   [id |-> recs[i],
+                    reached |-> i <= storedUpTo,
+                    reason |-> IF recs[i] \in Stored THEN "AlreadyStored" ELSE reason[i],
+                    answer |-> IF recs[i] \in Stored THEN recordsTable[recs[i]].answer
+                               ELSE IF reason[i] # "None" THEN "RetryLater"
+                               ELSE judgment(recs[i]),
+                    stored |-> stores(i),
+                    arrival |-> IF stores(i)
+                                THEN Cardinality(Stored) + Cardinality({k \in 1..i : stores(k)})
+                                ELSE 0])
+PostResults(p, storedUpTo, judged) ==
+    ResultsUpTo(p, storedUpTo, judged, HoldReasons(p), Len(p.records))
+
+\* A response is sent only when the server did not crash, and reaches the
+\* sender only while its fetch for this batch is open.
+PostResponded(p, storedUpTo) ==
+    /\ storedUpTo = Len(p.records)
+    /\ cycleStep[p.from] = "Posted" /\ cycleBatch[p.from] = p.records
+
 HandlePost(p, storedUpTo, judged) ==
     /\ p \in BagToSet(postsInFlight)
     /\ LET recs == p.records

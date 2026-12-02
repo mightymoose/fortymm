@@ -1,0 +1,7 @@
+# The outcome written into a trace gives every record after a server crash the answer
+# RetryLater, not what the server would have said (README: "For a record after the crash point
+# this is what the server would have said").
+TARGET: JournalSim.cfg
+EXPECT: violation PostResultsMatch
+REPLACE: answer |-> IF recs[i] \in Stored THEN recordsTable[recs[i]].answer
+WITH: answer |-> IF i > storedUpTo THEN "RetryLater" ELSE IF recs[i] \in Stored THEN recordsTable[recs[i]].answer

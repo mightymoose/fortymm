@@ -77,6 +77,9 @@ services:
       dockerfile: requirements/tla/Dockerfile
     volumes:
       - ./requirements/tla:/app/requirements/tla
+      # The fixed trace set (requirements:tla-traces). Test services mount it read-only at
+      # /traces; it is not a host folder, so the 5,000 files stay out of the checkout.
+      - tla-traces:/traces
     # TLC needs no network; without one the service runs even when Docker has no address
     # pool left to give a new compose network.
     network_mode: none
@@ -229,3 +232,4 @@ services:
 volumes:
   tailscale-state:
   core-target:
+  tla-traces:

@@ -1,0 +1,6 @@
+# The outcome written into a trace says the last record the server got to before a
+# crash (and every record of a post it did not crash on) was not reached.
+TARGET: JournalSim.cfg
+EXPECT: violation PostResultsMatch
+REPLACE: reached |-> i <= storedUpTo,
+WITH: reached |-> i < storedUpTo,
