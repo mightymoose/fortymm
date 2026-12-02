@@ -4,9 +4,11 @@
 //! So far it holds a key's computed ids ([`ids`]) and the generated username of a player
 //! ([`username`]), which is all a device needs to show who it is with no server (design sections
 //! 4, "Derived ids", and 8.4), and which held records a sync cycle sends and how a reply changes
-//! the journal ([`journal`], design section 5). Every number and list in the format is in
+//! the journal ([`journal`], design section 5), and the strict CBOR profile records are written
+//! in ([`cbor`], design section 4, "Algorithms"). Every number and list in the format is in
 //! [`layout`] and is described in FORMAT.md.
 
+pub mod cbor;
 mod hex;
 pub mod ids;
 pub mod journal;

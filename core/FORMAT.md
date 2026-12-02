@@ -1,6 +1,6 @@
 # FortyMM core format
 
-The design (`~/Development/fortymm/DESIGN-primitives.md`) describes the format in prose and assigns none of its numbers, labels or lists. This file records what this implementation chose. Every value here is in `src/layout.rs` or `src/ids.rs`, and `vectors/vectors.json` holds the golden vectors every build checks. Nothing is frozen before the first public release (design section 18).
+The design (`~/Development/fortymm/DESIGN-primitives.md`) describes the format in prose and assigns none of its numbers, labels or lists. This file records what this implementation chose. Every value here is in `src/layout.rs`, `src/ids.rs` or `src/cbor.rs`, and `vectors/vectors.json` holds the golden vectors every build checks. Nothing is frozen before the first public release (design section 18).
 
 ## 1. Ids
 
@@ -25,3 +25,16 @@ Every id is SHA-256 (design section 4). This implementation chose the labels. Ea
 - **Lists:** 1,007 adjectives and 452 animals, in `src/layout.rs` (`layout::username`), in alphabetical order, which is their value order. Each word is 3 to 10 lower-case ASCII letters, no word is in both lists, and each list holds a word once; the core's tests refuse a list that breaks any of these. The words were chosen to be inoffensive alone and in any pairing: positive or neutral adjectives, with nothing about bodies, appearance, age, health or belief; animals people recognise, by one common name. 1,007 × 452 × 29⁴ is about 322 billion four-character names (about 9.3 trillion five-character ones).
 
 The id is a SHA-256 output (section 1), so it is already uniform and is not hashed again.
+
+## 3. CBOR profile
+
+The design (section 4, "Algorithms") fixes the profile's types: unsigned integers, byte strings, arrays, and integer-keyed maps in ascending key order, with no floats, no free text and no indefinite lengths. This implementation adds the rules that make the encoding unique (R2):
+
+- Every integer, length and count uses the shortest head (RFC 8949 section 4.2.1, "preferred serialization").
+- Map keys are unsigned integers in **strictly** ascending order, so a repeated key is invalid.
+- Negative integers, text, tags, floats and simple values (`true`, `false`, `null`) are refused. So are indefinite lengths and the reserved length codes 28 to 30.
+- No value sits deeper than 16 (`cbor::MAX_DEPTH`). The outermost value is depth 0, and each item of an array or map is one deeper than the array or map. So seventeen arrays may nest if the innermost is empty, and a value inside it is refused.
+- The decoder accepts exactly one value that fills the input. Trailing bytes are refused.
+- A declared length or count longer than the bytes that are left is refused as truncated before anything is reserved for it, so a few bytes claiming billions of elements cost nothing. A count that does fit reserves nothing either: an array or map grows as its items are read, so memory follows the bytes read, not the counts claimed. A decode allocates at most 144 bytes per input byte; `tests/hostile_lengths.rs` gives the reasoning and checks it.
+
+Under these rules each value has exactly one encoding. `tests/cbor.rs` checks the decoder against a second reader built on `ciborium`, which applies each rule above on its own.
