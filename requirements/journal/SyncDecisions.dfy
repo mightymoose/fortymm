@@ -441,6 +441,69 @@ module SyncDecisions {
     }
   }
 
+  // Every two ids of `u` sit in the journal in the order `u` gives them.
+  ghost predicate InJournalOrder(j: Journal, u: seq<Id>) {
+    forall a, b :: 0 <= a < b < |u| ==> OrderedPair(j, u, a, b)
+  }
+
+  ghost predicate OrderedPair(j: Journal, u: seq<Id>, a: int, b: int)
+    requires 0 <= a < b < |u|
+  {
+    exists x, y :: 0 <= x < y < |j| && j[x].id == u[a] && j[y].id == u[b]
+  }
+
+  ghost predicate NoRepeats(u: seq<Id>) { forall a, b :: 0 <= a < b < |u| ==> u[a] != u[b] }
+
+  // REQ-APPLY-UNUSABLE-ORDER: in a journal with unique ids, the list names each record once, in
+  //   journal order.
+  lemma UnusableIdsOrder(j: Journal, reply: Reply)
+    requires UniqueIds(j)
+    ensures InJournalOrder(j, UnusableIds(j, reply))
+    ensures NoRepeats(UnusableIds(j, reply))
+    decreases |j|
+  {
+    var u := UnusableIds(j, reply);
+    if |j| > 0 {
+      var t := UnusableIds(j[1..], reply);
+      assert UniqueIds(j[1..]) by {
+        forall a, b | 0 <= a < |j[1..]| && 0 <= b < |j[1..]| && a != b ensures j[1..][a].id != j[1..][b].id {
+          assert j[1..][a] == j[a + 1] && j[1..][b] == j[b + 1];
+        }
+      }
+      UnusableIdsOrder(j[1..], reply);
+      UnusableIdsRequirements(j[1..], reply);
+      var h := if IsHeld(j[0]) && HasMisfit(reply, j[0].id, j[0].kind) then [j[0].id] else [];
+      assert u == h + t;
+      forall a, b | 0 <= a < b < |u|
+        ensures OrderedPair(j, u, a, b)
+      {
+        assert u[b] == t[b - |h|];
+        if a < |h| {
+          assert t[b - |h|] in t;
+          var y :| 0 <= y < |j[1..]| && j[1..][y].id == t[b - |h|]
+                   && IsHeld(j[1..][y]) && SomeMisfit(reply, j[1..][y].id, j[1..][y].kind);
+          assert j[y + 1] == j[1..][y];
+          assert u[a] == j[0].id;
+          assert 0 <= 0 < y + 1 < |j| && j[0].id == u[a] && j[y + 1].id == u[b];
+        } else {
+          assert u[a] == t[a - |h|];
+          assert OrderedPair(j[1..], t, a - |h|, b - |h|);
+          var x, y :| 0 <= x < y < |j[1..]| && j[1..][x].id == t[a - |h|] && j[1..][y].id == t[b - |h|];
+          assert j[x + 1] == j[1..][x] && j[y + 1] == j[1..][y];
+          assert 0 <= x + 1 < y + 1 < |j| && j[x + 1].id == u[a] && j[y + 1].id == u[b];
+        }
+      }
+      assert InJournalOrder(j, u);
+    } else {
+      assert u == [];
+    }
+    assert InJournalOrder(j, u);
+    forall a, b | 0 <= a < b < |u| ensures u[a] != u[b] {
+      assert OrderedPair(j, u, a, b);
+      var x, y :| 0 <= x < y < |j| && j[x].id == u[a] && j[y].id == u[b];
+    }
+  }
+
   // ---------------------------------------------------------------------------------------------
   // A new epoch (5, A new epoch; 7.4, Honest limits): after the server lost records it had
   // acknowledged, it announces a higher epoch, and the device offers again every record it kept.
@@ -466,6 +529,65 @@ module SyncDecisions {
   function ApplyEpochReply(e: Epoch, j: Journal, re: Epoch, reply: Reply): (Epoch, Journal) {
     if re < e then (e, j)
     else var (e', j') := SeeEpoch(e, j, re); (e', ApplyReply(j', reply))
+  }
+
+  // A parcels reply as the device takes it in: the journal's epoch and the journal after it, and
+  // the records whose answer it could not use (5, Backlogs and A new epoch). A reply from a lower
+  // epoch is ignored whole and lists nothing. Otherwise the list is judged on the journal after the
+  // reply's epoch is seen, so a record a higher epoch returned to held is listed like any held one.
+  function ReceiveReply(e: Epoch, j: Journal, re: Epoch, reply: Reply): (Epoch, Journal, seq<Id>) {
+    if re < e then (e, j, [])
+    else var (e', j') := SeeEpoch(e, j, re); (e', ApplyReply(j', reply), UnusableIds(j', reply))
+  }
+
+  // REQ-EPOCH-HIGHER: a reply from a higher epoch than the journal's moves it to the reply's epoch,
+  //   and its journal is every record returned to held, then the reply applied.
+  lemma HigherEpochReply(e: Epoch, j: Journal, re: Epoch, reply: Reply)
+    requires re > e
+    ensures ApplyEpochReply(e, j, re, reply) == (re, ApplyReply(NewEpoch(j), reply))
+  {
+  }
+
+  // REQ-RECEIVE-REPLY: ReceiveReply's epoch and journal are ApplyEpochReply's. Its list is empty
+  //   for a reply from a lower epoch. For one from the journal's own epoch it names exactly the held
+  //   records the reply gives a misfit; for one from a higher epoch, every record the reply gives a
+  //   misfit, since all are held again. Either way, with unique ids, each once and in journal order.
+  lemma ReceiveReplyRequirements(e: Epoch, j: Journal, re: Epoch, reply: Reply)
+    ensures (ReceiveReply(e, j, re, reply).0, ReceiveReply(e, j, re, reply).1) == ApplyEpochReply(e, j, re, reply)
+    ensures re < e ==> ReceiveReply(e, j, re, reply).2 == []
+    ensures re == e ==> forall id :: id in ReceiveReply(e, j, re, reply).2 <==>
+      exists i :: 0 <= i < |j| && j[i].id == id && IsHeld(j[i]) && SomeMisfit(reply, j[i].id, j[i].kind)
+    ensures re > e ==> forall id :: id in ReceiveReply(e, j, re, reply).2 <==>
+      exists i :: 0 <= i < |j| && j[i].id == id && SomeMisfit(reply, j[i].id, j[i].kind)
+    ensures UniqueIds(j) ==> InJournalOrder(j, ReceiveReply(e, j, re, reply).2) && NoRepeats(ReceiveReply(e, j, re, reply).2)
+  {
+    var u := ReceiveReply(e, j, re, reply).2;
+    if re == e {
+      UnusableIdsRequirements(j, reply);
+      if UniqueIds(j) { UnusableIdsOrder(j, reply); }
+    } else if re > e {
+      var n := NewEpoch(j);
+      assert forall i :: 0 <= i < |j| ==> n[i].id == j[i].id && n[i].kind == j[i].kind && IsHeld(n[i]);
+      UnusableIdsRequirements(n, reply);
+      forall id ensures id in u <==> exists i :: 0 <= i < |j| && j[i].id == id && SomeMisfit(reply, j[i].id, j[i].kind) {
+        if id in u {
+          var i :| 0 <= i < |n| && n[i].id == id && IsHeld(n[i]) && SomeMisfit(reply, n[i].id, n[i].kind);
+        }
+        if exists i :: 0 <= i < |j| && j[i].id == id && SomeMisfit(reply, j[i].id, j[i].kind) {
+          var i :| 0 <= i < |j| && j[i].id == id && SomeMisfit(reply, j[i].id, j[i].kind);
+          assert 0 <= i < |n| && n[i].id == id && IsHeld(n[i]) && SomeMisfit(reply, n[i].id, n[i].kind);
+        }
+      }
+      if UniqueIds(j) {
+        assert UniqueIds(n);
+        UnusableIdsOrder(n, reply);
+        forall a, b | 0 <= a < b < |u| ensures OrderedPair(j, u, a, b) {
+          assert OrderedPair(n, u, a, b);
+          var x, y :| 0 <= x < y < |n| && n[x].id == u[a] && n[y].id == u[b];
+          assert j[x].id == u[a] && j[y].id == u[b];
+        }
+      }
+    }
   }
 
   // REQ-EPOCH-REOFFER: a new epoch keeps the same records, kinds and order, and every one is held,

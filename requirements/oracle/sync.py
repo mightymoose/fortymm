@@ -142,7 +142,7 @@ type Item = tuple[int, str, int, int, set[int], bool]  # id, kind, signer, accou
 
 def intake(parcel: list[Item], budget: dict[int, int], stale: bool) -> list[str]:
     """For each record of the parcel, in order: "early", "retry" or "store". `stale`: the parcel
-    carries an epoch lower than the server's."""
+    carries an epoch other than the server's (see intake_parcel, which decides it)."""
     items = _seq([I.Item_Item(i, KINDS[k], s, a, _dafny.Set(n), h) for i, k, s, a, n, h in parcel])
     out = I.default__.Intake(items, _dafny.Map(budget), stale)
     return ["early" if o.is_Early else "retry" if o.is_Retry else "store" for o in out]
@@ -160,3 +160,19 @@ def see_epoch(e: int, j: Journal, seen: int) -> tuple[int, Journal]:
 def apply_epoch_reply(e: int, j: Journal, re: int, reply: Reply) -> tuple[int, Journal]:
     e2, j2 = S.default__.ApplyEpochReply(e, _journal(j), re, _reply(reply))
     return e2, _plain_journal(j2)
+
+
+def receive_reply(e: int, j: Journal, re: int, reply: Reply) -> tuple[int, Journal, list[int]]:
+    """ApplyEpochReply plus the records whose answer could not be used: [] for a reply from a lower
+    epoch, else judged on the journal after the reply's epoch is seen."""
+    e2, j2, u = S.default__.ReceiveReply(e, _journal(j), re, _reply(reply))
+    return e2, _plain_journal(j2), list(u)
+
+
+def intake_parcel(parcel: list[Item], budget: dict[int, int], parcel_epoch: int | None, server_epoch: int) -> list[str]:
+    """Intake with the stale check inside the spec: `parcel_epoch` None is a parcel that carries no
+    epoch, which is never stale."""
+    pe = I.ParcelEpoch_NoEpoch() if parcel_epoch is None else I.ParcelEpoch_Carried(parcel_epoch)
+    items = _seq([I.Item_Item(i, KINDS[k], s, a, _dafny.Set(n), h) for i, k, s, a, n, h in parcel])
+    out = I.default__.IntakeParcel(items, _dafny.Map(budget), pe, server_epoch)
+    return ["early" if o.is_Early else "retry" if o.is_Retry else "store" for o in out]
