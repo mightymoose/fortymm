@@ -1,6 +1,8 @@
 """Write core/vectors/journal.json: NextBatch and ApplyEpochReply cases from the compiled
 SyncDecisions spec, which the core's Rust test (core/tests/journal_vectors.rs) replays against its
-`next_batch` and `apply_reply`.
+`next_batch` and `apply_reply`; and core/vectors/intake.json: IntakeParcel cases from the
+compiled ServerIntake spec (intake_vectors.py), which core/tests/intake_vectors.rs replays
+against `intake`.
 
 Each case is a journal of plain `(id, kind, state)` entries (see sync.py), an epoch (none or a
 number), a limit, and the batch expected: the ids NextBatch gives and the epoch carried through.
@@ -30,11 +32,13 @@ from typing import Any
 from hypothesis import HealthCheck, Phase, given, settings
 from hypothesis import strategies as st
 
+import intake_vectors
 import sync
 from explore import KIND_NAMES, answers, fits, journals
 from sync import Journal, Reply
 
 OUT = Path(__file__).parent.parent.parent / "core/vectors/journal.json"
+INTAKE_OUT = OUT.with_name("intake.json")
 RANDOM_CASES = 1000
 RANDOM_REPLY_CASES = 2000
 MIN_PER_FEATURE = 20
@@ -325,27 +329,40 @@ def counted(name: str, exhaustive: list[Case], drawn: list[Case], features: Feat
     return [f for f, n in counts.items() if n < MIN_PER_FEATURE]
 
 
+def render_intake(cases: list[Case]) -> str:
+    body = ",\n".join("    " + json.dumps(c) for c in cases)
+    return f'{{\n  "about": {json.dumps(intake_vectors.ABOUT)},\n  "intake": [\n{body}\n  ]\n}}\n'
+
+
+def write(path: Path, text: str, check: bool) -> None:
+    if check:
+        if not path.exists() or path.read_bytes() != text.encode():
+            sys.exit(f"{path} is stale: run ./bin/mise run requirements:oracle-vectors")
+        print(f"{path} is current")
+        return
+    path.write_text(text)
+    print(f"wrote {path}")
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--check", action="store_true", help="compare with the committed file, write nothing")
+    p.add_argument("--check", action="store_true", help="compare with the committed files, write nothing")
     p.add_argument("--out", type=Path, default=OUT)
+    p.add_argument("--intake-out", type=Path, default=INTAKE_OUT)
     args = p.parse_args()
 
     exhaustive, drawn = exhaustive_cases(), random_cases()
     reply_exhaustive, reply_drawn = exhaustive_reply_cases(), random_reply_cases()
+    intake_exhaustive = intake_vectors.exhaustive_cases()
+    intake_drawn = intake_vectors.random_cases(intake_exhaustive)
     rare = counted("next_batch", exhaustive, drawn, FEATURES)
     rare += counted("apply_reply", reply_exhaustive, reply_drawn, REPLY_FEATURES)
+    rare += counted("intake", intake_exhaustive, intake_drawn, intake_vectors.FEATURES)
     if rare:
         sys.exit(f"fewer than {MIN_PER_FEATURE} cases show: {', '.join(rare)}")
 
-    text = render(exhaustive + drawn, reply_exhaustive + reply_drawn)
-    if args.check:
-        if not args.out.exists() or args.out.read_text() != text:
-            sys.exit(f"{args.out} is stale: run ./bin/mise run requirements:oracle-vectors")
-        print(f"{args.out} is current")
-        return
-    args.out.write_text(text)
-    print(f"wrote {args.out}")
+    write(args.out, render(exhaustive + drawn, reply_exhaustive + reply_drawn), args.check)
+    write(args.intake_out, render_intake(intake_exhaustive + intake_drawn), args.check)
 
 
 if __name__ == "__main__":
