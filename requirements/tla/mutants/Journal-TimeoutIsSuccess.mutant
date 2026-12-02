@@ -1,0 +1,5 @@
+# A fetch that times out is taken to mean the server holds the batch.
+TARGET: Journal.cfg
+EXPECT: violation HeldLeavesOnlyByAck
+REPLACE:     /\ UNCHANGED <<deviceVars, appendStep, appendRecord, frozen, appendLockHolder,
+WITH:     /\ journal' = ApplyReply(journal, [k \in DOMAIN cycleBatch[c] |-> [id |-> cycleBatch[c][k], answer |-> "Holds"]])⏎    /\ UNCHANGED <<keyStore, journalEpoch, appendResolved, appendStep, appendRecord, frozen, appendLockHolder,

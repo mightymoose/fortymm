@@ -1,0 +1,6 @@
+# The server's J7 rule forgets requests: a request is not held back behind another account's
+# request told "retry later".
+TARGET: JournalOrderCarriedRequest.cfg
+EXPECT: violation RequestsArriveInOrder
+REPLACE: ServerWaitsBehind == Judged \cup Player
+WITH: ServerWaitsBehind == Grant \cup Player

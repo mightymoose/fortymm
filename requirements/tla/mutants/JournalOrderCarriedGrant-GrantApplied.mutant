@@ -1,0 +1,5 @@
+# The server judges a grant signature like a request and can answer it Applied.
+TARGET: JournalOrderCarriedGrant.cfg
+EXPECT: violation GrantsNeverApplied
+REPLACE: JudgmentsOf(r) == IF r \in Grant THEN {"Holds", "Refused"} ELSE {"Applied", "Refused"}
+WITH: JudgmentsOf(r) == {"Applied", "Refused"}

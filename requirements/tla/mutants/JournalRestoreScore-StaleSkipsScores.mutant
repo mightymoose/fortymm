@@ -1,0 +1,6 @@
+# The server's epoch rule lets temporary scores through: a score from a parcel of an older epoch
+# is stored though the request before it was lost.
+TARGET: JournalRestoreScore.cfg
+EXPECT: violation NothingOvertakesARequest
+REPLACE:                \/ stale /\ new(i)
+WITH:                \/ stale /\ new(i) /\ recs[i] \notin Score

@@ -1,0 +1,8 @@
+# The device stores the server's epoch only the first time it hears one, so after a restore it
+# keeps sending parcels from the old epoch, and they are told "retry later" for ever.
+TARGET: JournalLivenessRestore.cfg
+EXPECT: violation EventuallyAcknowledged
+REPLACE:     /\ journalEpoch' = IF resp.epoch > journalEpoch THEN resp.epoch ELSE journalEpoch
+WITH:     /\ journalEpoch' = IF journalEpoch = 0 THEN resp.epoch ELSE journalEpoch
+REPLACE:     /\ journalEpoch' = serverEpoch
+WITH:     /\ journalEpoch' = journalEpoch

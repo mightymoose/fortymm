@@ -1,0 +1,5 @@
+# As Journal-JudgeRepeatAgain, seen once everything has settled.
+TARGET: Journal.cfg
+EXPECT: violation SettledAgrees
+REPLACE:            answer(i) == IF ~new(i) THEN recordsTable[recs[i]].answer
+WITH:            answer(i) == IF ~new(i) THEN first(recs[i])

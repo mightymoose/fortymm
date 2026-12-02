@@ -1,0 +1,8 @@
+# Tools for the TLA+ container: a JDK to run TLC, the TLA+ tools jar (TLC, SANY), and the TLA+
+# CommunityModules (Json, for writing simulation traces). TLC is v1.8.0, the line the
+# CommunityModules are built against (1.7.4 cannot load them); its GitHub release is marked
+# prerelease. CommunityModules is the release three weeks before it.
+[tools]
+java = "temurin-21.0.13.1+2.0.LTS"
+"github:tlaplus/tlaplus" = { version = "1.8.0", asset_pattern = "tla2tools.jar" }
+"github:tlaplus/CommunityModules" = { version = "202611060952", asset_pattern = "CommunityModules-deps.jar" }

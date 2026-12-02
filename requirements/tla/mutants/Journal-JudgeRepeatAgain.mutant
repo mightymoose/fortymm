@@ -1,0 +1,6 @@
+# The server judges a request again when it arrives a second time, instead of giving the
+# answer it stored.
+TARGET: Journal.cfg
+EXPECT: violation RepeatsGetFirstAnswer
+REPLACE:            answer(i) == IF ~new(i) THEN recordsTable[recs[i]].answer
+WITH:            answer(i) == IF ~new(i) THEN first(recs[i])

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Show each TLA+ check can fail: run the wrong versions in requirements/tla/mutants/ (or the .mutant files given) and require each config to catch its own"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+exec docker compose run --rm --build --entrypoint /app/bin/mise check-tla exec -- /app/requirements/tla/scripts/mutants.sh "$@"

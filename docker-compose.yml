@@ -69,6 +69,19 @@ services:
       - ./requirements:/app/requirements
     profiles: ["tools"]
 
+  # Model-checks the TLA+ specs in requirements/tla/ with TLC.
+  # Run via ./bin/mise run requirements:tla (see mise-tasks/requirements/).
+  check-tla:
+    build:
+      context: .
+      dockerfile: requirements/tla/Dockerfile
+    volumes:
+      - ./requirements/tla:/app/requirements/tla
+    # TLC needs no network; without one the service runs even when Docker has no address
+    # pool left to give a new compose network.
+    network_mode: none
+    profiles: ["tools"]
+
   # Vite + React + TypeScript app. Run via ./bin/mise run web-client:dev (see mise-tasks/web-client/).
   web-client:
     <<: *web-client

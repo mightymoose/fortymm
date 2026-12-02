@@ -1,0 +1,6 @@
+# The device sends its held records newest first, so a record made after a request reaches the
+# server ahead of it.
+TARGET: JournalOrderOneSigner.cfg
+EXPECT: violation NothingOvertakesARequest
+REPLACE:     IN SubSeq(order, 1, Min(limit, Len(order)))
+WITH:     IN SubSeq([i \in 1..Len(order) |-> order[Len(order) - i + 1]], 1, Min(limit, Len(order)))

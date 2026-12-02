@@ -1,0 +1,6 @@
+# The server's J7 rule forgets player records, so a flooded key no longer holds the request back:
+# the cost JournalFlood.cfg shows goes away with the rule.
+TARGET: JournalFlood.cfg
+EXPECT: pass
+REPLACE: ServerWaitsBehind == Judged \cup Player
+WITH: ServerWaitsBehind == Judged

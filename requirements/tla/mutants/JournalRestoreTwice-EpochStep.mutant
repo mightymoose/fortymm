@@ -1,0 +1,6 @@
+# The device treats only the next epoch (its own plus one) as new, so jumping from 1 to 3 it
+# keeps believing the server holds what a restore lost.
+TARGET: JournalRestoreTwice.cfg
+EXPECT: violation AckedAgreesWithServer
+REPLACE: SeeEpoch(j, known, heard) == IF heard > known THEN NewEpoch(j) ELSE j
+WITH: SeeEpoch(j, known, heard) == IF heard = known + 1 THEN NewEpoch(j) ELSE j

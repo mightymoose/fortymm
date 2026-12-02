@@ -1,0 +1,6 @@
+# The device treats a reply from the epoch it already knows as a new epoch, and turns its
+# acknowledged records back to held.
+TARGET: Journal.cfg
+EXPECT: violation AckIsFinal
+REPLACE: SeeEpoch(j, known, heard) == IF heard > known THEN NewEpoch(j) ELSE j
+WITH: SeeEpoch(j, known, heard) == IF heard >= known THEN NewEpoch(j) ELSE j

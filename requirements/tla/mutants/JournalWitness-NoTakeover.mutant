@@ -1,0 +1,5 @@
+# A frozen tab's sync lock can never be taken over, so the witness run cannot happen.
+TARGET: JournalWitness.cfg
+EXPECT: pass
+REPLACE:     /\ frozen[syncLockHolder]
+WITH:     /\ FALSE /\ frozen[syncLockHolder]

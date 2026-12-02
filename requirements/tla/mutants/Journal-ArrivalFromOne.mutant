@@ -1,0 +1,5 @@
+# The server numbers each post's records from 1, not after the ones it already holds.
+TARGET: Journal.cfg
+EXPECT: violation ArrivalsNumbered
+REPLACE:            arrival(r) == Cardinality(Stored) + (CHOOSE k \in DOMAIN kept : kept[k] = r)
+WITH:            arrival(r) == CHOOSE k \in DOMAIN kept : kept[k] = r

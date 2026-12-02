@@ -1,0 +1,6 @@
+# commit() makes a device key when the journal is empty, not when no key is stored, so a crash
+# between making the key and writing the first record leads to a second key.
+TARGET: Journal.cfg
+EXPECT: violation OneDeviceKey
+REPLACE: [appendStep EXCEPT ![c] = IF keyStore = 0 THEN "KeyNeeded" ELSE "Signed"]
+WITH: [appendStep EXCEPT ![c] = IF journal = <<>> THEN "KeyNeeded" ELSE "Signed"]

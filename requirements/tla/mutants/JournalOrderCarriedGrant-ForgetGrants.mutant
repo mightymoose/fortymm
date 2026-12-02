@@ -1,0 +1,6 @@
+# The server's J7 rule forgets grant signatures: a request is not held back behind another
+# phone's grant signature told "retry later".
+TARGET: JournalOrderCarriedGrant.cfg
+EXPECT: violation RequestsArriveInOrder
+REPLACE: ServerWaitsBehind == Judged \cup Player
+WITH: ServerWaitsBehind == Request \cup Player

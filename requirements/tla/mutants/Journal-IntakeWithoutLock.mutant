@@ -1,0 +1,5 @@
+# intake() writes without waiting for the append lock.
+TARGET: Journal.cfg
+EXPECT: violation OneAppender
+REPLACE:     /\ appendLockHolder = None⏎    /\ r \in IntakeCandidates
+WITH:     /\ r \in IntakeCandidates

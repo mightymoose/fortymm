@@ -1,0 +1,6 @@
+# The server's J7 rule holds back only the accounts a request names, not its signer's own: the
+# device's record after its held-back request is stored.
+TARGET: JournalOrderOwnAfter.cfg
+EXPECT: violation NothingOvertakesARequest
+REPLACE: ServerChanges(r) == Changes(r)
+WITH: ServerChanges(r) == Changes(r) \ {Signer(r)}

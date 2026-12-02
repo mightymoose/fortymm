@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Model-check the TLA+ specs with TLC (every config, or the .cfg files given, relative to requirements/tla/)"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+exec docker compose run --rm --build check-tla "$@"

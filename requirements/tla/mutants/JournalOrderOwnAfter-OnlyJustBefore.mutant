@@ -1,0 +1,5 @@
+# The server's J7 rule looks only at the record just before, not at every earlier record.
+TARGET: JournalOrderOwnAfter.cfg
+EXPECT: violation RequestsArriveInOrder
+REPLACE:                   /\ \E k \in 1..(i - 1) :
+WITH:                   /\ \E k \in 1..(i - 1) : k = i - 1 /\

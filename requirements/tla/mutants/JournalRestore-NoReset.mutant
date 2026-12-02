@@ -1,0 +1,5 @@
+# On a new epoch the device keeps its acknowledged records acknowledged (README, finding 5).
+TARGET: JournalRestore.cfg
+EXPECT: violation AckedAgreesWithServer
+REPLACE: NewEpoch(j) == [i \in DOMAIN j |-> [j[i] EXCEPT !.state = "Held", !.answer = None]]
+WITH: NewEpoch(j) == j
