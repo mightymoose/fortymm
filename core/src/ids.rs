@@ -20,21 +20,24 @@ pub mod label {
 
 macro_rules! id {
     ($(#[$meta:meta])* $name:ident) => {
+        id!($(#[$meta])* $name, 32);
+    };
+    ($(#[$meta:meta])* $name:ident, $length:expr) => {
         $(#[$meta])*
         #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
-        pub struct $name([u8; 32]);
+        pub struct $name([u8; $length]);
 
         impl $name {
             /// The size in bytes.
-            pub const LENGTH: usize = 32;
+            pub const LENGTH: usize = $length;
 
             /// Wrap bytes that are already known to be this id.
-            pub const fn from_bytes(bytes: [u8; 32]) -> Self {
+            pub const fn from_bytes(bytes: [u8; $length]) -> Self {
                 $name(bytes)
             }
 
             /// The bytes.
-            pub const fn as_bytes(&self) -> &[u8; 32] {
+            pub const fn as_bytes(&self) -> &[u8; $length] {
                 &self.0
             }
         }
@@ -56,6 +59,15 @@ id!(
 id!(
     /// The id of a player: a key's own player, or (later) an extra player.
     PlayerId
+);
+id!(
+    /// The id of a match: the record id of its `match` record.
+    MatchId
+);
+id!(
+    /// The first 8 bytes of an outcome id (design section 4, "Seen list").
+    Tag,
+    8
 );
 
 /// Bytes that are not a P-256 public key in the form asked for.

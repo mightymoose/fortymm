@@ -1,6 +1,6 @@
 # FortyMM core format
 
-The design (`~/Development/fortymm/DESIGN-primitives.md`) describes the format in prose and assigns none of its numbers, labels or lists. This file records what this implementation chose. Every value here is in `src/layout.rs`, `src/ids.rs` or `src/cbor.rs`, and `vectors/vectors.json` holds the golden vectors every build checks. Nothing is frozen before the first public release (design section 18).
+The design (`~/Development/fortymm/DESIGN-primitives.md`) describes the format in prose and assigns none of its numbers, labels or lists. This file records what this implementation chose. Every value here is in `src/layout.rs`, `src/ids.rs`, `src/cbor.rs` or `src/record.rs`. `vectors/vectors.json` holds the golden vectors every build checks, and `vectors/records.json` the record bodies and how each decodes. Nothing is frozen before the first public release (design section 18).
 
 ## 1. Ids
 
@@ -38,3 +38,110 @@ The design (section 4, "Algorithms") fixes the profile's types: unsigned integer
 - A declared length or count longer than the bytes that are left is refused as truncated before anything is reserved for it, so a few bytes claiming billions of elements cost nothing. A count that does fit reserves nothing either: an array or map grows as its items are read, so memory follows the bytes read, not the counts claimed. A decode allocates at most 144 bytes per input byte; `tests/hostile_lengths.rs` gives the reasoning and checks it.
 
 Under these rules each value has exactly one encoding. `tests/cbor.rs` checks the decoder against a second reader built on `ciborium`, which applies each rule above on its own.
+
+## 4. Record body
+
+Ported from the earlier core (`~/Development/fortymm/core/FORMAT.md`, sections 2 to 6 and 9), decoding only: `src/record.rs` decodes a body (`record::decode`) and nothing in this build makes one. Signatures, outcome ids and parcels come later.
+
+A body is one CBOR map in the profile of section 3. Keys 0 to 6 are the header and mean the same in every kind. Key 7 is reserved. Keys from 8 up are the kind's own fields.
+
+| Key | Field | Type | Present |
+|---|---|---|---|
+| 0 | Format version | uint, currently **1** | always |
+| 1 | Kind | uint (below) | always |
+| 2 | Environment | uint (below) | always |
+| 3 | Signer | bytes(33): compressed SEC1 P-256 point, first byte 0x02 or 0x03 | always |
+| 4 | Random value | bytes(8) | always |
+| 5 | Clock reading | uint, milliseconds since the Unix epoch | optional, display only |
+| 6 | Stamp | bytes(8) | in `grant` and every identity request, and nowhere else |
+
+The design fixes the five header fields and their order (section 4, "Body layout"), the 33-byte signer, the 8-byte random value, the optional clock reading, and the stamp in grants and requests (sections 4 and 8.3). This implementation chose the keys, the stamp's size, the clock's unit, and putting the stamp in the header range so its key is the same in every kind. The format version is one number for the whole layout, so a new layout for one kind needs a new format version.
+
+**Largest body.** 4,096 bytes (`layout::record::MAX_BODY_LENGTH`). The design sets no maximum. A longer body is refused before it is read.
+
+**Kind numbers.**
+
+| Number | Name in code | Design name | Fields decoded |
+|---|---|---|---|
+| 1 | `hello` | `hello` | yes |
+| 2 | `player` | `player` | yes |
+| 3 | `match` | `match` | yes |
+| 4 | `score` | `score` | yes |
+| 5 | `result` | `result` | yes |
+| 6 | `ruling` | `ruling` | yes |
+| 7 | `close-match` | `close` (section 4) | yes |
+| 8 | `grant` | `grant` | yes |
+| 16 | `attach-email` | `attach-email` | **no**, for now |
+| 17 | `join` | `join` | **no**, for now |
+| 18 | `same-person` | `same-person` | yes |
+| 19 | `name` | `name` | **no**, for now |
+| 20 | `release` | `release` | yes |
+| 21 | `revoke` | `revoke` | yes |
+| 22 | `change-email` | `change-email` | **no**, for now |
+| 23 | `close-account` | `close` (section 8.3) | **no**, for now |
+| 24 | `suspend` | `suspend` | yes |
+| 25 | `reinstate` | `reinstate` | yes |
+| 26 | `clear-name` | `clear-name` | yes |
+
+The design calls both 7 and 23 `close`. They are different kinds with different signers and effects, so they have separate numbers and names. Numbers 9 to 15 are left free for record kinds, and 16 to 31 hold the identity requests.
+
+**Environment numbers.** 1 production, 2 UAT, 3 development (a developer's own stack). An unknown environment number still decodes: refusing a record from the wrong environment is the server's first intake step (design section 7).
+
+**Kind fields.** "id" means bytes(32). Lists are arrays. A field marked optional is omitted when absent, never written as an empty value.
+
+| Kind | Key | Field | Type |
+|---|---|---|---|
+| `hello`, `player` | | none | |
+| `match` | 8 | sides | array of exactly 2 arrays of player ids; one may be empty (an anonymous side), never both |
+| | 9 | terms | bytes, opaque |
+| `score` | 8 | match | id |
+| | 9 | slot | uint: n for game n; any uint is accepted |
+| | 10 | value | bytes, opaque |
+| | 11 | replaces | array of record ids, possibly empty |
+| `result` | 8 | subject | the subject (below) |
+| | 9 | player it is given for | id |
+| | 10 | supersedes | array of record ids, possibly empty |
+| `ruling` | 8 | subject | the subject |
+| `close-match` | 8 | match | id |
+| | 9 | official result's tag | bytes(8), optional |
+| `grant` | 8 | grant subject | map (below) |
+| | 9 | side | uint: 1 giving, 2 receiving |
+| `same-person` | 8, 9 | the two players | id, id |
+| `release` | 8 | player | id |
+| `revoke` | 8 | key | bytes(33), compressed point |
+| `suspend`, `reinstate` | 8 | account, named by its own player | id |
+| | 9 | staff member's own player | id |
+| | 10 | reason code | uint |
+| `clear-name` | 8 | player | id |
+| | 9 | staff member's own player | id |
+| | 10 | reason code | uint |
+
+A decoded kind must have exactly these keys, and its stamp exactly when it carries one. Any other key is refused, so a known kind cannot gain a field without a new format version.
+
+**Why a body is refused.** Keys are read in ascending order and the first fault is reported, holding the top-level key it is under (`record::Unreadable`). A required key that is absent is a missing field. A key the kind does not have is an unexpected field. A field of the wrong type, length or value is a bad field, even when the fault is inside it: a grant subject without its player is a bad field 8, not a missing key 0. A stray key below one the decoder wants, such as key 7 before a kind's key 8, is an unexpected field 7. The earlier core reported that case as a missing field 8, even when key 8 was there. This is the one place where this decoder's reason differs from the earlier core's.
+
+**Subject** of a `result` or `ruling` (design section 4, "Subject"): the array `[match id, seen list, result content]`. The seen list is an array of 8-byte tags, oldest first. The content is opaque bytes. It is embedded as a CBOR value, so its bytes are a contiguous slice of the body.
+
+**Grant subject** (design section 8.3): a map with key 0 the player, 1 the receiving account, 2 the account that leaves (optional), 3 the receiver's player that this one becomes the same as (optional), and 4 a random value, bytes(8). A record never holds an account id, so keys 1 and 2 name an account by one of its players. A grant whose subject has key 2 is a handover.
+
+**Kinds this build does not interpret.** A body whose kind number is not in the table, whose kind is one of the five not decoded, or whose format version is not 1 still decodes, as long as the whole body is valid in the profile and keys 0 to 4 are present and well typed (keys 5 and 6 well typed if present). Every other entry is kept as it is (`Content::Other`). This is what the design's "Server does not yet understand the kind" relies on (section 10).
+
+**The five requests not decoded, for now.** `attach-email`, `join`, `name`, `change-email` and `close-account` are read like a kind from a newer app. The design does not settle their fields yet: where `name`'s username goes when a record may hold no text, what `attach-email`, `join` and `change-email` prove now that email proof has moved, `join`'s player choice, and the different fields a `close-account` needs when the server signs it for staff. This is temporary. This build cannot create any of the five, or any record at all.
+
+One consequence was accepted as temporary (2 December). The server's intake holds back the later records of every account a held-back request names (design section 7, intake step 4). For a kind it cannot read, it can hold back only its signer's account. So until `join` and `close-account` are decoded, the account a `join` becomes part of, and the account a staff `close-account` names, are not held back. A `close-account` signed by the account's own key is still covered, because its signer's account is the closed account. The gap closes when their layouts are designed.
+
+**Checks.** `tests/records.rs` decodes the cases in `vectors/records.json`, which a generator there writes from plain CBOR values, each with the result it was built to have, reason and key included. Every field of every interpreted kind is there missing, of the wrong type and, where its length is fixed, one byte short and one byte long. So is every value inside a field. Some bodies have two faults, so that the first in key order is the one reported. Some bodies over the limit are not records at all, and some bodies read as `Content::Other` have a faulty header. A second reader built on `ciborium-ll` reads the same fields from every body. Wrong versions of the decoder must each be caught by the cases:
+- reading an unknown kind, or format version 2, as an error;
+- reading format version 0, or one above 2, as version 1;
+- accepting a body that is not canonical, an extra key on a known kind, or a body over the limit;
+- letting any kind that carries a stamp go without one, or calling a missing or unwanted stamp malformed;
+- reporting a malformed or missing field of any kind under another key;
+- leaving a wrong length or a wrong type anywhere in a field to the re-encode check;
+- reading a body before checking its length, checking the stamp after the kind's fields, or reading a match's terms before checking its sides;
+- skipping the clock or stamp check on a body read as `Content::Other`;
+- reading a grant side other than 1 or 2 as receiving;
+- accepting a match with both sides empty, or calling it missing its sides;
+- accepting an extra key in a grant subject, or naming its missing key in place of the subject's;
+- giving the earlier core's reason for a stray key 7.
+
+`vectors/earlier-core.json` is the earlier core's vector file, unchanged. Its record bodies must decode to what it states, and each of its twelve faulty bodies must be refused for the reason the earlier core gives. That file states no reasons, so the reasons in the test come from running the earlier core.

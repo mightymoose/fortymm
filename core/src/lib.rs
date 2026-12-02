@@ -5,7 +5,8 @@
 //! ([`username`]), which is all a device needs to show who it is with no server (design sections
 //! 4, "Derived ids", and 8.4), and which held records a sync cycle sends and how a reply changes
 //! the journal ([`journal`], design section 5), and the strict CBOR profile records are written
-//! in ([`cbor`], design section 4, "Algorithms"). Every number and list in the format is in
+//! in ([`cbor`], design section 4, "Algorithms"), and how a record body decodes ([`record`],
+//! design section 4). Every number and list in the format is in
 //! [`layout`] and is described in FORMAT.md.
 
 pub mod cbor;
@@ -13,9 +14,10 @@ mod hex;
 pub mod ids;
 pub mod journal;
 pub mod layout;
+pub mod record;
 pub mod username;
 
-pub use ids::{AccountId, BadPublicKey, PlayerId, PublicKey};
+pub use ids::{AccountId, BadPublicKey, MatchId, PlayerId, PublicKey, Tag};
 pub use journal::{
     Answer, Applied, Batch, Entry, Epoch, Kind, RecordId, ReplyAnswer, State, apply_reply,
     next_batch,

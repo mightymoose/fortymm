@@ -385,6 +385,23 @@ mod tests {
         assert!(decode(&nested(SIXTEEN)).is_ok());
     }
 
+    /// Sixteen arrays around one more, empty container, which sits at depth 16 and holds nothing.
+    fn nested_around(innermost: u8) -> Vec<u8> {
+        let mut bytes = vec![0x81; SIXTEEN];
+        bytes.push(innermost);
+        bytes
+    }
+
+    #[test]
+    fn an_empty_array_at_the_limit_decodes() {
+        assert!(decode(&nested_around(0x80)).is_ok());
+    }
+
+    #[test]
+    fn an_empty_map_at_the_limit_decodes() {
+        assert!(decode(&nested_around(0xa0)).is_ok());
+    }
+
     #[test]
     fn nesting_past_the_limit_is_refused() {
         assert_eq!(decode(&nested(SIXTEEN + 1)), Err(CborError::TooDeep));
