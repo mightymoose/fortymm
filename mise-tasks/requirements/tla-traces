@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Write the fixed TLA+ trace set every test uses (5,000 traces, seed 42) to the tla-traces volume, checking its floors; does nothing when it is up to date. No arguments."
+set -euo pipefail
+[ "$#" -eq 0 ] || { echo "requirements:tla-traces takes no arguments" >&2; exit 2; }
+cd "$MISE_PROJECT_ROOT"
+exec docker compose run --rm --build --entrypoint /app/bin/mise check-tla exec -- /app/requirements/tla/scripts/traces.sh

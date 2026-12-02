@@ -1,0 +1,42 @@
+# Floors for the fixed trace set (scripts/traces.sh): the set is written again only if every
+# count in counts.json is at least its floor here, so a change to the spec cannot quietly thin
+# it. "all" means every trace (5,000). The floors sit well under the counts of the set as it
+# stands (roughly half; 20 for the rare ones), because any edit to the model moves TLC's random
+# paths and so the counts. Lower a floor only on purpose, saying why in the commit.
+#
+# Traces that finish (every trace must), and traces with each event:
+Finished all
+BeginCommit 2500
+BeginIntake 2500
+CreateDeviceKey 2500
+WriteEntry 2500
+AppendReturns 2500
+StartCycle 2500
+TakeOverLock 1500
+SendParcel 2500
+NothingToSend 150
+ReceiveResponse 2500
+AbandonFetch 2000
+PullSeesEpoch 200
+Crash 2500
+Freeze 1500
+Resume 1500
+DuplicatePost 700
+DropPost 800
+DropResponse 250
+HandlePost 2500
+BudgetExhausted 1200
+BudgetRefilled 1200
+RestoreServer 700
+# Traces with a crash during a save (commit or intake), during a sync cycle, and a server crash
+# part way through a post:
+CrashDuringSave 2400
+CrashDuringCycle 1000
+ServerCrashMidPost 1200
+# Over all posts: posts handled, stale posts, and records held back for each reason:
+Posts 14000
+StalePosts 20
+HeldStale 20
+HeldBudget 900
+HeldWaitsBehind 20
+HeldWaitsForAccount 20

@@ -32,11 +32,11 @@ runs `Journal.cfg` with 3 faults, and the liveness check with 2 tabs or at 4 rec
 
 ## Every check can fail
 
-`mutants/` holds 40 wrong versions of `Journal.tla`, each a small change a real implementation
+`mutants/` holds 43 wrong versions of `Journal.tla`, each a small change a real implementation
 could make: a server that judges a repeated request again, a device that keeps its
 acknowledgements after a restore, a server that forgets the accounts a request names, and so on.
 Each names the config that must catch it and the check that must fail.
-`./bin/mise run requirements:tla-mutants` runs them all (3 min 41 s on the last run) and fails if
+`./bin/mise run requirements:tla-mutants` runs them all (3 min 37 s on the last run) and fails if
 any one goes uncaught. Every config above has at least one, except `JournalOrderNoWait.cfg`,
 which is itself a wrong version (the J7 rule turned off), and every property is caught at least
 once.
@@ -54,16 +54,133 @@ The deep configs have no wrong versions of their own: they check the same proper
 
 ## Test traces
 
-`./bin/mise run requirements:tla-simulate -- --num 100 --seed 42` writes JSON test traces to
-`traces/` (not committed). It replaces only the `trace-*.json` files there, takes no other
-output folder, and stops at the first failure: a bad argument, a config it cannot pin, a TLC
-error or violated property, or fewer traces than asked for. A check run never touches them.
+Tests replay one fixed set of traces as an oracle: `./bin/mise run requirements:tla-traces`, with
+no arguments, writes 5,000 traces of `JournalSim.cfg` (seed 42, at most 200 steps each) to the
+Docker volume `tla-traces`, mounted at `/traces`. It takes about 2 minutes when it writes the
+set, and about 3 s when the set is already up to date, so a test task can run it every time
+first. Nothing is committed and nothing is written to the checkout.
 
-Each trace is a list of steps, each an event and the state after it. The first step, `Init`,
-lists every record: its `kind` (`Score`, `Request`, `Grant`, `Player`, or `Other`, such as a
-result), its `signer` (`device`, or `other` for a record this device carries) and the accounts
-it `names` besides its signer's. Of the 100 traces from seed 42, 31 have a restore, 71 a lock
-takeover, 12 an epoch heard through a pull, 54 a key running out of budget, and all 100 a crash.
+What `/traces` holds:
+- `trace-1.json` to `trace-5000.json`, one per trace.
+- `counts.json`: how many traces have each event, and the post counts below.
+- `MANIFEST.json`: the `fingerprint` of everything the traces depend on, the hashes of those
+  inputs, the tool versions, the settings, a `sha256` over all trace files and `counts.json`,
+  and the counts.
+
+**Same inputs, same bytes.** Two runs give byte-identical files. They change only when an
+input in the manifest changes: `Journal.tla`, `JournalSim.tla`, `JournalSim.cfg`,
+`JournalSim.floors`, `scripts/simulate.sh`, `scripts/traces.sh`, the settings, the TLC jar
+(1.8.0), the CommunityModules jar (writes the JSON) or the Java version. The task writes the
+set again only when the fingerprint, or the hash of the files on disk, differs from the
+manifest's, and the fingerprint changes on any edit to those files, even a comment. So a test
+does not pin the fingerprint: its test task runs `requirements:tla-traces` first, which
+rewrites the set whenever an input changed, and the tests read whatever set is there.
+
+**Floors.** `JournalSim.floors` lists a floor for every count. The task fails, and writes no
+manifest, if any count is below its floor, so a change to the spec cannot quietly thin the set.
+Any edit to the model moves TLC's random paths, and so the counts, so the floors sit well
+under the counts of the set as it stands: about half, and 20 for the rare ones.
+
+| Count | Floor | Today |
+|---|---|---|
+| Traces that finish | all 5,000 | 5,000 |
+| Traces with each of `BeginCommit`, `BeginIntake`, `CreateDeviceKey`, `WriteEntry`, `AppendReturns`, `StartCycle`, `SendParcel`, `ReceiveResponse`, `HandlePost` | 2,500 each | 5,000 each |
+| … `TakeOverLock`, `AbandonFetch`, `NothingToSend`, `PullSeesEpoch` | 1,500; 2,000; 150; 200 | 3,330; 4,065; 377; 476 |
+| … `Crash`, `Freeze`, `Resume` | 2,500; 1,500; 1,500 | 4,986; 3,871; 3,728 |
+| Traces with a crash during a save (commit or intake), during a sync cycle | 2,400; 1,000 | 4,776; 1,962 |
+| Traces with each network event: `DuplicatePost` (a repeated post), `DropPost`, `DropResponse` (a lost response) | 700; 800; 250 | 1,501; 1,690; 543 |
+| Traces with each server event: `BudgetExhausted` (a key out of budget), `BudgetRefilled`, `RestoreServer` | 1,200; 1,200; 700 | 2,549; 2,549; 1,470 |
+| Traces with a server crash part way through a post | 1,200 | 2,443 |
+| Posts handled (`Posts`) | 14,000 | 28,221 |
+| Stale posts: a parcel from an older epoch holding back a new record (`StalePosts`) | 20 | 33 |
+| Records held back as stale (`HeldStale`), over budget (`HeldBudget`), behind a held-back request, grant signature or player record (`HeldWaitsBehind`), or behind a held-back request of their account (`HeldWaitsForAccount`) | 20; 900; 20; 20 | 39; 1,881; 52; 38 |
+
+### Format
+
+Each `trace-N.json` is an array of steps, `{"event": {...}, "state": {...}}`, from `Init` to a
+finished state: every record drawn, nothing held, every context idle, and the device on the
+server's epoch. Model values are strings: contexts `t1` `t2` `t3` (tabs) and `sw` (the service
+worker), records `r1` … `r6`, keys `device` and `other`. TLA+ sets and sequences are arrays,
+records are objects, and `"None"` means none.
+
+**Events.** Each step's `event` has an `action` and that action's fields. `context` is the tab
+or service worker that acts, `record` a record id.
+
+| `action` | Fields | What happens |
+|---|---|---|
+| `Init` | `records` | The start. `records` lists every record: `id`; `kind` (`Score`, `Request`, `Grant` for a grant signature, `Player`, or `Other`, such as a result); `signer` (`device`, or `other` for a record this device carries); `names`, the accounts it names besides its signer's (a join, a handover, a staff suspension). |
+| `BeginCommit` | `context`, `record` | A tab gets the append lock for a person's action and signs the record in memory (`commit()`). |
+| `BeginIntake` | `context`, `record` | A context gets the append lock to take in a record signed elsewhere, or one the journal already holds (`intake()`). |
+| `CreateDeviceKey` | `context` | First use: the device key is created, inside the append lock. |
+| `WriteEntry` | `context`, `record` | The IndexedDB write: the entry appended as held, or left as it is if the journal holds it already. |
+| `AppendReturns` | `context`, `record` | `commit()` or `intake()` resolves; the append lock is released. |
+| `StartCycle` | `context` | A sync cycle gets the sync lock (only if free). |
+| `TakeOverLock` | `context`, `from` | The context steals the sync lock from `from`, a frozen tab. |
+| `SendParcel` | `context`, `parcel` | The cycle posts `parcel`, the held records in send order. |
+| `NothingToSend` | `context` | The cycle finds nothing held and ends. |
+| `ReceiveResponse` | `context`, `response` | The response reaches the open fetch and is applied in one transaction; the lock is released. `response` is as in `responsesInFlight` below. |
+| `AbandonFetch` | `context` | The fetch fails or times out; everything stays held. |
+| `HandlePost` | `post`, `storedUpTo`, `judged`, `results`, `crashed`, `responded` | The server handles one post (below). |
+| `BudgetExhausted`, `BudgetRefilled` | `key` | A signing key's budget runs out, or refills. |
+| `Crash` | `context`, `appendStep`, `cycleStep` | The context dies; `appendStep` and `cycleStep` are what it was doing (`Idle` if nothing): a crash during a save has `appendStep` other than `Idle`. |
+| `Freeze`, `Resume` | `context` | A tab is frozen mid-cycle, or thaws. |
+| `DuplicatePost`, `DropPost` | `post` | The network delivers a post twice, or loses it. |
+| `DropResponse` | `response` | The network loses a response after the server committed. |
+| `RestoreServer` | `kept` | The server is restored from a backup holding the first `kept` arrivals, and its epoch goes up by one. |
+| `PullSeesEpoch` | `context` | A pull tells the device of a newer epoch; acknowledged records go back to held. |
+
+**A post the server handles.** `post` is `{from, records, epoch}`: the sending context, the
+record ids in parcel order, and the epoch the device knew (0: none yet). `storedUpTo` is how many
+records the server got through before it crashed; it equals the post's length when it did not
+crash (`crashed` is false). `judged` is an array of `{id, answer}`, the judgment for each request
+(`Applied` or `Refused`) and grant signature (`Holds` or `Refused`) in the post. `results` is the server's
+decision, written by the model (`PostResults` in `Journal.tla`, worked out in the state the post
+arrives in). On every post, `PostResultsMatch` in `JournalSim.tla` checks it against what
+`HandlePost` did in that step: the records stored, with their answers and arrival numbers, the
+response sent, and for every record, response or not, its place, `reached`, `AlreadyStored`
+with the stored answer, `RetryLater` exactly when held back, and otherwise its judgment. Which
+reason a held-back record gets is `PostResults`' own: `HandlePost` holds a record back without
+saying why, and decides nothing for records after a crash point. One entry per record in parcel
+order:
+- `id`;
+- `reached`: the server got to it before a crash;
+- `reason`: `AlreadyStored`; or why it is told "retry later": `Stale` (a parcel from an older
+  epoch), `Budget` (its signer is over budget), `WaitsBehind` (it is a request or grant signature
+  after a request, grant signature or player record told "retry later"), `WaitsForAccount` (its
+  signer's account is changed by an earlier request or grant signature told "retry later");
+  or `None`;
+- `answer`: what a response carries for it: the stored answer if `AlreadyStored`, `RetryLater` if
+  held back, else `Holds` or its judgment. For a record after the crash point this is what the
+  server would have said; nothing was sent;
+- `stored`: newly stored by this post;
+- `arrival`: its arrival number if stored, else 0.
+
+`responded` is true when a response was sent and reached the sender's open fetch; it then
+appears in `responsesInFlight`, with exactly the `results`' answers.
+
+**State.** Each step's `state` is the whole system after the event:
+
+| Field | What it is |
+|---|---|
+| `journal` | The device's journal in order: `{id, kind, state, answer}`, `kind` `Score` or `Other`, `state` `Held` (answer `None`) or `Acknowledged` (answer `Holds`, `Applied` or `Refused`). |
+| `keyStore` | How many device keys are stored (0 or 1). |
+| `journalEpoch` | The newest server epoch the device has heard; 0: none yet. |
+| `appendResolved` | Records whose `commit()` or `intake()` resolved. |
+| `contexts` | Per context: `context`, `appendStep` (`Idle`, `KeyNeeded`, `Signed`, `Written`), `appendRecord`, `cycleStep` (`Idle`, `Locked`, `Posted`), `cycleBatch` (what its open fetch posted), `frozen`. |
+| `appendLockHolder`, `syncLockHolder` | Who holds each Web Lock, or `None`. |
+| `postsInFlight` | Posts on the wire: `{post, copies}`. |
+| `responsesInFlight` | Responses on the way to an open fetch: `{to, records, epoch, answers}`, `answers` one `{id, answer}` per record, `answer` possibly `RetryLater`. |
+| `recordsTable` | The server's records table: `{id, answer, arrival}`. |
+| `signerBudget` | Per key: `Available` or `Exhausted`. |
+| `serverEpoch` | The server's epoch, from 1. |
+
+### Reading the traces from another service
+
+Images other than `check-tla` have no TLC, so they read the volume:
+- mount `tla-traces:/traces:ro` in the test service in `docker-compose.yml`;
+- run `./bin/mise run requirements:tla-traces` before its tests, in its mise test task, so the
+  set is rewritten whenever an input changed. Don't pin the `fingerprint` in a test: it
+  changes on any edit to an input, even a comment.
 
 ## Findings for the implementation
 

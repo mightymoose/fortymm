@@ -1,0 +1,6 @@
+# The outcome written into a trace numbers a post's stored records from 1, not after the ones
+# the server already holds, so it no longer says what HandlePost did.
+TARGET: JournalSim.cfg
+EXPECT: violation PostResultsMatch
+REPLACE: THEN Cardinality(Stored) + Cardinality({k \in 1..i : stores(k)})
+WITH: THEN Cardinality({k \in 1..i : stores(k)})
