@@ -137,13 +137,26 @@ def unusable_ids(j: Journal, reply: Reply) -> list[int]:
 # The server's intake order decisions (journal/ServerIntake.dfy).
 
 
-type Item = tuple[int, str, int, int, set[int], bool]  # id, kind, signer, account, names, already held
+# id, kind, signer, account, names, already held, and optionally the check it failed: "passed" (the
+# default), "decode" (signer read), "decode_unread" (signer not read) or "signature".
+type Item = tuple[int, str, int, int, set[int], bool] | tuple[int, str, int, int, set[int], bool, str]
+
+CHECKS = {
+    "passed": I.Check_Passed(),
+    "decode": I.Check_FailedDecode(True),
+    "decode_unread": I.Check_FailedDecode(False),
+    "signature": I.Check_FailedSignature(),
+}
+
+
+def _items(parcel: list[Item]) -> _dafny.Seq:
+    return _seq([I.Item_Item(it[0], KINDS[it[1]], it[2], it[3], _dafny.Set(it[4]), it[5], CHECKS[it[6] if len(it) > 6 else "passed"]) for it in parcel])
 
 
 def intake(parcel: list[Item], budget: dict[int, int], stale: bool) -> list[str]:
     """For each record of the parcel, in order: "early", "retry" or "store". `stale`: the parcel
     carries an epoch other than the server's (see intake_parcel, which decides it)."""
-    items = _seq([I.Item_Item(i, KINDS[k], s, a, _dafny.Set(n), h) for i, k, s, a, n, h in parcel])
+    items = _items(parcel)
     out = I.default__.Intake(items, _dafny.Map(budget), stale)
     return ["early" if o.is_Early else "retry" if o.is_Retry else "store" for o in out]
 
@@ -173,6 +186,6 @@ def intake_parcel(parcel: list[Item], budget: dict[int, int], parcel_epoch: int 
     """Intake with the stale check inside the spec: `parcel_epoch` None is a parcel that carries no
     epoch, which is never stale."""
     pe = I.ParcelEpoch_NoEpoch() if parcel_epoch is None else I.ParcelEpoch_Carried(parcel_epoch)
-    items = _seq([I.Item_Item(i, KINDS[k], s, a, _dafny.Set(n), h) for i, k, s, a, n, h in parcel])
+    items = _items(parcel)
     out = I.default__.IntakeParcel(items, _dafny.Map(budget), pe, server_epoch)
     return ["early" if o.is_Early else "retry" if o.is_Retry else "store" for o in out]
