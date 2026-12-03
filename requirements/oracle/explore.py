@@ -17,7 +17,8 @@ The server (DESIGN-primitives.md, section 7 intake): which records of a parcel a
 early, told retry_later or stored is the compiled ServerIntake spec. The rest is a STUB, not part
 of any spec: each signer key's budget lasts until a refill; a stored request is refused (reason 9)
 if a record it depends on is not stored yet, and applied otherwise; everything else is answered
-"holds". Signers: "me" (this device) and "b" are keys of one account, "a" is another person's.
+"holds". A record taken in can fail decoding or its signature check until the server is fixed,
+which it is for the drain at the end. Signers: "me" (this device) and "b" are keys of one account, "a" is another person's.
 """
 
 import argparse
@@ -190,6 +191,7 @@ class Rec:
     deps: list[int]  # for a request: earlier records it depends on
     removal: bool  # for a request: a release, revoke or suspend, which cuts off later records
     names: list[str]  # other accounts a request changes, e.g. the account a staff suspend is for
+    fault: str = "passed"  # the check it fails until the server is fixed: "decode", "decode_unread" or "signature"
 
 
 @dataclass
@@ -199,6 +201,7 @@ class Server:
     order: list[int] = field(default_factory=list)
     epoch: int = 1
     answered: dict[int, str] = field(default_factory=dict)  # every answer ever given, across epochs
+    fixed: bool = False  # the server reads every record: no record fails a check any more
 
     def restore(self, lost: int) -> list[int]:
         """Restore a backup: the newest `lost` stored records are gone, and the epoch goes up."""
@@ -215,7 +218,7 @@ class Server:
         # whether it is stale.
         if epoch is not None and epoch != self.epoch:
             f.add("epoch:stale_parcel")
-        parcel = [(i, recs[i].kind, SIGNER[recs[i].signer], ACCOUNT_NO[recs[i].signer], {ord(a) for a in recs[i].names}, i in self.stored) for i in batch]
+        parcel = [(i, recs[i].kind, SIGNER[recs[i].signer], ACCOUNT_NO[recs[i].signer], {ord(a) for a in recs[i].names}, i in self.stored, "passed" if self.fixed else recs[i].fault) for i in batch]
         outcomes = sync.intake_parcel(parcel, {SIGNER[s]: n for s, n in self.budget.items()}, epoch, self.epoch)
         held_before = set(self.stored)
         reply: Reply = []
@@ -228,11 +231,18 @@ class Server:
                 reply.append((i, self.stored[i]))
                 continue
             if o == "retry":
-                f.add("server:over_budget" if self.budget[r.signer] <= 0 else "server:held_back_by_rule")
-                if self.budget[r.signer] > 0 and ACCOUNT[r.signer] != "A":
-                    f.add("server:held_back_another_account")
+                if r.fault != "passed" and not self.fixed:
+                    f.add(f"server:failed_{r.fault}")
+                elif any(recs[x].fault != "passed" and not self.fixed for x in batch[: batch.index(i)]):
+                    f.add("server:held_back_behind_failed_record")
+                else:
+                    f.add("server:over_budget" if self.budget[r.signer] <= 0 else "server:held_back_by_rule")
+                    if self.budget[r.signer] > 0 and ACCOUNT[r.signer] != "A":
+                        f.add("server:held_back_another_account")
                 reply.append((i, "retry_later"))
                 continue
+            if r.fault != "passed" and not self.fixed:
+                f.add("flag:stored_a_record_that_failed_a_check")
             if self.budget[r.signer] <= 0:
                 f.add("flag:stored_over_budget")
             self.budget[r.signer] -= 1
@@ -282,12 +292,14 @@ def plans(draw: st.DrawFn) -> dict[str, Any]:
             kind = "request" if signer == "srv" else draw(st.sampled_from(KIND_NAMES[:5]) if action == "commit" else st.sampled_from(["other", "grant", "request", "player"]))
             # A record taken in from a newer app: this device does not know its kind (P5).
             newer = action == "intake" and draw(st.integers(0, 3)) == 0
+            # A record taken in that this server cannot yet decode or verify (7, Intake steps 1 and 3).
+            fault = draw(st.sampled_from(["passed"] * 5 + ["decode", "decode_unread", "signature"])) if action == "intake" else "passed"
             # A request rests only on earlier requests, grant signatures and player records (6.1).
             earlier = [s["id"] for s in steps if "id" in s and s["kind"] in ("request", "grant", "player")]
             deps = draw(st.lists(st.sampled_from(earlier), unique=True, max_size=2)) if kind == "request" and earlier else []
             removal = kind == "request" and (signer == "srv" or draw(st.booleans()))
             names = [draw(st.sampled_from(["A", "B"]))] if signer == "srv" else []
-            steps.append({"do": action, "id": n, "kind": kind, "signer": signer, "deps": deps, "removal": removal, "names": names, "newer": newer})
+            steps.append({"do": action, "id": n, "kind": kind, "signer": signer, "deps": deps, "removal": removal, "names": names, "newer": newer, "fault": fault})
         elif action in ("send", "send_ahead"):
             steps.append({"do": action, "limit": draw(st.integers(1, 4))})
         elif action == "send_copy":
@@ -323,7 +335,7 @@ def play(plan: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
 
     for s in plan["steps"]:
         if s["do"] in ("commit", "intake"):
-            recs[s["id"]] = Rec(s["kind"], s["signer"], s["deps"], s["removal"], s["names"])
+            recs[s["id"]] = Rec(s["kind"], s["signer"], s["deps"], s["removal"], s["names"], s["fault"])
             j = sync.commit(j, s["id"], "unknown" if s["newer"] else s["kind"])
             if s["newer"]:
                 f.add("plan:record_of_a_newer_kind")
@@ -378,9 +390,11 @@ def play(plan: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
             delivered.append((c, re, reply))
             trace.append(f"reply of cycle {c} delivered, device at epoch {e}")
 
-    # Drain: a pull, then budgets refill for good; nothing is over budget, so nothing is held back.
+    # Drain: a pull, then budgets refill for good and the server is fixed; nothing is over budget or
+    # fails a check, so nothing is held back.
     e, j = sync.see_epoch(e, j, server.epoch)
     server.budget = {s: 10**9 for s in server.budget}
+    server.fixed = True
     for _ in range(len(j) + 1):  # each drain cycle acknowledges at least one record
         batch = sync.next_batch(j, plan["drain_limit"])
         if not batch:

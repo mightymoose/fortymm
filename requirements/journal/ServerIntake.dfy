@@ -29,13 +29,28 @@ module ServerIntake {
   // For a request or grant signature, `names` is every account whose authority it changes besides
   // its signer's: the account a staff suspend, reinstate, revoke or close-account is for, the account a
   // handover leaves, the account a join becomes part of (7, Intake step 4). Empty otherwise.
-  datatype Item = Item(id: Id, kind: Kind, signer: Signer, account: Account, names: set<Account>, held: bool)
+  // `check`: whether the record passed decoding (step 1) and its signature check (step 3). The id
+  // is a hash of the bytes, so it is known even for a record that failed both (7, Intake).
+  datatype Item = Item(id: Id, kind: Kind, signer: Signer, account: Account, names: set<Account>, held: bool, check: Check)
+
+  // A record that failed decoding may or may not have had its signer read; one that failed its
+  // signature check was decoded, so its signer was read.
+  datatype Check = Passed | FailedDecode(signerRead: bool) | FailedSignature
+
+  // The kind intake judges a record by. A record that failed decoding or its signature check
+  // counts as a kind the server does not know (7, Intake step 4): it cannot tell that it is not a
+  // request.
+  function KindOf(it: Item): Kind { if it.check.Passed? then it.kind else Unknown }
+
+  predicate SignerRead(it: Item) { !(it.check.FailedDecode? && !it.check.signerRead) }
 
   // The accounts a held-back request or grant signature makes wait: its signer's and those it names.
   // The server cannot read which accounts a record of a kind it does not know names (7, Intake
-  // step 4), so for one of those only its signer's account waits.
+  // step 4), so for one of those only its signer's account waits, and for a record whose signer
+  // could not be read, none.
   function Changes(it: Item): set<Account> {
-    if it.kind == Unknown then {it.account} else {it.account} + it.names
+    if !SignerRead(it) then {}
+    else if KindOf(it) == Unknown then {it.account} else {it.account} + it.names
   }
 
   type Parcel = seq<Item>
@@ -66,9 +81,9 @@ module ServerIntake {
 
   function Step(st: St, it: Item): (Outcome, St) {
     if it.held || it.id in st.stored then (Early, st)
-    else if st.stale || it.kind == Unknown || (st.retried && Gated(it.kind)) || it.account in st.waiting || Left(st.budget, it.signer) == 0 then
-      (Retry, st.(retried := st.retried || DependedOn(it.kind),
-                  waiting := if Gated(it.kind) then st.waiting + Changes(it) else st.waiting))
+    else if st.stale || KindOf(it) == Unknown || (st.retried && Gated(KindOf(it))) || it.account in st.waiting || Left(st.budget, it.signer) == 0 then
+      (Retry, st.(retried := st.retried || DependedOn(KindOf(it)),
+                  waiting := if Gated(KindOf(it)) then st.waiting + Changes(it) else st.waiting))
     else (Store, st.(budget := st.budget[it.signer := Left(st.budget, it.signer) - 1], stored := st.stored + {it.id}))
   }
 
@@ -118,14 +133,14 @@ module ServerIntake {
   ghost predicate RetriedBefore(p: Parcel, b: map<Signer, nat>, stale: bool, i: nat)
     requires i <= |p|
   {
-    stale || exists k :: 0 <= k < i && OutcomeAt(p, b, stale, k) == Retry && DependedOn(p[k].kind)
+    stale || exists k :: 0 <= k < i && OutcomeAt(p, b, stale, k) == Retry && DependedOn(KindOf(p[k]))
   }
 
   // A request or grant signature that changes account a, before position i, was told "retry later".
   ghost predicate AccountWaiting(p: Parcel, b: map<Signer, nat>, stale: bool, i: nat, a: Account)
     requires i <= |p|
   {
-    exists k :: 0 <= k < i && OutcomeAt(p, b, stale, k) == Retry && Gated(p[k].kind) && a in Changes(p[k])
+    exists k :: 0 <= k < i && OutcomeAt(p, b, stale, k) == Retry && Gated(KindOf(p[k])) && a in Changes(p[k])
   }
 
   // How many records of signer s were stored before position i.
@@ -157,9 +172,9 @@ module ServerIntake {
     requires i < |p|
   {
     || stale
-    || p[i].kind == Unknown
+    || KindOf(p[i]) == Unknown
     || StoredBefore(p, b, stale, i, p[i].signer) >= Left(b, p[i].signer)
-    || (Gated(p[i].kind) && RetriedBefore(p, b, stale, i))
+    || (Gated(KindOf(p[i])) && RetriedBefore(p, b, stale, i))
     || AccountWaiting(p, b, stale, i, p[i].account)
   }
 
@@ -180,7 +195,9 @@ module ServerIntake {
   //   later" too, of any kind. So a held-back staff suspend, signed by the server, holds back the
   //   suspended account's later records.
   // REQ-INTAKE-UNKNOWN-KIND: a record of a kind the server does not know, not yet held, is told
-  //   "retry later", and holds back what follows as a request would.
+  //   "retry later", and holds back what follows as a request would. So is a record that failed
+  //   decoding or its signature check (KindOf), except that one whose signer could not be read
+  //   makes no account wait (FailedRequirements).
   // REQ-INTAKE-STALE-PARCEL: in a parcel that carries an epoch other than the server's, every
   //   record not yet held is told "retry later". The two sides disagree about what the ledger
   //   holds: the sender may have left out a record the server lost, such as a release, and anything
@@ -198,10 +215,10 @@ module ServerIntake {
     requires i < |p|
     ensures Intake(p, b, stale)[i] == OutcomeAt(p, b, stale, i)
     ensures OutcomeAt(p, b, stale, i) == Early <==> Known(p, b, stale, i)
-    ensures (!Known(p, b, stale, i) && Gated(p[i].kind) && RetriedBefore(p, b, stale, i)) ==> OutcomeAt(p, b, stale, i) == Retry
+    ensures (!Known(p, b, stale, i) && Gated(KindOf(p[i])) && RetriedBefore(p, b, stale, i)) ==> OutcomeAt(p, b, stale, i) == Retry
     ensures (!Known(p, b, stale, i) && AccountWaiting(p, b, stale, i, p[i].account)) ==> OutcomeAt(p, b, stale, i) == Retry
     ensures (!Known(p, b, stale, i) && stale) ==> OutcomeAt(p, b, stale, i) == Retry
-    ensures (!Known(p, b, stale, i) && p[i].kind == Unknown) ==> OutcomeAt(p, b, stale, i) == Retry
+    ensures (!Known(p, b, stale, i) && KindOf(p[i]) == Unknown) ==> OutcomeAt(p, b, stale, i) == Retry
     ensures OutcomeAt(p, b, stale, i) == Store ==> StoredBefore(p, b, stale, i, p[i].signer) < Left(b, p[i].signer)
     ensures OutcomeAt(p, b, stale, i) == Retry ==> !Known(p, b, stale, i) && Reasons(p, b, stale, i)
     ensures OutcomeAt(p, b, stale, i) == Store <==> !Known(p, b, stale, i) && !Reasons(p, b, stale, i)
@@ -239,17 +256,17 @@ module ServerIntake {
       var k := i - 1;
       var st := StateAt(p, b, stale, k);
       var o := OutcomeAt(p, b, stale, k);
-      assert RetriedBefore(p, b, stale, i) <==> RetriedBefore(p, b, stale, k) || (o == Retry && DependedOn(p[k].kind)) by {
+      assert RetriedBefore(p, b, stale, i) <==> RetriedBefore(p, b, stale, k) || (o == Retry && DependedOn(KindOf(p[k]))) by {
         if RetriedBefore(p, b, stale, i) && !RetriedBefore(p, b, stale, k) {
-          var k' :| 0 <= k' < i && OutcomeAt(p, b, stale, k') == Retry && DependedOn(p[k'].kind);
+          var k' :| 0 <= k' < i && OutcomeAt(p, b, stale, k') == Retry && DependedOn(KindOf(p[k']));
           assert k' == k;
         }
       }
       forall a ensures AccountWaiting(p, b, stale, i, a) <==>
-        AccountWaiting(p, b, stale, k, a) || (o == Retry && Gated(p[k].kind) && a in Changes(p[k]))
+        AccountWaiting(p, b, stale, k, a) || (o == Retry && Gated(KindOf(p[k])) && a in Changes(p[k]))
       {
         if AccountWaiting(p, b, stale, i, a) && !AccountWaiting(p, b, stale, k, a) {
-          var k' :| 0 <= k' < i && OutcomeAt(p, b, stale, k') == Retry && Gated(p[k'].kind) && a in Changes(p[k']);
+          var k' :| 0 <= k' < i && OutcomeAt(p, b, stale, k') == Retry && Gated(KindOf(p[k'])) && a in Changes(p[k']);
           assert k' == k;
         }
       }
@@ -340,12 +357,12 @@ module ServerIntake {
   {
     assert p[m] == p[k];
     StoredBeforeGrows(p, b, stale, k, m, p[k].signer);
-    if !stale && Gated(p[k].kind) && RetriedBefore(p, b, stale, k) {
-      var w :| 0 <= w < k && OutcomeAt(p, b, stale, w) == Retry && DependedOn(p[w].kind);
+    if !stale && Gated(KindOf(p[k])) && RetriedBefore(p, b, stale, k) {
+      var w :| 0 <= w < k && OutcomeAt(p, b, stale, w) == Retry && DependedOn(KindOf(p[w]));
       assert 0 <= w < m;
     }
     if AccountWaiting(p, b, stale, k, p[k].account) {
-      var w :| 0 <= w < k && OutcomeAt(p, b, stale, w) == Retry && Gated(p[w].kind) && p[k].account in Changes(p[w]);
+      var w :| 0 <= w < k && OutcomeAt(p, b, stale, w) == Retry && Gated(KindOf(p[w])) && p[k].account in Changes(p[w]);
       assert 0 <= w < m;
     }
   }
@@ -397,16 +414,16 @@ module ServerIntake {
   //   7  account 2's result, signer 3, budget now spent       -> Retry (budget; also account 2 waits)
 
   lemma RequirementsAreConsistent()
-    ensures var p := [Item(1, Grant, 1, 1, {}, false), Item(2, Other, 2, 1, {}, true),
-                      Item(3, Other, 3, 2, {}, false), Item(4, Request, 3, 2, {}, false),
-                      Item(5, Other, 2, 1, {}, false), Item(6, Score, 4, 3, {}, false),
-                      Item(7, Other, 3, 2, {}, false)];
+    ensures var p := [Item(1, Grant, 1, 1, {}, false, Passed), Item(2, Other, 2, 1, {}, true, Passed),
+                      Item(3, Other, 3, 2, {}, false, Passed), Item(4, Request, 3, 2, {}, false, Passed),
+                      Item(5, Other, 2, 1, {}, false, Passed), Item(6, Score, 4, 3, {}, false, Passed),
+                      Item(7, Other, 3, 2, {}, false, Passed)];
       Intake(p, map[1 := 0, 2 := 5, 3 := 1, 4 := 1], false) == [Retry, Early, Store, Retry, Retry, Store, Retry]
   {
-    var p := [Item(1, Grant, 1, 1, {}, false), Item(2, Other, 2, 1, {}, true),
-              Item(3, Other, 3, 2, {}, false), Item(4, Request, 3, 2, {}, false),
-              Item(5, Other, 2, 1, {}, false), Item(6, Score, 4, 3, {}, false),
-              Item(7, Other, 3, 2, {}, false)];
+    var p := [Item(1, Grant, 1, 1, {}, false, Passed), Item(2, Other, 2, 1, {}, true, Passed),
+              Item(3, Other, 3, 2, {}, false, Passed), Item(4, Request, 3, 2, {}, false, Passed),
+              Item(5, Other, 2, 1, {}, false, Passed), Item(6, Score, 4, 3, {}, false, Passed),
+              Item(7, Other, 3, 2, {}, false, Passed)];
     var b := map[1 := 0, 2 := 5, 3 := 1, 4 := 1];
     var stale := false;
     assert StateAt(p, b, stale, 1) == St(false, true, {1}, b, {});
@@ -422,12 +439,12 @@ module ServerIntake {
   //   1  account 1's result, already held -> Early    2  account 1's result -> Retry
   //   3  account 1's score                -> Retry    4  account 2's result -> Retry
   lemma StaleParcelIsConsistent()
-    ensures var p := [Item(1, Other, 1, 1, {}, true), Item(2, Other, 1, 1, {}, false),
-                      Item(3, Score, 1, 1, {}, false), Item(4, Other, 2, 2, {}, false)];
+    ensures var p := [Item(1, Other, 1, 1, {}, true, Passed), Item(2, Other, 1, 1, {}, false, Passed),
+                      Item(3, Score, 1, 1, {}, false, Passed), Item(4, Other, 2, 2, {}, false, Passed)];
       Intake(p, map[1 := 9, 2 := 9], true) == [Early, Retry, Retry, Retry]
   {
-    var p := [Item(1, Other, 1, 1, {}, true), Item(2, Other, 1, 1, {}, false),
-              Item(3, Score, 1, 1, {}, false), Item(4, Other, 2, 2, {}, false)];
+    var p := [Item(1, Other, 1, 1, {}, true, Passed), Item(2, Other, 1, 1, {}, false, Passed),
+              Item(3, Score, 1, 1, {}, false, Passed), Item(4, Other, 2, 2, {}, false, Passed)];
     var b := map[1 := 9, 2 := 9];
     assert StateAt(p, b, true, 1) == St(true, true, {}, b, {});
     assert StateAt(p, b, true, 2) == St(true, true, {}, b, {});
@@ -441,12 +458,12 @@ module ServerIntake {
   //   2  account 2's result                         -> Retry (account 2 waits)
   //   3  account 3's result                         -> Store
   lemma NamedAccountIsConsistent()
-    ensures var p := [Item(1, Request, 9, 9, {2}, false), Item(2, Other, 2, 2, {}, false),
-                      Item(3, Other, 3, 3, {}, false)];
+    ensures var p := [Item(1, Request, 9, 9, {2}, false, Passed), Item(2, Other, 2, 2, {}, false, Passed),
+                      Item(3, Other, 3, 3, {}, false, Passed)];
       Intake(p, map[9 := 0, 2 := 9, 3 := 9], false) == [Retry, Retry, Store]
   {
-    var p := [Item(1, Request, 9, 9, {2}, false), Item(2, Other, 2, 2, {}, false),
-              Item(3, Other, 3, 3, {}, false)];
+    var p := [Item(1, Request, 9, 9, {2}, false, Passed), Item(2, Other, 2, 2, {}, false, Passed),
+              Item(3, Other, 3, 3, {}, false, Passed)];
     var b := map[9 := 0, 2 := 9, 3 := 9];
     assert StateAt(p, b, false, 1) == St(false, true, {9, 2}, b, {});
     assert StateAt(p, b, false, 2) == St(false, true, {9, 2}, b, {});
@@ -459,12 +476,12 @@ module ServerIntake {
   //   3  account 1's player record, signer 1         -> Retry (budget)
   //   4  account 3's request                         -> Retry (it may depend on that player)
   lemma DependedOnIsConsistent()
-    ensures var p := [Item(1, Other, 1, 1, {}, false), Item(2, Request, 2, 2, {}, false),
-                      Item(3, Player, 1, 1, {}, false), Item(4, Request, 3, 3, {}, false)];
+    ensures var p := [Item(1, Other, 1, 1, {}, false, Passed), Item(2, Request, 2, 2, {}, false, Passed),
+                      Item(3, Player, 1, 1, {}, false, Passed), Item(4, Request, 3, 3, {}, false, Passed)];
       Intake(p, map[1 := 0, 2 := 9, 3 := 9], false) == [Retry, Store, Retry, Retry]
   {
-    var p := [Item(1, Other, 1, 1, {}, false), Item(2, Request, 2, 2, {}, false),
-              Item(3, Player, 1, 1, {}, false), Item(4, Request, 3, 3, {}, false)];
+    var p := [Item(1, Other, 1, 1, {}, false, Passed), Item(2, Request, 2, 2, {}, false, Passed),
+              Item(3, Player, 1, 1, {}, false, Passed), Item(4, Request, 3, 3, {}, false, Passed)];
     var b := map[1 := 0, 2 := 9, 3 := 9];
     assert StateAt(p, b, false, 1) == St(false, false, {}, b, {});
     assert StateAt(p, b, false, 2) == St(false, false, {}, b[2 := 8], {2});
@@ -478,14 +495,14 @@ module ServerIntake {
   //   2  the same grant again             -> Retry
   //   3  account 1's result               -> Store (the second of signer 1's two)
   lemma RepeatIsConsistent()
-    ensures var p := [Item(1, Other, 1, 1, {}, false), Item(1, Other, 1, 1, {}, false),
-                      Item(2, Grant, 2, 2, {}, false), Item(2, Grant, 2, 2, {}, false),
-                      Item(3, Other, 1, 1, {}, false)];
+    ensures var p := [Item(1, Other, 1, 1, {}, false, Passed), Item(1, Other, 1, 1, {}, false, Passed),
+                      Item(2, Grant, 2, 2, {}, false, Passed), Item(2, Grant, 2, 2, {}, false, Passed),
+                      Item(3, Other, 1, 1, {}, false, Passed)];
       SameRecords(p) && Intake(p, map[1 := 2, 2 := 0], false) == [Store, Early, Retry, Retry, Store]
   {
-    var p := [Item(1, Other, 1, 1, {}, false), Item(1, Other, 1, 1, {}, false),
-              Item(2, Grant, 2, 2, {}, false), Item(2, Grant, 2, 2, {}, false),
-              Item(3, Other, 1, 1, {}, false)];
+    var p := [Item(1, Other, 1, 1, {}, false, Passed), Item(1, Other, 1, 1, {}, false, Passed),
+              Item(2, Grant, 2, 2, {}, false, Passed), Item(2, Grant, 2, 2, {}, false, Passed),
+              Item(3, Other, 1, 1, {}, false, Passed)];
     var b := map[1 := 2, 2 := 0];
     assert StateAt(p, b, false, 1) == St(false, false, {}, b[1 := 1], {1});
     assert StateAt(p, b, false, 2) == St(false, false, {}, b[1 := 1], {1});
@@ -496,11 +513,81 @@ module ServerIntake {
   // Consistency of the parcel's epoch against the server's epoch 3: no epoch and epoch 3 are
   // judged as current; epochs 4 and 2 are stale.
   lemma ParcelEpochIsConsistent()
-    ensures var p := [Item(1, Other, 1, 1, {}, false)];
+    ensures var p := [Item(1, Other, 1, 1, {}, false, Passed)];
       && IntakeParcel(p, map[1 := 1], NoEpoch, 3) == [Store]
       && IntakeParcel(p, map[1 := 1], Carried(3), 3) == [Store]
       && IntakeParcel(p, map[1 := 1], Carried(4), 3) == [Retry]
       && IntakeParcel(p, map[1 := 1], Carried(2), 3) == [Retry]
   {
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // A record that failed decoding or its signature check (7, Intake steps 1, 3 and 4).
+
+  // REQ-INTAKE-FAILED: a record that failed decoding or its signature check gets its stored answer
+  //   if the ledger holds it: the early answer comes before every check (7, Intake). Otherwise it
+  //   is told "retry later", and every later request and grant signature not yet held is told
+  //   "retry later" too. If its signer could be read, so is every later record of its signer's
+  //   account not yet held. If not, it makes no account wait.
+  lemma FailedRequirements(p: Parcel, b: map<Signer, nat>, stale: bool, i: nat)
+    requires i < |p| && !p[i].check.Passed?
+    ensures Known(p, b, stale, i) ==> OutcomeAt(p, b, stale, i) == Early
+    ensures !Known(p, b, stale, i) ==> OutcomeAt(p, b, stale, i) == Retry
+    ensures !Known(p, b, stale, i) ==>
+      forall j :: i < j < |p| && !Known(p, b, stale, j) && Gated(KindOf(p[j])) ==> OutcomeAt(p, b, stale, j) == Retry
+    ensures !Known(p, b, stale, i) && SignerRead(p[i]) ==>
+      forall j :: i < j < |p| && !Known(p, b, stale, j) && p[j].account == p[i].account ==> OutcomeAt(p, b, stale, j) == Retry
+    ensures !SignerRead(p[i]) ==> forall a :: AccountWaiting(p, b, stale, i + 1, a) <==> AccountWaiting(p, b, stale, i, a)
+  {
+    RecordRequirements(p, b, stale, i);
+    if !Known(p, b, stale, i) {
+      forall j | i < j < |p| && !Known(p, b, stale, j) && Gated(KindOf(p[j])) ensures OutcomeAt(p, b, stale, j) == Retry {
+        RecordRequirements(p, b, stale, j);
+        assert RetriedBefore(p, b, stale, j);
+      }
+      if SignerRead(p[i]) {
+        forall j | i < j < |p| && !Known(p, b, stale, j) && p[j].account == p[i].account ensures OutcomeAt(p, b, stale, j) == Retry {
+          RecordRequirements(p, b, stale, j);
+          assert p[i].account in Changes(p[i]);
+          assert AccountWaiting(p, b, stale, j, p[j].account);
+        }
+      }
+    }
+    if !SignerRead(p[i]) {
+      forall a ensures AccountWaiting(p, b, stale, i + 1, a) <==> AccountWaiting(p, b, stale, i, a) {
+        if AccountWaiting(p, b, stale, i + 1, a) {
+          var k :| 0 <= k < i + 1 && OutcomeAt(p, b, stale, k) == Retry && Gated(KindOf(p[k])) && a in Changes(p[k]);
+          assert k != i;
+        }
+      }
+    }
+  }
+
+  // Consistency of failed records, with budget to spare:
+  //   decode failed, signer (account 1) read:  1 -> Retry, account 1's result -> Retry,
+  //     account 2's request -> Retry, account 3's result -> Store
+  //   decode failed, signer not read:          1 -> Retry, account 1's result -> Store,
+  //     account 2's grant signature -> Retry
+  //   signature failed on a request naming account 2: 1 -> Retry, account 2's result -> Store
+  //     (the names of a record that failed are not read)
+  //   signature failed on a request the ledger holds: 1 -> Early, account 1's request -> Store
+  lemma FailedIsConsistent()
+    ensures Intake([Item(1, Other, 1, 1, {}, false, FailedDecode(true)), Item(2, Other, 1, 1, {}, false, Passed),
+                    Item(3, Request, 2, 2, {}, false, Passed), Item(4, Other, 3, 3, {}, false, Passed)],
+                   map[1 := 9, 2 := 9, 3 := 9], false) == [Retry, Retry, Retry, Store]
+    ensures Intake([Item(1, Other, 1, 1, {}, false, FailedDecode(false)), Item(2, Other, 1, 1, {}, false, Passed),
+                    Item(3, Grant, 2, 2, {}, false, Passed)],
+                   map[1 := 9, 2 := 9], false) == [Retry, Store, Retry]
+    ensures Intake([Item(1, Request, 1, 1, {2}, false, FailedSignature), Item(2, Other, 2, 2, {}, false, Passed)],
+                   map[1 := 9, 2 := 9], false) == [Retry, Store]
+    ensures Intake([Item(1, Request, 1, 1, {}, true, FailedSignature), Item(2, Request, 1, 1, {}, false, Passed)],
+                   map[1 := 9], false) == [Early, Store]
+  {
+    var p := [Item(1, Other, 1, 1, {}, false, FailedDecode(true)), Item(2, Other, 1, 1, {}, false, Passed),
+              Item(3, Request, 2, 2, {}, false, Passed), Item(4, Other, 3, 3, {}, false, Passed)];
+    var b := map[1 := 9, 2 := 9, 3 := 9];
+    assert StateAt(p, b, false, 1) == St(false, true, {1}, b, {});
+    assert StateAt(p, b, false, 2) == St(false, true, {1}, b, {});
+    assert StateAt(p, b, false, 3) == St(false, true, {1, 2}, b, {});
   }
 }
