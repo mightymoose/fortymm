@@ -1,0 +1,6 @@
+# A held-back grant signature makes no account wait.
+<<<<
+                if gated(item.kind) {
+====
+                if gated(item.kind) && item.kind != Kind::Grant {
+>>>>

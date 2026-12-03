@@ -1,0 +1,6 @@
+# A held-back request makes only its signer's account wait, not the accounts it names.
+<<<<
+                        waiting.extend(item.names.iter().copied());
+====
+                        let _ = &item.names;
+>>>>

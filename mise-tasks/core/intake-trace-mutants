@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Break the core's intake in one way at a time (core/mutants/intake/) and check the TLA+ trace replay catches each on at least 20 posts. No arguments."
+set -euo pipefail
+[ "$#" -eq 0 ] || { echo "core:intake-trace-mutants takes no arguments" >&2; exit 2; }
+cd "$MISE_PROJECT_ROOT"
+./bin/mise run requirements:tla-traces
+exec docker compose run --rm --build core bash mutants/run.sh

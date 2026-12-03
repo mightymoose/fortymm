@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-#MISE description="Run the core's Rust tests in the core container, e.g. `./bin/mise run core:test -- hello`"
+#MISE description="Write the TLA+ trace set if it is out of date, then run the core's Rust tests in the core container, e.g. `./bin/mise run core:test -- hello`"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
+# tests/intake_traces.rs replays the trace set; this rewrites it only when an input changed.
+./bin/mise run requirements:tla-traces
 exec docker compose run --rm --build core cargo test --locked --workspace "$@"
