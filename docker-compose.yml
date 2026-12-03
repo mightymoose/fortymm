@@ -208,6 +208,9 @@ services:
     volumes:
       - ./core:/app/core
       - core-target:/opt/core-target
+      # The fixed TLA+ trace set, which tests/intake_traces.rs replays. core:test writes it first
+      # (requirements:tla-traces).
+      - tla-traces:/traces:ro
     profiles: ["tools"]
 
   # Build-only: the core's bindings, which the api and web-client images copy in through

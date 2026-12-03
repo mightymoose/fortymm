@@ -1,0 +1,6 @@
+# Whether a later request waits depends only on the last record held back, not on any earlier one.
+<<<<
+                retried |= depended_on(item.kind);
+====
+                retried = depended_on(item.kind);
+>>>>

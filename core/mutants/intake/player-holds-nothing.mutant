@@ -1,0 +1,6 @@
+# A held-back player record makes no later request or grant signature wait.
+<<<<
+    gated(kind) || kind == Kind::Player
+====
+    gated(kind)
+>>>>

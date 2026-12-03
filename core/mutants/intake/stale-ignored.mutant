@@ -1,0 +1,6 @@
+# A parcel from another epoch is judged as current.
+<<<<
+    let stale = parcel_epoch.is_some_and(|e| e != server_epoch);
+====
+    let stale = false && parcel_epoch.is_some_and(|e| e != server_epoch);
+>>>>

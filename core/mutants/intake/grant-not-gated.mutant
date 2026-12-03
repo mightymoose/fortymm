@@ -1,0 +1,6 @@
+# A grant signature is not treated like a request. The replay sees only that it no longer waits behind a held-back player record; that it no longer makes its account wait is grant-makes-no-account-wait, in intake-cases.
+<<<<
+    matches!(kind, Kind::Request | Kind::Grant | Kind::Unknown)
+====
+    matches!(kind, Kind::Request | Kind::Unknown)
+>>>>

@@ -68,7 +68,8 @@ check api-breaking  api_breaking
 # web-client and api images.
 check core-lint     in_core cargo clippy --locked --workspace --all-targets -- -D warnings
 check core-format   in_core cargo fmt --check
-check core-test     in_core cargo test --locked --workspace
+# The core's tests replay the TLA+ trace set (tests/intake_traces.rs): write it first if it is out of date.
+check core-test     sh -c './bin/mise run requirements:tla-traces && docker compose run --rm --build core cargo test --locked --workspace'
 # The Dafny requirements in requirements/. Not a dev server, so dev doesn't build its image: build it here.
 check requirements  docker compose run --rm --build check-requirements
 # Drift: the committed core/vectors/journal.json must match what the compiled spec gives.
