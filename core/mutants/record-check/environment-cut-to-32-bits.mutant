@@ -1,0 +1,6 @@
+# The environment is compared on its low 32 bits only.
+<<<<
+    if decoded.header.environment != environment {
+====
+    if decoded.header.environment.0 as u32 != environment.0 as u32 {
+>>>>

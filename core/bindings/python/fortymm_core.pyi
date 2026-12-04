@@ -61,6 +61,9 @@ class Signer:
     """The key that signed a record (33 bytes, compressed) and the 32-byte account it belongs to.
     Raises ValueError for either of the wrong form."""
 
+    key: bytes
+    account: bytes
+
     def __new__(cls, key: bytes, account: bytes) -> Signer: ...
 
 class Check:
@@ -114,3 +117,30 @@ def intake(
     still have stored (0 to 2^32 - 1); a key it leaves out has none left. Epochs are 0 to
     2^64 - 1; `parcel_epoch` is None when the parcel carried none. Numbers out of range raise
     ValueError."""
+
+# Checking one record (core/src/check.rs).
+
+@final
+class RecordCheck:
+    """What came of checking one record. `id` is its 32-byte record id, whether or not it decodes;
+    `check` is the Check an Item takes; `failure` says why it failed, for the server's log, or is
+    None when it passed; `unresolved` are the 32-byte players it names that `players` gave no
+    account for. Their accounts are not among the check's names, so they are not held back."""
+
+    id: bytes
+    check: Check
+    failure: str | None
+    unresolved: list[bytes]
+
+def check_record(
+    body: bytes, signature: bytes, environment: int, players: dict[bytes, bytes]
+) -> RecordCheck:
+    """Check one record (design section 7, intake steps 1 and 3): `body` its bytes, `signature`
+    its 64 bytes (r then s), `environment` the server's environment number, and `players` the
+    account of each player the server knows (32-byte ids to 32-byte accounts). For now each key is
+    its own account. A body that does not decode, or was made for another environment, fails
+    decoding, with its signer when strict decoding got past key 3; a bad signature fails the
+    signature check; otherwise it passes. Raises ValueError for a signature that is not 64 bytes,
+    an environment outside 0 to 2^64 - 1, or a player or account that is not 32 bytes; TypeError
+    for a player or account that is not bytes, or an environment that is not an int (a bool is an
+    int, so True is environment 1)."""

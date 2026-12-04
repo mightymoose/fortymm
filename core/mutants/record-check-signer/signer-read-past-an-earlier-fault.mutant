@@ -1,0 +1,15 @@
+# The signer is read from key 3 even when an earlier header key fails.
+<<<<
+    open(body).ok().map(|(opening, _)| opening.signer)
+====
+    if body.len() > layout::MAX_BODY_LENGTH {
+        return None;
+    }
+    let Ok(Value::Map(entries)) = cbor::decode(body) else {
+        return None;
+    };
+    entries
+        .into_iter()
+        .find(|(k, _)| *k == key::SIGNER)
+        .and_then(|(_, value)| public_key(value, key::SIGNER).ok())
+>>>>

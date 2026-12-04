@@ -406,3 +406,123 @@ pub fn unpack(bytes: &[u8]) -> Result<JsValue, JsError> {
         &serde_wasm_bindgen::Serializer::new().serialize_large_number_types_as_bigints(true),
     )?)
 }
+
+// -------------------------------------------------------------------------------------------------
+// Checking one record (core/src/check.rs), as a device does for each record it takes in (design
+// section 5.3, `intake`).
+
+/// `{ key, account }`: the 33-byte key that signed a record and its 32-byte account.
+#[derive(Serialize)]
+struct SignerJs {
+    #[serde(with = "serde_bytes")]
+    key: Vec<u8>,
+    #[serde(with = "serde_bytes")]
+    account: Vec<u8>,
+}
+
+impl From<fortymm_core::Signer> for SignerJs {
+    fn from(signer: fortymm_core::Signer) -> Self {
+        Self {
+            key: signer.key.as_bytes().to_vec(),
+            account: signer.account.as_bytes().to_vec(),
+        }
+    }
+}
+
+/// `{ check: 'passed', kind, signer, names } | { check: 'failed-decode', signer }` (signer `null`
+/// when it could not be read) `| { check: 'failed-signature', signer }`.
+#[derive(Serialize)]
+#[serde(tag = "check", rename_all = "kebab-case")]
+enum CheckJs {
+    Passed {
+        #[serde(with = "KindJs")]
+        kind: Kind,
+        signer: SignerJs,
+        names: Vec<serde_bytes::ByteBuf>,
+    },
+    FailedDecode {
+        signer: Option<SignerJs>,
+    },
+    FailedSignature {
+        signer: SignerJs,
+    },
+}
+
+/// `{ id, check, failure, unresolved }`.
+#[derive(Serialize)]
+struct RecordCheckJs {
+    id: Id,
+    check: CheckJs,
+    failure: Option<String>,
+    unresolved: Vec<serde_bytes::ByteBuf>,
+}
+
+/// 32 bytes, or an error naming `what`.
+fn bytes32(bytes: &[u8], what: &str) -> Result<[u8; 32], JsError> {
+    bytes
+        .try_into()
+        .map_err(|_| JsError::new(&format!("{what} is 32 bytes, not {}", bytes.len())))
+}
+
+/// Check one record (design section 7, intake steps 1 and 3): `body` its bytes, `signature` its
+/// 64 bytes (r then s), `environment` the one this device runs in (a whole number from 0 to
+/// 2^53 - 1 or a bigint from 0 to 2^64 - 1), and `players` the account of each player the device
+/// knows, as `[player, account]` pairs of 32-byte arrays. For now each key is its own account.
+/// Gives `{ id, check, failure, unresolved }`: the record id of the bytes, the check, why it
+/// failed (or `null`), and the players it names that `players` gave no account for. Throws for
+/// input of the wrong form, and for a player given twice.
+#[wasm_bindgen]
+pub fn check_record(
+    body: &[u8],
+    signature: &[u8],
+    environment: JsValue,
+    players: JsValue,
+) -> Result<JsValue, JsError> {
+    let signature = signature
+        .try_into()
+        .map_err(|_| JsError::new("a signature is 64 bytes"))?;
+    let environment =
+        fortymm_core::record::Environment(whole_or_bigint(environment, "an environment")?);
+    let pairs: Vec<(serde_bytes::ByteBuf, serde_bytes::ByteBuf)> =
+        serde_wasm_bindgen::from_value(players)?;
+    let players = pairs
+        .iter()
+        .map(|(player, account)| {
+            Ok((
+                PlayerId::from_bytes(bytes32(player, "a player id")?),
+                fortymm_core::AccountId::from_bytes(bytes32(account, "an account")?),
+            ))
+        })
+        .collect::<Result<std::collections::HashMap<_, _>, JsError>>()?;
+    if players.len() != pairs.len() {
+        return Err(JsError::new("a player appears more than once in players"));
+    }
+    let report = fortymm_core::check::check(body, signature, environment, &players);
+    let check = match report.check {
+        fortymm_core::Check::Passed(checked) => CheckJs::Passed {
+            kind: checked.kind,
+            signer: checked.signer.into(),
+            names: checked
+                .names
+                .iter()
+                .map(|account| serde_bytes::ByteBuf::from(account.as_bytes().to_vec()))
+                .collect(),
+        },
+        fortymm_core::Check::FailedDecode(signer) => CheckJs::FailedDecode {
+            signer: signer.map(SignerJs::from),
+        },
+        fortymm_core::Check::FailedSignature(signer) => CheckJs::FailedSignature {
+            signer: signer.into(),
+        },
+    };
+    to_js(&RecordCheckJs {
+        id: Id(report.id),
+        check,
+        failure: report.failure.map(|failure| failure.to_string()),
+        unresolved: report
+            .unresolved
+            .iter()
+            .map(|player| serde_bytes::ByteBuf::from(player.as_bytes().to_vec()))
+            .collect(),
+    })
+}

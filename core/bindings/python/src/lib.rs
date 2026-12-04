@@ -235,6 +235,18 @@ mod fortymm_core {
                 account: fmm::AccountId::from_bytes(bytes32(account, "an account")?),
             }))
         }
+
+        /// The 33-byte key.
+        #[getter]
+        fn key<'py>(&self, py: Python<'py>) -> Bound<'py, PyBytes> {
+            PyBytes::new(py, self.0.key.as_bytes())
+        }
+
+        /// The 32-byte account.
+        #[getter]
+        fn account<'py>(&self, py: Python<'py>) -> Bound<'py, PyBytes> {
+            PyBytes::new(py, self.0.account.as_bytes())
+        }
     }
 
     /// What came of decoding a record and checking its signature. A record that failed either has
@@ -318,6 +330,117 @@ mod fortymm_core {
                 Ok((key, left))
             })
             .collect()
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Checking one record (core/src/check.rs): its bytes and signature give its id and the `Check`
+    // an `Item` takes.
+
+    fn kind_name(kind: fmm::Kind) -> &'static str {
+        match kind {
+            fmm::Kind::Score => "score",
+            fmm::Kind::Request => "request",
+            fmm::Kind::Grant => "grant",
+            fmm::Kind::Player => "player",
+            fmm::Kind::Other => "other",
+            fmm::Kind::Unknown => "unknown",
+        }
+    }
+
+    /// The Python `Check` for the core's. Each variant is built by calling its class, as Python
+    /// code does: `Py::new` on the enum gives a bare `Check`, which is no instance of
+    /// `Check.Passed` or the others.
+    fn check_object(py: Python<'_>, check: fmm::Check) -> PyResult<Py<Check>> {
+        let class = py.get_type::<Check>();
+        let signer = |signer: fmm::Signer| Py::new(py, Signer(signer));
+        let built = match check {
+            fmm::Check::Passed(checked) => {
+                let names: Vec<Bound<'_, PyBytes>> = checked
+                    .names
+                    .iter()
+                    .map(|account| PyBytes::new(py, account.as_bytes()))
+                    .collect();
+                class.getattr("Passed")?.call1((
+                    kind_name(checked.kind),
+                    signer(checked.signer)?,
+                    names,
+                ))?
+            }
+            fmm::Check::FailedDecode(read) => class
+                .getattr("FailedDecode")?
+                .call1((read.map(signer).transpose()?,))?,
+            fmm::Check::FailedSignature(read) => {
+                class.getattr("FailedSignature")?.call1((signer(read)?,))?
+            }
+        };
+        Ok(built.cast_into::<Check>()?.unbind())
+    }
+
+    /// What came of checking one record: `id` its 32-byte record id, `check` the `Check` an
+    /// `Item` takes, `failure` why it failed (for the server's log) or None when it passed, and
+    /// `unresolved` the 32-byte players it names that `players` did not give an account for.
+    /// Their accounts are not among the check's names, so they are not held back.
+    #[pyclass(frozen, get_all)]
+    struct RecordCheck {
+        id: Py<PyBytes>,
+        check: Py<Check>,
+        failure: Option<String>,
+        unresolved: Vec<Py<PyBytes>>,
+    }
+
+    /// The core's map of players to accounts for `players`: 32-byte player ids to 32-byte
+    /// accounts. The pairs are copied out first, as for a budget.
+    fn player_accounts(
+        players: &Bound<'_, PyDict>,
+    ) -> PyResult<HashMap<fmm::PlayerId, fmm::AccountId>> {
+        let pairs: Vec<(Bound<'_, PyAny>, Bound<'_, PyAny>)> = players.items().extract()?;
+        pairs
+            .into_iter()
+            .map(|(player, account)| {
+                Ok((
+                    fmm::PlayerId::from_bytes(bytes32(
+                        player.cast::<PyBytes>()?.as_bytes(),
+                        "a player id",
+                    )?),
+                    fmm::AccountId::from_bytes(bytes32(
+                        account.cast::<PyBytes>()?.as_bytes(),
+                        "an account",
+                    )?),
+                ))
+            })
+            .collect()
+    }
+
+    /// Check one record (design section 7, intake steps 1 and 3): `body` its bytes, `signature`
+    /// its 64 bytes (r then s), `environment` the server's environment number, and `players` the
+    /// account of each player the server knows (32-byte ids to 32-byte accounts). For now each
+    /// key is its own account. Raises ValueError for a signature that is not 64 bytes, an
+    /// environment outside 0 to 2^64 - 1, or a player or account that is not 32 bytes; TypeError
+    /// for a player or account that is not `bytes`, or an environment that is not an int (a bool
+    /// is an int, so True is environment 1).
+    #[pyfunction]
+    fn check_record(
+        py: Python<'_>,
+        body: &[u8],
+        signature: &[u8],
+        environment: &Bound<'_, PyAny>,
+        players: &Bound<'_, PyDict>,
+    ) -> PyResult<RecordCheck> {
+        let signature = signature
+            .try_into()
+            .map_err(|_| invalid("a signature is 64 bytes"))?;
+        let environment = fmm::record::Environment(number(environment, "an environment")?);
+        let report = fmm::check::check(body, signature, environment, &player_accounts(players)?);
+        Ok(RecordCheck {
+            id: PyBytes::new(py, report.id.as_bytes()).unbind(),
+            check: check_object(py, report.check)?,
+            failure: report.failure.map(|failure| failure.to_string()),
+            unresolved: report
+                .unresolved
+                .iter()
+                .map(|player| PyBytes::new(py, player.as_bytes()).unbind())
+                .collect(),
+        })
     }
 
     /// An epoch (0 to 18,446,744,073,709,551,615).

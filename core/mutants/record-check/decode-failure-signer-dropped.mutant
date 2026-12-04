@@ -1,0 +1,6 @@
+# The signer is dropped from every decoding failure.
+<<<<
+                Check::FailedDecode(record::signer(body).map(signer)),
+====
+                Check::FailedDecode(None),
+>>>>

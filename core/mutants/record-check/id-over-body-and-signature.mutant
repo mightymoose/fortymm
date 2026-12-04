@@ -1,0 +1,6 @@
+# The id is hashed over the body and the signature.
+<<<<
+    let id = record::id(body);
+====
+    let id = record::id(&[body, &signature[..]].concat());
+>>>>

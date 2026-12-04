@@ -830,8 +830,23 @@ fn decode_content(kind: Kind, fields: &mut Fields) -> Result<Content, Unreadable
     })
 }
 
-/// Decode a record body strictly (design section 4.1: one shape, one encoding).
-pub fn decode(body: &[u8]) -> Result<Body, Unreadable> {
+/// The header up to and including the signer, the first four fields every body starts with.
+#[derive(Clone, Copy, Debug)]
+pub struct Opening {
+    /// The format version.
+    pub format_version: u64,
+    /// The kind number.
+    pub kind: u64,
+    /// The environment.
+    pub environment: Environment,
+    /// The signer's public key.
+    pub signer: PublicKey,
+}
+
+/// The first steps of strict decoding, up to and including the signer: the length, the CBOR
+/// profile, a map, then keys 0 to 3 in order. Both [`decode`] and [`signer`] take these steps, so
+/// they agree on where reading the signer ends.
+fn open(body: &[u8]) -> Result<(Opening, Fields), Unreadable> {
     if body.len() > layout::MAX_BODY_LENGTH {
         return Err(Unreadable::TooLarge);
     }
@@ -841,11 +856,39 @@ pub fn decode(body: &[u8]) -> Result<Body, Unreadable> {
     let mut fields = Fields {
         entries: entries.into_iter().peekable(),
     };
-    let header = Header {
+    let opening = Opening {
         format_version: uint(fields.required(key::FORMAT_VERSION)?, key::FORMAT_VERSION)?,
         kind: uint(fields.required(key::KIND)?, key::KIND)?,
         environment: Environment(uint(fields.required(key::ENVIRONMENT)?, key::ENVIRONMENT)?),
         signer: public_key(fields.required(key::SIGNER)?, key::SIGNER)?,
+    };
+    Ok((opening, fields))
+}
+
+/// The signer of a body that strict decoding reads as far as its signer, whether or not the rest
+/// decodes: the body is within the length limit, is a value of the CBOR profile and a map, and its
+/// keys 0 to 3 decode. `None` for any body that fails before that. Its key may have no point on the
+/// curve, as [`decode`] accepts. This build's line for "where its signer could be read" (design
+/// section 7, intake steps 1 and 4; FORMAT.md section 4, "Checking a record").
+pub fn signer(body: &[u8]) -> Option<PublicKey> {
+    open(body).ok().map(|(opening, _)| opening.signer)
+}
+
+/// The first four header fields of a body that strict decoding reads as far as its signer, as
+/// for [`signer`]: the environment comes with it, so that a body for another environment can be
+/// told apart even when a later field fails.
+pub fn opening(body: &[u8]) -> Option<Opening> {
+    open(body).ok().map(|(opening, _)| opening)
+}
+
+/// Decode a record body strictly (design section 4.1: one shape, one encoding).
+pub fn decode(body: &[u8]) -> Result<Body, Unreadable> {
+    let (opening, mut fields) = open(body)?;
+    let header = Header {
+        format_version: opening.format_version,
+        kind: opening.kind,
+        environment: opening.environment,
+        signer: opening.signer,
         random: fixed(fields.required(key::RANDOM)?, key::RANDOM)?,
         clock: fields
             .optional(key::CLOCK)
@@ -917,7 +960,12 @@ pub fn id(body: &[u8]) -> RecordId {
 /// [`Content::Other`] (an unknown kind, another format version, or one of the five requests not
 /// yet decoded) is [`journal::Kind::Unknown`]: the server can only make it wait (design section 7).
 pub fn read(body: &[u8]) -> Result<Reading, Unreadable> {
-    let Body { header, content } = decode(body)?;
+    Ok(reading(body, &decode(body)?))
+}
+
+/// The reading of `body`, already decoded as `decoded`.
+pub(crate) fn reading(body: &[u8], decoded: &Body) -> Reading {
+    let Body { header, content } = decoded;
     let (kind, affects) = match content {
         Content::Score { .. } => (journal::Kind::Score, None),
         Content::Player => (journal::Kind::Player, None),
@@ -925,7 +973,7 @@ pub fn read(body: &[u8]) -> Result<Reading, Unreadable> {
         Content::Suspend(fields) | Content::Reinstate(fields) => {
             (journal::Kind::Request, Some(Party::Player(fields.target)))
         }
-        Content::Revoke { key } => (journal::Kind::Request, Some(Party::Key(key))),
+        Content::Revoke { key } => (journal::Kind::Request, Some(Party::Key(*key))),
         Content::SamePerson { .. } | Content::Release { .. } | Content::ClearName(_) => {
             (journal::Kind::Request, None)
         }
@@ -936,10 +984,10 @@ pub fn read(body: &[u8]) -> Result<Reading, Unreadable> {
         | Content::CloseMatch { .. } => (journal::Kind::Other, None),
         Content::Other(_) => (journal::Kind::Unknown, None),
     };
-    Ok(Reading {
+    Reading {
         id: id(body),
         kind,
         signer: header.signer,
         affects,
-    })
+    }
 }

@@ -1,0 +1,6 @@
+# A request is reported as a kind this build does not know.
+<<<<
+            kind: reading.kind,
+====
+            kind: if reading.kind == crate::journal::Kind::Request { crate::journal::Kind::Unknown } else { reading.kind },
+>>>>

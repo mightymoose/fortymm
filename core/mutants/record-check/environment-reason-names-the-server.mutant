@@ -1,0 +1,6 @@
+# The reason names the server's environment, not the record's.
+<<<<
+            Failure::Environment(decoded.header.environment),
+====
+            Failure::Environment(environment),
+>>>>

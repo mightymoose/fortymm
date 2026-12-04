@@ -1,0 +1,15 @@
+# The signer is read from the fourth entry whenever strict decoding fails before key 3, as for a body over the length limit.
+<<<<
+    open(body).ok().map(|(opening, _)| opening.signer)
+====
+    open(body).ok().map(|(opening, _)| opening.signer).or_else(|| {
+        let Ok(Value::Map(entries)) = cbor::decode(body) else {
+            return None;
+        };
+        entries
+            .into_iter()
+            .nth(3)
+            .filter(|(k, _)| *k == key::SIGNER)
+            .and_then(|(_, value)| public_key(value, key::SIGNER).ok())
+    })
+>>>>

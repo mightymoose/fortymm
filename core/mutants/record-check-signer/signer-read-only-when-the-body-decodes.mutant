@@ -1,0 +1,6 @@
+# The signer is read only when the whole body decodes.
+<<<<
+    open(body).ok().map(|(opening, _)| opening.signer)
+====
+    decode(body).ok().map(|decoded| decoded.header.signer)
+>>>>

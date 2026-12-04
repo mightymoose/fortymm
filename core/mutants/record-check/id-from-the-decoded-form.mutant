@@ -1,0 +1,6 @@
+# The id is taken from the decoded form, so a body that does not decode has the id of nothing.
+<<<<
+    let id = record::id(body);
+====
+    let id = record::read(body).map_or(record::id(&[]), |reading| reading.id);
+>>>>

@@ -1,0 +1,8 @@
+# The signature is checked before the environment.
+<<<<
+    if decoded.header.environment != environment {
+====
+    if signature::verify(reading.signer.as_bytes(), body, signature)
+        && decoded.header.environment != environment
+    {
+>>>>

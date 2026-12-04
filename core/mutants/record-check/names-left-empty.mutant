@@ -1,0 +1,6 @@
+# No accounts are named.
+<<<<
+    match reading.affects {
+====
+    match Option::<Party>::None {
+>>>>

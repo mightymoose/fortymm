@@ -1,0 +1,6 @@
+# The environment is checked only for kinds this build knows.
+<<<<
+    if decoded.header.environment != environment {
+====
+    if reading.kind != crate::journal::Kind::Unknown && decoded.header.environment != environment {
+>>>>

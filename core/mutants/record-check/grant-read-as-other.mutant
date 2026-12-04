@@ -1,0 +1,6 @@
+# A grant is reported as another kind.
+<<<<
+            kind: reading.kind,
+====
+            kind: if reading.kind == crate::journal::Kind::Grant { crate::journal::Kind::Other } else { reading.kind },
+>>>>

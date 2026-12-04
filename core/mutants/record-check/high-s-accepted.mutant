@@ -1,0 +1,13 @@
+# A signature with a high s is accepted.
+<<<<
+    if !signature::verify(reading.signer.as_bytes(), body, signature) {
+====
+    let accepted = {
+        use p256::ecdsa::signature::Verifier;
+        p256::ecdsa::Signature::from_slice(signature)
+            .ok()
+            .zip(p256::ecdsa::VerifyingKey::from_sec1_bytes(reading.signer.as_bytes()).ok())
+            .is_some_and(|(signature, key)| key.verify(body, &signature).is_ok())
+    };
+    if !accepted {
+>>>>
