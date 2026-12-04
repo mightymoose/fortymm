@@ -1,0 +1,6 @@
+# An epoch is cut to 32 bits: the parcel's and the server's epochs are passed on in their low 32 bits only.
+<<<<
+        Ok(fmm::Epoch(number(value, "an epoch")?))
+====
+        Ok(fmm::Epoch(u64::from(number(value, "an epoch")? as u32)))
+>>>>

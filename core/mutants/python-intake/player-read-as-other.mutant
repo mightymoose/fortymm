@@ -1,0 +1,6 @@
+# The kind word "player" is passed on as `other`, so a held-back player record holds back no request.
+<<<<
+            "player" => fmm::Kind::Player,
+====
+            "player" => fmm::Kind::Other,
+>>>>

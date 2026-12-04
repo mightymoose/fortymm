@@ -331,7 +331,7 @@ def counted(name: str, exhaustive: list[Case], drawn: list[Case], features: Feat
 
 def render_intake(cases: list[Case]) -> str:
     body = ",\n".join("    " + json.dumps(c) for c in cases)
-    return f'{{\n  "about": {json.dumps(intake_vectors.ABOUT)},\n  "intake": [\n{body}\n  ]\n}}\n'
+    return f'{{\n  "about": {json.dumps(intake_vectors.ABOUT)},\n  "count": {len(cases)},\n  "intake": [\n{body}\n  ]\n}}\n'
 
 
 def write(path: Path, text: str, check: bool) -> None:

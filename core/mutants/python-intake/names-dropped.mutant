@@ -1,0 +1,9 @@
+# Named accounts are dropped: they are still checked for length, but a passed record is passed on naming none.
+<<<<
+                    .collect::<PyResult<_>>()?,
+====
+                    .collect::<PyResult<Vec<_>>>()?
+                    .into_iter()
+                    .take(0)
+                    .collect(),
+>>>>

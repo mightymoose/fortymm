@@ -1,0 +1,19 @@
+# The check result is dropped: a record that failed decoding with its signer read, or failed its signature check, is passed on as a record of kind `other` that passed, naming no accounts.
+<<<<
+            Check::FailedDecode { signer } => {
+                fmm::Check::FailedDecode(signer.as_ref().map(|s| s.get().0.clone()))
+            }
+            Check::FailedSignature { signer } => {
+                fmm::Check::FailedSignature(signer.get().0.clone())
+            }
+====
+            Check::FailedDecode { signer: None } => fmm::Check::FailedDecode(None),
+            Check::FailedDecode {
+                signer: Some(signer),
+            }
+            | Check::FailedSignature { signer } => fmm::Check::Passed(fmm::Checked {
+                kind: fmm::Kind::Other,
+                signer: signer.get().0.clone(),
+                names: Default::default(),
+            }),
+>>>>

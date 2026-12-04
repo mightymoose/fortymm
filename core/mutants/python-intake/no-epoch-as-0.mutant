@@ -1,0 +1,6 @@
+# "No epoch" is passed on as epoch 0, so a parcel that carried none is judged as one carrying a false epoch.
+<<<<
+        let parcel_epoch = parcel_epoch.map(epoch).transpose()?;
+====
+        let parcel_epoch = Some(parcel_epoch.map(epoch).transpose()?.unwrap_or(fmm::Epoch(0)));
+>>>>

@@ -1,0 +1,8 @@
+# The outcome words are mixed up: the early answer comes back as "retry" and "retry later" as "early".
+<<<<
+            fmm::Outcome::Early => "early",
+            fmm::Outcome::Retry => "retry",
+====
+            fmm::Outcome::Early => "retry",
+            fmm::Outcome::Retry => "early",
+>>>>
