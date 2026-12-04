@@ -1,0 +1,48 @@
+# A failed record whose signer was read makes later records of its key wait, not of its account.
+<<<<
+    let mut stored: BTreeSet<RecordId> = BTreeSet::new();
+    items
+        .iter()
+        .map(|item| {
+            if item.held || stored.contains(&item.id) {
+                return Outcome::Early;
+            }
+            let checked = match &item.check {
+                Check::Passed(checked) => checked,
+                // Held back like an unknown kind: it may be a request, and which accounts it
+                // names cannot be read.
+                failed => {
+                    retried = true;
+                    waiting.extend(failed.signer().map(|s| s.account));
+                    return Outcome::Retry;
+                }
+            };
+            let signer = &checked.signer;
+            let remaining = left.get(&signer.key).copied().unwrap_or(0);
+            if stale
+                || checked.kind == Kind::Unknown
+                || (retried && gated(checked.kind))
+====
+    let mut stored: BTreeSet<RecordId> = BTreeSet::new();
+    let mut waiting_keys: std::collections::HashSet<PublicKey> = std::collections::HashSet::new();
+    items
+        .iter()
+        .map(|item| {
+            if item.held || stored.contains(&item.id) {
+                return Outcome::Early;
+            }
+            let checked = match &item.check {
+                Check::Passed(checked) => checked,
+                failed => {
+                    retried = true;
+                    waiting_keys.extend(failed.signer().map(|s| s.key));
+                    return Outcome::Retry;
+                }
+            };
+            let signer = &checked.signer;
+            let remaining = left.get(&signer.key).copied().unwrap_or(0);
+            if stale
+                || checked.kind == Kind::Unknown
+                || (retried && gated(checked.kind))
+                || waiting_keys.contains(&signer.key)
+>>>>

@@ -1,6 +1,6 @@
 # Once a request, grant signature or player record is held back, every later record waits, of any kind.
 <<<<
-                || (retried && gated(item.kind))
+                || (retried && gated(checked.kind))
 ====
                 || retried
 >>>>

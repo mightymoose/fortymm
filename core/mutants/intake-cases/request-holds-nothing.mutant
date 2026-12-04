@@ -1,6 +1,6 @@
 # A held-back request or grant signature makes no later request or grant signature wait; only a held-back player record does.
 <<<<
-                retried |= depended_on(item.kind);
+                retried |= depended_on(checked.kind);
 ====
-                retried |= item.kind == Kind::Player;
+                retried |= checked.kind == Kind::Player;
 >>>>

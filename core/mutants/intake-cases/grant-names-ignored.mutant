@@ -1,6 +1,6 @@
 # A held-back grant signature makes only its signer's account wait, not the accounts it names.
 <<<<
-                    if item.kind != Kind::Unknown {
+                    if checked.kind != Kind::Unknown {
 ====
-                    if item.kind == Kind::Request {
+                    if checked.kind == Kind::Request {
 >>>>

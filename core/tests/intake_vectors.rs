@@ -7,7 +7,9 @@
 use std::collections::{BTreeSet, HashMap};
 use std::sync::LazyLock;
 
-use fortymm_core::{AccountId, Epoch, Item, Kind, Outcome, PublicKey, RecordId, intake};
+use fortymm_core::{
+    AccountId, Check, Checked, Epoch, Item, Kind, Outcome, PublicKey, RecordId, Signer, intake,
+};
 use serde_json::Value as Json;
 
 const PATH: &str = "vectors/intake.json";
@@ -22,6 +24,31 @@ struct Plain {
     account: u64,
     names: BTreeSet<u64>,
     held: bool,
+    check: Checking,
+}
+
+/// Whether the record passed decoding and its signature check. A failed record still carries the
+/// kind, signer, account and names the spec's item has, which `intake` is not given: only the
+/// wrong versions read them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Checking {
+    Passed,
+    /// Decoding failed; its signer was read.
+    Decode,
+    /// Decoding failed before its signer could be read.
+    DecodeUnread,
+    /// Its signature did not verify.
+    Signature,
+}
+
+fn checking(name: &str) -> Checking {
+    match name {
+        "passed" => Checking::Passed,
+        "decode" => Checking::Decode,
+        "decode_unread" => Checking::DecodeUnread,
+        "signature" => Checking::Signature,
+        _ => panic!("not a check: {name}"),
+    }
 }
 
 #[derive(Debug)]
@@ -66,6 +93,7 @@ fn plain(value: &Json) -> Plain {
         account: number(&value[3]),
         names: value[4].as_array().unwrap().iter().map(number).collect(),
         held: value[5].as_bool().unwrap(),
+        check: checking(value[6].as_str().unwrap()),
     }
 }
 
@@ -126,13 +154,23 @@ fn account(n: u64) -> AccountId {
 }
 
 fn item(p: &Plain) -> Item {
+    let signer = Signer {
+        key: key(p.signer),
+        account: account(p.account),
+    };
     Item {
         id: RecordId::from_bytes(bytes32(p.id)),
-        kind: p.kind,
-        signer: key(p.signer),
-        account: account(p.account),
-        names: p.names.iter().copied().map(account).collect(),
         held: p.held,
+        check: match p.check {
+            Checking::Passed => Check::Passed(Checked {
+                kind: p.kind,
+                signer,
+                names: p.names.iter().copied().map(account).collect(),
+            }),
+            Checking::Decode => Check::FailedDecode(Some(signer)),
+            Checking::DecodeUnread => Check::FailedDecode(None),
+            Checking::Signature => Check::FailedSignature(signer),
+        },
     }
 }
 
@@ -179,6 +217,12 @@ fn intake_matches_the_spec_on_every_case() {
 // way every later record of its signer is told "retry later" too. That rests on a signer having
 // one account throughout a parcel, which holds here because the server works out each signer's
 // account once, before deciding; the spec itself does not require it.
+//
+// For the same reason `FailedSpendsBudget` shows only through a record that failed decoding before
+// its signer could be read: it makes no account wait, so a later record of the key the case gives
+// it is stored with the last of that key's budget, and would not be had the failed record spent
+// one. `intake` itself is never given that key (`Check::FailedDecode(None)`), so it has nothing to
+// spend; the wrong version reads it from the case.
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Mistake {
@@ -247,9 +291,23 @@ enum Mistake {
     BudgetCutTo16Bits,
     /// Epochs are compared in their low 32 bits only.
     EpochCutTo32Bits,
+    /// A record that failed decoding or its signature check is judged by the kind and names it
+    /// would have had, as if it had passed.
+    CheckIgnored,
+    /// A record the ledger holds that failed decoding or its signature check is told "retry
+    /// later" instead of getting its stored answer.
+    HeldFailedRetried,
+    /// A record that failed decoding before its signer could be read makes the account its
+    /// signer would have had wait.
+    UnreadSignerWaits,
+    /// A held-back record that failed decoding or its signature check makes the accounts it would
+    /// have named wait.
+    FailedNamesWait,
+    /// A record that failed decoding or its signature check spends one of its key's budget.
+    FailedSpendsBudget,
 }
 
-const MISTAKES: [Mistake; 31] = {
+const MISTAKES: [Mistake; 36] = {
     use Mistake::*;
     [
         OlderEpochAccepted,
@@ -283,6 +341,11 @@ const MISTAKES: [Mistake; 31] = {
         MissingBudgetUnlimited,
         BudgetCutTo16Bits,
         EpochCutTo32Bits,
+        CheckIgnored,
+        HeldFailedRetried,
+        UnreadSignerWaits,
+        FailedNamesWait,
+        FailedSpendsBudget,
     ]
 };
 
@@ -321,6 +384,9 @@ fn decide(case: &Case, mistake: Option<Mistake>) -> Vec<Outcome> {
     let mut stored: BTreeSet<u64> = BTreeSet::new();
     let mut out = Vec::new();
     for p in &case.parcel {
+        // The spec judges a failed record as a kind it does not know (KindOf).
+        let failed = p.check != Checking::Passed && !is(CheckIgnored);
+        let kind = if failed { Kind::Unknown } else { p.kind };
         let known = p.held || (stored.contains(&p.id) && !is(CopyStoredAgain));
         let remaining = match left.get(&p.signer) {
             Some(&n) if is(BudgetCutTo16Bits) => u32::from(n as u16),
@@ -334,31 +400,38 @@ fn decide(case: &Case, mistake: Option<Mistake>) -> Vec<Outcome> {
             waiting.contains(&p.account)
         } || (is(LaterNamesWait)
             && p.names.iter().any(|a| waiting.contains(a)));
-        let reasons = (stale && (gated(p.kind) || !is(StaleHoldsOnlyGated)))
-            || (p.kind == Kind::Unknown && !is(UnknownStored))
-            || (retried && (gated(p.kind) || is(RetriedHoldsEveryKind)))
-            || (account_waits && (gated(p.kind) || !is(AccountWaitOnlyGated)))
+        let reasons = (stale && (gated(kind) || !is(StaleHoldsOnlyGated)))
+            || (kind == Kind::Unknown && !is(UnknownStored))
+            || (retried && (gated(kind) || is(RetriedHoldsEveryKind)))
+            || (account_waits && (gated(kind) || !is(AccountWaitOnlyGated)))
             || remaining == 0;
-        if known && !(is(HeldRetried) && reasons) {
+        if known && !(is(HeldRetried) && reasons) && !(failed && is(HeldFailedRetried)) {
             if !p.held && is(CopySpendsBudget) {
                 left.insert(p.signer, remaining.saturating_sub(1));
             }
             out.push(Outcome::Early);
         } else if reasons {
-            retried |= depended_on(p.kind);
-            let by_waiting = remaining > 0 && !stale && p.kind != Kind::Unknown;
-            if changes_accounts(p.kind) && !(is(WaitedMakesNoAccountWait) && by_waiting) {
+            retried |= depended_on(kind);
+            if failed && is(FailedSpendsBudget) {
+                left.insert(p.signer, remaining.saturating_sub(1));
+            }
+            // A failed record whose signer could not be read has no account to make wait.
+            let unread = failed && p.check == Checking::DecodeUnread && !is(UnreadSignerWaits);
+            let by_waiting = remaining > 0 && !stale && kind != Kind::Unknown;
+            if changes_accounts(kind) && !unread && !(is(WaitedMakesNoAccountWait) && by_waiting) {
                 if is(WaitBySigner) {
                     waiting_signers.insert(p.signer);
                 } else {
                     waiting.insert(p.account);
                 }
-                let reads_names = p.kind != Kind::Unknown || is(UnknownNamesWait);
+                let reads_names = kind != Kind::Unknown
+                    || is(UnknownNamesWait)
+                    || (failed && is(FailedNamesWait));
                 if reads_names && !is(NamesForgotten) {
                     waiting.extend(p.names.iter().copied());
                 }
             }
-            if !gated(p.kind) && is(NonGatedNamesWait) {
+            if !gated(kind) && is(NonGatedNamesWait) {
                 waiting.extend(p.names.iter().copied());
             }
             out.push(Outcome::Retry);
@@ -541,6 +614,31 @@ fn the_cases_catch_a_budget_cut_to_16_bits() {
 #[test]
 fn the_cases_catch_epochs_compared_in_32_bits() {
     assert_caught(Mistake::EpochCutTo32Bits);
+}
+
+#[test]
+fn the_cases_catch_ignoring_a_failed_check() {
+    assert_caught(Mistake::CheckIgnored);
+}
+
+#[test]
+fn the_cases_catch_a_held_failed_record_told_retry_later() {
+    assert_caught(Mistake::HeldFailedRetried);
+}
+
+#[test]
+fn the_cases_catch_an_unread_signer_s_account_waiting() {
+    assert_caught(Mistake::UnreadSignerWaits);
+}
+
+#[test]
+fn the_cases_catch_a_failed_record_s_named_accounts_waiting() {
+    assert_caught(Mistake::FailedNamesWait);
+}
+
+#[test]
+fn the_cases_catch_a_failed_record_spending_budget() {
+    assert_caught(Mistake::FailedSpendsBudget);
 }
 
 /// Prints how many cases catch each wrong version: `cargo test -- --ignored --nocapture`.

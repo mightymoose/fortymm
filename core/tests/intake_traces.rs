@@ -18,9 +18,9 @@
 //! What the model cannot cover, so this replay does not either, and where it is covered instead:
 //! - No record is unreadable, of an unknown kind or badly signed. Unknown kinds are in the
 //!   Dafny-generated cases (tests/intake_vectors.rs: `UnknownStored`, `UnknownHoldsNothing`).
-//!   The Dafny spec says how a record that failed decoding or its signature check is judged
-//!   (requirements/journal/ServerIntake.dfy, `FailedRequirements`), but `intake` does not take a
-//!   check result yet and the cases hold no failed record, so no Rust test covers them.
+//!   Records that failed decoding or their signature check are in the cases too (the `Failed*`
+//!   and `UnreadSignerWaits` wrong versions there, and the `failed-*` and `held-failed-retried`
+//!   wrong versions in core/mutants/intake-cases/).
 //! - A key's budget is only "enough" or "none left", never a number that runs out within a post
 //!   (cases: `StoreSpendsNothing`, `CopySpendsBudget`).
 //! - Only a parcel from a lower epoch than the server's holds records back. A device never hears
@@ -54,7 +54,9 @@ use std::fs::File;
 use std::io::BufReader;
 use std::sync::LazyLock;
 
-use fortymm_core::{AccountId, Epoch, Item, Kind, Outcome, PublicKey, RecordId, intake};
+use fortymm_core::{
+    AccountId, Check, Checked, Epoch, Item, Kind, Outcome, PublicKey, RecordId, Signer, intake,
+};
 use serde_json::Value as Json;
 
 const TRACES: &str = "/traces";
@@ -223,16 +225,21 @@ fn replay_post(
             let r = &records[id];
             Item {
                 id: record_id(id),
-                kind: kind(text(&r["kind"])),
-                signer: key(text(&r["signer"])),
-                account: account(text(&r["signer"])),
-                names: r["names"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .map(|n| account(text(n)))
-                    .collect(),
                 held: before.held.contains(id),
+                // The model has no record that fails decoding or its signature check.
+                check: Check::Passed(Checked {
+                    kind: kind(text(&r["kind"])),
+                    signer: Signer {
+                        key: key(text(&r["signer"])),
+                        account: account(text(&r["signer"])),
+                    },
+                    names: r["names"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|n| account(text(n)))
+                        .collect(),
+                }),
             }
         })
         .collect();
