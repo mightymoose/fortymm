@@ -1,0 +1,6 @@
+# A signer whose X is not on the curve is accepted, as the decoder accepts it.
+<<<<
+    if p256::PublicKey::from_sec1_bytes(signer.as_bytes()).is_err() {
+====
+    if false {
+>>>>

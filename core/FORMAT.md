@@ -42,7 +42,7 @@ Under these rules each value has exactly one encoding. `tests/cbor.rs` checks th
 
 ## 4. Record body
 
-Ported from the earlier core (`~/Development/fortymm/core/FORMAT.md`, sections 2 to 6 and 9), decoding only: `src/record.rs` decodes a body (`record::decode`) and nothing in this build makes one. Signatures are checked (section 5); converting each platform's signature, outcome ids and parcels come later.
+Ported from the earlier core (`~/Development/fortymm/core/FORMAT.md`, sections 2 to 6 and 9), its decoding half: `src/record.rs` decodes a body (`record::decode`). It also builds the body of a `hello` (`record::hello`, "Building" below), and no other. Signatures are checked (section 5); converting each platform's signature, outcome ids and parcels come later.
 
 A body is one CBOR map in the profile of section 3. Keys 0 to 6 are the header and mean the same in every kind. Key 7 is reserved. Keys from 8 up are the kind's own fields.
 
@@ -127,7 +127,7 @@ A decoded kind must have exactly these keys, and its stamp exactly when it carri
 
 **Kinds this build does not interpret.** A body whose kind number is not in the table, whose kind is one of the five not decoded, or whose format version is not 1 still decodes, as long as the whole body is valid in the profile and keys 0 to 4 are present and well typed (keys 5 and 6 well typed if present). Every other entry is kept as it is (`Content::Other`). This is what the design's "Server does not yet understand the kind" relies on (section 10).
 
-**The five requests not decoded, for now.** `attach-email`, `join`, `name`, `change-email` and `close-account` are read like a kind from a newer app, with one exception. Every request carries a stamp (design section 4), so a version-1 body of one of the five without a stamp is a missing field 6. The earlier core accepted it. The design does not settle their fields yet: where `name`'s username goes when a record may hold no text, what `attach-email`, `join` and `change-email` prove now that email proof has moved, `join`'s player choice, and the different fields a `close-account` needs when the server signs it for staff. This is temporary. This build cannot create any of the five, or any record at all.
+**The five requests not decoded, for now.** `attach-email`, `join`, `name`, `change-email` and `close-account` are read like a kind from a newer app, with one exception. Every request carries a stamp (design section 4), so a version-1 body of one of the five without a stamp is a missing field 6. The earlier core accepted it. The design does not settle their fields yet: where `name`'s username goes when a record may hold no text, what `attach-email`, `join` and `change-email` prove now that email proof has moved, `join`'s player choice, and the different fields a `close-account` needs when the server signs it for staff. This is temporary. This build cannot create any of the five.
 
 One consequence was accepted as temporary (2 December). The server's intake holds back the later records of every account a held-back request names (design section 7, intake step 4). For a kind it cannot read, it can hold back only its signer's account. So until `join` and `close-account` are decoded, the account a `join` becomes part of, and the account a staff `close-account` names, are not held back. A `close-account` signed by the account's own key is still covered, because its signer's account is the closed account. The gap closes when their layouts are designed.
 
@@ -179,6 +179,23 @@ The five requests not decoded are unknown, not requests, on purpose. The server'
 - naming an account on a `clear-name`, `release`, `same-person`, or a grant that is not a handover;
 - an id hashed with a label, or over the body without its last byte;
 - a signer with its other prefix, or a `revoke`'s key taken as its signer.
+
+**Building.** `record::hello` makes the body of a `hello` from the signer's 33-byte key, the environment number, an 8-byte random value and an optional clock reading. It writes format version 1, kind 1, the environment, the signer and the random value, then the clock if there is one, and nothing else: a `hello` has no stamp and no fields of its own. The body goes through the same writer the decoder checks against, so a body it makes decodes to the values it was given. The core makes no random value and signs nothing (design section 4.4): the caller gives the random value from its platform's random generator, and the device signs the bytes with its own key. The wasm binding takes the environment and the clock each as a whole number from 0 to 2^53 - 1 or a bigint from 0 to 2^64 - 1, and refuses anything else, such as a negative number, a fraction, or a number past 2^53 - 1 that a JS number cannot hold exactly. The Python binding takes each as an int from 0 to 2^64 - 1. Every binding refuses a random value that is not 8 bytes. No other kind is built yet.
+
+- **What is refused.** A signer the decoder would refuse (not 33 bytes, or a first byte other than `0x02` or `0x03`), and also a signer whose X is not on the curve. Here the builder is stricter than the decoder. The decoder checks only the length and the first byte, because whether X is on the curve takes field arithmetic, and the signature check refuses such a key anyway (section 5). A builder that accepted one would hand the device a body no signature could ever make good, so it refuses the key where the mistake is made. Any environment number and any clock reading are accepted, as the decoder accepts them.
+
+**Checks for building.** `tests/hello.rs` builds a body from the stated fields of every `hello` case in `vectors/records.json` and requires that case's bytes. The cases are written by `tests/records.rs` from plain CBOR values, and include, after every earlier case, `hello` bodies with each key parity, each environment number the generator uses (1, 2, 3 and 7), no clock, clock 0, the largest clock (2^64 - 1), an ordinary clock, and a clock on each side of every boundary where its CBOR head grows; then environments from 0 to the largest (2^64 - 1), on each side of those boundaries and of 2^53, each with no clock, clock 0, and clocks past 2^53 that a JS number or an f64 cannot hold exactly; then each boundary value, as the environment and as the clock, in at least 20 bodies. Those bodies come from the core's own CBOR writer, which the builder also uses, so the test also writes every case's fields with `ciborium-ll`'s writer and requires the same bytes. Every built body must decode as a `hello`, read with the same signer, and have the record id of its bytes and the id the case file states. Signers with another first byte or another length, and the keys with no point in `vectors/off-curve-keys.json`, must each be refused. The Python and wasm bindings build the same cases (`api/tests/test_core_hello.py`, `web-client/src/core/hello.test.ts`). Wrong versions of the builder must each be caught by at least 20 distinct cases (`./bin/mise run core:hello-mutants`, `mutants/hello/` and `mutants/hello-cbor/`):
+- the signer written before the environment, or the two under each other's keys;
+- the environment, the signer or the random value left out;
+- the environment cut to 8 or 32 bits;
+- the kind written as 2, or the format version as 0 or 2;
+- the clock always written (as 0 when there is none), never written, left out when it is 0, or passed through an f64;
+- the random value cut to 7 bytes, or a stamp written;
+- the signer with its other first byte;
+- the first byte, the length or the curve point of the signer not checked;
+- a number not in its shortest form: the length 8 of the random value, the length 33 of the signer, or a value of 23, 255, 65,535 or 2^32 - 1 alone.
+
+Writing the signer before the environment trips the encoder's own check that keys ascend, which panics; the test counts a build that panics as differing. A writer whose head is one size too big at a single value (23, 255, 65,535 or 2^32 - 1) is caught by the cases holding that value as their environment or clock, more than 20 of them for each; `tests/cbor.rs` does not catch such a writer.
 
 ## 5. Signatures
 

@@ -935,6 +935,95 @@ fn beyond_the_decoder_cases(rng: &mut Rng, keys: &[Vec<u8>], cases: &mut Vec<Jso
     }
 }
 
+/// More `hello` bodies, so building one (tests/hello.rs) is checked on every edge: both key
+/// parities, every environment number the generator uses, no clock, the smallest and largest
+/// clock, and a clock on each side of every boundary where its CBOR head grows. Then environments
+/// on each side of those boundaries and of 2^53, up to the largest, each with no clock, clock 0,
+/// and clocks past 2^53 that a JS number or an f64 cannot hold exactly. Then each value at a CBOR
+/// head boundary in at least 20 bodies. Added after every other case, so none of those changed;
+/// each group after the one before, for the same reason.
+fn hello_cases(rng: &mut Rng, keys: &[Vec<u8>], cases: &mut Vec<Json>) {
+    let parity =
+        |first: u8| -> Vec<&Vec<u8>> { keys.iter().filter(|key| key[0] == first).collect() };
+    let by_parity = [parity(0x02), parity(0x03)];
+    let ordinary = 1_700_000_000_000 + rng.next() % 100_000_000_000;
+    let clocks = [None, Some(0), Some(u64::MAX), Some(ordinary)];
+    let boundaries = [
+        23,
+        24,
+        255,
+        256,
+        65_535,
+        65_536,
+        4_294_967_295,
+        4_294_967_296,
+    ];
+    let mut plans: Vec<(u64, Option<u64>)> = Vec::new();
+    for environment in [1, 2, 3, 7] {
+        for clock in clocks {
+            plans.push((environment, clock));
+        }
+    }
+    for (n, clock) in boundaries.into_iter().enumerate() {
+        plans.push(([1, 2, 3, 7][n % 4], Some(clock)));
+    }
+    let large_environments = [
+        0,
+        24,
+        255,
+        256,
+        65_536,
+        4_294_967_295,
+        4_294_967_296,
+        (1 << 53) - 1,
+        1 << 53,
+        u64::MAX - 1,
+        u64::MAX,
+    ];
+    for environment in large_environments {
+        for clock in [None, Some(0), Some((1 << 53) + 1), Some(u64::MAX - 1)] {
+            plans.push((environment, clock));
+        }
+    }
+    // Each value at a boundary where a CBOR head grows, as the environment and as the clock, in
+    // enough bodies that a writer wrong at that one value is caught at least 20 times.
+    for value in boundaries {
+        for clock in [
+            None,
+            Some(0),
+            Some(value),
+            Some((1 << 53) + 1),
+            Some(u64::MAX),
+        ] {
+            plans.push((value, clock));
+        }
+        for environment in [0, 1, 2, 3, 7] {
+            plans.push((environment, Some(value)));
+        }
+    }
+    let mut n = 0;
+    for (environment, clock) in plans {
+        for signers in &by_parity {
+            let mut entries = vec![
+                (0, Value::Uint(1)),
+                (1, Value::Uint(HELLO)),
+                (2, Value::Uint(environment)),
+                (3, Value::Bytes(signers[rng.below(signers.len())].clone())),
+                (4, Value::Bytes(rng.bytes(8))),
+            ];
+            if let Some(clock) = clock {
+                entries.push((5, Value::Uint(clock)));
+            }
+            cases.push(case(
+                format!("hello-{n}"),
+                &encoded(&entries),
+                readable(content_name(HELLO), &entries),
+            ));
+            n += 1;
+        }
+    }
+}
+
 /// Grants with and without an account that leaves, on each side; a handover whose account that
 /// leaves is named by the receiver's player; and `suspend` and `reinstate` naming the staff
 /// member's own account or giving reason 0. Each still names the account the reading says.
@@ -1143,6 +1232,7 @@ fn build() -> Json {
     every_field_cases(&mut rng, &keys, &mut cases);
     beyond_the_decoder_cases(&mut rng, &keys, &mut cases);
     reading_edge_cases(&mut rng, &keys, &mut cases);
+    hello_cases(&mut rng, &keys, &mut cases);
     json!({
         "about": "Record bodies and how each decodes (core/FORMAT.md section 4). Written by \
                   core/tests/records.rs from plain CBOR values; the expected result of each case \

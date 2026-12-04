@@ -1,0 +1,6 @@
+# A number from 8 to 23 gets a one-byte argument, so a random value's length 8 is not shortest.
+<<<<
+    if argument < 24 {
+====
+    if argument < 8 {
+>>>>

@@ -1,0 +1,10 @@
+# The clock passes through an f64, as a JS number would carry it.
+<<<<
+        random,
+        clock,
+        stamp: None,
+====
+        random,
+        clock: clock.map(|clock| ClockReading(clock.0 as f64 as u64)),
+        stamp: None,
+>>>>

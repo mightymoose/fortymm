@@ -78,6 +78,38 @@ mod fortymm_core {
         Ok(fmm::signature::verify(key, body, signature))
     }
 
+    /// The body of a `hello` record, for its signer to sign: `signer` the 33-byte compressed key,
+    /// `environment` the environment number, `random` 8 bytes the caller drew, and `clock` the
+    /// device's clock in milliseconds since the Unix epoch, or None to leave it out. The core
+    /// draws nothing and signs nothing. Raises ValueError for a key that is not 33 bytes, does
+    /// not start 0x02 or 0x03, or has no point on the curve; for a random value that is not 8
+    /// bytes; and for an environment or clock outside 0 to 2^64 - 1.
+    #[pyfunction]
+    #[pyo3(signature = (signer, environment, random, clock = None))]
+    fn hello_body<'py>(
+        py: Python<'py>,
+        signer: &[u8],
+        environment: &Bound<'py, PyAny>,
+        random: &[u8],
+        clock: Option<&Bound<'py, PyAny>>,
+    ) -> PyResult<Bound<'py, PyBytes>> {
+        let random = random
+            .try_into()
+            .map_err(|_| invalid("a random value is 8 bytes"))?;
+        let clock = clock
+            .map(|clock| number(clock, "a clock reading"))
+            .transpose()?
+            .map(fmm::record::ClockReading::from_unix_millis);
+        let body = fmm::record::hello(
+            signer,
+            fmm::record::Environment(number(environment, "an environment")?),
+            random,
+            clock,
+        )
+        .map_err(invalid)?;
+        Ok(PyBytes::new(py, &body))
+    }
+
     // ---------------------------------------------------------------------------------------------
     // The intake decision (core/src/intake.rs). Python builds `Item`s, each with a `Check`, and
     // `intake` gives the outcome for each, in order. Kinds and outcomes cross as the words the case

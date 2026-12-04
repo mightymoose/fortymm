@@ -1,0 +1,10 @@
+# A clock reading of 0 is taken as no clock.
+<<<<
+        random,
+        clock,
+        stamp: None,
+====
+        random,
+        clock: clock.filter(|clock| clock.0 != 0),
+        stamp: None,
+>>>>

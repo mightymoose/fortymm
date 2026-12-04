@@ -1,0 +1,8 @@
+# The format version is written as 2.
+<<<<
+        format_version: layout::FORMAT_VERSION,
+        kind: Kind::Hello.number(),
+====
+        format_version: 2,
+        kind: Kind::Hello.number(),
+>>>>

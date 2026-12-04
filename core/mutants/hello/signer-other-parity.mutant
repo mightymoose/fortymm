@@ -1,0 +1,8 @@
+# The signer is written with its other first byte, 0x02 for 0x03 and back.
+<<<<
+    let signer = PublicKey::from_sec1_compressed(signer)?;
+====
+    let signer = PublicKey::from_sec1_compressed(
+        &[&[signer.first().copied().unwrap_or(0) ^ 1][..], signer.get(1..).unwrap_or(&[])].concat(),
+    )?;
+>>>>

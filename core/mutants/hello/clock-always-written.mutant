@@ -1,0 +1,10 @@
+# The clock is always written: as 0 when the caller gives none.
+<<<<
+        random,
+        clock,
+        stamp: None,
+====
+        random,
+        clock: clock.or(Some(ClockReading(0))),
+        stamp: None,
+>>>>

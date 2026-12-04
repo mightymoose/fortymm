@@ -3,4 +3,5 @@
 set -euo pipefail
 [ "$#" -eq 0 ] || { echo "core:signature-mutants takes no arguments" >&2; exit 2; }
 cd "$MISE_PROJECT_ROOT"
-exec docker compose run --rm --build core bash mutants/signatures.sh
+exec docker compose run --rm --build core \
+  bash mutants/caught.sh signatures signature:src/signature.rs record-id:src/record.rs

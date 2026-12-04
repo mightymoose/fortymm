@@ -28,6 +28,13 @@ def verify(public_key: bytes, body: bytes, signature: bytes) -> bool:
     (33 bytes, compressed). False for a key with no point, r or s out of range, or a high s.
     Raises ValueError for a key or signature of the wrong length."""
 
+def hello_body(signer: bytes, environment: int, random: bytes, clock: int | None = None) -> bytes:
+    """The body of a hello record, for its signer to sign: `signer` the 33-byte compressed key,
+    `random` 8 bytes the caller drew, `clock` milliseconds since the Unix epoch or None to leave
+    it out. The core draws nothing and signs nothing. Raises ValueError for a key that is not 33
+    bytes, does not start 0x02 or 0x03, or has no point on the curve; for a random value that is
+    not 8 bytes; and for an environment or clock outside 0 to 2^64 - 1."""
+
 # The intake decision (core/src/intake.rs).
 
 type Kind = Literal["score", "request", "grant", "player", "other", "unknown"]

@@ -1,0 +1,6 @@
+# A signer longer than 33 bytes is cut to 33.
+<<<<
+    let signer = PublicKey::from_sec1_compressed(signer)?;
+====
+    let signer = PublicKey::from_sec1_compressed(signer.get(..33).unwrap_or(signer))?;
+>>>>

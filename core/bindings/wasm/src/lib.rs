@@ -51,6 +51,47 @@ pub fn username(player_id: &[u8], suffix_length: usize) -> Result<String, JsErro
     Ok(PlayerId::from_bytes(id).username(suffix_length)?)
 }
 
+/// A whole number from 0 to 2^53 - 1, or a bigint from 0 to 2^64 - 1, or an error naming `what`.
+fn whole_or_bigint(value: JsValue, what: &str) -> Result<u64, JsError> {
+    if value.is_bigint() {
+        u64::try_from(value)
+            .map_err(|_| JsError::new(&format!("{what} is a bigint from 0 to 2^64 - 1")))
+    } else {
+        whole(&value, 0.0, what)
+    }
+}
+
+/// The body of a `hello` record, for the browser to sign with its own key: `signer` the 33-byte
+/// compressed key, `environment` the environment number, `random` 8 bytes from
+/// `crypto.getRandomValues`, and `clock` the device's clock in milliseconds since the Unix epoch,
+/// or undefined or null to leave it out. The environment and the clock are each a whole number
+/// from 0 to 2^53 - 1, or a bigint from 0 to 2^64 - 1. The core draws nothing and signs nothing.
+/// Throws for a key that is not 33 bytes, does not start 0x02 or 0x03, or has no point on the
+/// curve, and for any other input of the wrong form.
+#[wasm_bindgen]
+pub fn hello_body(
+    signer: &[u8],
+    environment: JsValue,
+    random: &[u8],
+    clock: JsValue,
+) -> Result<Vec<u8>, JsError> {
+    let environment = whole_or_bigint(environment, "an environment")?;
+    let random = random
+        .try_into()
+        .map_err(|_| JsError::new("a random value is 8 bytes"))?;
+    let clock = if clock.is_undefined() || clock.is_null() {
+        None
+    } else {
+        Some(whole_or_bigint(clock, "a clock reading")?)
+    };
+    Ok(fortymm_core::record::hello(
+        signer,
+        fortymm_core::record::Environment(environment),
+        random,
+        clock.map(fortymm_core::record::ClockReading::from_unix_millis),
+    )?)
+}
+
 /// A record id, which crosses as a 32-byte `Uint8Array`.
 struct Id(RecordId);
 

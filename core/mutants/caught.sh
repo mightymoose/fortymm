@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Runs inside the core container (./bin/mise run core:signature-mutants). Shows how often
-# tests/signatures.rs catches wrong versions of the signature check and the record id: each
-# *.mutant in signature/ (applied to src/signature.rs) and record-id/ (applied to src/record.rs),
-# alone, to a copy of the core. Every test there that fails reports "N cases differ" and lists each
-# case on a `differs:` line; the number of distinct cases listed must be at least MIN_CAUGHT.
+# Runs inside the core container, for core:signature-mutants and core:hello-mutants:
+#   bash mutants/caught.sh TEST DIR:FILE...
+# Shows how often tests/TEST.rs catches wrong versions of the core: each *.mutant in mutants/DIR/,
+# applied alone to FILE of a copy of the core. Every test there that fails reports "N cases differ"
+# and lists each case on a `differs:` line; the number of distinct cases listed must be at least
+# MIN_CAUGHT.
 #
 # A .mutant file has the form run.sh describes: a `#` comment line, then the text between `<<<<`
 # and `====`, which must occur exactly once in its file, and its replacement between `====` and
@@ -12,9 +13,12 @@ set -euo pipefail
 
 MIN_CAUGHT=20
 SRC=/app/core
-WORK=/tmp/core-signature-mutant
+[ "$#" -ge 2 ] || { echo "usage: caught.sh TEST DIR:FILE..." >&2; exit 2; }
+TEST=$1
+shift
+WORK=/tmp/core-$TEST-mutant
 # Apart from the core service's own build output, so a run leaves core:test's build untouched.
-export CARGO_TARGET_DIR=/opt/core-target/signature-mutants
+export CARGO_TARGET_DIR=/opt/core-target/$TEST-mutants
 
 section() { awk -v start="$2" -v stop="$3" '$0 == stop { f = 0 } f { print } $0 == start { f = 1 }' "$1"; }
 
@@ -32,11 +36,11 @@ apply() {
   printf '%s\n' "${content/"$from"/"$to"}" > "$file"
 }
 
-# The cases tests/signatures.rs finds differing in the copy, summed over its tests; 0 when it
+# The cases tests/TEST.rs finds differing in the copy, summed over its tests; 0 when it
 # passes. Fails if it fails some other way: it does not build, or a test fails without counting.
 caught() {
   local out status=0 failed counted
-  out=$(cd "$WORK" && cargo test --locked --test signatures --no-fail-fast 2>&1) || status=$?
+  out=$(cd "$WORK" && cargo test --locked --test "$TEST" --no-fail-fast 2>&1) || status=$?
   if [ "$status" -eq 0 ]; then
     echo 0
     return
@@ -60,7 +64,7 @@ if [ "$base" -ne 0 ]; then
 fi
 
 failed=()
-for pair in signature:src/signature.rs record-id:src/record.rs; do
+for pair in "$@"; do
   dir=${pair%%:*}
   file=${pair#*:}
   for mutant in "$SRC/mutants/$dir"/*.mutant; do

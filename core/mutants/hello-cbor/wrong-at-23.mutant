@@ -1,0 +1,6 @@
+# 23 is written with a one-byte argument, the head one size too big at that value alone.
+<<<<
+    if argument < 24 {
+====
+    if argument < 23 {
+>>>>

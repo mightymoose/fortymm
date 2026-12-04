@@ -1,0 +1,7 @@
+# The environment is left out.
+<<<<
+        (key::ENVIRONMENT, Value::Uint(header.environment.0)),
+        (key::SIGNER, id_value(header.signer.as_bytes())),
+====
+        (key::SIGNER, id_value(header.signer.as_bytes())),
+>>>>

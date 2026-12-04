@@ -1,0 +1,6 @@
+# 2^32 - 1 is written with an eight-byte argument, the head one size too big at that value alone.
+<<<<
+    } else if argument <= 0xffff_ffff {
+====
+    } else if argument < 0xffff_ffff {
+>>>>
