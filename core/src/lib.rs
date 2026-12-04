@@ -7,8 +7,8 @@
 //! the journal ([`journal`], design section 5), and the strict CBOR profile records are written
 //! in ([`cbor`], design section 4, "Algorithms"), and how a record body decodes and what intake needs from it ([`record`],
 //! design sections 4 and 7), and the server's intake decision for a parcel ([`intake`], design
-//! section 7). Every number and list in the format is in
-//! [`layout`] and is described in FORMAT.md.
+//! section 7), and whether a record's signature is good ([`signature`], design section 4). Every
+//! number and list in the format is in [`layout`] and is described in FORMAT.md.
 
 pub mod cbor;
 mod hex;
@@ -17,6 +17,7 @@ pub mod intake;
 pub mod journal;
 pub mod layout;
 pub mod record;
+pub mod signature;
 pub mod username;
 
 pub use ids::{AccountId, BadPublicKey, MatchId, PlayerId, PublicKey, Tag};

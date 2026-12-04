@@ -1,0 +1,7 @@
+# A signature with a high s is accepted: the low-s check is gone.
+<<<<
+    if bool::from(signature.s().is_high()) {
+        return false;
+    }
+====
+>>>>

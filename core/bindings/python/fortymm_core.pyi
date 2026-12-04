@@ -20,6 +20,14 @@ def own_player_id(public_key: bytes) -> bytes:
 def username(player_id: bytes, suffix_length: int) -> str:
     """The generated username of a 32-byte player id, with a 4- to 16-character suffix."""
 
+def record_id(body: bytes) -> bytes:
+    """The 32-byte record id of any bytes, whether or not they decode as a record body."""
+
+def verify(public_key: bytes, body: bytes, signature: bytes) -> bool:
+    """Whether `signature` (64 bytes, r then s) is a good signature of `body` by `public_key`
+    (33 bytes, compressed). False for a key with no point, r or s out of range, or a high s.
+    Raises ValueError for a key or signature of the wrong length."""
+
 # The intake decision (core/src/intake.rs).
 
 type Kind = Literal["score", "request", "grant", "player", "other", "unknown"]

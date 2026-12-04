@@ -7,10 +7,13 @@ description = "FortyMM shared core, compiled into the api (Python) and the web c
 publish = false
 
 [dependencies]
-# SHA-256 for every computed id, and P-256 point arithmetic to check and compress the public key
-# each platform exports. Pure Rust, so every build (wasm included) hashes for itself.
+# SHA-256 for every computed id, P-256 point arithmetic to check and compress the public key each
+# platform exports, and ECDSA to verify signatures. Pure Rust, so every build (wasm included) can
+# hash and verify for itself. p256's verifying key comes only with its "ecdsa" feature, which also
+# builds signing code (rfc6979, hmac); verifying without it would mean calling the ecdsa crate's
+# low-level functions directly. The core never calls the signing code, and no binding exposes it.
 sha2 = { version = "0.10", default-features = false }
-p256 = { version = "0.13", default-features = false, features = ["arithmetic"] }
+p256 = { version = "0.13", default-features = false, features = ["ecdsa"] }
 
 [dev-dependencies]
 # A second CBOR reader, written by others: tests/cbor.rs checks the profile decoder against it.

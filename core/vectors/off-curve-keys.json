@@ -1,0 +1,205 @@
+{
+  "about": "Compressed P-256 keys with no point on the curve, written by off-curve-keys.py. Each answer comes from that script's own check (Euler's criterion with Python integers), which agreed with all 450 published Wycheproof keys it was tried on before writing. Not published vectors: FORMAT.md section 5. Hex is lower case.",
+  "keys": [
+    {
+      "name": "no point at x 0",
+      "public_key": "02a733d93b55b137516179dd8482ced724036f7232c65e03322633a6445f3df232",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 1",
+      "public_key": "03339a09c0c1964be7308b2daff177b428cbf75c506c5ede73f07c405275501f0b",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 2",
+      "public_key": "02ce960a1c94e9f713251486b962b98fc799387b88df640f11100be22b58879a87",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 3",
+      "public_key": "030f5101f5d4621c49542e6b8b7d7850ccefe422dc2fdff742a1cd8d4474463c51",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 4",
+      "public_key": "0296a712491468719cf9ba7795d4c4526a49dac1edb8bceb783d9a5559f9592f98",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 5",
+      "public_key": "037df47380123fab52b90ba782e37bf02ed3619d5034e20a730a8907d7160f56b4",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 6",
+      "public_key": "02aedb47b140bc7f4d7c26734425005663745f882305f6218a4c431ac5aa9ae4a9",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 7",
+      "public_key": "0376e50456cc2c07cc6008962af0322726d51fad1b7ec1339297e82d0bcf508e10",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 8",
+      "public_key": "029917fd8f8291cf336344356283b0a2c892c2a20bfca8794aacd037e05abfecf7",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 9",
+      "public_key": "032c927b996626bfece840beb63dffd0e5305fcef1016c8c9e5277e397a1303eaf",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 10",
+      "public_key": "0295979aa11f339f59a7ba66253524b817fee1774184036ed10b1f80a7c39d36b0",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 11",
+      "public_key": "033e1eabcb682f49113ef3760213d37916f076eaa8519ab36c2d915ae194d7e949",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 12",
+      "public_key": "029fed523f086c6551e302cf4df9c7268ff248a05c15f8553cf5d1c7111f60b7a0",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 13",
+      "public_key": "035c9119d606f92f22cb8de8397d52fde7622ea5739f678e2578088f565f2a349c",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 14",
+      "public_key": "02373a0397632d5547c22f3c32d3d7b5d6eb24762743eb89bb1b8e028d1d021d68",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 15",
+      "public_key": "036d5cc232fd446627ecec9f752a8006e5936a1fc3e5842862da5edbec15aaac9b",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 16",
+      "public_key": "029e9482af0ca885ef6ab659877a310c55d3739d66fdf8062ed55800e487853330",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 17",
+      "public_key": "0324acb68aa4711851d3f0b9522b456e4a0be1b686ebcc6777dde15d8d78dc2f60",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 18",
+      "public_key": "029f1a5834fb9681d4fc4dd6038402cfb48e4dd00bf3546c6f95f7b3e930daf969",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 19",
+      "public_key": "031f25ab175540424bfc5f48538ee191131a6f5edefb74c7352a18a0ef686aa20e",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 20",
+      "public_key": "02421f350fe4036dde0b8c33b2df386906c8a67ea19ed586f9a50e9ef0d251597e",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 21",
+      "public_key": "03a170276ce26d918251008b88213052f10016b3ed899682c6bd38b1aa76c78089",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 22",
+      "public_key": "0299cbe7692f5691e4e17b28162c49bb35b7819b12104c981ba6b7a3edff0552b8",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 23",
+      "public_key": "03c8028031b75b51b56ae0038eb55de516196a84af6eb8b2d5643f7ef5510406bc",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 24",
+      "public_key": "02a83e373805c049d49f21a85b9d02334241d667612b71d92bbf8d2218d4faf28e",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 25",
+      "public_key": "03222dd2ab929ee0c6c83f7b2494984b80d4e0d18ec9a640e3aa95d91583e10ccb",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 26",
+      "public_key": "02c90f2728685f2852c874186dfc5e95f80ac94cda397e0fb6322d0b9c58098057",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 27",
+      "public_key": "0347ddf88e1a5930a2d7e376accf7dc3faf016b1b72091f82c723a4125945a90be",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 28",
+      "public_key": "023bcb806312cd44c8e1439d701b3c41ac93729af41861ff0b06e11dba42975444",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 29",
+      "public_key": "038b441fa42833d125bb645f2e3a084421389ffee653bc72e16b28a0c93e3cee3e",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 30",
+      "public_key": "027c718261f4199a04b3cab21cd68a6320b2e7770b78719ce64c089cfd00784a45",
+      "on_curve": false
+    },
+    {
+      "name": "no point at x 31",
+      "public_key": "03ee67a5ed80156533f3034a72d0cc7cd6577147b59308687b6400dfad49bec2e5",
+      "on_curve": false
+    },
+    {
+      "name": "x of p or more 0",
+      "public_key": "02ffffffff00000001000000000000000000000000ffffffffffffffffffffffff",
+      "on_curve": false
+    },
+    {
+      "name": "x of p or more 1",
+      "public_key": "03ffffffff00000001000000000000000000000001000000000000000000000000",
+      "on_curve": false
+    },
+    {
+      "name": "x of p or more 2",
+      "public_key": "02ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "on_curve": false
+    },
+    {
+      "name": "x of p or more 3",
+      "public_key": "03fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+      "on_curve": false
+    },
+    {
+      "name": "x of p or more 4",
+      "public_key": "02ffffffff00000001000000000000000000000000ffffffffffffffffffffffff",
+      "on_curve": false
+    },
+    {
+      "name": "x of p or more 5",
+      "public_key": "03ffffffff00000001000000000000000000000001000000000000000000000004",
+      "on_curve": false
+    },
+    {
+      "name": "x of p or more 6",
+      "public_key": "02ffffffff00000001000000000000000000000001000000000000000000000005",
+      "on_curve": false
+    },
+    {
+      "name": "x of p or more 7",
+      "public_key": "03ffffffff00000001000000000000000000000001000000000000000000000007",
+      "on_curve": false
+    }
+  ]
+}

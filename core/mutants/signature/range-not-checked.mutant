@@ -1,0 +1,10 @@
+# A signature whose r or s is zero, or n or more, is taken as good.
+<<<<
+    let Ok(signature) = Signature::from_slice(signature) else {
+        return false;
+    };
+====
+    let Ok(signature) = Signature::from_slice(signature) else {
+        return true;
+    };
+>>>>

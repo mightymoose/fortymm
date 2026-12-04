@@ -1,6 +1,6 @@
 # FortyMM core format
 
-The design (`~/Development/fortymm/DESIGN-primitives.md`) describes the format in prose and assigns none of its numbers, labels or lists. This file records what this implementation chose. Every value here is in `src/layout.rs`, `src/ids.rs`, `src/cbor.rs` or `src/record.rs`. `vectors/vectors.json` holds the golden vectors every build checks, and `vectors/records.json` the record bodies and how each decodes. Nothing is frozen before the first public release (design section 18).
+The design (`~/Development/fortymm/DESIGN-primitives.md`) describes the format in prose and assigns none of its numbers, labels or lists. This file records what this implementation chose. Every value here is in `src/layout.rs`, `src/ids.rs`, `src/cbor.rs`, `src/record.rs` or `src/signature.rs`. `vectors/vectors.json` holds the golden vectors every build checks, and `vectors/records.json` the record bodies and how each decodes. Nothing is frozen before the first public release (design section 18).
 
 ## 1. Ids
 
@@ -10,7 +10,7 @@ Every id is SHA-256 (design section 4). This implementation chose the labels. Ea
 |---|---|
 | Account id of a key | `"fortymm.account.v1\0"` followed by the 33-byte key |
 | Own player id of a key | `"fortymm.own-player.v1\0"` followed by the 33-byte key |
-| Record id | The record body's bytes, with no label. The signature is not part of it (design section 4). `record::read` gives it only for a body that decodes. |
+| Record id | The record body's bytes, with no label. The signature is not part of it (design section 4). `record::id` gives it for any bytes, whether or not they decode, because intake looks a record up by its id before decoding it (design section 7, step 2). `record::read` gives the same id for a body that decodes. |
 
 **Public keys.** A key is P-256 in compressed SEC1 form, 33 bytes: `0x02` or `0x03`, then the X coordinate. WebCrypto exports a key's public half uncompressed (`0x04`, X, Y: 65 bytes); the core checks that point is on the curve and compresses it. Every build computes ids itself; no build needs a host to hash.
 
@@ -42,7 +42,7 @@ Under these rules each value has exactly one encoding. `tests/cbor.rs` checks th
 
 ## 4. Record body
 
-Ported from the earlier core (`~/Development/fortymm/core/FORMAT.md`, sections 2 to 6 and 9), decoding only: `src/record.rs` decodes a body (`record::decode`) and nothing in this build makes one. Signatures, outcome ids and parcels come later.
+Ported from the earlier core (`~/Development/fortymm/core/FORMAT.md`, sections 2 to 6 and 9), decoding only: `src/record.rs` decodes a body (`record::decode`) and nothing in this build makes one. Signatures are checked (section 5); converting each platform's signature, outcome ids and parcels come later.
 
 A body is one CBOR map in the profile of section 3. Keys 0 to 6 are the header and mean the same in every kind. Key 7 is reserved. Keys from 8 up are the kind's own fields.
 
@@ -179,3 +179,25 @@ The five requests not decoded are unknown, not requests, on purpose. The server'
 - naming an account on a `clear-name`, `release`, `same-person`, or a grant that is not a handover;
 - an id hashed with a label, or over the body without its last byte;
 - a signer with its other prefix, or a `revoke`'s key taken as its signer.
+
+## 5. Signatures
+
+The design (section 4, "Algorithms") fixes ECDSA over P-256 with SHA-256, stored as 64 raw bytes, and says signatures are normalised to one form (section 4.2). The stored form, range and low-s rules are the earlier core's (`~/Development/fortymm/core/FORMAT.md`, section 8), unchanged; the signed message and key rules are written down here for the first time. `signature::verify` checks a signature; it is in `src/signature.rs`.
+
+- **Stored form:** 64 bytes, r then s, each 32 bytes big-endian. This is the IEEE P1363 form WebCrypto gives.
+- **Signed message:** the body bytes exactly. Nothing is added before or after them, and the signature is not part of the record id (section 1).
+- **Key:** the 33-byte compressed key of section 1, first byte `0x02` or `0x03`. Any other first byte verifies nothing, `0x05` included: SEC1's "compact" form is the same 33 bytes with `0x05` first, and the library reads it as a key, so the core checks the byte itself. A key whose X is not a point on the curve verifies nothing.
+- **Range:** r and s must each be 1 to n - 1, where n is the order of the P-256 group.
+- **Low S:** s must be at most (n - 1) / 2. ECDSA accepts both (r, s) and (r, n - s), so without this rule anyone holding a record could make a second valid signature for its body. A stored signature with a high s is refused rather than changed, because stored bytes are never rebuilt (design R6). ECDSA signers are free to give either form, so the conversion of a platform's signature, which comes later, must replace a high s with n - s before a record is assembled.
+
+The checks that need no curve arithmetic (the key's first byte, the range, low s) come before the key is decompressed. The core never signs. No public function takes bytes and returns a signature.
+
+**Checks for signatures.** `tests/signatures.rs` takes its expected answers from published vectors, kept in `vectors/published/` with their sources (its README), or from a stated change to one of their cases.
+- Valid published signatures with a low s must verify; those with a high s must be refused, and the same signatures with s replaced by n - s must verify.
+- Each valid low-s signature must be refused with its s replaced by n - s, with one bit of its body changed, with one bit of the signature changed, against another group's key, with its key's other first byte (`0x02` and `0x03` swapped: the other point with that X), with `0x05` first, and with first bytes that are not a compressed key's.
+- Every published invalid signature of 64 bytes must be refused, those with r or s zero or at least n among them.
+- Keys not on the curve: the seven compressed points Wycheproof publishes as invalid, and the generated keys in `vectors/off-curve-keys.json`. Each such key is paired with another key's good signature, so these show only that a key that does not read verifies nothing. That the generated keys really have no point is checked twice: by their script, and by asking `p256` in the tests.
+- Wycheproof has one valid signature on each side of the low-s limit, and none over a body longer than 20 bytes. So `vectors/boundary-signatures.json` adds 48 generated signatures over the 24 longest bodies in `vectors/records.json` (227 to 335 bytes): half with s = (n + 1) / 2, half with s = n - 1, each refused, and each low form (s = (n - 1) / 2 or 1) verifying, also refused with one bit changed after the body's first 64 bytes. Its script makes them with its own ECDSA in plain Python, which must first give every 64-byte Wycheproof case its published answer.
+- The record id is checked against NIST's SHA-256 vectors, which do not decode as records, and against the id `vectors/records.json` states for every body that decodes; its generator hashed them with `sha2` directly, and `record::read` now takes its id from `record::id`.
+
+`./bin/mise run core:generated-vectors` rewrites both generated sets. Wrong versions of `src/signature.rs` and of `record::id` are in `mutants/signature/` and `mutants/record-id/`, and each must be caught by at least 20 distinct cases (`./bin/mise run core:signature-mutants`).
