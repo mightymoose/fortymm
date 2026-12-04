@@ -47,7 +47,7 @@ ABOUT = (
     "other accounts it names, held whether the ledger held it before the parcel, check passed or how it failed: "
     "decode (signer read), decode_unread (signer not read) or signature. A failed record's kind, names and, when "
     "its signer was not read, signer and account are what the spec's item carries; intake cannot read them. budget is [signer, left] "
-    "pairs; a signer with no pair has none left. parcel_epoch is null for a parcel that carries none. "
+    "pairs; a signer with no pair has none left. parcel_epoch is null for a parcel that carries none. count is how many cases intake holds. "
     "expected is IntakeParcel's outcome for each item: early (the stored answer), retry (retry later) or store."
 )
 

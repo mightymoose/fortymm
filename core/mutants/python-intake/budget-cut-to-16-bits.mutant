@@ -1,0 +1,6 @@
+# Budget numbers above 65,535 are cut short: a budget is passed on through 16 bits, so 65,536 reads as none left.
+<<<<
+                Ok((key, left))
+====
+                Ok((key, u32::from(left as u16)))
+>>>>

@@ -2,4 +2,6 @@
 #MISE description="Run the api pytest tests in the api container, e.g. `./bin/mise run api:test -- -k health`"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
-exec docker compose run --rm --build --no-deps api pytest "$@"
+# The core's generated cases (core/vectors), mounted for the tests only so they never ship in the
+# api image.
+exec docker compose run --rm --build --no-deps -v "$PWD/core/vectors:/opt/fortymm-core/cases:ro" api pytest "$@"

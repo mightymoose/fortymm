@@ -1,0 +1,12 @@
+# A signer that could not be read is passed on as a stand-in signer with the all-zero account. The replay catches only this all-zero stand-in, because the test maps case account 1 to the all-zero account; any other stand-in account would go unseen. What rules out the rest is the type: `Check.FailedDecode(signer=None)` carries no key or account to pass on, so the binding would have to invent one.
+<<<<
+                fmm::Check::FailedDecode(signer.as_ref().map(|s| s.get().0.clone()))
+====
+                fmm::Check::FailedDecode(Some(signer.as_ref().map_or_else(
+                    || fmm::Signer {
+                        key: fmm::PublicKey::from_sec1_compressed(&[2; 33]).unwrap(),
+                        account: fmm::AccountId::from_bytes([0; 32]),
+                    },
+                    |s| s.get().0.clone(),
+                )))
+>>>>

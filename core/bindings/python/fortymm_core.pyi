@@ -3,6 +3,8 @@
 Bytes of the wrong form raise ValueError.
 """
 
+from typing import Literal, final
+
 def hello_world() -> str:
     """A greeting, to prove the core builds into the api."""
 
@@ -17,3 +19,67 @@ def own_player_id(public_key: bytes) -> bytes:
 
 def username(player_id: bytes, suffix_length: int) -> str:
     """The generated username of a 32-byte player id, with a 4- to 16-character suffix."""
+
+# The intake decision (core/src/intake.rs).
+
+type Kind = Literal["score", "request", "grant", "player", "other", "unknown"]
+type Outcome = Literal["early", "retry", "store"]
+
+@final
+class Signer:
+    """The key that signed a record (33 bytes, compressed) and the 32-byte account it belongs to.
+    Raises ValueError for either of the wrong form."""
+
+    def __new__(cls, key: bytes, account: bytes) -> Signer: ...
+
+class Check:
+    """What came of decoding a record and checking its signature. A failed record has no kind and
+    no named accounts. Built only through its three variants; the kind and named accounts
+    are checked when the Item is built."""
+
+    @final
+    class Passed(Check):
+        """Decoded, and its signature verified. `names` are the 32-byte accounts it names besides
+        its signer's."""
+
+        kind: str
+        signer: Signer
+        names: list[bytes]
+
+        def __new__(cls, kind: Kind, signer: Signer, names: list[bytes]) -> Check.Passed: ...
+
+    @final
+    class FailedDecode(Check):
+        """Failed decoding. `signer` is None when it could not be read."""
+
+        signer: Signer | None
+
+        def __new__(cls, signer: Signer | None) -> Check.FailedDecode: ...
+
+    @final
+    class FailedSignature(Check):
+        """Decoded, so its signer was read, but its signature did not verify."""
+
+        signer: Signer
+
+        def __new__(cls, signer: Signer) -> Check.FailedSignature: ...
+
+@final
+class Item:
+    """A record of a parcel: its 32-byte id, whether the ledger held it before the parcel, and its
+    check. Raises ValueError for an id or named account that is not 32 bytes, or a kind it does
+    not know."""
+
+    def __new__(cls, id: bytes, held: bool, check: Check) -> Item: ...
+
+def intake(
+    items: list[Item],
+    budget: dict[bytes, int],
+    parcel_epoch: int | None,
+    server_epoch: int,
+) -> list[Outcome]:
+    """The outcome for each item, in order: "early" (give the stored answer), "retry" (retry
+    later, store nothing) or "store". `budget` maps 33-byte keys to how many records each may
+    still have stored (0 to 2^32 - 1); a key it leaves out has none left. Epochs are 0 to
+    2^64 - 1; `parcel_epoch` is None when the parcel carried none. Numbers out of range raise
+    ValueError."""

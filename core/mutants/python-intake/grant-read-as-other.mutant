@@ -1,0 +1,6 @@
+# The kind word "grant" is passed on as `other`, so a held-back grant signature holds back no request and makes no account wait. (Swapping "request" and "grant" cannot be seen: intake treats the two alike at every step, so no case tells them apart.)
+<<<<
+            "grant" => fmm::Kind::Grant,
+====
+            "grant" => fmm::Kind::Other,
+>>>>

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+#MISE description="Break the core's Python binding of intake in one way at a time (core/mutants/python-intake/) and check the api's replay of core/vectors/intake.json catches each in at least 20 cases. No arguments."
+set -euo pipefail
+[ "$#" -eq 0 ] || { echo "api:intake-binding-mutants takes no arguments" >&2; exit 2; }
+cd "$MISE_PROJECT_ROOT"
+# The wheels pass from the core container to the api container through this volume.
+wheels="${COMPOSE_PROJECT_NAME:-fortymm}-intake-binding-wheels"
+docker compose run --rm --build -v "$wheels:/wheels" core bash mutants/python-intake/build.sh
+exec docker compose run --rm --build --no-deps \
+  -v "$wheels:/wheels:ro" \
+  -v "$PWD/core/vectors:/opt/fortymm-core/cases:ro" \
+  -v "$PWD/core/mutants/python-intake:/mutants:ro" \
+  api bash /mutants/check.sh
