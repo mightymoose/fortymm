@@ -32,11 +32,11 @@ runs `Journal.cfg` with 3 faults, and the liveness check with 2 tabs or at 4 rec
 
 ## Every check can fail
 
-`mutants/` holds 43 wrong versions of `Journal.tla`, each a small change a real implementation
+`mutants/` holds 44 wrong versions of `Journal.tla`, each a small change a real implementation
 could make: a server that judges a repeated request again, a device that keeps its
-acknowledgements after a restore, a server that forgets the accounts a request names, and so on.
+acknowledgements after a restore, a server that forgets the accounts a request names, a server that answers a record it already holds "retry later" because the parcel is stale, and so on.
 Each names the config that must catch it and the check that must fail.
-`./bin/mise run requirements:tla-mutants` runs them all (3 min 37 s on the last run) and fails if
+`./bin/mise run requirements:tla-mutants` runs them all (19 min on the last run, with a deep check using the same machine) and fails if
 any one goes uncaught. Every config above has at least one, except `JournalOrderNoWait.cfg`,
 which is itself a wrong version (the J7 rule turned off), and every property is caught at least
 once.
@@ -94,6 +94,11 @@ under the counts of the set as it stands: about half, and 20 for the rare ones.
 | Posts handled (`Posts`) | 14,000 | 28,221 |
 | Stale posts: a parcel from an older epoch holding back a new record (`StalePosts`) | 20 | 33 |
 | Records held back as stale (`HeldStale`), over budget (`HeldBudget`), behind a held-back request, grant signature or player record (`HeldWaitsBehind`), or behind a held-back request of their account (`HeldWaitsForAccount`) | 20; 900; 20; 20 | 39; 1,881; 52; 38 |
+
+One rule shows up only once: a record the server already holds, sent in a stale parcel, gets its
+stored answer in 1 post of the 5,000. It is covered instead by the exhaustive restore checks
+(`mutants/JournalRestore-StaleBeforeAlreadyHeld.mutant`, caught by `RepeatsGetFirstAnswer`) and
+by the core's Dafny cases (`core/mutants/intake-cases/held-retried-when-stale.mutant`).
 
 ### Format
 

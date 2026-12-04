@@ -1,0 +1,7 @@
+# The server checks the parcel's epoch before "already held": a record the ledger already holds,
+# sent in a stale parcel, is answered RetryLater instead of its stored answer (DESIGN-primitives
+# section 7, Intake: the early answer comes before every other check).
+TARGET: JournalRestore.cfg
+EXPECT: violation RepeatsGetFirstAnswer
+REPLACE: answer(i) == IF ~new(i) THEN recordsTable[recs[i]].answer
+WITH: answer(i) == IF stale THEN "RetryLater" ELSE IF ~new(i) THEN recordsTable[recs[i]].answer
