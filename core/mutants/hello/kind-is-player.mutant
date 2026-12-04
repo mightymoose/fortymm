@@ -1,0 +1,6 @@
+# The kind is written as 2, a player.
+<<<<
+        kind: Kind::Hello.number(),
+====
+        kind: Kind::Player.number(),
+>>>>

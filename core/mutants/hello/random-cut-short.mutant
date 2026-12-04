@@ -1,0 +1,6 @@
+# Only the first 7 bytes of the random value are written.
+<<<<
+        (key::RANDOM, id_value(&header.random)),
+====
+        (key::RANDOM, id_value(&header.random[..7])),
+>>>>

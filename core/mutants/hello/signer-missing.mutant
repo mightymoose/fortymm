@@ -1,0 +1,7 @@
+# The signer is left out.
+<<<<
+        (key::SIGNER, id_value(header.signer.as_bytes())),
+        (key::RANDOM, id_value(&header.random)),
+====
+        (key::RANDOM, id_value(&header.random)),
+>>>>

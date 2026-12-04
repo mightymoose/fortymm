@@ -1,0 +1,10 @@
+# A stamp of zeros is written, as if a hello carried one.
+<<<<
+        random,
+        clock,
+        stamp: None,
+====
+        random,
+        clock,
+        stamp: Some(Stamp([0; layout::STAMP_LENGTH])),
+>>>>

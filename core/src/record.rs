@@ -1,6 +1,7 @@
 //! Record bodies: the layout and strict decoding (design section 4). Ported from the earlier core's
-//! `record.rs`, its decoding half only: building records and outcome ids come with the slices that
-//! first need them. Signatures are checked in [`crate::signature`].
+//! `record.rs`, its decoding half, plus building the body of a `hello` ([`hello`]). Building the
+//! other kinds and outcome ids come with the slices that first need them. Signatures are checked
+//! in [`crate::signature`].
 //!
 //! A body is a CBOR map (see [`crate::cbor`]). Keys 0 to 6 are the header and mean the same thing
 //! in every kind; keys from 8 up are the kind's own fields. The layout of each key and kind is in
@@ -16,7 +17,7 @@ use std::fmt;
 use sha2::{Digest, Sha256};
 
 use crate::cbor::{self, CborError, Value};
-use crate::ids::{MatchId, PlayerId, PublicKey, Tag};
+use crate::ids::{BadPublicKey, MatchId, PlayerId, PublicKey, Tag};
 use crate::journal::{self, RecordId};
 use crate::layout::record::{
     self as layout, field, grant_side, grant_subject, header as key, kind as number,
@@ -517,6 +518,37 @@ fn encode_body(header: &Header, content: &Content) -> Vec<u8> {
     }
     entries.extend(content.fields());
     cbor::encode(&Value::Map(entries))
+}
+
+/// The body of a `hello` record, ready for its signer to sign (design section 4, "Kinds defined at
+/// this layer"). The caller gives the random value from its platform's random generator; the core
+/// makes none and signs nothing (design section 4.4).
+///
+/// Refuses a signer the decoder would refuse (not 33 bytes, or a first byte other than 0x02 or
+/// 0x03), and also one whose X is not on the curve, which the decoder accepts: no signature ever
+/// verifies against such a key, so a body naming it could never become a record (FORMAT.md
+/// section 4, "Building"). Any environment number and any clock reading are accepted, as the
+/// decoder accepts them.
+pub fn hello(
+    signer: &[u8],
+    environment: Environment,
+    random: [u8; layout::RANDOM_LENGTH],
+    clock: Option<ClockReading>,
+) -> Result<Vec<u8>, BadPublicKey> {
+    let signer = PublicKey::from_sec1_compressed(signer)?;
+    if p256::PublicKey::from_sec1_bytes(signer.as_bytes()).is_err() {
+        return Err(BadPublicKey);
+    }
+    let header = Header {
+        format_version: layout::FORMAT_VERSION,
+        kind: Kind::Hello.number(),
+        environment,
+        signer,
+        random,
+        clock,
+        stamp: None,
+    };
+    Ok(encode_body(&header, &Content::Hello))
 }
 
 /// Why bytes are not a record body.

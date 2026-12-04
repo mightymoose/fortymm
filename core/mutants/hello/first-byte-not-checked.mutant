@@ -1,0 +1,9 @@
+# Any first byte is taken as 0x02, so 0x04, 0x05 and the rest are accepted.
+<<<<
+    let signer = PublicKey::from_sec1_compressed(signer)?;
+====
+    let signer = PublicKey::from_sec1_compressed(
+        &[&[if signer.first() == Some(&3) { 3 } else { 2 }][..], signer.get(1..).unwrap_or(&[])]
+            .concat(),
+    )?;
+>>>>

@@ -1,0 +1,10 @@
+# The clock is never written.
+<<<<
+        random,
+        clock,
+        stamp: None,
+====
+        random,
+        clock: clock.filter(|_| false),
+        stamp: None,
+>>>>

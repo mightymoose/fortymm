@@ -1,0 +1,6 @@
+# 65,535 is written with a four-byte argument, the head one size too big at that value alone.
+<<<<
+    } else if argument <= 0xffff {
+====
+    } else if argument < 0xffff {
+>>>>

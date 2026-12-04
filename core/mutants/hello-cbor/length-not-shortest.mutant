@@ -1,0 +1,6 @@
+# A number from 24 to 255 gets a two-byte argument, so a signer's length 33 is not shortest.
+<<<<
+    } else if argument <= 0xff {
+====
+    } else if argument <= 0x1f {
+>>>>

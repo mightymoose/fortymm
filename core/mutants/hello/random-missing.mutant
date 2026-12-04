@@ -1,0 +1,7 @@
+# The random value is left out.
+<<<<
+        (key::RANDOM, id_value(&header.random)),
+    ];
+====
+    ];
+>>>>

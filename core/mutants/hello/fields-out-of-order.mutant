@@ -1,0 +1,8 @@
+# The signer is written before the environment. The encoder's own check that keys ascend panics, and a panic counts as differing.
+<<<<
+        (key::ENVIRONMENT, Value::Uint(header.environment.0)),
+        (key::SIGNER, id_value(header.signer.as_bytes())),
+====
+        (key::SIGNER, id_value(header.signer.as_bytes())),
+        (key::ENVIRONMENT, Value::Uint(header.environment.0)),
+>>>>

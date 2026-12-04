@@ -1,0 +1,8 @@
+# The environment and the signer are written under each other's keys.
+<<<<
+        (key::ENVIRONMENT, Value::Uint(header.environment.0)),
+        (key::SIGNER, id_value(header.signer.as_bytes())),
+====
+        (key::ENVIRONMENT, id_value(header.signer.as_bytes())),
+        (key::SIGNER, Value::Uint(header.environment.0)),
+>>>>

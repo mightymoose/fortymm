@@ -1,0 +1,8 @@
+# The environment is cut to 32 bits.
+<<<<
+        environment,
+        signer,
+====
+        environment: Environment(environment.0 as u32 as u64),
+        signer,
+>>>>
