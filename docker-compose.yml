@@ -114,9 +114,34 @@ services:
   # it as http://api:8000 on the compose network.
   api:
     <<: *api
+    environment:
+      # The app connects as fortymm_app, which may only read and insert (db/initdb/roles.sh).
+      - DATABASE_URL=postgresql+asyncpg://fortymm_app:fortymm_app@db:5432/fortymm
+      # Migrations, and the tests' scratch databases, run as fortymm_owner, which owns the tables.
+      - MIGRATIONS_DATABASE_URL=postgresql+asyncpg://fortymm_owner:fortymm_owner@db:5432/fortymm
+    depends_on:
+      db:
+        condition: service_healthy
     # Container port only: Docker picks a free host port.
     ports:
       - "8000"
+
+  # PostgreSQL for the api. The roles are made once, when the volume is new (db/initdb/); the
+  # schema comes from the api's Alembic migrations (./bin/mise run api:migrate). Local-only
+  # passwords: no host ports, reached only on the compose network.
+  db:
+    image: postgres:18.6
+    environment:
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./db/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # -h: over TCP, so it is not healthy while initdb's socket-only server is still running.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "fortymm"]
+      interval: 30s
+      start_period: 60s
+      start_interval: 1s
 
   # The api for preview: no host ports, reached only by web-client-public's /api proxy.
   api-public:
@@ -229,10 +254,8 @@ services:
       dockerfile: core/Dockerfile
       target: python
 
-  # Coming next:
-  # db:   postgres
-
 volumes:
+  db-data:
   tailscale-state:
   core-target:
   tla-traces:

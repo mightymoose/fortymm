@@ -6,13 +6,15 @@
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
 
-# Every long-running dev server. Add new ones (db, api, ...) here.
-services=(api web-client web-client-nginx design-system)
+# Every long-running dev server. Add new ones here.
+services=(db api web-client web-client-nginx design-system)
 
 # Rebuild first so package.json / lockfile changes are picked up (cached otherwise).
 docker compose build "${services[@]}" >&2
 # Fresh anonymous volumes, so node_modules and .venv come from the rebuilt image, not the last container.
 docker compose up --detach --wait --renew-anon-volumes "${services[@]}" >&2
+# Bring the api's database up to the latest migration.
+docker compose run --rm --no-deps api alembic upgrade head >&2
 
 url() { echo "http://localhost:$(docker compose port "$1" "$2" | sed 's/.*://')"; }
 echo "web-client dev server:   $(url web-client 5173)  (/api is proxied to the api)"
