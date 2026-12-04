@@ -1,0 +1,10 @@
+# A signature that fails is tried again with the key's other parity.
+<<<<
+    key.verify(body, &signature).is_ok()
+====
+    key.verify(body, &signature).is_ok() || {
+        let mut other = *public_key;
+        other[0] ^= 1;
+        VerifyingKey::from_sec1_bytes(&other).is_ok_and(|k| k.verify(body, &signature).is_ok())
+    }
+>>>>

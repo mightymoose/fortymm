@@ -1,0 +1,6 @@
+# The low-s limit is one too high: s = (n + 1) / 2 is accepted.
+<<<<
+    if bool::from(signature.s().is_high()) {
+====
+    if bool::from((*signature.s() - p256::Scalar::ONE).is_high()) {
+>>>>

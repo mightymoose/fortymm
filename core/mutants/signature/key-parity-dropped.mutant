@@ -1,0 +1,8 @@
+# The key's first byte is ignored: every key is read with an even Y (0x02).
+<<<<
+    let Ok(key) = VerifyingKey::from_sec1_bytes(public_key) else {
+====
+    let mut even = *public_key;
+    even[0] = 2;
+    let Ok(key) = VerifyingKey::from_sec1_bytes(&even) else {
+>>>>

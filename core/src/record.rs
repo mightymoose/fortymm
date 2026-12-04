@@ -1,6 +1,6 @@
 //! Record bodies: the layout and strict decoding (design section 4). Ported from the earlier core's
-//! `record.rs`, its decoding half only: building records, signatures and outcome ids come with the
-//! slices that first need them.
+//! `record.rs`, its decoding half only: building records and outcome ids come with the slices that
+//! first need them. Signatures are checked in [`crate::signature`].
 //!
 //! A body is a CBOR map (see [`crate::cbor`]). Keys 0 to 6 are the header and mean the same thing
 //! in every kind; keys from 8 up are the kind's own fields. The layout of each key and kind is in
@@ -874,6 +874,13 @@ pub struct Reading {
     pub affects: Option<Party>,
 }
 
+/// The record id of any bytes: their SHA-256 digest, with no label (FORMAT.md section 1). Nothing
+/// is decoded, so intake can find a record it already holds before it can read it (design
+/// section 7, step 2).
+pub fn id(body: &[u8]) -> RecordId {
+    RecordId::from_bytes(Sha256::digest(body).into())
+}
+
 /// Read a body: decode it strictly ([`decode`]), then class it. A body this build reads as
 /// [`Content::Other`] (an unknown kind, another format version, or one of the five requests not
 /// yet decoded) is [`journal::Kind::Unknown`]: the server can only make it wait (design section 7).
@@ -898,7 +905,7 @@ pub fn read(body: &[u8]) -> Result<Reading, Unreadable> {
         Content::Other(_) => (journal::Kind::Unknown, None),
     };
     Ok(Reading {
-        id: RecordId::from_bytes(Sha256::digest(body).into()),
+        id: id(body),
         kind,
         signer: header.signer,
         affects,

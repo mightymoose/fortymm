@@ -1,0 +1,7 @@
+# The key's first byte is not checked, so 0x05 then X (SEC1's compact form) is read as a key.
+<<<<
+    if !matches!(public_key[0], 0x02 | 0x03) {
+        return false;
+    }
+====
+>>>>

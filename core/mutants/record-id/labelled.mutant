@@ -1,0 +1,6 @@
+# The record id is hashed with a label before the body.
+<<<<
+    RecordId::from_bytes(Sha256::digest(body).into())
+====
+    RecordId::from_bytes(Sha256::new().chain_update(b"fortymm.record.v1\0").chain_update(body).finalize().into())
+>>>>

@@ -1,0 +1,6 @@
+# The low-s check is the wrong way round: a low s is refused and a high s accepted.
+<<<<
+    if bool::from(signature.s().is_high()) {
+====
+    if !bool::from(signature.s().is_high()) {
+>>>>

@@ -59,6 +59,25 @@ mod fortymm_core {
             .map_err(invalid)
     }
 
+    /// The 32-byte record id of any bytes, whether or not they decode as a record body.
+    #[pyfunction]
+    fn record_id<'py>(py: Python<'py>, body: &[u8]) -> Bound<'py, PyBytes> {
+        PyBytes::new(py, fmm::record::id(body).as_bytes())
+    }
+
+    /// Whether `signature` (64 bytes, r then s) is a good signature of `body` by `public_key`
+    /// (33 bytes, compressed). False for a key with no point, r or s out of range, or a high s.
+    #[pyfunction]
+    fn verify(public_key: &[u8], body: &[u8], signature: &[u8]) -> PyResult<bool> {
+        let key = public_key
+            .try_into()
+            .map_err(|_| invalid("a public key is 33 bytes"))?;
+        let signature = signature
+            .try_into()
+            .map_err(|_| invalid("a signature is 64 bytes"))?;
+        Ok(fmm::signature::verify(key, body, signature))
+    }
+
     // ---------------------------------------------------------------------------------------------
     // The intake decision (core/src/intake.rs). Python builds `Item`s, each with a `Check`, and
     // `intake` gives the outcome for each, in order. Kinds and outcomes cross as the words the case

@@ -1,0 +1,8 @@
+# A high s is replaced by n - s and checked, instead of refused.
+<<<<
+    if bool::from(signature.s().is_high()) {
+        return false;
+    }
+====
+    let signature = signature.normalize_s().unwrap_or(signature);
+>>>>

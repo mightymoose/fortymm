@@ -1,0 +1,6 @@
+# Only the first 64 bytes of the body are checked.
+<<<<
+    key.verify(body, &signature).is_ok()
+====
+    key.verify(&body[..body.len().min(64)], &signature).is_ok()
+>>>>

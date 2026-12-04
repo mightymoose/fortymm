@@ -1,0 +1,7 @@
+# The signature is checked over an empty message, whatever the body.
+<<<<
+    key.verify(body, &signature).is_ok()
+====
+    let _ = body;
+    key.verify(&[], &signature).is_ok()
+>>>>
