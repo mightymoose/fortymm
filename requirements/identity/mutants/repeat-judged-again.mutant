@@ -1,0 +1,6 @@
+# A record the ledger holds is judged again instead of getting its stored answer.
+<<<<
+    if q.id in s.records then (s.records[q.id].answer, s)
+====
+    if false then (s.records[q.id].answer, s)
+>>>>

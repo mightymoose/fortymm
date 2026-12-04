@@ -1,0 +1,6 @@
+# A refusal uses up the challenge it named.
+<<<<
+      if a.Applied? && q.challenge in s.challenges then (a, Apply(stored, q)) else (a, stored)
+====
+      if a.Applied? && q.challenge in s.challenges then (a, Apply(stored, q)) else if q.challenge in s.challenges then (a, stored.(challenges := s.challenges[q.challenge := s.challenges[q.challenge].(used := true)])) else (a, stored)
+>>>>

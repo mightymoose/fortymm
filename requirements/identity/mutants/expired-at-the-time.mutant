@@ -1,0 +1,6 @@
+# A proof is refused as expired exactly at its expiry time.
+<<<<
+    case Expired      => known && now > c.expires   // at the time is still good
+====
+    case Expired      => known && now >= c.expires
+>>>>

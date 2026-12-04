@@ -5,4 +5,4 @@ set -euo pipefail
 cd /app/requirements
 scripts/verify.sh
 rm -rf build/oracle
-dafny translate py journal/ServerIntake.dfy --no-verify --include-runtime --output build/oracle/Specs
+dafny translate py journal/ServerIntake.dfy identity/AttachEmail.dfy --no-verify --include-runtime --output build/oracle/Specs

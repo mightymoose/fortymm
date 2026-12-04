@@ -1,0 +1,6 @@
+# An applied request makes its change but its record is not stored.
+<<<<
+      if a.Applied? && q.challenge in s.challenges then (a, Apply(stored, q)) else (a, stored)
+====
+      if a.Applied? && q.challenge in s.challenges then (a, Apply(s, q)) else (a, stored)
+>>>>

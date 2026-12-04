@@ -1,0 +1,6 @@
+# An account that joined another still counts as a guest.
+<<<<
+    case NotGuest     => !acct.status.Guest?
+====
+    case NotGuest     => !acct.status.Guest? && !acct.status.PartOf?
+>>>>

@@ -1,0 +1,6 @@
+# A challenge that was never proven can be used.
+<<<<
+    case NotProven    => known && !c.proven
+====
+    case NotProven    => false
+>>>>

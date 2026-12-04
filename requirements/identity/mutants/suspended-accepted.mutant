@@ -1,0 +1,6 @@
+# A suspended guest's request applies.
+<<<<
+    case Suspended    => acct.suspended
+====
+    case Suspended    => false
+>>>>

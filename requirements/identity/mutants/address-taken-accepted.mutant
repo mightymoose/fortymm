@@ -1,0 +1,6 @@
+# An address already on an account can be attached to a second one.
+<<<<
+    case AddressTaken => known && OnAccount(s, c.address)
+====
+    case AddressTaken => false
+>>>>

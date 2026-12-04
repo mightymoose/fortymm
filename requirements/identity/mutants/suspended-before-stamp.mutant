@@ -1,0 +1,6 @@
+# Suspension is checked before the stamp.
+<<<<
+  const Order: seq<Reason> := [UnknownStamp, TooOld, Suspended, NotGuest, NoChallenge, AnotherKey,
+====
+  const Order: seq<Reason> := [Suspended, UnknownStamp, TooOld, NotGuest, NoChallenge, AnotherKey,
+>>>>

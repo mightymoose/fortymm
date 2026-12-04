@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Show each Dafny proof can fail: verify the wrong versions in requirements/identity/mutants/ (or the .mutant files given, relative to requirements/) and require each to fail to prove"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+exec docker compose run --rm --entrypoint /app/bin/mise check-requirements exec -- /app/requirements/scripts/mutants.sh "$@"

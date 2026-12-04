@@ -1,0 +1,6 @@
+# A stamp the server never issued is accepted.
+<<<<
+    case UnknownStamp => q.stamp !in s.stamps
+====
+    case UnknownStamp => false
+>>>>

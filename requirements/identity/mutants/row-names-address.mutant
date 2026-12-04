@@ -1,0 +1,6 @@
+# The row names the address where it should name the challenge.
+<<<<
+       log := s.log + [Row(s.next, q.id, a, q.challenge)],
+====
+       log := s.log + [Row(s.next, q.id, a, c.address)],
+>>>>

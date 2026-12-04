@@ -1,0 +1,6 @@
+# An applied request writes two rows.
+<<<<
+       log := s.log + [Row(s.next, q.id, a, q.challenge)],
+====
+       log := s.log + [Row(s.next, q.id, a, q.challenge), Row(s.next, q.id, a, q.challenge)],
+>>>>

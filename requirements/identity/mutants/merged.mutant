@@ -1,0 +1,6 @@
+# The account becomes part of another instead of approved.
+<<<<
+    s.(accounts := s.accounts[a := AccountRowOf(s, a).(status := Approved)],
+====
+    s.(accounts := s.accounts[a := AccountRowOf(s, a).(status := PartOf(a + 1))],
+>>>>

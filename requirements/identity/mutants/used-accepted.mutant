@@ -1,0 +1,6 @@
+# A challenge that is used up can be used again.
+<<<<
+    case Used         => known && c.used
+====
+    case Used         => false
+>>>>
