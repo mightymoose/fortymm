@@ -1,0 +1,9 @@
+# The insert trigger searches the caller's temporary tables first
+# expect: test_a_temporary_counter_does_not_stand_in_for_the_real_one
+<<<<
+        create function records_take_arrival() returns trigger
+        language plpgsql security definer set search_path = pg_catalog, public, pg_temp as $$
+====
+        create function records_take_arrival() returns trigger
+        language plpgsql security definer set search_path = pg_catalog, public as $$
+>>>>

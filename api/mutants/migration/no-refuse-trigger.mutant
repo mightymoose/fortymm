@@ -1,0 +1,8 @@
+# No trigger refusing update, delete and truncate of records
+# expect: test_the_trigger_refuses_the_owner_any_change
+<<<<
+    op.execute("grant select on server_epoch to fortymm_app")
+====
+    op.execute("grant select on server_epoch to fortymm_app")
+    op.execute("drop trigger records_refuse_change on records")
+>>>>

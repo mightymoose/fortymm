@@ -1,0 +1,9 @@
+# issue_arrival reads the counter without locking it
+# expect: test_arrival_numbers_have_no_gaps_or_repeats
+<<<<
+          select * into c from arrival_counter for update;
+          -- A new statement, so it sees every record committed before the lock was granted.
+====
+          select * into c from arrival_counter;
+          -- A new statement, so it sees every record committed before the lock was granted.
+>>>>

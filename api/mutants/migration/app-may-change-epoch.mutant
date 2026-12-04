@@ -1,0 +1,7 @@
+# The app's role may change the epoch
+# expect: test_the_app_cannot_change_the_epoch
+<<<<
+    op.execute("grant select on server_epoch to fortymm_app")
+====
+    op.execute("grant select, update on server_epoch to fortymm_app")
+>>>>

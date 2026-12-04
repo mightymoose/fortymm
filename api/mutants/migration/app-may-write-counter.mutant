@@ -1,0 +1,8 @@
+# The app's role may write the arrival counter, so it could issue its own arrivals
+# expect: test_the_app_cannot_write_an_issue_into_the_counter
+<<<<
+    op.execute("grant select on server_epoch to fortymm_app")
+====
+    op.execute("grant select on server_epoch to fortymm_app")
+    op.execute("grant select, update on arrival_counter to fortymm_app")
+>>>>

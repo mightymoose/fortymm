@@ -1,0 +1,7 @@
+# The insert does not require the time to be no later than the clock
+# expect: test_a_clock_that_stepped_back_before_the_insert_is_refused_by_name
+<<<<
+          if new.arrived_at > clock_timestamp() then
+====
+          if false then
+>>>>

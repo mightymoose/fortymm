@@ -1,0 +1,7 @@
+# The insert does not require the number to be the counter plus one
+# expect: test_a_forged_issue_that_skips_a_number_is_refused
+<<<<
+          if new.arrival_number <> c.last_number + 1 then
+====
+          if false then
+>>>>

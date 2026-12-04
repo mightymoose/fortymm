@@ -1,0 +1,7 @@
+# The insert does not require the time to be no earlier than the last stored arrival
+# expect: test_a_forged_issue_before_the_last_arrival_is_refused
+<<<<
+          if new.arrived_at < c.last_arrived_at then
+====
+          if false then
+>>>>
