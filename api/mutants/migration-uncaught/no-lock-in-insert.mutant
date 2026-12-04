@@ -1,0 +1,10 @@
+# The insert trigger reads the counter without locking it. No test can catch this: it changes nothing. The trigger only gets past its first check when the counter's issue belongs to the inserting transaction, and that transaction wrote the issue, through issue_arrival or an owner's update of the counter, so it already holds the row's lock until commit. The trigger's own lock is kept as a statement of what it relies on.
+<<<<
+        begin
+          select * into c from arrival_counter for update;
+          if c.issued_in is distinct from pg_current_xact_id()
+====
+        begin
+          select * into c from arrival_counter;
+          if c.issued_in is distinct from pg_current_xact_id()
+>>>>

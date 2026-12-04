@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Create a new, empty api migration in api/migrations/versions/, e.g. `./bin/mise run api:migration -- \"add stamps\"`"
+#USAGE arg "<message>" help="What the migration does, used in its file name"
+# Write the change by hand: the database's own protections are plain SQL (op.execute), which
+# autogenerate cannot see.
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+exec docker compose run --rm --build --no-deps api alembic revision -m "$usage_message"

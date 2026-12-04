@@ -1,0 +1,8 @@
+# The insert does not require the row's number and time to be the issued ones
+# expect: test_a_number_other_than_the_issued_one_is_refused
+<<<<
+          if new.arrival_number is distinct from c.issued_number
+             or new.arrived_at is distinct from c.issued_at then
+====
+          if false then
+>>>>

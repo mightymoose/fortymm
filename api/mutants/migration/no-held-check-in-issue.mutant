@@ -1,0 +1,7 @@
+# issue_arrival hands out an arrival for a record already stored
+# expect: test_storing_the_same_record_twice_leaves_one_row
+<<<<
+          if exists (select 1 from records where record_id = p_record_id) then
+====
+          if false then
+>>>>

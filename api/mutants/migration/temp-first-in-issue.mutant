@@ -1,0 +1,9 @@
+# issue_arrival searches the caller's temporary tables first
+# expect: test_a_temporary_records_table_does_not_hide_that_a_record_is_new
+<<<<
+                                      out arrived_at timestamptz)
+        language plpgsql security definer set search_path = pg_catalog, public, pg_temp as $$
+====
+                                      out arrived_at timestamptz)
+        language plpgsql security definer set search_path = pg_catalog, public as $$
+>>>>

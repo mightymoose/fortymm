@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-#MISE description="Run the api pytest tests in the api container, e.g. `./bin/mise run api:test -- -k health`"
+#MISE description="Run the api pytest tests in the api container, against the db service, e.g. `./bin/mise run api:test -- -k health`"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
+# The database tests make their own scratch databases on the db service (tests/database.py).
+docker compose up --detach --wait db >&2
 # The core's generated cases (core/vectors), mounted for the tests only so they never ship in the
 # api image.
 exec docker compose run --rm --build --no-deps -v "$PWD/core/vectors:/opt/fortymm-core/cases:ro" api pytest "$@"

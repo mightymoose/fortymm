@@ -1,0 +1,7 @@
+# A clock that reads earlier than the last stored arrival is not refused
+# expect: test_a_clock_that_went_backwards_is_refused_by_name
+<<<<
+          if arrived_at < c.last_arrived_at then
+====
+          if false then
+>>>>

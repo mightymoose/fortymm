@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Open psql on the api's database as the superuser, e.g. `./bin/mise run db:psql -- -c 'table records'`"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+docker compose up --detach --wait db >&2
+# -T only without a terminal, so piped input works too.
+tty=(); [ -t 0 ] || tty=(-T)
+exec docker compose exec "${tty[@]}" db psql -U postgres -d fortymm "$@"

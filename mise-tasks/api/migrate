@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Bring the api's database up to the latest migration (Alembic upgrade head), as the schema's owner role"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+docker compose up --detach --wait db >&2
+exec docker compose run --rm --build --no-deps api alembic upgrade head "$@"

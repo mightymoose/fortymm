@@ -1,0 +1,6 @@
+# A record id need not be the SHA-256 of its body
+# expect: test_a_record_id_that_is_not_the_sha256_of_its_body_is_refused
+<<<<
+          constraint records_id_is_sha256_of_body check (record_id = sha256(body)),
+====
+>>>>

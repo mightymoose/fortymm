@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Break the records migration in one way at a time (api/mutants/migration/) and check the database tests catch each; the unchanged migration must pass. No arguments."
+set -euo pipefail
+[ "$#" -eq 0 ] || { echo "api:migration-mutants takes no arguments" >&2; exit 2; }
+cd "$MISE_PROJECT_ROOT"
+docker compose up --detach --wait db >&2
+exec docker compose run --rm --build --no-deps api bash mutants/run.sh

@@ -5,10 +5,14 @@
 set -uo pipefail
 cd "$MISE_PROJECT_ROOT"
 
+# api-test starts the db if it isn't running (a dev started before it existed lacks it); stop it
+# again at the end if so.
+db_was_running=$(docker compose ps --status running --quiet db)
+
 # Only the service's own container counts (the one dev starts, reachable as `web-client`), not
 # one-off `run` containers such as web-client:dev's (named <project>-web-client-run-<id>).
 if ! docker compose ps --status running --format '{{.Name}}' web-client | grep -qv -- '-run-'; then
-  trap 'docker compose stop api web-client web-client-nginx design-system >/dev/null 2>&1 || true' EXIT
+  trap 'docker compose stop db api web-client web-client-nginx design-system >/dev/null 2>&1 || true' EXIT
   ./bin/mise run dev --detach || exit 1
 fi
 
@@ -23,6 +27,7 @@ in_web_client() { docker compose run --rm --no-deps "$@"; }
 in_api() { docker compose run --rm --no-deps api "$@"; }
 # The core's generated cases, mounted for the tests only so they never ship in the api image.
 in_api_tests() { docker compose run --rm --no-deps -v "$PWD/core/vectors:/opt/fortymm-core/cases:ro" api "$@"; }
+api_tests() { docker compose up --detach --wait db >&2 && in_api_tests pytest; }
 in_core() { docker compose run --rm --build core "$@"; }
 # Not one of the dev servers, so dev doesn't build it: build it here.
 in_journeys() { docker compose run --rm --no-deps --build journeys "$@"; }
@@ -62,7 +67,8 @@ check journeys  run_journeys
 check api-lint      in_api ruff check
 check api-format    in_api ruff format --check
 check api-typecheck in_api mypy .
-check api-test      in_api_tests pytest
+# The database tests need the db service, which a dev started before it existed lacks.
+check api-test      api_tests
 # Drift: the committed api/openapi.json must match what the app generates (./bin/mise run api:openapi).
 check api-openapi-drift in_api sh -c 'python -m scripts.export_openapi | diff -u openapi.json - && echo "openapi.json is current" || { echo "openapi.json is stale: run ./bin/mise run api:openapi" >&2; exit 1; }'
 check api-breaking  api_breaking
@@ -76,6 +82,8 @@ check core-test     sh -c './bin/mise run requirements:tla-traces && docker comp
 check requirements  docker compose run --rm --build check-requirements
 # Drift: the committed core/vectors/journal.json must match what the compiled spec gives.
 check requirements-vectors ./bin/mise run requirements:oracle-vectors -- --check
+
+[ -n "$db_was_running" ] || docker compose stop db >/dev/null 2>&1 || true
 
 if [ ${#failed[@]} -gt 0 ]; then
   echo "verify failed: ${failed[*]}" >&2

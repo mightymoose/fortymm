@@ -1,0 +1,7 @@
+# The app's role may update, delete and truncate records (the trigger still refuses)
+# expect: test_the_app_lacks_the_privilege_for_any_change
+<<<<
+    op.execute("grant select, insert on records to fortymm_app")
+====
+    op.execute("grant select, insert, update, delete, truncate on records to fortymm_app")
+>>>>

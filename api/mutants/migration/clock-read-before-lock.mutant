@@ -1,0 +1,20 @@
+# The clock is read before the counter lock is taken
+# expect: test_times_of_arrival_never_run_backwards_against_numbers
+<<<<
+        begin
+          select * into c from arrival_counter for update;
+          -- A new statement, so it sees every record committed before the lock was granted.
+          if exists (select 1 from records where record_id = p_record_id) then
+            return;
+          end if;
+          arrived_at := clock_timestamp();
+====
+        begin
+          arrived_at := clock_timestamp();
+          select * into c from arrival_counter for update;
+          -- A new statement, so it sees every record committed before the lock was granted.
+          if exists (select 1 from records where record_id = p_record_id) then
+            arrived_at := null;
+            return;
+          end if;
+>>>>
