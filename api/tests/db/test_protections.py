@@ -5,10 +5,9 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
-from sqlalchemy import exc, text
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
-import app.db.records as records_module
 from app.db.records import ClockWentBackwards, Judgment, NewRecord, store
 from app.services.parcels import Holds
 from tests.database import Database, new_record, refusal, refused_constraint, run, using
@@ -112,14 +111,28 @@ def test_a_truncate_leaves_the_record_stored(database: Database, role: str) -> N
     assert count == 1
 
 
-# The owner holds every privilege on the table, so for the owner it is the trigger that refuses.
-# (The app's role is refused earlier, for lack of the privilege.)
+# Why each is refused. The app's role lacks the privilege, so it is refused before the trigger
+# runs; the owner holds every privilege on the table, so for the owner it is the trigger.
+
+CHANGES = [
+    "update records set signature = 'changed'",
+    "delete from records",
+    "truncate records",
+]
 
 
-@pytest.mark.parametrize(
-    "change",
-    ["update records set signature = 'changed'", "delete from records", "truncate records"],
-)
+@pytest.mark.parametrize("change", CHANGES)
+def test_the_app_lacks_the_privilege_for_any_change(database: Database, change: str) -> None:
+    stored_one(database)
+
+    async def statements(conn: AsyncConnection) -> None:
+        await conn.execute(text(change))
+
+    # insufficient_privilege
+    assert run(refusal(database.app(), statements)) == "42501"
+
+
+@pytest.mark.parametrize("change", CHANGES)
 def test_the_trigger_refuses_the_owner_any_change(database: Database, change: str) -> None:
     stored_one(database)
 
@@ -334,17 +347,30 @@ def test_a_clock_that_went_backwards_is_refused_by_name(database: Database) -> N
 
 
 def test_a_clock_that_stepped_back_before_the_insert_is_refused_by_name(
-    monkeypatch: pytest.MonkeyPatch,
+    database: Database,
 ) -> None:
-    # Not reachable on demand against a real clock: the insert refuses an issued time later
-    # than the clock (FM013), as the forged-issue test above shows. This checks only that store
-    # names that refusal.
-    class Refusal(Exception):
-        sqlstate = "FM013"
+    # A clock step between issuing and inserting, made by hand: a trigger that runs first (names
+    # sort) moves both the issue and the row an hour on, so they still match but are later than
+    # the clock, which the insert refuses. store must name that as the clock going backwards.
+    async def shift_ahead(conn: AsyncConnection) -> None:
+        await conn.execute(
+            text("""
+            create function shift_ahead() returns trigger
+            language plpgsql security definer set search_path = pg_catalog, public, pg_temp as $$
+            begin
+              new.arrived_at := new.arrived_at + interval '1 hour';
+              update arrival_counter set issued_at = issued_at + interval '1 hour';
+              return new;
+            end $$
+        """)
+        )
+        await conn.execute(
+            text(
+                "create trigger a_shift_ahead before insert on records "
+                "for each row execute function shift_ahead()"
+            )
+        )
 
-    async def refused(*_: object) -> None:
-        raise exc.DBAPIError("insert", None, Refusal())
-
-    monkeypatch.setattr(records_module, "_store", refused)
+    run(refusal(database.owner(), shift_ahead))
     with pytest.raises(ClockWentBackwards):
-        run(store(None, new_record(), holds))  # type: ignore[arg-type]
+        run(using(database.app(), lambda e: store(e, new_record(), holds)))
