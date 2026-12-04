@@ -1,6 +1,6 @@
 # FortyMM core format
 
-The design (`~/Development/fortymm/DESIGN-primitives.md`) describes the format in prose and assigns none of its numbers, labels or lists. This file records what this implementation chose. Every value here is in `src/layout.rs`, `src/ids.rs`, `src/cbor.rs`, `src/record.rs` or `src/signature.rs`. `vectors/vectors.json` holds the golden vectors every build checks, and `vectors/records.json` the record bodies and how each decodes. Nothing is frozen before the first public release (design section 18).
+The design (`~/Development/fortymm/DESIGN-primitives.md`) describes the format in prose and assigns none of its numbers, labels or lists. This file records what this implementation chose. Every value here is in `src/layout.rs`, `src/ids.rs`, `src/cbor.rs`, `src/record.rs`, `src/signature.rs` or `src/parcel.rs`. `vectors/vectors.json` holds the golden vectors every build checks, and `vectors/records.json` the record bodies and how each decodes. Nothing is frozen before the first public release (design section 18).
 
 ## 1. Ids
 
@@ -42,7 +42,7 @@ Under these rules each value has exactly one encoding. `tests/cbor.rs` checks th
 
 ## 4. Record body
 
-Ported from the earlier core (`~/Development/fortymm/core/FORMAT.md`, sections 2 to 6 and 9), its decoding half: `src/record.rs` decodes a body (`record::decode`). It also builds the body of a `hello` (`record::hello`, "Building" below), and no other. Signatures are checked (section 5); converting each platform's signature, outcome ids and parcels come later.
+Ported from the earlier core (`~/Development/fortymm/core/FORMAT.md`, sections 2 to 6 and 9), its decoding half: `src/record.rs` decodes a body (`record::decode`). It also builds the body of a `hello` (`record::hello`, "Building" below), and no other. Signatures are checked (section 5); parcels are packed and unpacked (section 6); converting each platform's signature and outcome ids come later.
 
 A body is one CBOR map in the profile of section 3. Keys 0 to 6 are the header and mean the same in every kind. Key 7 is reserved. Keys from 8 up are the kind's own fields.
 
@@ -218,3 +218,58 @@ The checks that need no curve arithmetic (the key's first byte, the range, low s
 - The record id is checked against NIST's SHA-256 vectors, which do not decode as records, and against the id `vectors/records.json` states for every body that decodes; its generator hashed them with `sha2` directly, and `record::read` now takes its id from `record::id`.
 
 `./bin/mise run core:generated-vectors` rewrites both generated sets. Wrong versions of `src/signature.rs` and of `record::id` are in `mutants/signature/` and `mutants/record-id/`, and each must be caught by at least 20 distinct cases (`./bin/mise run core:signature-mutants`).
+
+## 6. Parcel byte form
+
+Ported from the earlier core (`~/Development/fortymm/core/FORMAT.md`, sections 9 to 11), the byte form and checksum only: the text form, the link and splitting come later. `parcel::pack` packs an environment and an ordered list of records, each a body and its 64-byte signature, into a parcel's bytes. `parcel::unpack` gives them back, or `Damaged`. Both are in `src/parcel.rs` and the numbers in `layout::parcel`.
+
+```
+byte 0          container version, currently 1
+CBOR array(3)
+  uint          environment
+  array         table: the byte strings stored once
+  array         records, each array(2): [body map, signature bytes(64)]
+4 bytes         checksum over every byte before it, big-endian
+```
+
+The design fixes the container version, the environment, the records in order, storing repeated byte strings once, and a checksum over all of it (section 6, "Binary form"). The earlier core chose the rest, and this build keeps it, with the changes below.
+
+- **Stored once.** A byte string goes into the table if it is at least 8 bytes long and appears at least twice across the parcel's bodies. Signatures are not considered. The table lists the strings in order of first appearance, walking the bodies in order and each body depth first, map values in key order. Inside a body, every occurrence of a table string is written as a *reference*: CBOR major type 1, a negative integer, with the table index as its argument. The profile refuses negative integers everywhere else (section 3), at any depth and as a map key, so a reference cannot be mistaken for a value.
+- **One form: every body is a map.** Each body travels as the CBOR map it is, so references can reach inside it. Unpacking writes each map out again with every reference replaced; because the profile has one encoding per value, those are the signed bytes exactly. `pack` refuses a body that is not one value of the profile, is a value but not a map, or is longer than the largest body (4,096 bytes, section 4). So a body with a negative integer, text, a float, a tag, an indefinite length, a number not in its shortest form or map keys out of order cannot travel in a parcel. Any well-formed map can, whether or not this build understands it as a record.
+- **Unpacking reads no record.** It checks the length, the checksum and the version byte, splits the container, rebuilds each body, and checks that the container is exactly what `pack` writes for the result. It never looks at a body's kind or fields, and checks no signature. So a parcel from a newer build, with kinds or format versions this build does not know, unpacks.
+- **One byte form.** The container must be exactly what `pack` writes, so a table entry used once or not at all, a table out of order, a string written out where it should be a reference, a signature of another length, or anything after the records, is damage. The checksum and the version byte are checked on their own, before the container.
+- **Reading is bounded.** A body is measured as it is read, each reference counted as the byte string it stands for, and it is refused as soon as it would pass the largest body. So a few bytes of references cannot make unpacking build a body longer than that: `tests/hostile_lengths.rs` unpacks a parcel holding a million references to one 4,000-byte string and checks that it allocates under 64 KiB. The bodies together are capped too (below): unpacking keeps a running total and reads each body with what is left of the cap as its limit, so it answers `Damaged` as soon as the total would pass 1 MiB, before building more. Without that, a 1 MiB parcel whose every record references one long string would come to about 61 MB of bodies. `tests/hostile_lengths.rs` unpacks such a parcel, 14,900 records each referencing one 4,090-byte string, and checks that it is damaged and allocates at most 4 MiB in all; it allocates about 2.2 MB, against about 190 MB with no cap. Unpacking holds the bodies and, while it checks the container against what `pack` writes, a second copy of each, so a parcel that does unpack takes about 2 MiB of bodies at its peak, and a binding copying the result out adds 1 MiB more.
+
+**Changed from the earlier core.**
+- A parcel may hold no records. The earlier core refused an empty parcel.
+- A record's environment is not compared with the parcel's. That meant decoding each body, and the server's first intake step refuses a record from the wrong environment anyway (design section 7).
+- The cap on the parcel's length and the cap on its bodies' total are new (below).
+
+**This build's choices, not the design's.** The design sets none of these.
+- **One form.** Every body travels as a map with references; there is no second form for bodies that are not maps of the profile.
+- **The longest parcel: 1 MiB** (1,048,576 bytes, checksum included, `layout::parcel::MAX_PARCEL_LENGTH`). `pack` refuses a longer parcel, and longer bytes are damage. That is about 3,800 records of 200 bytes; a larger backlog is split into several parcels (design section 6, "Order and splitting"). There is no separate limit on the number of records: the length bounds it, and unpacking allocates as it reads, not as counts claim.
+- **The most the bodies may come to: 1 MiB** (1,048,576 bytes, the sum of the unpacked bodies' lengths, `layout::parcel::MAX_BODIES_LENGTH`), the same number as the longest parcel. Stored-once strings make bodies longer than the parcel that carries them, so without this cap a parcel could unpack to many times its size. `pack` refuses records whose bodies come to more (`PackError::BodiesTooLong`), so the caller splits them into several parcels, and `unpack` answers `Damaged`.
+
+**A limit this brings.** An older build cannot unpack a parcel whose bodies use CBOR its profile does not know, because it cannot find the references inside them. A carrier forwards a parcel's text without unpacking it (design P5), so this affects only a device taking such a parcel in.
+
+### Checksum
+
+**CRC-32C** (the Castagnoli polynomial 0x1EDC6F41) computed most significant bit first, with initial register 0xFFFFFFFF and the result inverted, stored as 4 bytes, big-endian. The check value for the ASCII bytes `123456789` is `05440f15`; the usual reflected CRC-32C gives `e3069283`. The earlier core chose it, and this build keeps it. Its bit order suits the text form, which writes bits most significant first, five to a character: with an MSB-first CRC, damage inside a run of characters is a burst in the CRC's sense. The earlier core's section 11 states which damage to text is always detected; that applies once the text form is ported.
+
+For the bytes: every CRC of degree 32 detects every burst of 32 bits or fewer, so any change confined to four consecutive bytes, at the same length, is always detected. Any other damage that leaves bytes of the right shape passes the checksum with a probability of about 2⁻³², and must then also pass the container's checks.
+
+### Checks for parcels
+
+`vectors/parcels.py` writes `vectors/parcels.json` with an implementation of its own: its own reader for the profile, its own writer, and the checksum as the remainder of a polynomial division on Python integers. Before writing anything it must give the earlier core's four checksums, pack the earlier core's five parcels to their exact bytes, unpack each case it writes to what it was made from, and find each damaged byte string damaged. `./bin/mise run core:generated-vectors` rewrites it.
+
+`tests/parcels.rs` checks the core against it and against the earlier core's vectors directly:
+- The earlier core's parcels unpack to its records, its records pack to its bytes, and the checksum gives its values.
+- Every good case packs to the plain implementation's bytes, those bytes unpack to its environment and records in order, and it round-trips through `pack` and `unpack`. The groups, each of at least 20 cases: empty parcels; one record; many records, some sharing strings and some with a record twice; bodies of exactly 4,096 bytes, some holding a reference; well-formed maps that are not records this build understands (unknown kinds and format versions, missing, extra and mistyped fields); and each environment, 1, 2 and 3, and unknown numbers up to 2⁶⁴ - 1.
+- `pack` refuses every body in the refused groups, each of at least 20 cases: not CBOR; CBOR but not a map; numbers or lengths not in their shortest form; map keys out of order or repeated; indefinite lengths; text, tags, floats and simple values; a negative integer, as a value at every depth from 1 to 16 (the deepest the profile allows) and as a map key at depths 1 to 15, each in a body that the profile accepts once the negative integer is made unsigned; and bodies over 4,096 bytes.
+- 296 byte strings with a good checksum that are still not a parcel (most of the list above, plus wrong container versions, wrong counts, references past the table, trailing bytes and bodies rebuilt past the largest body) unpack to `Damaged`.
+- How a body is measured while it is read is checked in `src/cbor.rs`, at the boundary: 24 bodies whose references rebuild to exactly the limit are read, and the same bodies with a limit one byte lower are refused. Through `unpack` alone it could not be seen, because the comparison with what `pack` writes refuses a long body anyway.
+- A parcel of exactly 1 MiB packs and round-trips; one byte longer is refused.
+- Records whose bodies come to exactly 1 MiB pack to bytes the test writes by hand and unpack again; one byte more is refused by `pack`, and the same bytes written by hand are `Damaged`. There are 24 cases each, from 256 bodies of 4,096 bytes to 8,738 of 120, each body but a few referencing one string stored once.
+- **Damage.** For 24 different parcels from six groups, the smallest with a table first, every single-byte substitution, deletion and insertion, and every truncation, unpacks to the original parcel or to `Damaged`, never to a different one. The test prints how many changed parcels it tried, and reports each parcel with a change that unpacks to a different one as one case. Almost every change is caught by the checksum; the container checks behind it are reached by the damaged byte strings above.
+
+Wrong versions of `src/parcel.rs` and of `src/cbor.rs` are in `mutants/parcel/` and `mutants/parcel-cbor/`, and each must be caught by at least 20 distinct cases (`./bin/mise run core:parcel-mutants`, in the same build as `core:test`), counted over `tests/parcels.rs` and the unit tests of how a body is measured. A wrong version may make several replacements when it has to undo two checks that guard the same thing. The api's `tests/test_core_parcels.py` and the web client's `src/core/parcel.test.ts` run the same cases through the Python and wasm bindings, each with a guard on the number of cases.

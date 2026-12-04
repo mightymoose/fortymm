@@ -1,0 +1,11 @@
+# The checksum leaves out the version byte, in pack and unpack alike.
+<<<<
+    let checksum = checksum(&out);
+====
+    let checksum = checksum(&out[1..]);
+>>>>
+<<<<
+    if checksum(covered).to_be_bytes() != stored {
+====
+    if checksum(&covered[1..]).to_be_bytes() != stored {
+>>>>

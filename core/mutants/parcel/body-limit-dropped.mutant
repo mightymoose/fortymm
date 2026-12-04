@@ -1,0 +1,6 @@
+# Pack lets a body over the largest body through.
+<<<<
+            if record.body.len() > MAX_BODY_LENGTH {
+====
+            if record.body.len() > usize::MAX - 1 {
+>>>>

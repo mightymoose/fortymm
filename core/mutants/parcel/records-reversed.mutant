@@ -1,0 +1,6 @@
+# Pack writes the records in reverse order.
+<<<<
+    for (record, body) in parcel.records.iter().zip(&bodies) {
+====
+    for (record, body) in parcel.records.iter().zip(&bodies).rev() {
+>>>>

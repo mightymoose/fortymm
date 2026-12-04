@@ -1618,3 +1618,32 @@ pub mod record {
         pub const RANDOM: u64 = 4;
     }
 }
+
+/// The parcel's byte form (FORMAT.md section 6).
+pub mod parcel {
+    /// The first byte of the byte form.
+    pub const CONTAINER_VERSION: u8 = 1;
+
+    /// A byte string is stored once when it is at least this long and appears at least twice
+    /// across the parcel's bodies.
+    pub const SHARED_MIN_LENGTH: usize = 8;
+
+    /// The size of a record's signature (design section 4).
+    pub const SIGNATURE_LENGTH: usize = 64;
+
+    /// The longest parcel, checksum included. The design sets no maximum.
+    pub const MAX_PARCEL_LENGTH: usize = 1 << 20;
+
+    /// The most a parcel's bodies may come to together, unpacked. The design sets no maximum.
+    pub const MAX_BODIES_LENGTH: usize = 1 << 20;
+
+    /// The size of the checksum at the end of the parcel.
+    pub const CHECKSUM_LENGTH: usize = 4;
+
+    /// The checksum's generator, x^32 + ... + 1 without its top term (the Castagnoli
+    /// polynomial), used most significant bit first.
+    pub const CHECKSUM_POLYNOMIAL: u32 = 0x1edc_6f41;
+
+    /// The checksum register starts at this value, and the result is inverted.
+    pub const CHECKSUM_INITIAL: u32 = 0xffff_ffff;
+}

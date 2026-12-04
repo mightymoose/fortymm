@@ -1,0 +1,8 @@
+# Unpack does not check the checksum.
+<<<<
+    if checksum(covered).to_be_bytes() != stored {
+        return Err(Damaged);
+    }
+====
+    let _ = stored;
+>>>>

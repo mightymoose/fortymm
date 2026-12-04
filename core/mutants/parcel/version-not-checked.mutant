@@ -1,0 +1,7 @@
+# Unpack accepts any container version.
+<<<<
+    if covered[0] != layout::CONTAINER_VERSION {
+        return Err(Damaged);
+    }
+====
+>>>>

@@ -8,6 +8,13 @@ use pyo3::exceptions::{PyOverflowError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyDict};
 
+pyo3::create_exception!(
+    fortymm_core,
+    DamagedParcel,
+    PyValueError,
+    "Bytes that are not a parcel. The parcel is rejected whole."
+);
+
 /// The `fortymm_core` module.
 #[pymodule]
 mod fortymm_core {
@@ -108,6 +115,67 @@ mod fortymm_core {
         )
         .map_err(invalid)?;
         Ok(PyBytes::new(py, &body))
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // The parcel's byte form (core/src/parcel.rs). A record crosses as the pair (body,
+    // signature), neither of them read.
+
+    #[pymodule_export]
+    use super::DamagedParcel;
+
+    /// The bytes of a parcel of `records`, each `(body, signature)`, in order, for
+    /// `environment`. Raises ValueError for a signature that is not 64 bytes, a body that is not
+    /// a map of the CBOR profile or is longer than 4,096 bytes, bodies that together come to more
+    /// than 1 MiB, or a parcel that would be longer than 1 MiB, and OverflowError for an
+    /// environment outside 0 to 2^64 - 1.
+    #[pyfunction]
+    fn pack<'py>(
+        py: Python<'py>,
+        environment: u64,
+        records: Vec<(Vec<u8>, Vec<u8>)>,
+    ) -> PyResult<Bound<'py, PyBytes>> {
+        let records = records
+            .into_iter()
+            .map(|(body, signature)| {
+                Ok(fmm::parcel::Record {
+                    body,
+                    signature: signature
+                        .try_into()
+                        .map_err(|_| invalid("a signature is 64 bytes"))?,
+                })
+            })
+            .collect::<PyResult<Vec<_>>>()?;
+        let parcel = fmm::parcel::Parcel {
+            environment,
+            records,
+        };
+        Ok(PyBytes::new(
+            py,
+            &fmm::parcel::pack(&parcel).map_err(invalid)?,
+        ))
+    }
+
+    /// A parcel as Python gets it: the environment and the records, each (body, signature).
+    type Unpacked<'py> = (u64, Vec<(Bound<'py, PyBytes>, Bound<'py, PyBytes>)>);
+
+    /// The environment and the records, each `(body, signature)`, in order, of a parcel's
+    /// bytes. Raises DamagedParcel for bytes that are not a parcel.
+    #[pyfunction]
+    fn unpack<'py>(py: Python<'py>, parcel: &[u8]) -> PyResult<Unpacked<'py>> {
+        let parcel = fmm::parcel::unpack(parcel)
+            .map_err(|damaged| DamagedParcel::new_err(damaged.to_string()))?;
+        let records = parcel
+            .records
+            .iter()
+            .map(|record| {
+                (
+                    PyBytes::new(py, &record.body),
+                    PyBytes::new(py, &record.signature),
+                )
+            })
+            .collect();
+        Ok((parcel.environment, records))
     }
 
     // ---------------------------------------------------------------------------------------------
