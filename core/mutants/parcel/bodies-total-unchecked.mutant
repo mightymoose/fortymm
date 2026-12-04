@@ -1,0 +1,16 @@
+# Nothing caps what a parcel's bodies come to: pack does not sum them, and unpack reads each body with only its own limit. Unpack's check alone cannot be seen in its answer, because the comparison with what pack writes would refuse the parcel anyway; tests/hostile_lengths.rs shows its effect on memory.
+<<<<
+    if total.is_none_or(|total| total > layout::MAX_BODIES_LENGTH) {
+====
+    if total.is_none() {
+>>>>
+<<<<
+        let body = match reader.body(table, MAX_BODY_LENGTH.min(left))? {
+====
+        let body = match reader.body(table, MAX_BODY_LENGTH)? {
+>>>>
+<<<<
+        left = left.checked_sub(body.len()).ok_or(CborError::TooLong)?;
+====
+        left = left.saturating_sub(body.len());
+>>>>

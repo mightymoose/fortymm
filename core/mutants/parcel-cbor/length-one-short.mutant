@@ -1,0 +1,10 @@
+# A byte string's length is read one byte short.
+<<<<
+            (MAJOR_BYTES, length) => {
+                let length = self.count(length, 1)?;
+                self.take(length)
+====
+            (MAJOR_BYTES, length) => {
+                let length = self.count(length, 1)?;
+                self.take(length.saturating_sub(1))
+>>>>

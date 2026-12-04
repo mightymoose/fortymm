@@ -1,0 +1,20 @@
+# The usual reflected CRC-32C, least significant bit first, in place of the most significant first.
+<<<<
+        register ^= u32::from(byte) << 24;
+        for _ in 0..8 {
+            register = if register & 0x8000_0000 != 0 {
+                (register << 1) ^ layout::CHECKSUM_POLYNOMIAL
+            } else {
+                register << 1
+            };
+        }
+====
+        register ^= u32::from(byte);
+        for _ in 0..8 {
+            register = if register & 1 != 0 {
+                (register >> 1) ^ 0x82f6_3b78
+            } else {
+                register >> 1
+            };
+        }
+>>>>

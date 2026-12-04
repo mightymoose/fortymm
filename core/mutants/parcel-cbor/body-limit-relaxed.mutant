@@ -1,0 +1,6 @@
+# A body being read may grow to eight times the limit before it is refused.
+<<<<
+        self.limit = limit;
+====
+        self.limit = limit.saturating_mul(8);
+>>>>

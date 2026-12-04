@@ -35,6 +35,22 @@ def hello_body(signer: bytes, environment: int, random: bytes, clock: int | None
     bytes, does not start 0x02 or 0x03, or has no point on the curve; for a random value that is
     not 8 bytes; and for an environment or clock outside 0 to 2^64 - 1."""
 
+# The parcel's byte form (core/src/parcel.rs). A record is the pair (body, signature).
+
+class DamagedParcel(ValueError):
+    """Bytes that are not a parcel. The parcel is rejected whole."""
+
+def pack(environment: int, records: list[tuple[bytes, bytes]]) -> bytes:
+    """The bytes of a parcel of `records`, each (body, signature), in order, for `environment`.
+    Raises ValueError for a signature that is not 64 bytes, a body that is not a map of the CBOR
+    profile or is longer than 4,096 bytes, bodies that together come to more than 1 MiB, or a
+    parcel that would be longer than 1 MiB, and OverflowError for an environment outside 0 to
+    2^64 - 1."""
+
+def unpack(parcel: bytes) -> tuple[int, list[tuple[bytes, bytes]]]:
+    """The environment and the records, each (body, signature), in order, of a parcel's bytes.
+    Raises DamagedParcel for bytes that are not a parcel."""
+
 # The intake decision (core/src/intake.rs).
 
 type Kind = Literal["score", "request", "grant", "player", "other", "unknown"]

@@ -1,0 +1,6 @@
+# The profile takes a negative integer as a map key, read as the unsigned integer of its argument.
+<<<<
+                        (MAJOR_UINT, key) => key,
+====
+                        (MAJOR_UINT | MAJOR_REFERENCE, key) => key,
+>>>>

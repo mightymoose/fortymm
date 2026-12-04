@@ -1,0 +1,6 @@
+# A byte string seen once goes into the table.
+<<<<
+        .filter(|bytes| counts[bytes] >= 2)
+====
+        .filter(|bytes| counts[bytes] >= 1)
+>>>>

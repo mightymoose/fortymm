@@ -338,3 +338,71 @@ pub fn apply_reply(
         unusable: unusable.into_iter().map(Id).collect(),
     })
 }
+
+// ---------------------------------------------------------------------------------------------
+// The parcel's byte form (core/src/parcel.rs). A record crosses as `{ body, signature }`, two
+// `Uint8Array`s, neither of them read. The environment crosses as a `bigint`, because it may be
+// any number up to 2^64 - 1.
+
+#[derive(Deserialize, Serialize)]
+struct RecordJs {
+    #[serde(with = "serde_bytes")]
+    body: Vec<u8>,
+    #[serde(with = "serde_bytes")]
+    signature: Vec<u8>,
+}
+
+#[derive(Serialize)]
+struct ParcelJs {
+    environment: u64,
+    records: Vec<RecordJs>,
+}
+
+/// The bytes of a parcel of `records` (each `{ body, signature }`), in order, for
+/// `environment`. Throws for a signature that is not 64 bytes, a body that is not a map of the
+/// CBOR profile or is longer than 4,096 bytes, bodies that together come to more than 1 MiB, a
+/// parcel that would be longer than 1 MiB, or an
+/// environment that is not a `bigint` from 0 to 2^64 - 1.
+#[wasm_bindgen]
+pub fn pack(environment: JsValue, records: JsValue) -> Result<Vec<u8>, JsError> {
+    // Checked here: a `u64` argument would take any bigint modulo 2^64.
+    let environment = u64::try_from(environment)
+        .map_err(|_| JsError::new("an environment is a bigint from 0 to 2^64 - 1"))?;
+    let records: Vec<RecordJs> = serde_wasm_bindgen::from_value(records)?;
+    let records = records
+        .into_iter()
+        .map(|RecordJs { body, signature }| {
+            Ok(fortymm_core::parcel::Record {
+                body,
+                signature: signature
+                    .try_into()
+                    .map_err(|_| JsError::new("a signature is 64 bytes"))?,
+            })
+        })
+        .collect::<Result<Vec<_>, JsError>>()?;
+    Ok(fortymm_core::parcel::pack(&fortymm_core::parcel::Parcel {
+        environment,
+        records,
+    })?)
+}
+
+/// The parcel in `bytes`, `{ environment, records }`, with the records (each
+/// `{ body, signature }`) in order. Throws "damaged parcel" for bytes that are not a parcel.
+#[wasm_bindgen]
+pub fn unpack(bytes: &[u8]) -> Result<JsValue, JsError> {
+    let parcel = fortymm_core::parcel::unpack(bytes)?;
+    let parcel = ParcelJs {
+        environment: parcel.environment,
+        records: parcel
+            .records
+            .into_iter()
+            .map(|record| RecordJs {
+                body: record.body,
+                signature: record.signature.to_vec(),
+            })
+            .collect(),
+    };
+    Ok(parcel.serialize(
+        &serde_wasm_bindgen::Serializer::new().serialize_large_number_types_as_bigints(true),
+    )?)
+}

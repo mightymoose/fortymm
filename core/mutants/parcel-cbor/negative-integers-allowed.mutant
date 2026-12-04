@@ -1,0 +1,6 @@
+# The profile lets a negative integer through, read as the unsigned integer of its argument.
+<<<<
+            MAJOR_UINT => Ok(Value::Uint(argument)),
+====
+            MAJOR_UINT | MAJOR_REFERENCE => Ok(Value::Uint(argument)),
+>>>>

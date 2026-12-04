@@ -1,0 +1,6 @@
+# Byte strings of 7 bytes go into the table too.
+<<<<
+                if bytes.len() >= layout::SHARED_MIN_LENGTH {
+====
+                if bytes.len() + 1 >= layout::SHARED_MIN_LENGTH {
+>>>>

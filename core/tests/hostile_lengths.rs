@@ -12,6 +12,7 @@
 use std::alloc::System;
 
 use fortymm_core::cbor::{self, CborError, MAX_DEPTH, Value};
+use fortymm_core::parcel;
 use stats_alloc::{INSTRUMENTED_SYSTEM, Region, StatsAlloc};
 
 #[global_allocator]
@@ -121,11 +122,82 @@ fn single_item_chains_stay_within_the_bound() -> bool {
     within_the_bound(&single_item_chains(), Ok(()))
 }
 
+/// A parcel whose one body is a map holding an array of a million references to one 4,000-byte
+/// string. Written out, the body would be 4 gigabytes. Unpacking must stop counting at the largest
+/// body and refuse it, having allocated in proportion to the parcel, not to what the references
+/// stand for.
+fn references_to_one_long_string() -> Vec<u8> {
+    const REFERENCES: usize = 1_000_000;
+    let mut bytes = vec![0x01, 0x83, 0x02, 0x81, 0x59, 0x0f, 0xa0];
+    bytes.extend(std::iter::repeat_n(7u8, 4000));
+    bytes.extend([0x81, 0x82, 0xa1, 0x08]);
+    head(&mut bytes, 0x9a, REFERENCES);
+    bytes.extend(std::iter::repeat_n(0x20u8, REFERENCES));
+    bytes.extend([0x58, 0x40]);
+    bytes.extend([0u8; 64]);
+    let checksum = parcel::checksum(&bytes);
+    bytes.extend(checksum.to_be_bytes());
+    bytes
+}
+
+/// Room for the table's copy of the string and one or two bodies' worth, far below what even a
+/// few thousand of the references written out would take.
+const A_FEW_BODIES: usize = 64 * 1024;
+
+fn unpack_counting(bytes: &[u8]) -> (Result<parcel::Parcel, parcel::Damaged>, usize) {
+    let region = Region::new(ALLOCATOR);
+    let result = parcel::unpack(bytes);
+    (result, region.change().bytes_allocated)
+}
+
+fn references_past_the_largest_body_are_damaged() -> bool {
+    unpack_counting(&references_to_one_long_string()).0 == Err(parcel::Damaged)
+}
+
+fn references_past_the_largest_body_allocate_a_few_bodies_at_most() -> bool {
+    unpack_counting(&references_to_one_long_string()).1 <= A_FEW_BODIES
+}
+
+/// A parcel as long as a parcel may be, every record a body `{8: reference 0}` to one 4,090-byte
+/// string. Each body is 4,095 bytes written out, within the largest body, but all of them would
+/// come to about 61 MB.
+fn records_referencing_one_long_string() -> Vec<u8> {
+    const RECORDS: usize = 14_900;
+    let mut bytes = vec![0x01, 0x83, 0x02, 0x81, 0x59, 0x0f, 0xfa];
+    bytes.extend(std::iter::repeat_n(7u8, 4090));
+    bytes.extend([0x99, (RECORDS >> 8) as u8, RECORDS as u8]);
+    for _ in 0..RECORDS {
+        bytes.extend([0x82, 0xa1, 0x08, 0x20, 0x58, 0x40]);
+        bytes.extend([0u8; 64]);
+    }
+    let checksum = parcel::checksum(&bytes);
+    bytes.extend(checksum.to_be_bytes());
+    assert!(
+        bytes.len() <= 1 << 20,
+        "the parcel is within the longest parcel"
+    );
+    bytes
+}
+
+/// The bodies up to the cap on their total (1 MiB) and what reading them takes, with room to spare:
+/// a few MiB, against the 61 MB the bodies would come to.
+const A_FEW_MIB: usize = 4 * 1024 * 1024;
+
+fn bodies_past_the_cap_on_their_total_are_damaged() -> bool {
+    unpack_counting(&records_referencing_one_long_string()).0 == Err(parcel::Damaged)
+}
+
+fn bodies_past_the_cap_on_their_total_allocate_a_few_mib_at_most() -> bool {
+    let (_, allocated) = unpack_counting(&records_referencing_one_long_string());
+    println!("  the parcel of 14,900 references allocated {allocated} bytes in all");
+    allocated <= A_FEW_MIB
+}
+
 /// A check's name and the check, which holds when it returns true.
 type Check = (&'static str, fn() -> bool);
 
 fn main() {
-    let checks: [Check; 6] = [
+    let checks: [Check; 10] = [
         (
             "an_array_claiming_four_billion_items_is_truncated_and_reserves_nothing",
             an_array_claiming_four_billion_items_is_truncated_and_reserves_nothing,
@@ -149,6 +221,22 @@ fn main() {
         (
             "single_item_chains_stay_within_the_bound",
             single_item_chains_stay_within_the_bound,
+        ),
+        (
+            "references_past_the_largest_body_are_damaged",
+            references_past_the_largest_body_are_damaged,
+        ),
+        (
+            "references_past_the_largest_body_allocate_a_few_bodies_at_most",
+            references_past_the_largest_body_allocate_a_few_bodies_at_most,
+        ),
+        (
+            "bodies_past_the_cap_on_their_total_are_damaged",
+            bodies_past_the_cap_on_their_total_are_damaged,
+        ),
+        (
+            "bodies_past_the_cap_on_their_total_allocate_a_few_mib_at_most",
+            bodies_past_the_cap_on_their_total_allocate_a_few_mib_at_most,
         ),
     ];
     let mut failed = Vec::new();

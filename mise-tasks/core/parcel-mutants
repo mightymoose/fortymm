@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Break the parcel byte form in one way at a time (core/mutants/parcel/, core/mutants/parcel-cbor/) and check tests/parcels.rs catches each in at least 20 cases. No arguments."
+set -euo pipefail
+[ "$#" -eq 0 ] || { echo "core:parcel-mutants takes no arguments" >&2; exit 2; }
+cd "$MISE_PROJECT_ROOT"
+exec docker compose run --rm --build core bash mutants/parcels.sh

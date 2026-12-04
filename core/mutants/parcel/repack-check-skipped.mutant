@@ -1,0 +1,6 @@
+# Unpack does not check that the container is the one pack writes, so table entries used once or not at all, and strings written out that should be references, are accepted.
+<<<<
+    if container(&parcel).as_deref() != Ok(written) {
+====
+    if container(&parcel).is_err() {
+>>>>

@@ -1,0 +1,6 @@
+# A reference counts towards its body's length as the bytes it is written in, not the string it stands for.
+<<<<
+            self.build(head_length(bytes.len() as u64) + bytes.len())?;
+====
+            self.build(self.position - start)?;
+>>>>

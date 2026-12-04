@@ -1,0 +1,11 @@
+# Unpack refuses a parcel with no records, as the earlier core did.
+<<<<
+    reader.finish()?;
+    Ok(records)
+====
+    reader.finish()?;
+    if records.is_empty() {
+        return Err(CborError::Truncated);
+    }
+    Ok(records)
+>>>>

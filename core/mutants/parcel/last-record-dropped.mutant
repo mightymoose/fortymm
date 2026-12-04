@@ -1,0 +1,9 @@
+# Unpack drops the last record.
+<<<<
+    reader.finish()?;
+    Ok(records)
+====
+    reader.finish()?;
+    records.pop();
+    Ok(records)
+>>>>

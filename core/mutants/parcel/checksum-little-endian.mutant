@@ -1,0 +1,11 @@
+# The checksum is stored least significant byte first, in pack and unpack alike.
+<<<<
+    out.extend_from_slice(&checksum.to_be_bytes());
+====
+    out.extend_from_slice(&checksum.to_le_bytes());
+>>>>
+<<<<
+    if checksum(covered).to_be_bytes() != stored {
+====
+    if checksum(covered).to_le_bytes() != stored {
+>>>>

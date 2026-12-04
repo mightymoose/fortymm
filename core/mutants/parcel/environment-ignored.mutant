@@ -1,0 +1,9 @@
+# Unpack ignores the parcel's environment and gives production's.
+<<<<
+    let parcel = Parcel {
+        environment,
+====
+    let _ = environment;
+    let parcel = Parcel {
+        environment: 1,
+>>>>

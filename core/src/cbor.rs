@@ -44,6 +44,9 @@ pub enum CborError {
     KeysNotAscending,
     /// Nesting deeper than [`MAX_DEPTH`].
     TooDeep,
+    /// A body inside a parcel whose bytes, with each reference written out, would pass the
+    /// largest body.
+    TooLong,
 }
 
 impl fmt::Display for CborError {
@@ -57,6 +60,7 @@ impl fmt::Display for CborError {
             CborError::KeyNotUint => "a map key that is not an unsigned integer",
             CborError::KeysNotAscending => "map keys not in strictly ascending order",
             CborError::TooDeep => "nesting too deep",
+            CborError::TooLong => "a body longer than the largest body",
         };
         f.write_str(text)
     }
@@ -64,13 +68,27 @@ impl fmt::Display for CborError {
 
 impl std::error::Error for CborError {}
 
-const MAJOR_UINT: u8 = 0;
-const MAJOR_BYTES: u8 = 2;
-const MAJOR_ARRAY: u8 = 4;
+pub(crate) const MAJOR_UINT: u8 = 0;
+/// Negative integers, which the profile refuses. Inside a parcel this type is a reference to a
+/// byte string stored once (FORMAT.md section 6).
+pub(crate) const MAJOR_REFERENCE: u8 = 1;
+pub(crate) const MAJOR_BYTES: u8 = 2;
+pub(crate) const MAJOR_ARRAY: u8 = 4;
 const MAJOR_MAP: u8 = 5;
 
+/// How many bytes the shortest head for `argument` takes.
+fn head_length(argument: u64) -> usize {
+    match argument {
+        0..=23 => 1,
+        24..=0xff => 2,
+        0x100..=0xffff => 3,
+        0x1_0000..=0xffff_ffff => 5,
+        _ => 9,
+    }
+}
+
 /// Write a CBOR head: the major type and its argument, in the shortest form.
-fn write_head(out: &mut Vec<u8>, major: u8, argument: u64) {
+pub(crate) fn write_head(out: &mut Vec<u8>, major: u8, argument: u64) {
     let top = major << 5;
     if argument < 24 {
         out.push(top | argument as u8);
@@ -90,16 +108,29 @@ fn write_head(out: &mut Vec<u8>, major: u8, argument: u64) {
 }
 
 fn encode_into(value: &Value, out: &mut Vec<u8>) {
+    encode_with(value, out, &|_| None);
+}
+
+/// Write `value`, with every byte string for which `reference` gives an index written as a
+/// reference to it instead (FORMAT.md section 6).
+pub(crate) fn encode_with(
+    value: &Value,
+    out: &mut Vec<u8>,
+    reference: &dyn Fn(&[u8]) -> Option<u64>,
+) {
     match value {
         Value::Uint(n) => write_head(out, MAJOR_UINT, *n),
-        Value::Bytes(bytes) => {
-            write_head(out, MAJOR_BYTES, bytes.len() as u64);
-            out.extend_from_slice(bytes);
-        }
+        Value::Bytes(bytes) => match reference(bytes) {
+            Some(index) => write_head(out, MAJOR_REFERENCE, index),
+            None => {
+                write_head(out, MAJOR_BYTES, bytes.len() as u64);
+                out.extend_from_slice(bytes);
+            }
+        },
         Value::Array(items) => {
             write_head(out, MAJOR_ARRAY, items.len() as u64);
             for item in items {
-                encode_into(item, out);
+                encode_with(item, out, reference);
             }
         }
         Value::Map(entries) => {
@@ -110,7 +141,7 @@ fn encode_into(value: &Value, out: &mut Vec<u8>) {
             write_head(out, MAJOR_MAP, entries.len() as u64);
             for (key, item) in entries {
                 write_head(out, MAJOR_UINT, *key);
-                encode_into(item, out);
+                encode_with(item, out, reference);
             }
         }
     }
@@ -126,24 +157,96 @@ pub fn encode(value: &Value) -> Vec<u8> {
 
 /// Decode exactly one value that fills the whole input.
 pub fn decode(bytes: &[u8]) -> Result<Value, CborError> {
-    let mut reader = Reader { bytes, position: 0 };
+    let mut reader = Reader::new(bytes);
     let value = reader.value(0)?;
     reader.finish()?;
     Ok(value)
 }
 
-/// A strict reader over profile bytes.
-struct Reader<'a> {
+/// A strict reader over profile bytes. A parcel reads its container with it item by item, and
+/// each body with [`Reader::body`].
+pub(crate) struct Reader<'a> {
     bytes: &'a [u8],
     position: usize,
+    /// While a parcel's body is read: the byte strings its references stand for. Outside one,
+    /// none, so a negative integer is refused like any type outside the profile.
+    table: Option<&'a [Vec<u8>]>,
+    /// While a parcel's body is read: how long it would be with every reference written out, and
+    /// the most it may be.
+    built: usize,
+    limit: usize,
 }
 
 impl<'a> Reader<'a> {
+    pub(crate) fn new(bytes: &'a [u8]) -> Self {
+        Reader {
+            bytes,
+            position: 0,
+            table: None,
+            built: 0,
+            limit: usize::MAX,
+        }
+    }
+
+    /// An unsigned integer.
+    pub(crate) fn uint(&mut self) -> Result<u64, CborError> {
+        match self.head()? {
+            (MAJOR_UINT, value) => Ok(value),
+            (major, _) => Err(CborError::UnsupportedType(major)),
+        }
+    }
+
+    /// The head of an array, giving its count. Each item takes at least one byte.
+    pub(crate) fn array(&mut self) -> Result<usize, CborError> {
+        match self.head()? {
+            (MAJOR_ARRAY, count) => self.count(count, 1),
+            (major, _) => Err(CborError::UnsupportedType(major)),
+        }
+    }
+
+    /// A byte string.
+    pub(crate) fn bytes(&mut self) -> Result<&'a [u8], CborError> {
+        match self.head()? {
+            (MAJOR_BYTES, length) => {
+                let length = self.count(length, 1)?;
+                self.take(length)
+            }
+            (major, _) => Err(CborError::UnsupportedType(major)),
+        }
+    }
+
+    /// One value of the profile in which a negative integer n stands for `table[n]`, refused
+    /// with [`CborError::TooLong`] as soon as its bytes with every reference written out would
+    /// pass `limit`. A reference past the table's end is refused as truncated.
+    pub(crate) fn body(&mut self, table: &'a [Vec<u8>], limit: usize) -> Result<Value, CborError> {
+        self.table = Some(table);
+        self.built = 0;
+        self.limit = limit;
+        let value = self.value(0);
+        self.table = None;
+        self.limit = usize::MAX;
+        value
+    }
+
+    /// Count `bytes` towards the body being rebuilt.
+    fn build(&mut self, bytes: usize) -> Result<(), CborError> {
+        self.built = self.built.saturating_add(bytes);
+        if self.built > self.limit {
+            return Err(CborError::TooLong);
+        }
+        Ok(())
+    }
+
+    /// How many bytes have been read.
+    pub(crate) fn position(&self) -> usize {
+        self.position
+    }
+
     fn remaining(&self) -> usize {
         self.bytes.len() - self.position
     }
 
-    fn finish(&self) -> Result<(), CborError> {
+    pub(crate) fn finish(&self) -> Result<(), CborError> {
         if self.remaining() == 0 {
             Ok(())
         } else {
@@ -223,11 +326,24 @@ impl<'a> Reader<'a> {
         if depth > MAX_DEPTH {
             return Err(CborError::TooDeep);
         }
+        let start = self.position;
         let (major, argument) = self.head()?;
+        if major == MAJOR_REFERENCE
+            && let Some(table) = self.table
+        {
+            let bytes = usize::try_from(argument)
+                .ok()
+                .and_then(|index| table.get(index))
+                .ok_or(CborError::Truncated)?;
+            self.build(head_length(bytes.len() as u64) + bytes.len())?;
+            return Ok(Value::Bytes(bytes.clone()));
+        }
+        self.build(self.position - start)?;
         match major {
             MAJOR_UINT => Ok(Value::Uint(argument)),
             MAJOR_BYTES => {
                 let length = self.count(argument, 1)?;
+                self.build(length)?;
                 Ok(Value::Bytes(self.take(length)?.to_vec()))
             }
             MAJOR_ARRAY => {
@@ -242,10 +358,12 @@ impl<'a> Reader<'a> {
                 let count = self.count(argument, 2)?;
                 let mut entries: Vec<(u64, Value)> = Vec::new();
                 for _ in 0..count {
+                    let start = self.position;
                     let key = match self.head()? {
                         (MAJOR_UINT, key) => key,
                         _ => return Err(CborError::KeyNotUint),
                     };
+                    self.build(self.position - start)?;
                     if let Some((previous, _)) = entries.last()
                         && key <= *previous
                     {
@@ -369,6 +487,99 @@ mod tests {
             .filter(|(bytes, error)| decode(bytes) != Err(*error))
             .collect();
         assert_eq!(wrong, vec![]);
+    }
+
+    /// A head written by hand, for the bodies below.
+    fn hand_head(major: u8, argument: usize) -> Vec<u8> {
+        let top = major << 5;
+        match argument {
+            0..=23 => vec![top | argument as u8],
+            24..=0xff => vec![top | 24, argument as u8],
+            _ => vec![top | 25, (argument >> 8) as u8, argument as u8],
+        }
+    }
+
+    type RebuiltCase = (String, Vec<Vec<u8>>, Vec<u8>, Vec<u8>);
+
+    /// For each case: a name, the table, the body as a parcel writes it (with references), and
+    /// the same body with every reference written out, so its length is the rebuilt length.
+    fn rebuilt_cases() -> Vec<RebuiltCase> {
+        let mut cases = Vec::new();
+        for length in [0usize, 1, 23, 24, 255, 256, 2046, 4000] {
+            let entry: Vec<u8> = (0..length).map(|i| (i * 7 + 3) as u8).collect();
+            let mut literal = hand_head(2, length);
+            literal.extend(&entry);
+            let reference = hand_head(1, 0);
+            let shapes: [(&str, Vec<Vec<u8>>); 3] = [
+                ("{8: ref}", vec![vec![0xa1, 0x08], reference.clone()]),
+                (
+                    "{8: [ref, 5]}",
+                    vec![vec![0xa1, 0x08, 0x82], reference.clone(), vec![0x05]],
+                ),
+                (
+                    "{8: ref, 9: [[ref]]}",
+                    vec![
+                        vec![0xa2, 0x08],
+                        reference.clone(),
+                        vec![0x09, 0x81, 0x81],
+                        reference.clone(),
+                    ],
+                ),
+            ];
+            for (shape, parts) in shapes {
+                let written: Vec<u8> = parts.concat();
+                let rebuilt: Vec<u8> = parts
+                    .iter()
+                    .flat_map(|p| {
+                        if *p == reference {
+                            literal.clone()
+                        } else {
+                            p.clone()
+                        }
+                    })
+                    .collect();
+                cases.push((
+                    format!("{shape} with a {length}-byte string"),
+                    vec![entry.clone()],
+                    written,
+                    rebuilt,
+                ));
+            }
+        }
+        cases
+    }
+
+    fn rebuild(table: &[Vec<u8>], written: &[u8], limit: usize) -> Result<Value, CborError> {
+        Reader::new(written).body(table, limit)
+    }
+
+    fn report(differ: &[String]) -> String {
+        let lines: Vec<String> = differ.iter().map(|n| format!("differs: {n}")).collect();
+        format!("{} cases differ:\n{}", differ.len(), lines.join("\n"))
+    }
+
+    #[test]
+    fn rebuilt_bodies_exactly_at_the_limit_are_read_as_written_out() {
+        let differ: Vec<String> = rebuilt_cases()
+            .into_iter()
+            .filter(|(_, table, written, rebuilt)| {
+                rebuild(table, written, rebuilt.len()).map(|v| encode(&v)) != Ok(rebuilt.clone())
+            })
+            .map(|(name, ..)| name)
+            .collect();
+        assert!(differ.is_empty(), "{}", report(&differ));
+    }
+
+    #[test]
+    fn rebuilt_bodies_one_byte_past_the_limit_are_too_long() {
+        let differ: Vec<String> = rebuilt_cases()
+            .into_iter()
+            .filter(|(_, table, written, rebuilt)| {
+                rebuild(table, written, rebuilt.len() - 1) != Err(CborError::TooLong)
+            })
+            .map(|(name, ..)| name)
+            .collect();
+        assert!(differ.is_empty(), "{}", report(&differ));
     }
 
     /// FORMAT.md's limit, written out so that changing `MAX_DEPTH` fails these tests.

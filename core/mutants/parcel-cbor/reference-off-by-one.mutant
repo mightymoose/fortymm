@@ -1,0 +1,6 @@
+# A reference is resolved to the next table entry.
+<<<<
+                .and_then(|index| table.get(index))
+====
+                .and_then(|index| table.get(index + 1))
+>>>>

@@ -1,0 +1,12 @@
+# Bytes after the records, before the checksum, are accepted: neither the reader's end check nor the comparison with what pack writes looks past the records.
+<<<<
+    reader.finish()?;
+    Ok(records)
+====
+    Ok(records)
+>>>>
+<<<<
+    if container(&parcel).as_deref() != Ok(written) {
+====
+    if !container(&parcel).is_ok_and(|again| written.starts_with(&again)) {
+>>>>
