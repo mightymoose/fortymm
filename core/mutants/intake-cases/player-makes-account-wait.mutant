@@ -1,6 +1,6 @@
 # A held-back player record makes its account wait, like a request.
 <<<<
-                if gated(item.kind) {
+                if gated(checked.kind) {
 ====
-                if depended_on(item.kind) {
+                if depended_on(checked.kind) {
 >>>>

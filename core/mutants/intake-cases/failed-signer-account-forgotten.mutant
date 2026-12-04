@@ -1,0 +1,6 @@
+# A record that failed decoding or its signature check, whose signer was read, does not make that signer's account wait.
+<<<<
+                    waiting.extend(failed.signer().map(|s| s.account));
+====
+                    let _ = failed.signer();
+>>>>

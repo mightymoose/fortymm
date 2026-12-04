@@ -20,7 +20,7 @@ pub mod record;
 pub mod username;
 
 pub use ids::{AccountId, BadPublicKey, MatchId, PlayerId, PublicKey, Tag};
-pub use intake::{Item, Outcome, intake};
+pub use intake::{Check, Checked, Item, Outcome, Signer, intake};
 pub use journal::{
     Answer, Applied, Batch, Entry, Epoch, Kind, RecordId, ReplyAnswer, State, apply_reply,
     next_batch,

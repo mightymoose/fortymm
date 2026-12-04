@@ -1,0 +1,6 @@
+# A failed record whose key has no budget left makes no account wait.
+<<<<
+                    waiting.extend(failed.signer().map(|s| s.account));
+====
+                    waiting.extend(failed.signer().filter(|s| left.get(&s.key).copied().unwrap_or(0) > 0).map(|s| s.account));
+>>>>

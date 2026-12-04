@@ -1,0 +1,20 @@
+# A record that failed decoding or its signature check is stored when nothing holds it back: in a current parcel, its signer's account not waiting and, where its signer was read, budget left.
+<<<<
+                failed => {
+                    retried = true;
+====
+                failed => {
+                    let free = match failed.signer() {
+                        Some(s) => !waiting.contains(&s.account) && left.get(&s.key).copied().unwrap_or(0) > 0,
+                        None => true,
+                    };
+                    if !stale && free {
+                        if let Some(s) = failed.signer() {
+                            let n = left[&s.key];
+                            left.insert(s.key, n - 1);
+                        }
+                        stored.insert(item.id);
+                        return Outcome::Store;
+                    }
+                    retried = true;
+>>>>

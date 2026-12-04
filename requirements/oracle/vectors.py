@@ -353,8 +353,11 @@ def main() -> None:
 
     exhaustive, drawn = exhaustive_cases(), random_cases()
     reply_exhaustive, reply_drawn = exhaustive_reply_cases(), random_reply_cases()
-    intake_exhaustive = intake_vectors.exhaustive_cases()
-    intake_drawn = intake_vectors.random_cases(intake_exhaustive)
+    passed_exhaustive = intake_vectors.exhaustive_cases()
+    passed_drawn = intake_vectors.random_cases(passed_exhaustive)
+    failed_exhaustive, failed_drawn = intake_vectors.failed_cases(passed_exhaustive + passed_drawn)
+    intake_exhaustive = passed_exhaustive + failed_exhaustive
+    intake_drawn = passed_drawn + failed_drawn
     rare = counted("next_batch", exhaustive, drawn, FEATURES)
     rare += counted("apply_reply", reply_exhaustive, reply_drawn, REPLY_FEATURES)
     rare += counted("intake", intake_exhaustive, intake_drawn, intake_vectors.FEATURES)
@@ -362,7 +365,7 @@ def main() -> None:
         sys.exit(f"fewer than {MIN_PER_FEATURE} cases show: {', '.join(rare)}")
 
     write(args.out, render(exhaustive + drawn, reply_exhaustive + reply_drawn), args.check)
-    write(args.intake_out, render_intake(intake_exhaustive + intake_drawn), args.check)
+    write(args.intake_out, render_intake(passed_exhaustive + passed_drawn + failed_exhaustive + failed_drawn), args.check)
 
 
 if __name__ == "__main__":

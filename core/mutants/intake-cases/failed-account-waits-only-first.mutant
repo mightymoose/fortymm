@@ -1,0 +1,10 @@
+# A failed record whose signer was read makes its account wait only when nothing before it was told "retry later".
+<<<<
+                    retried = true;
+                    waiting.extend(failed.signer().map(|s| s.account));
+====
+                    if !retried {
+                        waiting.extend(failed.signer().map(|s| s.account));
+                    }
+                    retried = true;
+>>>>

@@ -1,6 +1,6 @@
 # A key with no budget left is treated as having unlimited budget.
 <<<<
-            let remaining = left.get(&item.signer).copied().unwrap_or(0);
+            let remaining = left.get(&signer.key).copied().unwrap_or(0);
 ====
-            let remaining = left.get(&item.signer).copied().unwrap_or(u32::MAX);
+            let remaining = left.get(&signer.key).copied().unwrap_or(u32::MAX);
 >>>>
