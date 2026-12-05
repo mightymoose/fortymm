@@ -26,6 +26,16 @@ export interface DocumentHealth {
   data: Health;
 }
 
+export interface JsonApiError {
+  status: string;
+  title: string;
+  detail: string;
+}
+
+export interface ErrorsDocument {
+  errors: JsonApiError[];
+}
+
 export type ValidationErrorCtx = { [key: string]: unknown };
 
 export interface ValidationError {
@@ -119,6 +129,60 @@ export interface ParcelsDocument {
   meta: ParcelsMeta;
 }
 
+export type UserAttributesAccount = typeof UserAttributesAccount[keyof typeof UserAttributesAccount];
+
+
+export const UserAttributesAccount = {
+  guest: 'guest',
+  approved: 'approved',
+} as const;
+
+/**
+ * `username` is the player's confirmed username. `account` is always `guest` for now.
+ * `matchCount` is always 0 and `lastPlayedAt` always null for now: decided, a match counts for
+ * a player when a stored `match` record names them on a side, and last played is the time the
+ * server received the newest such record, but the server cannot yet read who a record names.
+ */
+export interface UserAttributes {
+  username: string;
+  account: UserAttributesAccount;
+  /** @minimum 0 */
+  matchCount: number;
+  lastPlayedAt: string | null;
+}
+
+/**
+ * A player. `id` is the player id, in lower-case hex.
+ */
+export interface UserResource {
+  type: 'users';
+  /** @pattern ^[0-9a-f]{64}$ */
+  id: string;
+  attributes: UserAttributes;
+}
+
+/**
+ * `total` is how many users match, on every page, counted when the page was made.
+ */
+export interface UsersMeta {
+  /** @minimum 0 */
+  total: number;
+}
+
+/**
+ * `self` is this page's path and query. `next` is the next page's, or null on the last.
+ */
+export interface UsersLinks {
+  self: string;
+  next: string | null;
+}
+
+export interface UsersDocument {
+  data: UserResource[];
+  meta: UsersMeta;
+  links: UsersLinks;
+}
+
 /**
  * The environment the parcel was made for, and the one this server runs in (1 production,
  * 2 UAT, 3 development).
@@ -150,6 +214,19 @@ export type PostParcelsParams = {
    * @minimum 1
    */
   epoch?: number;
+};
+
+export type GetUsersParams = {
+  /** Keeps only users whose username contains this, ignoring case, once trimmed. Empty means every user. */
+  'filter[username]'?: string;
+  /**
+   * How many users a page holds: a whole number from 1 to 100. 25 if left out.
+   * @minimum 1
+   * @maximum 100
+   */
+  'page[size]'?: number;
+  /** The opaque cursor from the previous page's `links.next`. Left out for the first page. */
+  'page[after]'?: string;
 };
 
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
@@ -284,4 +361,62 @@ export const postParcels = async (postParcelsBody: Blob,
 
   const data: postParcelsResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as postParcelsResponse
+}
+
+
+
+export type getUsersResponse200 = {
+  data: UsersDocument
+  status: 200
+}
+
+export type getUsersResponse400 = {
+  data: ErrorsDocument
+  status: 400
+}
+
+export type getUsersResponseSuccess = (getUsersResponse200) & {
+  headers: Headers;
+};
+export type getUsersResponseError = (getUsersResponse400) & {
+  headers: Headers;
+};
+
+export type getUsersResponse = (getUsersResponseSuccess | getUsersResponseError)
+
+export const getGetUsersUrl = (params?: GetUsersParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/users?${stringifiedParams}` : `/api/v1/users`
+}
+
+/**
+ * Worked out from the stored records on every request. A player is listed once the ledger holds a record its key signed (for now; decided: also once a stored record names it), with the generated username confirmed for it when the ledger first saw it. In order A to Z by username, then id. For now every `account` is `guest`, every `matchCount` is 0 and every `lastPlayedAt` is null: the server cannot yet judge identity requests or read who a record names. It relies on every stored record's signer having been verified before it was stored, which is the parcels endpoint's job.
+ * @summary Every player the ledger has seen, A to Z by username, a page at a time
+ */
+export const getUsers = async (params?: GetUsersParams, options?: RequestInit): Promise<getUsersResponse> => {
+
+  const res = await fetch(getGetUsersUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getUsersResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getUsersResponse
 }
