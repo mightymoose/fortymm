@@ -1,0 +1,7 @@
+# The parcel's epoch is not given to intake, so a stale parcel is judged as current.
+# file: app/services/parcels.py
+<<<<
+            None if epoch is None else min(epoch, MOST_EPOCH),
+====
+            None,
+>>>>

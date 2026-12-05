@@ -1,4 +1,5 @@
-"""Stored records: store one if absent, see which ids are held, read the epoch.
+"""Stored records: store one if absent, see which ids are held and their stored answers, count a
+key's recent records, read the epoch.
 
 A record is stored in its own transaction. The database hands out its arrival number and time
 of arrival (`issue_arrival`, in the first migration) under a lock held until commit; the caller's
@@ -7,15 +8,13 @@ of arrival (`issue_arrival`, in the first migration) under a lock held until com
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from sqlalchemy import exc, insert, select, text
+from sqlalchemy import exc, func, insert, select, text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.answers import Applied, Holds, Refused, StoredAnswer
 from app.db.schema import records, server_epoch
-from app.services.parcels import Applied, Holds, Refused
-
-type StoredAnswer = Holds | Applied | Refused
 
 # SQLSTATEs that mean the clock went backwards: issue_arrival found it earlier than the last
 # stored arrival (FM001), or it stepped back between issuing and inserting, so the issued time is
@@ -132,3 +131,33 @@ async def read_epoch(engine: AsyncEngine) -> int:
     async with engine.connect() as conn:
         epoch: int = (await conn.execute(select(server_epoch.c.epoch))).scalar_one()
         return epoch
+
+
+async def stored_answers(
+    engine: AsyncEngine, record_ids: Sequence[bytes]
+) -> dict[bytes, StoredAnswer]:
+    """The stored answer of each of `record_ids` that is stored."""
+    async with engine.connect() as conn:
+        rows = await conn.execute(
+            select(records.c.record_id, records.c.answer, records.c.reason_code).where(
+                records.c.record_id.in_(record_ids)
+            )
+        )
+        return {row.record_id: _answer(row.record_id, row.answer, row.reason_code) for row in rows}
+
+
+async def stored_within(
+    engine: AsyncEngine, signer_keys: Sequence[bytes], window: timedelta
+) -> dict[bytes, int]:
+    """How many records each of `signer_keys` signed that arrived within `window` before now, by
+    the database's clock. A key with none is left out."""
+    async with engine.connect() as conn:
+        rows = await conn.execute(
+            select(records.c.signer_key, func.count())
+            .where(
+                records.c.signer_key.in_(signer_keys),
+                records.c.arrived_at > func.clock_timestamp() - window,
+            )
+            .group_by(records.c.signer_key)
+        )
+        return {row[0]: row[1] for row in rows}

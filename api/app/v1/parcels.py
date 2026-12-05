@@ -1,16 +1,19 @@
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Query, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.json_schema import SkipJsonSchema
 
 from app.services.parcels import (
     Applied,
+    DamagedParcel,
     Holds,
     ParcelsService,
     RecordAnswer,
     Refused,
     RetryLater,
+    WrongEnvironment,
 )
 
 router = APIRouter()
@@ -68,6 +71,77 @@ class ParcelsDocument(BaseModel):
     meta: ParcelsMeta
 
 
+# The longest parcel the core makes or takes: 1 MiB, checksum included (core/FORMAT.md section 6).
+# A longer body is refused before it is read whole.
+MAX_PARCEL_BYTES = 1_048_576
+
+
+class DamagedParcelError(BaseModel):
+    """The bytes are not a parcel: its checksum or its form is wrong. The whole parcel is
+    rejected, and nothing is stored."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    code: Literal["damaged_parcel"]
+    detail: str
+
+
+class DamagedParcelDocument(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    errors: list[DamagedParcelError]
+
+
+class WrongEnvironmentMeta(BaseModel):
+    """The environment the parcel was made for, and the one this server runs in (1 production,
+    2 UAT, 3 development)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    parcel_environment: int = Field(ge=0)
+    server_environment: int = Field(ge=0)
+
+
+class WrongEnvironmentError(BaseModel):
+    """The parcel was made for another environment. It is refused whole, and nothing is stored:
+    deliver it to a server of `parcel_environment`."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    code: Literal["wrong_environment"]
+    detail: str
+    meta: WrongEnvironmentMeta
+
+
+class WrongEnvironmentDocument(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    errors: list[WrongEnvironmentError]
+
+
+class ParcelTooLargeMeta(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    max_bytes: int = Field(ge=1)
+
+
+class ParcelTooLargeError(BaseModel):
+    """The body is longer than any parcel can be. Nothing is read further, and nothing is
+    stored: split the records into smaller parcels."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    code: Literal["parcel_too_large"]
+    detail: str
+    meta: ParcelTooLargeMeta
+
+
+class ParcelTooLargeDocument(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    errors: list[ParcelTooLargeError]
+
+
 def record_resource(answer: RecordAnswer) -> RecordResource:
     attributes: RecordAttributes | RefusedRecordAttributes
     match answer:
@@ -82,13 +156,59 @@ def record_resource(answer: RecordAnswer) -> RecordResource:
     return RecordResource(type="record", id=answer.record_id.hex(), attributes=attributes)
 
 
+def error(status: int, document: BaseModel) -> JSONResponse:
+    return JSONResponse(status_code=status, content=document.model_dump())
+
+
+def too_large() -> JSONResponse:
+    return error(
+        413,
+        ParcelTooLargeDocument(
+            errors=[
+                ParcelTooLargeError(
+                    code="parcel_too_large",
+                    detail=f"a parcel is at most {MAX_PARCEL_BYTES} bytes",
+                    meta=ParcelTooLargeMeta(max_bytes=MAX_PARCEL_BYTES),
+                )
+            ]
+        ),
+    )
+
+
+async def read_body(request: Request) -> bytes | None:
+    """The body, or None if it is longer than a parcel can be. A stated length over the cap is
+    refused unread; otherwise reading stops as soon as the cap is passed, whatever was stated."""
+    stated = request.headers.get("content-length", "")
+    if stated.isdigit() and int(stated) > MAX_PARCEL_BYTES:
+        return None
+    body = bytearray()
+    async for chunk in request.stream():
+        body += chunk
+        if len(body) > MAX_PARCEL_BYTES:
+            return None
+    return bytes(body)
+
+
+RESPONSES: dict[int | str, dict[str, Any]] = {
+    400: {"model": DamagedParcelDocument, "description": "The bytes are not a parcel."},
+    413: {"model": ParcelTooLargeDocument, "description": "The body is longer than a parcel."},
+    421: {
+        "model": WrongEnvironmentDocument,
+        "description": "The parcel was made for another environment.",
+    },
+}
+
+
 @router.post(
     "/parcels",
     summary="Hand the server a parcel, and learn what it did with each record",
+    response_model=ParcelsDocument,
+    responses=RESPONSES,
     openapi_extra={
         "requestBody": {
             "required": True,
-            "description": "The parcel's bytes, as the core's to_binary writes them.",
+            "description": "The parcel's bytes, as the core's pack writes them, at most "
+            f"{MAX_PARCEL_BYTES} bytes.",
             # OpenAPI 3.1 writes raw binary content as its media type with no schema.
             "content": {"application/octet-stream": {}},
         }
@@ -106,8 +226,37 @@ async def post_parcels(
             "one. Exported parcels carry none.",
         ),
     ] = None,
-) -> ParcelsDocument:
-    ingested = await service.ingest(await request.body(), epoch)
+) -> ParcelsDocument | JSONResponse:
+    body = await read_body(request)
+    if body is None:
+        return too_large()
+    try:
+        ingested = await service.ingest(body, epoch)
+    except DamagedParcel:
+        return error(
+            400,
+            DamagedParcelDocument(
+                errors=[
+                    DamagedParcelError(code="damaged_parcel", detail="the bytes are not a parcel")
+                ]
+            ),
+        )
+    except WrongEnvironment as wrong:
+        return error(
+            421,
+            WrongEnvironmentDocument(
+                errors=[
+                    WrongEnvironmentError(
+                        code="wrong_environment",
+                        detail=str(wrong),
+                        meta=WrongEnvironmentMeta(
+                            parcel_environment=wrong.parcel_environment,
+                            server_environment=wrong.server_environment,
+                        ),
+                    )
+                ]
+            ),
+        )
     return ParcelsDocument(
         data=[record_resource(answer) for answer in ingested.answers],
         meta=ParcelsMeta(stamp=ingested.stamp.hex(), epoch=ingested.epoch),

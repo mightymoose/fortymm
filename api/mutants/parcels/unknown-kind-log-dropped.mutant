@@ -1,0 +1,7 @@
+# A passed check of a kind the server does not know is not logged.
+# file: app/services/parcels.py
+<<<<
+            and result.check.kind == "unknown"
+====
+            and result.check.kind == "no such kind"
+>>>>

@@ -1,0 +1,7 @@
+# Requests and grant signatures are judged as their own kinds, so they are stored.
+# file: app/services/parcels.py
+<<<<
+NOT_JUDGED = frozenset({"request", "grant"})
+====
+NOT_JUDGED: frozenset[str] = frozenset()
+>>>>

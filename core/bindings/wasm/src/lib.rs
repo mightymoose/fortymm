@@ -448,13 +448,15 @@ enum CheckJs {
     },
 }
 
-/// `{ id, check, failure, unresolved }`.
+/// `{ id, check, failure, unresolved, kindNumber }`.
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 struct RecordCheckJs {
     id: Id,
     check: CheckJs,
     failure: Option<String>,
     unresolved: Vec<serde_bytes::ByteBuf>,
+    kind_number: Option<u64>,
 }
 
 /// 32 bytes, or an error naming `what`.
@@ -468,8 +470,10 @@ fn bytes32(bytes: &[u8], what: &str) -> Result<[u8; 32], JsError> {
 /// 64 bytes (r then s), `environment` the one this device runs in (a whole number from 0 to
 /// 2^53 - 1 or a bigint from 0 to 2^64 - 1), and `players` the account of each player the device
 /// knows, as `[player, account]` pairs of 32-byte arrays. For now each key is its own account.
-/// Gives `{ id, check, failure, unresolved }`: the record id of the bytes, the check, why it
-/// failed (or `null`), and the players it names that `players` gave no account for. Throws for
+/// Gives `{ id, check, failure, unresolved, kindNumber }`: the record id of the bytes, the check,
+/// why it failed (or `null`), the players it names that `players` gave no account for, and the
+/// body's kind number as a bigint when it decodes strictly, whatever its environment or
+/// signature (or `null`). Throws for
 /// input of the wrong form, and for a player given twice.
 #[wasm_bindgen]
 pub fn check_record(
@@ -515,7 +519,8 @@ pub fn check_record(
             signer: signer.into(),
         },
     };
-    to_js(&RecordCheckJs {
+    // The kind number may pass 2^53 - 1, so every whole number crosses as a bigint.
+    Ok(RecordCheckJs {
         id: Id(report.id),
         check,
         failure: report.failure.map(|failure| failure.to_string()),
@@ -524,5 +529,11 @@ pub fn check_record(
             .iter()
             .map(|player| serde_bytes::ByteBuf::from(player.as_bytes().to_vec()))
             .collect(),
-    })
+        kind_number: report.kind_number,
+    }
+    .serialize(
+        &serde_wasm_bindgen::Serializer::new()
+            .serialize_missing_as_null(true)
+            .serialize_large_number_types_as_bigints(true),
+    )?)
 }

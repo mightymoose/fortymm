@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Break the parcels service and endpoint in one way at a time (api/mutants/parcels/) and check the endpoint tests catch each in at least 20 tests; the unchanged api must pass. With mutant names (such as player-map-not-built), runs only those and lists the tests that catch each."
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+docker compose up --detach --wait db >&2
+exec docker compose run --rm --build --no-deps -v "$PWD/core/vectors:/opt/fortymm-core/cases:ro" \
+  api bash mutants/parcels.sh "$@"

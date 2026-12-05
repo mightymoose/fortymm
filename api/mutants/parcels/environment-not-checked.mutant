@@ -1,0 +1,7 @@
+# The parcel's environment is not checked against the server's.
+# file: app/services/parcels.py
+<<<<
+        if environment != self.settings.environment:
+            raise WrongEnvironment(environment, self.settings.environment)
+====
+>>>>

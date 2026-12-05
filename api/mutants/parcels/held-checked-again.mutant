@@ -1,0 +1,10 @@
+# Records the ledger already holds are checked again, and judged as new.
+# file: app/services/parcels.py
+<<<<
+            for i, (body, signature) in enumerate(records)
+            if ids[i] not in answered
+        }
+====
+            for i, (body, signature) in enumerate(records)
+        }
+>>>>

@@ -4,7 +4,11 @@
 ====
     if let Some(key) = record::signer(body) {
         if !signature::verify(key.as_bytes(), body, signature) {
-            return failed(Check::FailedSignature(signer(key)), Failure::Signature);
+            return failed(
+                Check::FailedSignature(signer(key)),
+                Failure::Signature,
+                record::opening(body).map(|opening| opening.kind),
+            );
         }
     }
     let decoded = match record::decode(body) {

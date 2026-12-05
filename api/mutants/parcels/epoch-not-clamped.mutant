@@ -1,0 +1,7 @@
+# An epoch above the largest the core takes is given to intake as it is.
+# file: app/services/parcels.py
+<<<<
+            None if epoch is None else min(epoch, MOST_EPOCH),
+====
+            epoch,
+>>>>

@@ -1,0 +1,11 @@
+# A record of a kind the server does not know is given to intake as failing decoding with no signer, so its account's later records are not held back.
+# file: app/services/parcels.py
+<<<<
+        check = result.check
+        if isinstance(check, Check.Passed) and check.kind in NOT_JUDGED:
+====
+        check = result.check
+        if isinstance(check, Check.Passed) and check.kind == "unknown":
+            check = Check.FailedDecode(None)
+        if isinstance(check, Check.Passed) and check.kind in NOT_JUDGED:
+>>>>

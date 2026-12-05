@@ -1,0 +1,25 @@
+# A record whose signature does not verify is judged as if it had passed, and stored.
+# file: app/services/parcels.py
+<<<<
+        check = result.check
+        if isinstance(check, Check.Passed) and check.kind in NOT_JUDGED:
+====
+        check = result.check
+        if isinstance(check, Check.FailedSignature):
+            check = Check.Passed("other", check.signer, [])
+        if isinstance(check, Check.Passed) and check.kind in NOT_JUDGED:
+>>>>
+<<<<
+        assert isinstance(check, Check.Passed) and result.kind_number is not None
+====
+        assert result.kind_number is not None
+>>>>
+<<<<
+            {bytes(r.check.signer.key) for r in results if isinstance(r.check, Check.Passed)}
+====
+            {
+                bytes(r.check.signer.key)
+                for r in results
+                if isinstance(r.check, (Check.Passed, Check.FailedSignature))
+            }
+>>>>

@@ -41,6 +41,7 @@ type RecordCheck = {
   check: CheckJs
   failure: string | null
   unresolved: Uint8Array[]
+  kindNumber: bigint | null
 }
 
 // Environments run up to 2^64 - 1, past what a JS number holds exactly.
@@ -197,6 +198,14 @@ function expected(
   }
 }
 
+// Field 1 as records.json states it, for a body that decodes; null for one that does not.
+function expectedKindNumber(raw: Raw): bigint | null {
+  const source = sources.get(raw.source)
+  const number = source?.expected.fields?.['1']
+  if (raw.signer_first_byte !== undefined || source?.reading === undefined) return null
+  return number === undefined ? null : BigInt(number)
+}
+
 function view(check: CheckJs): View {
   const signer = check.signer && `${hex(check.signer.key)}/${hex(check.signer.account)}`
   return check.check === 'passed'
@@ -264,6 +273,10 @@ describe('checking one record', () => {
     expect(
       differing((raw) => same(view(run(raw, fullMap).check), expected(raw, true).view)),
     ).toEqual([])
+  })
+
+  it('gives every case the kind number its source states, when it decodes', () => {
+    expect(differing((raw) => run(raw, fullMap).kindNumber === expectedKindNumber(raw))).toEqual([])
   })
 
   it('gives every case the failure its facts give', () => {

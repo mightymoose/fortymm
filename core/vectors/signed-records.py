@@ -259,6 +259,103 @@ def main() -> None:
         cases[-1]["leader"] = leader_case
     same_signer = cases[first:]
     del cases[first:]
+    # Keys that each sign three records of kinds a server stores (another known kind, a score or
+    # a player), all in one environment: they show one key's storage budget being spent across
+    # records and parcels (api/tests/parcel_scenarios.py).
+    by_environment: dict[int, list[tuple[dict, bytes, int]]] = {}
+    for kind in ("other", "score", "player"):
+        for entry in by_class.get(kind, []):
+            by_environment.setdefault(entry[0]["expected"]["fields"]["2"], []).append(entry)
+    environments = [e for e in (1, 2, 3, 7) if len(by_environment.get(e, [])) >= 24]
+    assert len(environments) == 4, environments
+    first = len(cases)
+    for k in range(30):
+        environment = environments[k % 4]
+        d, public_key = key_pair(f"one key {k}".encode())
+        for j in range(3):
+            source, original, at = by_environment[environment][(k // 4) * 3 + j]
+            body = with_signer(original, at, public_key)
+            signature = raw(*sign(d, body))
+            checked(public_key, body, signature, True)
+            add(f"{source['name']} signed by one key {k}", source, body, signature, "good", environment, public_key)
+            cases[-1]["one_key"] = k
+    one_key = cases[first:]
+    del cases[first:]
+
+    # Every body that decodes, by class, in the order of records.json, with its environment.
+    decoded: dict[str, list[tuple[dict, bytes, int]]] = {}
+    for source in records:
+        if "reading" in source:
+            original = bytes.fromhex(source["body"])
+            decoded.setdefault(source["reading"]["kind"], []).append((source, original, signer_at(original)))
+    taken: dict[int, int] = {}
+
+    def storable(environment: int) -> tuple[dict, bytes, int]:
+        """The next record of a kind a server stores in that environment, from the end of the list
+        (one_key takes from the start)."""
+        taken[environment] = taken.get(environment, 0) + 1
+        return by_environment[environment][-taken[environment]]
+
+    def signed(entry: tuple[dict, bytes, int], d: int, public_key: bytes) -> tuple[bytes, bytes]:
+        source, original, at = entry
+        body = with_signer(original, at, public_key)
+        signature = raw(*sign(d, body))
+        checked(public_key, body, signature, True)
+        return body, signature
+
+    # Unknown kinds, each good, and a record of a kind a server stores signed later by the same key
+    # in the same environment: the unknown kind passes its check there, and holds back its key's
+    # later record (api/tests/parcel_scenarios.py).
+    first = len(cases)
+    pair = 0
+    for entry in decoded.get("unknown", []):
+        environment = entry[0]["expected"]["fields"]["2"]
+        if pair == 30 or len(by_environment.get(environment, [])) < 24:
+            continue
+        d, public_key = key_pair(f"unknown then later {pair}".encode())
+        for source_entry in (entry, storable(environment)):
+            body, signature = signed(source_entry, d, public_key)
+            add(f"{source_entry[0]['name']} signed by unknown-then-later key {pair}", source_entry[0], body, signature, "good", environment, public_key)
+            cases[-1]["unknown_pair"] = pair
+        pair += 1
+    assert pair >= 20, pair
+    unknown_then_later = cases[first:]
+    del cases[first:]
+
+    # Requests and grant signatures that name a player, with that player's id written over by the
+    # own player id of another key (FORMAT.md section 1: SHA-256 of "fortymm.own-player.v1\0" and
+    # the 33-byte key), which signs a record of a kind a server stores in the same environment. A
+    # server whose player map holds the own player of each key signing in a parcel resolves it.
+    first = len(cases)
+    pair = 0
+    for kind in ("request", "grant"):
+        for entry in decoded.get(kind, []):
+            source, original, at = entry
+            affects = source["reading"]["affects"]
+            environment = source["expected"]["fields"]["2"]
+            if pair == 30 or not affects or "player" not in affects:
+                continue
+            if len(by_environment.get(environment, [])) < 24:
+                continue
+            named = bytes.fromhex(affects["player"])
+            if original.count(named) != 1:
+                continue
+            owner_d, owner = key_pair(f"named own player {pair}".encode())
+            own = hashlib.sha256(b"fortymm.own-player.v1\0" + owner).digest()
+            naming_d, naming = key_pair(f"names own player {pair}".encode())
+            renamed = (source, original.replace(named, own), at)
+            body, signature = signed(renamed, naming_d, naming)
+            add(f"{source['name']} naming the own player of key {pair}", source, body, signature, "good", environment, naming)
+            cases[-1]["named_pair"] = pair
+            cases[-1]["names_player"] = own.hex()
+            later = storable(environment)
+            body, signature = signed(later, owner_d, owner)
+            add(f"{later[0]['name']} signed by named key {pair}", later[0], body, signature, "good", environment, owner)
+            cases[-1]["named_pair"] = pair
+            pair += 1
+    assert pair >= 20, pair
+    naming_own_player = cases[first:]
+    del cases[first:]
 
     out = {
         "about": (
@@ -277,17 +374,28 @@ def main() -> None:
             "the key of another case, named by `leader`: an unknown kind whose bad signature keeps "
             "that signer (also named by `key_of`, its source), or a body that fails decoding after "
             "its signer. "
+            "`one_key` holds good records of kinds a server stores, three signed by each of 30 keys "
+            "of this script's own, in one environment, named by `one_key`. "
+            "`unknown_then_later` holds pairs, named by `unknown_pair`, of a good unknown kind and a "
+            "good record of a kind a server stores, signed by one key in one environment. "
+            "`naming_own_player` holds pairs, named by `named_pair`, of a good request or grant "
+            "signature whose named player is written over by `names_player`, the own player id of "
+            "the key that signs the pair's other record, of a kind a server stores, in the same "
+            "environment. "
             "Hex is lower case."
         ),
         "cases": cases,
         "same_signer": same_signer,
+        "one_key": one_key,
+        "unknown_then_later": unknown_then_later,
+        "naming_own_player": naming_own_player,
     }
     (HERE / "signed-records.json").write_text(json.dumps(out, indent=2) + "\n")
     made: dict[str, int] = {}
     for case in cases:
         made[case["made"]] = made.get(case["made"], 0) + 1
     print(
-        f"checked against {tried} published cases; wrote {len(cases)} cases and {len(same_signer)} signed with another case's key: "
+        f"checked against {tried} published cases; wrote {len(cases)} cases and {len(same_signer)} signed with another case's key and {len(one_key)} by one key of three, {len(unknown_then_later)} unknown then later and {len(naming_own_player)} naming an own player: "
         + ", ".join(f"{count} {kind}" for kind, count in sorted(made.items())),
         file=sys.stderr,
     )

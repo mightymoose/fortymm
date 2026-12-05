@@ -1,0 +1,7 @@
+# Which records the ledger holds is never looked up: every record is checked and judged.
+# file: app/services/parcels.py
+<<<<
+        answered = await stored_answers(self.engine, ids)
+====
+        answered: dict[bytes, StoredAnswer] = {}
+>>>>

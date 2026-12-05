@@ -1,0 +1,7 @@
+# A record answered retry later for a failed check is not logged.
+# file: app/services/parcels.py
+<<<<
+        if outcome == "retry" and result.failure is not None:
+====
+        if False:
+>>>>

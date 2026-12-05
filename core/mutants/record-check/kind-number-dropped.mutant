@@ -1,0 +1,6 @@
+# The kind number is left out of a record that passes.
+<<<<
+        kind_number: Some(decoded.header.kind),
+====
+        kind_number: None,
+>>>>

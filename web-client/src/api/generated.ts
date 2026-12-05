@@ -4,6 +4,19 @@
  * fortymm
  * OpenAPI spec version: 0.1.0
  */
+/**
+ * The bytes are not a parcel: its checksum or its form is wrong. The whole parcel is
+ * rejected, and nothing is stored.
+ */
+export interface DamagedParcelError {
+  code: 'damaged_parcel';
+  detail: string;
+}
+
+export interface DamagedParcelDocument {
+  errors: DamagedParcelError[];
+}
+
 export interface Health {
   server: 'ok';
   coreHealthy: boolean;
@@ -25,6 +38,25 @@ export interface ValidationError {
 
 export interface HTTPValidationError {
   detail?: ValidationError[];
+}
+
+export interface ParcelTooLargeMeta {
+  /** @minimum 1 */
+  max_bytes: number;
+}
+
+/**
+ * The body is longer than any parcel can be. Nothing is read further, and nothing is
+ * stored: split the records into smaller parcels.
+ */
+export interface ParcelTooLargeError {
+  code: 'parcel_too_large';
+  detail: string;
+  meta: ParcelTooLargeMeta;
+}
+
+export interface ParcelTooLargeDocument {
+  errors: ParcelTooLargeError[];
 }
 
 export type RecordAttributesAnswer = typeof RecordAttributesAnswer[keyof typeof RecordAttributesAnswer];
@@ -85,6 +117,31 @@ export interface ParcelsMeta {
 export interface ParcelsDocument {
   data: RecordResource[];
   meta: ParcelsMeta;
+}
+
+/**
+ * The environment the parcel was made for, and the one this server runs in (1 production,
+ * 2 UAT, 3 development).
+ */
+export interface WrongEnvironmentMeta {
+  /** @minimum 0 */
+  parcel_environment: number;
+  /** @minimum 0 */
+  server_environment: number;
+}
+
+/**
+ * The parcel was made for another environment. It is refused whole, and nothing is stored:
+ * deliver it to a server of `parcel_environment`.
+ */
+export interface WrongEnvironmentError {
+  code: 'wrong_environment';
+  detail: string;
+  meta: WrongEnvironmentMeta;
+}
+
+export interface WrongEnvironmentDocument {
+  errors: WrongEnvironmentError[];
 }
 
 export type PostParcelsParams = {
@@ -163,6 +220,21 @@ export type postParcelsResponse200 = {
   status: 200
 }
 
+export type postParcelsResponse400 = {
+  data: DamagedParcelDocument
+  status: 400
+}
+
+export type postParcelsResponse413 = {
+  data: ParcelTooLargeDocument
+  status: 413
+}
+
+export type postParcelsResponse421 = {
+  data: WrongEnvironmentDocument
+  status: 421
+}
+
 export type postParcelsResponse422 = {
   data: HTTPValidationError
   status: 422
@@ -171,7 +243,7 @@ export type postParcelsResponse422 = {
 export type postParcelsResponseSuccess = (postParcelsResponse200) & {
   headers: Headers;
 };
-export type postParcelsResponseError = (postParcelsResponse422) & {
+export type postParcelsResponseError = (postParcelsResponse400 | postParcelsResponse413 | postParcelsResponse421 | postParcelsResponse422) & {
   headers: Headers;
 };
 

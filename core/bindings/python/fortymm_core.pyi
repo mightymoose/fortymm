@@ -125,12 +125,15 @@ class RecordCheck:
     """What came of checking one record. `id` is its 32-byte record id, whether or not it decodes;
     `check` is the Check an Item takes; `failure` says why it failed, for the server's log, or is
     None when it passed; `unresolved` are the 32-byte players it names that `players` gave no
-    account for. Their accounts are not among the check's names, so they are not held back."""
+    account for. Their accounts are not among the check's names, so they are not held back.
+    `kind_number` is the body's kind number (key 1) when it decodes strictly, whatever its
+    environment or signature, or None when it does not decode."""
 
     id: bytes
     check: Check
     failure: str | None
     unresolved: list[bytes]
+    kind_number: int | None
 
 def check_record(
     body: bytes, signature: bytes, environment: int, players: dict[bytes, bytes]

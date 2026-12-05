@@ -10,7 +10,8 @@ from dataclasses import dataclass
 import pytest
 from sqlalchemy import exc, text
 
-from app.db.records import Judgment, StoredAnswer, store
+from app.answers import StoredAnswer
+from app.db.records import Judgment, store
 from app.services.parcels import Applied
 from tests.database import Database, new_record, scratch_database
 
