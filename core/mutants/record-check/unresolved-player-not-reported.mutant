@@ -1,0 +1,6 @@
+# A player missing from the map is not reported.
+<<<<
+            None => unresolved.push(player),
+====
+            None => {}
+>>>>

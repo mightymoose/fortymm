@@ -1,0 +1,7 @@
+# A revoke names its signer's account, not the revoked key's.
+<<<<
+            names.insert(key.account_id());
+====
+            let _ = key;
+            names.insert(reading.signer.account_id());
+>>>>

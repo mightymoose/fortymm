@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Break checking one record in one way at a time (core/mutants/record-check/ in src/check.rs, core/mutants/record-check-signer/ in src/record.rs) and check tests/record_check.rs catches each in at least 20 cases. No arguments."
+set -euo pipefail
+[ "$#" -eq 0 ] || { echo "core:record-check-mutants takes no arguments" >&2; exit 2; }
+cd "$MISE_PROJECT_ROOT"
+exec docker compose run --rm --build core \
+  bash mutants/caught.sh record_check record-check:src/check.rs record-check-signer:src/record.rs

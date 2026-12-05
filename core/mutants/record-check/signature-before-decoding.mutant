@@ -1,0 +1,11 @@
+# The signature is checked before decoding: a body that fails decoding with a bad signature is reported as failing its signature check.
+<<<<
+    let decoded = match record::decode(body) {
+====
+    if let Some(key) = record::signer(body) {
+        if !signature::verify(key.as_bytes(), body, signature) {
+            return failed(Check::FailedSignature(signer(key)), Failure::Signature);
+        }
+    }
+    let decoded = match record::decode(body) {
+>>>>

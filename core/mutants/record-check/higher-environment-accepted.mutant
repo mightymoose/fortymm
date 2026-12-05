@@ -1,0 +1,6 @@
+# A record for a higher environment than the server's is accepted.
+<<<<
+    if decoded.header.environment != environment {
+====
+    if decoded.header.environment.0 < environment.0 {
+>>>>

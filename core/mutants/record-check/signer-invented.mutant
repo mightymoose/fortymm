@@ -1,0 +1,8 @@
+# A body whose signer cannot be read is given one.
+<<<<
+                Check::FailedDecode(record::signer(body).map(signer)),
+====
+                Check::FailedDecode(Some(signer(record::signer(body).unwrap_or(
+                    PublicKey::from_sec1_compressed(&[2; 33]).expect("a key"),
+                )))),
+>>>>

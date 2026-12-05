@@ -1,0 +1,9 @@
+# A player missing from the map is named anyway, by its own id.
+<<<<
+            None => unresolved.push(player),
+====
+            None => {
+                unresolved.push(player);
+                names.insert(AccountId::from_bytes(*player.as_bytes()));
+            }
+>>>>

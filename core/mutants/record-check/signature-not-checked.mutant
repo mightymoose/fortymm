@@ -1,0 +1,6 @@
+# The signature is not checked.
+<<<<
+    if !signature::verify(reading.signer.as_bytes(), body, signature) {
+====
+    if false && !signature::verify(reading.signer.as_bytes(), body, signature) {
+>>>>

@@ -1,0 +1,6 @@
+# The environment is not checked.
+<<<<
+    if decoded.header.environment != environment {
+====
+    if false {
+>>>>

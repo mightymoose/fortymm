@@ -1,0 +1,6 @@
+# A kind this build does not know passes whatever its signature.
+<<<<
+    if !signature::verify(reading.signer.as_bytes(), body, signature) {
+====
+    if reading.kind != crate::journal::Kind::Unknown && !signature::verify(reading.signer.as_bytes(), body, signature) {
+>>>>

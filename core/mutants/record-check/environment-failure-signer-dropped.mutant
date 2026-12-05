@@ -1,0 +1,8 @@
+# A record for another environment has its signer dropped.
+<<<<
+            Check::FailedDecode(Some(signed_by)),
+            Failure::Environment(decoded.header.environment),
+====
+            Check::FailedDecode(None),
+            Failure::Environment(decoded.header.environment),
+>>>>

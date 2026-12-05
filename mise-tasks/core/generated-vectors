@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-#MISE description="Rewrite the core's generated vectors (core/vectors/off-curve-keys.json, boundary-signatures.json and parcels.json) with Python in the api container. Each script checks itself against the published vectors first. No arguments."
+#MISE description="Rewrite the core's generated vectors (core/vectors/off-curve-keys.json, boundary-signatures.json, signed-records.json and parcels.json) with Python in the api container. Each script checks itself against the published vectors first. No arguments."
 set -euo pipefail
 [ "$#" -eq 0 ] || { echo "core:generated-vectors takes no arguments" >&2; exit 2; }
 cd "$MISE_PROJECT_ROOT"
 # Only the api image has Python. The scripts read and write core/vectors alone, and -I keeps them
-# from importing anything beside them.
+# from importing anything beside them by name (signed-records.py loads boundary-signatures.py by
+# its path).
 exec docker compose run --rm --build --no-deps -v "$PWD/core/vectors:/vectors" api \
-  sh -c 'python -I /vectors/off-curve-keys.py && python -I /vectors/boundary-signatures.py && python -I /vectors/parcels.py'
+  sh -c 'python -I /vectors/off-curve-keys.py && python -I /vectors/boundary-signatures.py && python -I /vectors/signed-records.py && python -I /vectors/parcels.py'

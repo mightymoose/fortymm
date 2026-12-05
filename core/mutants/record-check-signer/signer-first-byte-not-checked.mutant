@@ -1,0 +1,21 @@
+# The signer is read whatever the first byte of key 3, as if it were 0x02.
+<<<<
+    open(body).ok().map(|(opening, _)| opening.signer)
+}
+====
+    open(body).ok().map(|(opening, _)| opening.signer).or_else(|| {
+        let Ok(Value::Map(entries)) = cbor::decode(body) else {
+            return None;
+        };
+        let mut entries = entries.into_iter();
+        let header = (0..3).all(|k| matches!(entries.next(), Some((key, Value::Uint(_))) if key == k));
+        match entries.next() {
+            Some((3, Value::Bytes(mut bytes))) if header && bytes.len() == 33 => {
+                bytes[0] = 2;
+                PublicKey::from_sec1_compressed(&bytes).ok()
+            }
+            _ => None,
+        }
+    })
+}
+>>>>

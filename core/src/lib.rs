@@ -8,11 +8,13 @@
 //! in ([`cbor`], design section 4, "Algorithms"), and how a record body decodes, what intake needs
 //! from it and how to build the body of a `hello` ([`record`], design sections 4 and 7), and the
 //! server's intake decision for a parcel ([`intake`], design section 7), and whether a record's
-//! signature is good ([`signature`], design section 4), and how records are packed into a
-//! parcel's bytes and unpacked again ([`parcel`], design section 6). Every number and list in the
-//! format is in [`layout`] and is described in FORMAT.md.
+//! signature is good ([`signature`], design section 4), and what one record's bytes and signature
+//! give that decision ([`check`], design section 7, intake steps 1 and 3), and how records are
+//! packed into a parcel's bytes and unpacked again ([`parcel`], design section 6). Every number
+//! and list in the format is in [`layout`] and is described in FORMAT.md.
 
 pub mod cbor;
+pub mod check;
 mod hex;
 pub mod ids;
 pub mod intake;

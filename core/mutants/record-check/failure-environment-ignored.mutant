@@ -1,0 +1,6 @@
+# A body that fails decoding after its signer is never reported as for another environment.
+<<<<
+                Some(opening) if opening.environment != environment => {
+====
+                Some(opening) if false && opening.environment != environment => {
+>>>>

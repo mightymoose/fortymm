@@ -1,0 +1,10 @@
+# A named player's account is the player id itself, not the one the map gives.
+<<<<
+            Some(account) => {
+                names.insert(*account);
+            }
+====
+            Some(_) => {
+                names.insert(AccountId::from_bytes(*player.as_bytes()));
+            }
+>>>>

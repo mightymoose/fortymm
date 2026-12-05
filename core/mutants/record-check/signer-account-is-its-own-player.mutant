@@ -1,0 +1,6 @@
+# The signer's account is taken as its own player id.
+<<<<
+        account: key.account_id(),
+====
+        account: AccountId::from_bytes(*key.own_player_id().as_bytes()),
+>>>>
