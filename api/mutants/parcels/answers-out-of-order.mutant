@@ -1,0 +1,8 @@
+# The answers come back sorted by record id, not in the parcel's order.
+# file: app/services/parcels.py
+<<<<
+        return Ingested(answers=answers, stamp=PLACEHOLDER_STAMP, epoch=server_epoch)
+====
+        answers.sort(key=lambda answer: answer.record_id)
+        return Ingested(answers=answers, stamp=PLACEHOLDER_STAMP, epoch=server_epoch)
+>>>>

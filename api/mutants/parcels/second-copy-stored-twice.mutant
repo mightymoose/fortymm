@@ -1,0 +1,10 @@
+# Copies of one record in a parcel are given to intake as different records, so the second copy is stored again and spends its key's budget again. (The database's insert-if-absent keeps a second row out; the budget spent twice is what shows.)
+# file: app/services/parcels.py
+<<<<
+        items = [self.item(ids[i], checks.get(i)) for i in range(len(records))]
+====
+        items = [
+            self.item(fortymm_core.record_id(ids[i] + bytes([i % 256])), checks.get(i))
+            for i in range(len(records))
+        ]
+>>>>

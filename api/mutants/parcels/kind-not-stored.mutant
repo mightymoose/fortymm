@@ -1,0 +1,7 @@
+# Every stored record gets kind 1, not its own kind number.
+# file: app/services/parcels.py
+<<<<
+            kind=result.kind_number,
+====
+            kind=1,
+>>>>

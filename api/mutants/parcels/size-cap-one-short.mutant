@@ -1,0 +1,9 @@
+# A body of exactly the largest parcel's length is refused as too large.
+# file: app/v1/parcels.py
+<<<<
+        if len(body) > MAX_PARCEL_BYTES:
+            return None
+====
+        if len(body) >= MAX_PARCEL_BYTES:
+            return None
+>>>>

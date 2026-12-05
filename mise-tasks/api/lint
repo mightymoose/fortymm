@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#MISE description="Lint, format-check and typecheck the api (ruff check, ruff format --check, mypy) in the api container, as verify does. `-- --fix` runs ruff check --fix and ruff format first."
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+fix=0
+for arg in "$@"; do
+  case "$arg" in
+    --fix) fix=1 ;;
+    *) echo "api:lint takes only --fix" >&2; exit 2 ;;
+  esac
+done
+script='ruff check && ruff format --check && mypy .'
+[ "$fix" -eq 1 ] && script='ruff format && ruff check --fix && ruff format && mypy .'
+exec docker compose run --rm --no-deps api sh -c "$script"

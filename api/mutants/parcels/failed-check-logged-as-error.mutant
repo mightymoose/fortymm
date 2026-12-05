@@ -1,0 +1,9 @@
+# A failed check is logged at error level, not warning.
+# file: app/services/parcels.py
+<<<<
+        if outcome == "retry" and result.failure is not None:
+            log.warning(
+====
+        if outcome == "retry" and result.failure is not None:
+            log.error(
+>>>>

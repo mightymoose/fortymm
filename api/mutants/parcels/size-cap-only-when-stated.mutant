@@ -1,0 +1,7 @@
+# The size cap is checked only against a stated length: a body sent in pieces is read whole.
+# file: app/v1/parcels.py
+<<<<
+        if len(body) > MAX_PARCEL_BYTES:
+            return None
+====
+>>>>

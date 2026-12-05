@@ -1,0 +1,11 @@
+# The failed-check log message leaves out the record id and the reason; only its fields carry them.
+# file: app/services/parcels.py
+<<<<
+                "record %s answered retry later: %s; signer %s",
+                record_id.hex(),
+                result.failure,
+                signer,
+====
+                "a record was answered retry later; signer %s",
+                signer,
+>>>>

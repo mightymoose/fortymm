@@ -1,0 +1,7 @@
+# The records a key already has stored are not counted against its budget.
+# file: app/services/parcels.py
+<<<<
+        recent = await stored_within(self.engine, keys, self.settings.budget_window)
+====
+        recent: dict[bytes, int] = {}
+>>>>

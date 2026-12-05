@@ -1,0 +1,7 @@
+# The reply carries epoch 1, not the epoch read from the database.
+# file: app/services/parcels.py
+<<<<
+        return Ingested(answers=answers, stamp=PLACEHOLDER_STAMP, epoch=server_epoch)
+====
+        return Ingested(answers=answers, stamp=PLACEHOLDER_STAMP, epoch=1)
+>>>>

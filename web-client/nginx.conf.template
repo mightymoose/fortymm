@@ -9,6 +9,9 @@ server {
     # The api serves its routes under /api, so requests pass through unchanged. API_URL is
     # http://api:8000 (web-client-nginx) or http://api-public:8000 (web-client-public).
     location /api/ {
+        # Above the api's own cap on a parcel (1 MiB), so the api, not nginx, answers a body that
+        # is too large, with its documented 413.
+        client_max_body_size 2m;
         proxy_pass ${API_URL};
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;

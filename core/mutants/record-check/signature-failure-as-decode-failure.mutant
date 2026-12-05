@@ -1,6 +1,14 @@
 # A bad signature is reported as a decoding failure.
 <<<<
-        return failed(Check::FailedSignature(signed_by), Failure::Signature);
+        return failed(
+            Check::FailedSignature(signed_by),
+            Failure::Signature,
+            Some(decoded.header.kind),
+        );
 ====
-        return failed(Check::FailedDecode(Some(signed_by)), Failure::Signature);
+        return failed(
+            Check::FailedDecode(Some(signed_by)),
+            Failure::Signature,
+            Some(decoded.header.kind),
+        );
 >>>>

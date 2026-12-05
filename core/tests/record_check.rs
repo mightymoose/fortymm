@@ -71,6 +71,8 @@ enum Source {
     /// It decodes: its environment, its class, and the party it names.
     Reads {
         environment: u64,
+        /// Its kind number, field 1 as records.json states it.
+        number: u64,
         kind: Kind,
         names: Named,
     },
@@ -130,6 +132,9 @@ fn cases() -> Vec<Case> {
                     environment: source["expected"]["fields"]["2"]
                         .as_u64()
                         .expect("environment"),
+                    number: source["expected"]["fields"]["1"]
+                        .as_u64()
+                        .expect("kind number"),
                     kind: class(reading["kind"].as_str().expect("kind")),
                     names: match &reading["affects"] {
                         Json::Null => Named::Nobody,
@@ -227,16 +232,18 @@ fn full_map(cases: &[Case]) -> HashMap<PlayerId, AccountId> {
 /// holds the named players.
 fn expected(case: &Case, mapped: bool) -> Report {
     let id = RecordId::from_bytes(sha256(&[&case.body]));
-    let fail = |check, failure| Report {
+    let fail = |check, failure, kind_number| Report {
         id,
         check,
         failure: Some(failure),
         unresolved: vec![],
+        kind_number,
     };
     if case.signer_first_byte.is_some() {
         return fail(
             Check::FailedDecode(None),
             Failure::Unreadable(record::Unreadable::BadField(3)),
+            None,
         );
     }
     match &case.source {
@@ -248,14 +255,16 @@ fn expected(case: &Case, mapped: bool) -> Report {
             } else {
                 Failure::Environment(Environment(environment))
             };
-            fail(Check::FailedDecode(Some(signer_of(&key))), failure)
+            fail(Check::FailedDecode(Some(signer_of(&key))), failure, None)
         }
         Source::Unreadable(reason) => fail(
             Check::FailedDecode(None),
             Failure::Unreadable(unreadable(reason)),
+            None,
         ),
         Source::Reads {
             environment,
+            number,
             kind,
             names,
         } => {
@@ -268,10 +277,15 @@ fn expected(case: &Case, mapped: bool) -> Report {
                 return fail(
                     Check::FailedDecode(Some(signer)),
                     Failure::Environment(Environment(*environment)),
+                    Some(*number),
                 );
             }
             if case.made != "good" {
-                return fail(Check::FailedSignature(signer), Failure::Signature);
+                return fail(
+                    Check::FailedSignature(signer),
+                    Failure::Signature,
+                    Some(*number),
+                );
             }
             let (names, unresolved) = match names {
                 Named::Nobody => (BTreeSet::new(), vec![]),
@@ -295,6 +309,7 @@ fn expected(case: &Case, mapped: bool) -> Report {
                 }),
                 failure: None,
                 unresolved,
+                kind_number: Some(*number),
             }
         }
     }
@@ -396,6 +411,7 @@ fn groups(cases: &[Case]) -> BTreeMap<String, Vec<&Case>> {
                 environment,
                 kind,
                 names,
+                ..
             } => {
                 if case.environment != *environment {
                     put("wrong environment".to_owned(), case);
@@ -655,5 +671,16 @@ fn every_case_gets_its_check_with_an_empty_map() {
     let none = HashMap::new();
     let all: Vec<&Case> = cases.iter().collect();
     let differ = differing(&all, |case| run(case, &none) == Some(expected(case, false)));
+    assert!(differ.is_empty(), "{}", report(&differ));
+}
+
+#[test]
+fn every_case_gives_the_kind_number_its_source_states() {
+    let cases = cases();
+    let map = full_map(&cases);
+    let all: Vec<&Case> = cases.iter().collect();
+    let differ = differing(&all, |case| {
+        run(case, &map).map(|r| r.kind_number) == Some(expected(case, true).kind_number)
+    });
     assert!(differ.is_empty(), "{}", report(&differ));
 }

@@ -1,0 +1,11 @@
+# A request or grant signature answered retry later because the server does not judge it yet is not logged.
+# file: app/services/parcels.py
+<<<<
+            and result.check.kind in NOT_JUDGED
+        ):
+            log.warning(
+====
+            and result.check.kind in ()
+        ):
+            log.warning(
+>>>>

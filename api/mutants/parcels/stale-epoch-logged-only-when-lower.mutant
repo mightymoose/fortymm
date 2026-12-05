@@ -1,0 +1,9 @@
+# A parcel's epoch is logged only when it is lower than the server's.
+# file: app/services/parcels.py
+<<<<
+        if epoch is not None and epoch != server_epoch:
+            log.warning(
+====
+        if epoch is not None and epoch < server_epoch:
+            log.warning(
+>>>>

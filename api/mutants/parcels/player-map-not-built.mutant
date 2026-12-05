@@ -1,0 +1,7 @@
+# The player map is left empty, so a record naming the own player of a key signing in the parcel is reported as unresolved.
+# file: app/services/parcels.py
+<<<<
+        players = {fortymm_core.own_player_id(key): fortymm_core.account_id(key) for key in keys}
+====
+        players: dict[bytes, bytes] = {}
+>>>>
