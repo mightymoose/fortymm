@@ -1,0 +1,8 @@
+# filter[username] matches case
+# file: app/services/users.py
+<<<<
+    part = _fold(search)
+    return [user for user in users if part in _fold(user.username)]
+====
+    return [user for user in users if search in user.username]
+>>>>

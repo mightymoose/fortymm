@@ -1,0 +1,7 @@
+# Users are in order by id, not by username then id
+# file: app/services/users.py
+<<<<
+    return sorted(users, key=lambda user: (user.username, user.id))
+====
+    return sorted(users, key=lambda user: user.id)
+>>>>

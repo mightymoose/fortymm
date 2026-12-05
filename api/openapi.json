@@ -101,6 +101,66 @@
           }
         }
       }
+    },
+    "/api/v1/users": {
+      "get": {
+        "summary": "Every player the ledger has seen, A to Z by username, a page at a time",
+        "description": "Worked out from the stored records on every request. A player is listed once the ledger holds a record its key signed (for now; decided: also once a stored record names it), with the generated username confirmed for it when the ledger first saw it. In order A to Z by username, then id. For now every `account` is `guest`, every `matchCount` is 0 and every `lastPlayedAt` is null: the server cannot yet judge identity requests or read who a record names. It relies on every stored record's signer having been verified before it was stored, which is the parcels endpoint's job.",
+        "operationId": "get_users",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsersDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A damaged `page[after]`, one made for another `filter[username]`, or a `page[size]` that is not a whole number from 1 to 100.",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorsDocument"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "filter[username]",
+            "in": "query",
+            "required": false,
+            "description": "Keeps only users whose username contains this, ignoring case, once trimmed. Empty means every user.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page[size]",
+            "in": "query",
+            "required": false,
+            "description": "How many users a page holds: a whole number from 1 to 100. 25 if left out.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "page[after]",
+            "in": "query",
+            "required": false,
+            "description": "The opaque cursor from the previous page's `links.next`. Left out for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -155,6 +215,23 @@
         ],
         "title": "Document[Health]"
       },
+      "ErrorsDocument": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/JsonApiError"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "errors"
+        ],
+        "title": "ErrorsDocument"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -186,6 +263,30 @@
           "coreHealthy"
         ],
         "title": "Health"
+      },
+      "JsonApiError": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "title",
+          "detail"
+        ],
+        "title": "JsonApiError"
       },
       "ParcelTooLargeDocument": {
         "properties": {
@@ -372,6 +473,143 @@
         ],
         "title": "RefusedRecordAttributes",
         "description": "The record, a request or a signature on a grant that arrived too old, did not take effect\nand never will. It is still held. `reason` is a code."
+      },
+      "UserAttributes": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "account": {
+            "type": "string",
+            "enum": [
+              "guest",
+              "approved"
+            ],
+            "title": "Account"
+          },
+          "matchCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Matchcount"
+          },
+          "lastPlayedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastplayedat"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "username",
+          "account",
+          "matchCount",
+          "lastPlayedAt"
+        ],
+        "title": "UserAttributes",
+        "description": "`username` is the player's confirmed username. `account` is always `guest` for now.\n`matchCount` is always 0 and `lastPlayedAt` always null for now: decided, a match counts for\na player when a stored `match` record names them on a side, and last played is the time the\nserver received the newest such record, but the server cannot yet read who a record names."
+      },
+      "UserResource": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "users",
+            "title": "Type"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/UserAttributes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "attributes"
+        ],
+        "title": "UserResource",
+        "description": "A player. `id` is the player id, in lower-case hex."
+      },
+      "UsersDocument": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/UserResource"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/UsersMeta"
+          },
+          "links": {
+            "$ref": "#/components/schemas/UsersLinks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta",
+          "links"
+        ],
+        "title": "UsersDocument"
+      },
+      "UsersLinks": {
+        "properties": {
+          "self": {
+            "type": "string",
+            "title": "Self"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "self",
+          "next"
+        ],
+        "title": "UsersLinks",
+        "description": "`self` is this page's path and query. `next` is the next page's, or null on the last."
+      },
+      "UsersMeta": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "total"
+        ],
+        "title": "UsersMeta",
+        "description": "`total` is how many users match, on every page, counted when the page was made."
       },
       "ValidationError": {
         "properties": {

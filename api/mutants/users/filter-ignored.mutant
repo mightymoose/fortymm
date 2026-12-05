@@ -1,0 +1,10 @@
+# filter[username] is ignored
+# file: app/services/users.py
+<<<<
+    if search == "":
+        return users
+    part = _fold(search)
+====
+    return users
+    part = _fold(search)
+>>>>

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Rewrite api/tests/vectors/username-clashes.json: keys whose generated usernames clash at four characters, with signed hello records, found with core/vectors' plain-Python curve code in the api container. Takes a few minutes. No arguments."
+set -euo pipefail
+[ "$#" -eq 0 ] || { echo "api:username-clashes takes no arguments" >&2; exit 2; }
+cd "$MISE_PROJECT_ROOT"
+# core/vectors is mounted read-only for its curve and signing code (signed-records.py, which loads
+# boundary-signatures.py by its path). -I keeps the script from importing anything beside it by
+# name.
+exec docker compose run --rm --build --no-deps -v "$PWD/core/vectors:/opt/fortymm-core/cases:ro" \
+  api python -I tests/vectors/username_clashes.py
