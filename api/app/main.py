@@ -1,6 +1,10 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import APIRouter, FastAPI
 from fastapi.routing import APIRoute
 
+from app.settings import get_settings
 from app.v1 import health, parcels
 
 # Every route lives under /api: the web client's dev server proxies /api here unchanged
@@ -18,7 +22,15 @@ def operation_id(route: APIRoute) -> str:
     return route.name
 
 
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Refuses to start without valid settings, such as the environment this server runs in."""
+    get_settings()
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="fortymm",
     docs_url="/api/docs",
     redoc_url=None,

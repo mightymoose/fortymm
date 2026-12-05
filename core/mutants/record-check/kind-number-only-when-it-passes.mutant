@@ -1,0 +1,8 @@
+# A record that decodes but has a bad signature carries no kind number.
+<<<<
+            Failure::Signature,
+            Some(decoded.header.kind),
+====
+            Failure::Signature,
+            None,
+>>>>

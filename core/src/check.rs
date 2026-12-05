@@ -60,6 +60,10 @@ pub struct Report {
     /// names them. Their accounts are left out of the check's names, so they are not held back
     /// (FORMAT.md section 4, "Checking a record"). Empty for a record that failed.
     pub unresolved: Vec<PlayerId>,
+    /// The body's kind number (key 1, FORMAT.md section 4), when the body decodes strictly,
+    /// whatever its environment or signature; `None` when it does not decode. The server stores
+    /// it with the record, so no second reader of the bytes is needed.
+    pub kind_number: Option<u64>,
 }
 
 /// Who signed: the key, and its account. For now every key is its own account.
@@ -92,11 +96,12 @@ pub fn check(
     players: &HashMap<PlayerId, AccountId>,
 ) -> Report {
     let id = record::id(body);
-    let failed = |check, failure| Report {
+    let failed = |check, failure, kind_number| Report {
         id,
         check,
         failure: Some(failure),
         unresolved: vec![],
+        kind_number,
     };
     let decoded = match record::decode(body) {
         Ok(decoded) => decoded,
@@ -112,6 +117,7 @@ pub fn check(
             return failed(
                 Check::FailedDecode(record::signer(body).map(signer)),
                 failure,
+                None,
             );
         }
     };
@@ -121,10 +127,15 @@ pub fn check(
         return failed(
             Check::FailedDecode(Some(signed_by)),
             Failure::Environment(decoded.header.environment),
+            Some(decoded.header.kind),
         );
     }
     if !signature::verify(reading.signer.as_bytes(), body, signature) {
-        return failed(Check::FailedSignature(signed_by), Failure::Signature);
+        return failed(
+            Check::FailedSignature(signed_by),
+            Failure::Signature,
+            Some(decoded.header.kind),
+        );
     }
     let mut names = BTreeSet::new();
     let mut unresolved = vec![];
@@ -149,5 +160,6 @@ pub fn check(
         }),
         failure: None,
         unresolved,
+        kind_number: Some(decoded.header.kind),
     }
 }

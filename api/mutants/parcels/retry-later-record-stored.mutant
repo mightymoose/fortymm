@@ -1,0 +1,12 @@
+# A record answered retry later is stored anyway when it passed its check as a known kind.
+# file: app/services/parcels.py
+<<<<
+            elif outcome == "store":
+====
+            elif outcome == "store" or (
+                i in checks
+                and isinstance(checks[i].check, Check.Passed)
+                and checks[i].check.kind != "unknown"
+                and record_id not in answered
+            ):
+>>>>

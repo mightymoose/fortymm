@@ -1,0 +1,6 @@
+# Every record a key ever stored counts against its budget, not only those within the window.
+# file: app/db/records.py
+<<<<
+                records.c.arrived_at > func.clock_timestamp() - window,
+====
+>>>>

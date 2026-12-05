@@ -1,0 +1,7 @@
+# A budget above the most intake takes for one key is given to intake as it is.
+# file: app/services/parcels.py
+<<<<
+            key: min(MOST_BUDGET, max(0, self.settings.budget_records - recent.get(key, 0)))
+====
+            key: max(0, self.settings.budget_records - recent.get(key, 0))
+>>>>

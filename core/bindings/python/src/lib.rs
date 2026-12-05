@@ -380,12 +380,15 @@ mod fortymm_core {
     /// `Item` takes, `failure` why it failed (for the server's log) or None when it passed, and
     /// `unresolved` the 32-byte players it names that `players` did not give an account for.
     /// Their accounts are not among the check's names, so they are not held back.
+    /// `kind_number` is the body's kind number when it decodes strictly, whatever its
+    /// environment or signature, or None.
     #[pyclass(frozen, get_all)]
     struct RecordCheck {
         id: Py<PyBytes>,
         check: Py<Check>,
         failure: Option<String>,
         unresolved: Vec<Py<PyBytes>>,
+        kind_number: Option<u64>,
     }
 
     /// The core's map of players to accounts for `players`: 32-byte player ids to 32-byte
@@ -440,6 +443,7 @@ mod fortymm_core {
                 .iter()
                 .map(|player| PyBytes::new(py, player.as_bytes()).unbind())
                 .collect(),
+            kind_number: report.kind_number,
         })
     }
 

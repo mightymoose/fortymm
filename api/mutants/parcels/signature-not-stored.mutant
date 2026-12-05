@@ -1,0 +1,11 @@
+# A stored record keeps 64 zero bytes in place of its signature.
+# file: app/services/parcels.py
+<<<<
+            signature=signature,
+        )
+        return await store(self.engine, record, lambda _: Judgment(Holds(record_id)))
+====
+            signature=bytes(64),
+        )
+        return await store(self.engine, record, lambda _: Judgment(Holds(record_id)))
+>>>>

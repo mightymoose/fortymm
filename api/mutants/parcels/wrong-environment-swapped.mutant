@@ -1,0 +1,9 @@
+# The wrong-environment answer gives the server's environment as the parcel's, and the other way round.
+# file: app/v1/parcels.py
+<<<<
+                            parcel_environment=wrong.parcel_environment,
+                            server_environment=wrong.server_environment,
+====
+                            parcel_environment=wrong.server_environment,
+                            server_environment=wrong.parcel_environment,
+>>>>

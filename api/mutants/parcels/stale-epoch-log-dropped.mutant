@@ -1,0 +1,9 @@
+# A parcel carrying another epoch is not logged.
+# file: app/services/parcels.py
+<<<<
+        if epoch is not None and epoch != server_epoch:
+            log.warning(
+====
+        if False:
+            log.warning(
+>>>>

@@ -1,0 +1,10 @@
+# A damaged parcel is accepted as an empty one.
+# file: app/services/parcels.py
+<<<<
+        environment, records = fortymm_core.unpack(parcel)
+====
+        try:
+            environment, records = fortymm_core.unpack(parcel)
+        except DamagedParcel:
+            environment, records = self.settings.environment, []
+>>>>

@@ -1,0 +1,11 @@
+# A record that failed decoding is given to intake without its signer, so its account's later records are not held back.
+# file: app/services/parcels.py
+<<<<
+        check = result.check
+        if isinstance(check, Check.Passed) and check.kind in NOT_JUDGED:
+====
+        check = result.check
+        if isinstance(check, Check.FailedDecode):
+            check = Check.FailedDecode(None)
+        if isinstance(check, Check.Passed) and check.kind in NOT_JUDGED:
+>>>>

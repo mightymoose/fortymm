@@ -1,0 +1,18 @@
+# A record the ledger already held is answered retry later instead of its stored answer.
+# file: app/services/parcels.py
+<<<<
+            if outcome == "early":
+                answers.append(answered[record_id])
+====
+            if outcome == "early" and i not in checks:
+                answers.append(RetryLater(record_id))
+            elif outcome == "early":
+                answers.append(answered[record_id])
+>>>>
+<<<<
+        if waiting:
+            late = await stored_answers(self.engine, waiting)
+====
+        if False:
+            late = await stored_answers(self.engine, waiting)
+>>>>

@@ -52,6 +52,36 @@
               }
             }
           },
+          "400": {
+            "description": "The bytes are not a parcel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DamagedParcelDocument"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is longer than a parcel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParcelTooLargeDocument"
+                }
+              }
+            }
+          },
+          "421": {
+            "description": "The parcel was made for another environment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WrongEnvironmentDocument"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -65,7 +95,7 @@
         },
         "requestBody": {
           "required": true,
-          "description": "The parcel's bytes, as the core's to_binary writes them.",
+          "description": "The parcel's bytes, as the core's pack writes them, at most 1048576 bytes.",
           "content": {
             "application/octet-stream": {}
           }
@@ -75,6 +105,44 @@
   },
   "components": {
     "schemas": {
+      "DamagedParcelDocument": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/DamagedParcelError"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "errors"
+        ],
+        "title": "DamagedParcelDocument"
+      },
+      "DamagedParcelError": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "damaged_parcel",
+            "title": "Code"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "detail"
+        ],
+        "title": "DamagedParcelError",
+        "description": "The bytes are not a parcel: its checksum or its form is wrong. The whole parcel is\nrejected, and nothing is stored."
+      },
       "Document_Health_": {
         "properties": {
           "data": {
@@ -118,6 +186,63 @@
           "coreHealthy"
         ],
         "title": "Health"
+      },
+      "ParcelTooLargeDocument": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ParcelTooLargeError"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "errors"
+        ],
+        "title": "ParcelTooLargeDocument"
+      },
+      "ParcelTooLargeError": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "parcel_too_large",
+            "title": "Code"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ParcelTooLargeMeta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "detail",
+          "meta"
+        ],
+        "title": "ParcelTooLargeError",
+        "description": "The body is longer than any parcel can be. Nothing is read further, and nothing is\nstored: split the records into smaller parcels."
+      },
+      "ParcelTooLargeMeta": {
+        "properties": {
+          "max_bytes": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Max Bytes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "max_bytes"
+        ],
+        "title": "ParcelTooLargeMeta"
       },
       "ParcelsDocument": {
         "properties": {
@@ -287,6 +412,70 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WrongEnvironmentDocument": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/WrongEnvironmentError"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "errors"
+        ],
+        "title": "WrongEnvironmentDocument"
+      },
+      "WrongEnvironmentError": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "wrong_environment",
+            "title": "Code"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/WrongEnvironmentMeta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "detail",
+          "meta"
+        ],
+        "title": "WrongEnvironmentError",
+        "description": "The parcel was made for another environment. It is refused whole, and nothing is stored:\ndeliver it to a server of `parcel_environment`."
+      },
+      "WrongEnvironmentMeta": {
+        "properties": {
+          "parcel_environment": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Parcel Environment"
+          },
+          "server_environment": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Server Environment"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "parcel_environment",
+          "server_environment"
+        ],
+        "title": "WrongEnvironmentMeta",
+        "description": "The environment the parcel was made for, and the one this server runs in (1 production,\n2 UAT, 3 development)."
       }
     }
   }

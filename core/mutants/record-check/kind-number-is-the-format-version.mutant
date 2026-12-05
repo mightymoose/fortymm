@@ -1,0 +1,6 @@
+# The kind number given is the format version (key 0), not the kind (key 1).
+<<<<
+        kind_number: Some(decoded.header.kind),
+====
+        kind_number: Some(decoded.header.format_version),
+>>>>

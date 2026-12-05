@@ -119,6 +119,8 @@ services:
       - DATABASE_URL=postgresql+asyncpg://fortymm_app:fortymm_app@db:5432/fortymm
       # Migrations, and the tests' scratch databases, run as fortymm_owner, which owns the tables.
       - MIGRATIONS_DATABASE_URL=postgresql+asyncpg://fortymm_owner:fortymm_owner@db:5432/fortymm
+      # The environment this server runs in (core/FORMAT.md section 4): 3, development.
+      - FORTYMM_ENVIRONMENT=3
     depends_on:
       db:
         condition: service_healthy
@@ -147,6 +149,13 @@ services:
   api-public:
     <<: *api
     profiles: ["public"]
+    # The same development database and environment as the api: the preview runs on this machine.
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://fortymm_app:fortymm_app@db:5432/fortymm
+      - FORTYMM_ENVIRONMENT=3
+    depends_on:
+      db:
+        condition: service_healthy
 
   # Tailscale sidecar: puts the public preview (web-client-public) on the tailnet and on the internet via Funnel.
   # Run via ./bin/mise run preview. Setup steps are in the README.

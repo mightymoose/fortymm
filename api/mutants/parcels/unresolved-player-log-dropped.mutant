@@ -1,0 +1,7 @@
+# A named player the server could not resolve is not logged.
+# file: app/services/parcels.py
+<<<<
+        for player in result.unresolved:
+====
+        for player in result.unresolved[:0]:
+>>>>
