@@ -1,0 +1,6 @@
+# A challenge issued to another key can be used.
+<<<<
+    case AnotherKey   => known && c.key != q.key
+====
+    case AnotherKey   => false
+>>>>

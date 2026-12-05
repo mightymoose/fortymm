@@ -1,0 +1,6 @@
+# An address on another account is reported before a blocked one.
+<<<<
+                               NotProven, Expired, Used, Blocked, AddressTaken]
+====
+                               NotProven, Expired, Used, AddressTaken, Blocked]
+>>>>

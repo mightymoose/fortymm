@@ -1,0 +1,6 @@
+# A request that arrives after its good-until time is judged as usual.
+<<<<
+    case TooOld       => q.stamp in s.stamps && now > s.stamps[q.stamp] + s.allowed  // at the time is in time
+====
+    case TooOld       => false
+>>>>

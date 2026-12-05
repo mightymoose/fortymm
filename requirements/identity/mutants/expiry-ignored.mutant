@@ -1,0 +1,6 @@
+# A proof is good for ever.
+<<<<
+    case Expired      => known && now > c.expires   // at the time is still good
+====
+    case Expired      => false
+>>>>

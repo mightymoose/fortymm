@@ -1,0 +1,6 @@
+# An applied request does not use up its challenge.
+<<<<
+       challenges := s.challenges[q.challenge := c.(used := true)],
+====
+       challenges := s.challenges,
+>>>>

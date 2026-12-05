@@ -5,7 +5,7 @@ This does not test the spec (Dafny proves it). It shows its behaviour on many in
 is tagged with features: shapes of input, plus things worth a second look ("flags"). A small set
 of examples that covers every feature is written to build/examples/.
 
-Two scenarios:
+Three scenarios (the third, attach, drives the compiled AttachEmail spec; see attach() below):
   cycle    one sync cycle: an arbitrary journal, NextBatch at a limit, then ApplyReply with an
            arbitrary reply (not only one the server would send).
   session  a device over time. A plan is drawn once (commits of its own records, records taken in
@@ -32,6 +32,7 @@ from typing import Any
 from hypothesis import HealthCheck, Phase, given, seed, settings
 from hypothesis import strategies as st
 
+import identity
 import sync
 from sync import Journal, Reply
 
@@ -427,6 +428,174 @@ def session(data: st.DataObject) -> Example:
 
 
 # ---------------------------------------------------------------------------------------------
+# Attach email (identity/AttachEmail.dfy): a small world and a run of deliveries, judged by the
+# compiled spec. Each delivery is a new record, the same record again, or an attempt that crashed
+# (nothing happens; the record is sent again later). The flags check the requirements from plain
+# Python, apart from the spec.
+
+
+@st.composite
+def worlds(draw: st.DrawFn) -> dict[str, Any]:
+    keys = [1, 2, 3, 4]
+    statuses = st.sampled_from(["guest"] * 5 + ["approved", "closed", "part_of:9"])
+    accounts = {k: (draw(statuses), draw(st.integers(0, 5)) == 0) for k in keys if draw(st.booleans())}
+    addresses = {}
+    for a, (stat, _) in accounts.items():
+        if stat == "approved" and draw(st.booleans()):
+            addresses[a] = draw(st.integers(100, 103))
+    addresses = {a: ad for a, ad in addresses.items() if list(addresses.values()).count(ad) == 1}
+    end = draw(st.integers(10, 25))
+    allowed = draw(st.integers(0, 10))
+    # Few addresses, so two guests often claim the same one; proofs mostly good past the stamp.
+    challenges = {
+        c: (draw(st.sampled_from(keys)), draw(st.integers(100, 102)), draw(st.integers(0, 6)) > 0,
+            end + allowed + draw(st.integers(-3, 10)), draw(st.integers(0, 10)) == 0)
+        for c in range(10, 10 + draw(st.integers(1, 6)))
+    }
+    return {
+        "accounts": accounts,
+        "addresses": addresses,
+        "blocked": set(draw(st.lists(st.integers(100, 103), unique=True, max_size=1))),
+        "challenges": challenges,
+        "stamps": {7: end},
+        "allowed": allowed,
+    }
+
+
+def reference_reasons(w: dict[str, Any], state: dict[str, Any], q: tuple[int, int, int, int], now: int) -> list[str]:
+    """Every reason that fails, in the agreed order, computed from plain Python."""
+    _, key, stamp, ch = q
+    status, sus = state["accounts"].get(key, ("guest", False))
+    out = []
+    if stamp not in w["stamps"]:
+        out.append("unknown_stamp")
+    elif now > w["stamps"][stamp] + w["allowed"]:
+        out.append("too_old")
+    if sus:
+        out.append("suspended")
+    if status != "guest":
+        out.append("not_guest")
+    if ch not in w["challenges"]:
+        out.append("no_challenge")
+    else:
+        ckey, addr, proven, expires, _ = w["challenges"][ch]
+        if ckey != key:
+            out.append("another_key")
+        if not proven:
+            out.append("not_proven")
+        if now > expires:
+            out.append("expired")
+        if ch in state["used"]:
+            out.append("used")
+        if addr in w["blocked"]:
+            out.append("blocked")
+        if addr in state["addresses"].values():
+            out.append("address_taken")
+    return out
+
+
+def attach(data: st.DataObject) -> Example:
+    w = data.draw(worlds(), "world")
+    s = identity.server(w)
+    v = identity.view(s)
+    trace: list[str] = []
+    f: set[str] = set()
+    sent: list[tuple[int, int, int, int]] = []
+    crashed: list[tuple[int, int, int, int]] = []
+    crashed_ids: set[int] = set()
+    first_answer: dict[int, str] = {}
+    n = 0
+    for _ in range(data.draw(st.integers(1, 8), "steps")):
+        do = data.draw(st.sampled_from(["new", "new", "new", "again", "crash", "retry"]), "do")
+        # Mostly in time, sometimes at or just past the good-until time.
+        good_until = w["stamps"][7] + w["allowed"]
+        now = data.draw(st.one_of(st.integers(good_until - 8, good_until), st.integers(good_until, good_until + 2)), "now")
+        if do == "again" and sent:
+            q = data.draw(st.sampled_from(sent), "which")
+        elif do == "retry" and crashed:
+            q = crashed.pop(0)
+            f.add("fault:retry_after_crash")
+        else:
+            n += 1
+            key = data.draw(st.integers(1, 4), "key")
+            own = [c for c, ch in w["challenges"].items() if ch[0] == key]
+            ch = data.draw(st.sampled_from(own * 4 + [10, 99]) if own else st.sampled_from([10, 99]), "challenge")
+            q = (n, key, data.draw(st.sampled_from([7] * 6 + [8]), "stamp"), ch)
+            if do == "crash":
+                crashed.append(q)
+                crashed_ids.add(q[0])
+                trace.append(f"record {q} at {now}: crashed, nothing stored")
+                f.add("fault:crash")
+                continue
+        before = v
+        expected = reference_reasons(w, before, q, now)
+        answer, s = identity.deliver(s, q, now)
+        v = identity.view(s)
+        trace.append(f"record {q} at {now}: {answer}")
+        held = q[0] in before["records"]
+        if held:
+            f.add("repeat:delivered_again")
+            if answer != first_answer[q[0]]:
+                f.add("flag:repeat_answer_differs")
+            if v != before:
+                f.add("flag:repeat_changed_state")
+            continue
+        first_answer[q[0]] = answer
+        sent.append(q)
+        f.add(f"answer:{answer}")
+        f.add(f"reasons_failing:{min(len(expected), 3)}")
+        if answer != (f"refused({expected[0]})" if expected else "applied"):
+            f.add("flag:answer_differs_from_reference")
+        if q[0] not in v["records"] or v["records"][q[0]][0] != answer:
+            f.add("flag:not_stored_with_its_answer")
+        acct = q[1]
+        if answer == "applied":
+            if q[0] in crashed_ids:
+                f.add("fault:applied_after_crash")
+            gu = v["records"][q[0]][1]
+            if now == gu:
+                f.add("edge:applied_exactly_at_good_until")
+            if now == w["challenges"][q[3]][3]:
+                f.add("edge:applied_exactly_at_expiry")
+            rows = v["log"][len(before["log"]):]
+            if len(rows) != 1 or rows[0][1:] != (q[0], acct, q[3]):
+                f.add("flag:applied_without_its_one_row")
+            if v["accounts"].get(acct, ("guest", False))[0] != "approved":
+                f.add("flag:account_not_approved")
+            changed = {a for a in set(v["accounts"]) | set(before["accounts"])
+                       if a != acct and v["accounts"].get(a) != before["accounts"].get(a)}
+            if changed:
+                f.add("flag:another_account_changed")
+            if q[3] not in v["used"]:
+                f.add("flag:challenge_not_used_up")
+        else:
+            if (v["log"], v["addresses"], v["used"], v["accounts"]) != (before["log"], before["addresses"], before["used"], before["accounts"]):
+                f.add("flag:refusal_changed_more_than_its_record")
+            reason = answer[8:-1]
+            prior = [r for r in sent[:-1] if first_answer[r[0]] == "applied"]
+            if reason == "not_guest" and any(r[1] == acct for r in prior):
+                f.add("exclusive:second_of_one_account_refused")
+            if reason == "address_taken" and q[3] in w["challenges"] and any(
+                    r[3] in w["challenges"] and w["challenges"][r[3]][1] == w["challenges"][q[3]][1] for r in prior):
+                f.add("exclusive:second_for_one_address_refused")
+            if reason == "not_guest" and w["accounts"].get(acct, ("guest",))[0].startswith("part_of"):
+                f.add("edge:part_of_another_refused")
+            if reason == "too_old" and v["records"][q[0]][1] is not None and now == v["records"][q[0]][1] + 1:
+                f.add("edge:refused_one_after_good_until")
+        addrs = list(v["addresses"].values())
+        if len(addrs) != len(set(addrs)):
+            f.add("flag:address_on_two_accounts")
+        accts = [r[2] for r in v["log"]]
+        if len(accts) != len(set(accts)):
+            f.add("flag:account_left_guest_twice")
+        reqs = [r[1] for r in v["log"]]
+        if len(reqs) != len(set(reqs)):
+            f.add("flag:request_has_two_rows")
+    f.add(f"rows:{min(len(v['log']), 3)}")
+    return Example("attach", {"world": {k: (sorted(x) if isinstance(x, set) else x) for k, x in w.items()}, "trace": trace, "log": v["log"]}, f)
+
+
+# ---------------------------------------------------------------------------------------------
 # Collect, pick, write
 
 
@@ -505,7 +674,7 @@ def main() -> None:
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
     summary = ["# Oracle explorer summary", "", f"seed {args.seed}, {args.examples} per scenario", ""]
-    for name, scenario in [("cycle", cycle), ("session", session)]:
+    for name, scenario in [("cycle", cycle), ("session", session), ("attach", attach)]:
         examples = collect(scenario, args.examples, args.seed)
         counts = Counter(f for e in examples for f in e.features)
         chosen = pick(examples, args.per_feature)

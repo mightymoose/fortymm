@@ -1,0 +1,6 @@
+# The address goes on an account with another id.
+<<<<
+       addresses := s.addresses[a := c.address],
+====
+       addresses := s.addresses[a + 1 := c.address],
+>>>>

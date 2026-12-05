@@ -1,0 +1,6 @@
+# The good-until time is the end of the stamp's turn, without the time allowed.
+<<<<
+    if q.stamp in s.stamps then SD.Some(s.stamps[q.stamp] + s.allowed) else SD.None
+====
+    if q.stamp in s.stamps then SD.Some(s.stamps[q.stamp]) else SD.None
+>>>>

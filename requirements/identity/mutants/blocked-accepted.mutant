@@ -1,0 +1,6 @@
+# A blocked address can be attached.
+<<<<
+    case Blocked      => known && c.address in s.blocked
+====
+    case Blocked      => false
+>>>>

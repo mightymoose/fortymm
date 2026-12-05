@@ -1,0 +1,6 @@
+# A refused request is not stored.
+<<<<
+      if a.Applied? && q.challenge in s.challenges then (a, Apply(stored, q)) else (a, stored)
+====
+      if a.Applied? && q.challenge in s.challenges then (a, Apply(stored, q)) else (a, s)
+>>>>
