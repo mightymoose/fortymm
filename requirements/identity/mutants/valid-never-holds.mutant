@@ -1,0 +1,9 @@
+# Valid holds of no server at all.
+<<<<
+  ghost predicate Valid(s: Server) {
+    && (forall a, b :: a in s.addresses
+====
+  ghost predicate Valid(s: Server) {
+    && false
+    && (forall a, b :: a in s.addresses
+>>>>

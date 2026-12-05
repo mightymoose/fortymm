@@ -436,6 +436,20 @@ module AttachEmail {
     }
   }
 
+  // Valid can start: the empty server (no accounts, addresses, challenges, records or rows) is
+  // Valid, whatever is blocked, whatever stamps there are and whatever time is allowed. Without
+  // this, DeliverKeepsValid would still prove if Valid held of no state at all.
+  lemma EmptyIsValid(blocked: set<Address>, stamps: map<Stamp, Time>, allowed: Time, next: nat)
+    ensures Valid(Server(map[], map[], blocked, map[], stamps, allowed, map[], [], next))
+  {
+  }
+
+  // The worked examples' starting server is Valid too.
+  lemma BaseIsValid()
+    ensures Valid(Base())
+  {
+  }
+
   // ---------------------------------------------------------------------------------------------
   // Exclusive changes: two requests that exclude each other.
 

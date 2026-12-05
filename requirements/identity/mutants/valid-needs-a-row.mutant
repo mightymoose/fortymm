@@ -1,0 +1,9 @@
+# Valid holds only once a row is logged, so no starting server is valid.
+<<<<
+  ghost predicate Valid(s: Server) {
+    && (forall a, b :: a in s.addresses
+====
+  ghost predicate Valid(s: Server) {
+    && |s.log| > 0
+    && (forall a, b :: a in s.addresses
+>>>>
