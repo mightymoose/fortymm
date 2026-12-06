@@ -1,0 +1,7 @@
+# Players are in order by id, not by username then id
+# file: app/services/players.py
+<<<<
+    return sorted(listed, key=lambda player: (player.username, player.id))
+====
+    return sorted(listed, key=lambda player: player.id)
+>>>>

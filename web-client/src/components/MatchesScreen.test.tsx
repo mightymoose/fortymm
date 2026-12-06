@@ -868,7 +868,7 @@ describe('MatchesScreen', () => {
               },
             },
           ],
-          meta: { total: 1 },
+          meta: { page: { total: 1 } },
           links: { self: '/api/v1/matches', next: null },
         }),
       )

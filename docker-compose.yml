@@ -15,8 +15,8 @@ x-web-client: &web-client
     - /app/web-client/node_modules
     # The api's OpenAPI spec, read by orval to generate src/api/generated.ts (see orval.config.ts).
     - ./api/openapi.json:/app/api/openapi.json:ro
-    # Documents the real users endpoint made (api/contract/users.json), for the contract test
-    # src/components/users-query.contract.test.ts.
+    # Documents the real players endpoint made (api/contract/players.json), for the contract test
+    # src/components/players-query.contract.test.ts.
     - ./api/contract:/app/api/contract:ro
   # Lets `docker compose up --wait` (the dev task) know when Vite is serving.
   healthcheck:

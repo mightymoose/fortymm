@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Rewrite api/contract/players.json: documents the real players endpoint makes, which the web client's tests check against its mock. No arguments."
+set -euo pipefail
+[ "$#" -eq 0 ] || { echo "api:players-contract takes no arguments" >&2; exit 2; }
+cd "$MISE_PROJECT_ROOT"
+docker compose up --detach --wait db >&2
+# The core's generated cases (core/vectors), which the records come from, mounted read-only.
+exec docker compose run --rm --build --no-deps -v "$PWD/core/vectors:/opt/fortymm-core/cases:ro" \
+  api python -m tests.v1.players_contract

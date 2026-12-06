@@ -4,13 +4,13 @@ import { AppPage } from '../../App.page.tsx'
 import { AppLayoutPage } from '../AppLayout.page.tsx'
 
 describe('BottomBar', () => {
-  it('links to the dashboard, matches and users, then New match, in that order', async () => {
+  it('links to the dashboard, matches and players, then New match, in that order', async () => {
     const page = await AppLayoutPage.renderBottomBar()
     const links = await page.findBottomBarLinks()
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['Dashboard', '/'],
       ['Matches', '/matches'],
-      ['Users', '/users'],
+      ['Players', '/players'],
       ['New match', '/matches/new'],
     ])
   })
@@ -19,7 +19,7 @@ describe('BottomBar', () => {
     { path: '/', current: 'Dashboard' },
     { path: '/matches', current: 'Matches' },
     { path: '/matches/new', current: 'New match' },
-    { path: '/users', current: 'Users' },
+    { path: '/players', current: 'Players' },
   ])('at $path, marks $current as the current page, and no other', async ({ path, current }) => {
     const page = await AppLayoutPage.renderBottomBar({ path })
     expect(AppLayoutPage.current(await page.findBottomBarLinks())).toEqual([current])
@@ -37,10 +37,10 @@ describe('BottomBar', () => {
     expect(await requests.find('/api/v1/matches')).toBeDefined()
   })
 
-  it('starts loading the users once the Users link is pointed at', async ({ user }) => {
+  it('starts loading the players once the Players link is pointed at', async ({ user }) => {
     const app = await AppPage.render('/settings')
     const requests = AppPage.watchRequests()
-    await user.hover(await app.layout.findBottomBarLink('Users'))
-    expect(await requests.find('/api/v1/users')).toBeDefined()
+    await user.hover(await app.layout.findBottomBarLink('Players'))
+    expect(await requests.find('/api/v1/players')).toBeDefined()
   })
 })

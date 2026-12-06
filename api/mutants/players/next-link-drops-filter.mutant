@@ -1,0 +1,7 @@
+# The next link leaves out filter[username]
+# file: app/v1/players.py
+<<<<
+            next=None if page.next is None else players_url(page.next.search, size, page.next),
+====
+            next=None if page.next is None else players_url("", size, page.next),
+>>>>

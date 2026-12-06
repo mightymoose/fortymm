@@ -102,18 +102,18 @@
         }
       }
     },
-    "/api/v1/users": {
+    "/api/v1/players": {
       "get": {
         "summary": "Every player the ledger has seen, A to Z by username, a page at a time",
-        "description": "Worked out from the stored records on every request. A player is listed once the ledger holds a record its key signed (for now; decided: also once a stored record names it), with the generated username confirmed for it when the ledger first saw it. In order A to Z by username, then id. For now every `account` is `guest`, every `matchCount` is 0 and every `lastPlayedAt` is null: the server cannot yet judge identity requests or read who a record names. It relies on every stored record's signer having been verified before it was stored, which is the parcels endpoint's job.",
-        "operationId": "get_users",
+        "description": "Worked out from the stored records on every request. A player is listed once the ledger holds a record its key signed (for now; decided: also once a stored record names it), with the generated username confirmed for it when the ledger first saw it. In order A to Z by username, then id. `meta.page.total` is how many players match. For now every `matchCount` is 0 and every `lastPlayedAt` is null: the server cannot yet read who a record names. Whether a player's account has a verified email address will be added when email verification exists. It relies on every stored record's signer having been verified before it was stored, which is the parcels endpoint's job.",
+        "operationId": "get_players",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UsersDocument"
+                  "$ref": "#/components/schemas/PlayersDocument"
                 }
               }
             }
@@ -134,7 +134,7 @@
             "name": "filter[username]",
             "in": "query",
             "required": false,
-            "description": "Keeps only users whose username contains this, ignoring case, once trimmed. Empty means every user.",
+            "description": "Keeps only players whose username contains this, ignoring case, once trimmed. Empty means every player.",
             "schema": {
               "type": "string"
             }
@@ -143,7 +143,7 @@
             "name": "page[size]",
             "in": "query",
             "required": false,
-            "description": "How many users a page holds: a whole number from 1 to 100. 25 if left out.",
+            "description": "How many players a page holds: a whole number from 1 to 100. 25 if left out.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -389,6 +389,148 @@
         "title": "ParcelsMeta",
         "description": "`stamp` is the server's current stamp, 8 bytes in lower-case hex. `epoch` is the server's\nepoch, which only ever goes up."
       },
+      "PlayerAttributes": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "matchCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Matchcount"
+          },
+          "lastPlayedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastplayedat"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "username",
+          "matchCount",
+          "lastPlayedAt"
+        ],
+        "title": "PlayerAttributes",
+        "description": "`username` is the player's confirmed username. `matchCount` is always 0 and `lastPlayedAt`\nalways null for now: decided, a match counts for a player when a stored `match` record names\nthem on a side, and last played is the time the server received the newest such record, but\nthe server cannot yet read who a record names."
+      },
+      "PlayerResource": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "players",
+            "title": "Type"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/PlayerAttributes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "attributes"
+        ],
+        "title": "PlayerResource",
+        "description": "A player. `id` is the player id, in lower-case hex."
+      },
+      "PlayersDocument": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerResource"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PlayersMeta"
+          },
+          "links": {
+            "$ref": "#/components/schemas/PlayersLinks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta",
+          "links"
+        ],
+        "title": "PlayersDocument"
+      },
+      "PlayersLinks": {
+        "properties": {
+          "self": {
+            "type": "string",
+            "title": "Self"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "self",
+          "next"
+        ],
+        "title": "PlayersLinks",
+        "description": "`self` is this page's path and query. `next` is the next page's, or null on the last."
+      },
+      "PlayersMeta": {
+        "properties": {
+          "page": {
+            "$ref": "#/components/schemas/PlayersPageMeta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "title": "PlayersMeta",
+        "description": "`page` is about the paging, as the JSON:API cursor pagination profile names it."
+      },
+      "PlayersPageMeta": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "total"
+        ],
+        "title": "PlayersPageMeta",
+        "description": "`total` is how many players match, on every page, counted when the page was made."
+      },
       "RecordAttributes": {
         "properties": {
           "answer": {
@@ -473,143 +615,6 @@
         ],
         "title": "RefusedRecordAttributes",
         "description": "The record, a request or a signature on a grant that arrived too old, did not take effect\nand never will. It is still held. `reason` is a code."
-      },
-      "UserAttributes": {
-        "properties": {
-          "username": {
-            "type": "string",
-            "title": "Username"
-          },
-          "account": {
-            "type": "string",
-            "enum": [
-              "guest",
-              "approved"
-            ],
-            "title": "Account"
-          },
-          "matchCount": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Matchcount"
-          },
-          "lastPlayedAt": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Lastplayedat"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "username",
-          "account",
-          "matchCount",
-          "lastPlayedAt"
-        ],
-        "title": "UserAttributes",
-        "description": "`username` is the player's confirmed username. `account` is always `guest` for now.\n`matchCount` is always 0 and `lastPlayedAt` always null for now: decided, a match counts for\na player when a stored `match` record names them on a side, and last played is the time the\nserver received the newest such record, but the server cannot yet read who a record names."
-      },
-      "UserResource": {
-        "properties": {
-          "type": {
-            "type": "string",
-            "const": "users",
-            "title": "Type"
-          },
-          "id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "Id"
-          },
-          "attributes": {
-            "$ref": "#/components/schemas/UserAttributes"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "type",
-          "id",
-          "attributes"
-        ],
-        "title": "UserResource",
-        "description": "A player. `id` is the player id, in lower-case hex."
-      },
-      "UsersDocument": {
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/UserResource"
-            },
-            "type": "array",
-            "title": "Data"
-          },
-          "meta": {
-            "$ref": "#/components/schemas/UsersMeta"
-          },
-          "links": {
-            "$ref": "#/components/schemas/UsersLinks"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "data",
-          "meta",
-          "links"
-        ],
-        "title": "UsersDocument"
-      },
-      "UsersLinks": {
-        "properties": {
-          "self": {
-            "type": "string",
-            "title": "Self"
-          },
-          "next": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "self",
-          "next"
-        ],
-        "title": "UsersLinks",
-        "description": "`self` is this page's path and query. `next` is the next page's, or null on the last."
-      },
-      "UsersMeta": {
-        "properties": {
-          "total": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Total"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "total"
-        ],
-        "title": "UsersMeta",
-        "description": "`total` is how many users match, on every page, counted when the page was made."
       },
       "ValidationError": {
         "properties": {

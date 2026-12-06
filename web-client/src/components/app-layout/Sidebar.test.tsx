@@ -4,13 +4,13 @@ import { AppPage } from '../../App.page.tsx'
 import { AppLayoutPage } from '../AppLayout.page.tsx'
 
 describe('Sidebar', () => {
-  it('links to the dashboard, matches, users, admin and settings, in that order', async () => {
+  it('links to the dashboard, matches, players, admin and settings, in that order', async () => {
     const page = await AppLayoutPage.renderSidebar()
     const links = await page.findSidebarLinks()
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['Dashboard', '/'],
       ['Matches', '/matches'],
-      ['Users', '/users'],
+      ['Players', '/players'],
       ['Admin', '/admin'],
       ['Settings', '/settings'],
     ])
@@ -20,7 +20,7 @@ describe('Sidebar', () => {
     { path: '/', current: 'Dashboard' },
     { path: '/matches', current: 'Matches' },
     { path: '/matches/new', current: 'Matches' },
-    { path: '/users', current: 'Users' },
+    { path: '/players', current: 'Players' },
     { path: '/admin', current: 'Admin' },
     { path: '/settings', current: 'Settings' },
   ])('at $path, marks $current as the current page, and no other', async ({ path, current }) => {
@@ -36,7 +36,7 @@ describe('Sidebar', () => {
 
   it('collapsed, names each link by its tooltip', async () => {
     const page = await AppLayoutPage.renderSidebar({ expanded: false })
-    expect(await page.findSidebarLink('Users')).toBeInTheDocument()
+    expect(await page.findSidebarLink('Players')).toBeInTheDocument()
   })
 
   it('collapsed, shows no tooltip until a link is pointed at or focused', async () => {
@@ -47,15 +47,15 @@ describe('Sidebar', () => {
 
   it('collapsed, shows a link’s name as a tooltip while it is pointed at', async ({ user }) => {
     const page = await AppLayoutPage.renderSidebar({ expanded: false })
-    await user.hover(await page.findSidebarLink('Users'))
-    expect(page.tooltip()).toHaveTextContent('Users')
+    await user.hover(await page.findSidebarLink('Players'))
+    expect(page.tooltip()).toHaveTextContent('Players')
   })
 
   it('collapsed, hides the tooltip when the pointer leaves', async ({ user }) => {
     const page = await AppLayoutPage.renderSidebar({ expanded: false })
-    const users = await page.findSidebarLink('Users')
-    await user.hover(users)
-    await user.unhover(users)
+    const players = await page.findSidebarLink('Players')
+    await user.hover(players)
+    await user.unhover(players)
     expect(page.tooltip()).toBeNull()
   })
 
@@ -77,15 +77,15 @@ describe('Sidebar', () => {
 
   it('expanded, shows no tooltip when a link is pointed at: its label is shown', async ({ user }) => {
     const page = await AppLayoutPage.renderSidebar()
-    await user.hover(await page.findSidebarLink('Users'))
+    await user.hover(await page.findSidebarLink('Players'))
     expect(page.tooltip()).toBeNull()
   })
 
-  it('starts loading the users once the Users link is pointed at', async ({ user }) => {
+  it('starts loading the players once the Players link is pointed at', async ({ user }) => {
     const app = await AppPage.render('/settings')
     const requests = AppPage.watchRequests()
-    await user.hover(await app.layout.findSidebarLink('Users'))
-    expect(await requests.find('/api/v1/users')).toBeDefined()
+    await user.hover(await app.layout.findSidebarLink('Players'))
+    expect(await requests.find('/api/v1/players')).toBeDefined()
   })
 
   it('starts loading the matches once the Matches link is pointed at', async ({ user }) => {

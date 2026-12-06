@@ -4,7 +4,7 @@ import { Button } from '../../design-system/Button.tsx'
 import { Icon } from '../../design-system/Icon.tsx'
 
 // A list when its first page failed with a server error, and Retry. `title` names what didn't
-// load ("Couldn’t load users"); `children`, if given, says what there is instead.
+// load ("Couldn’t load players"); `children`, if given, says what there is instead.
 export function ListLoadFailed({
   title,
   onRetry,

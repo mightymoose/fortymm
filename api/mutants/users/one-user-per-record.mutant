@@ -1,7 +1,0 @@
-# One user per stored record, not per key
-# file: app/db/users.py
-<<<<
-            select(records.c.signer_key).group_by(records.c.signer_key).order_by(first)
-====
-            select(records.c.signer_key).order_by(records.c.arrival_number)
->>>>

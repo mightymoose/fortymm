@@ -1,8 +1,0 @@
-# With a filter, meta.total counts every user, not those matching
-# file: app/services/users.py
-<<<<
-        return page_of(matching(users, search), search, size, cursor)
-====
-        page = page_of(matching(users, search), search, size, cursor)
-        return Page(users=page.users, total=len(users), next=page.next)
->>>>

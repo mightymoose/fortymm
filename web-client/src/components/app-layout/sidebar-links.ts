@@ -7,7 +7,7 @@ import type { IconName } from '../../design-system/Icon.tsx'
 export const sidebarLinks = [
   { to: '/', label: 'Dashboard', icon: 'layout-dashboard' },
   { to: '/matches', label: 'Matches', icon: 'list' },
-  { to: '/users', label: 'Users', icon: 'users' },
+  { to: '/players', label: 'Players', icon: 'users' },
   { to: '/admin', label: 'Admin', icon: 'shield' },
   { to: '/settings', label: 'Settings', icon: 'settings' },
 ] as const satisfies readonly { to: string; label: string; icon: IconName }[]

@@ -1,7 +1,0 @@
-# meta.total counts the users on the page, not every matching user
-# file: app/services/users.py
-<<<<
-    return Page(users=users, total=len(found), next=next_cursor)
-====
-    return Page(users=users, total=len(users), next=next_cursor)
->>>>

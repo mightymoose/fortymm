@@ -12,8 +12,8 @@ import './lists.css'
 // while there are more pages, busy while the next one loads (a Retry too); the error, with Retry,
 // when it failed; or the end of the list (EndOfList). The next page also loads on its own once
 // this is scrolled near (useLoadOnView); Load more is the same action, for keyboard and screen
-// reader users. `noun` is what the list holds ({ one: 'user', other: 'users' }), `shown` how many rows
-// are loaded and `total` how many there are.
+// reader users. `noun` is what the list holds ({ one: 'player', other: 'players' }), `shown` how
+// many rows are loaded and `total` how many there are.
 //
 // Offline, TanStack Query holds the next page's request until the device is back, and then sends
 // it on its own; Load more could only queue the same held request. So, offline, the button gives

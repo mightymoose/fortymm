@@ -1,0 +1,7 @@
+# meta.page.total counts the players on the page, not every matching player
+# file: app/services/players.py
+<<<<
+    return Page(players=players, total=len(found), next=next_cursor)
+====
+    return Page(players=players, total=len(players), next=next_cursor)
+>>>>

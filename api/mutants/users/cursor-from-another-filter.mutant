@@ -1,7 +1,0 @@
-# A cursor made for another filter[username] is accepted
-# file: app/services/users.py
-<<<<
-    if cursor.search != search:
-        raise BadCursor("the cursor was made for another filter[username]")
-====
->>>>

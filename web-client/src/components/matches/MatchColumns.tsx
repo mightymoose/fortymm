@@ -7,8 +7,8 @@ import { phoneMatchesKept } from './shown-matches.ts'
 
 // The matches list's head row: the result count (`children`, MatchCount) and, at the end of the
 // same row, the "Games" label (GamesColumnLabel), with the rule under the row that every list's
-// column labels have (lists.css); wide, it is pinned under the screen's search field, as the users
-// list's is. The label and the rule are there while there are rows or skeleton rows under them:
+// column labels have (lists.css); wide, it is pinned under the screen's search field, as the
+// players list's is. The label and the rule are there while there are rows or skeleton rows under them:
 // once the server's matches have loaded and there are any, here or on this phone, or while the
 // first page loads. Without the server's (offline, or it failed) the list draws its own label row,
 // under what it says first. It watches the list's queries, as MatchCount does, since the header
