@@ -1,7 +1,0 @@
-# The last page reports another page
-# file: app/services/users.py
-<<<<
-    has_more = start + size < len(found)
-====
-    has_more = True
->>>>

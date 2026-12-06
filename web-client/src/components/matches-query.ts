@@ -1,12 +1,12 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
 import { z } from 'zod'
-import { jsonApiMediaType } from './users-query.ts'
+import { jsonApiMediaType } from './players-query.ts'
 
 // GET /api/v1/matches: every match the server can show, newest first by when it was played (then
-// id), a page at a time, as a JSON:API document like GET /api/v1/users'. Filters:
+// id), a page at a time, as a JSON:API document like GET /api/v1/players'. Filters:
 // `filter[player]`, the matches with a player whose username contains it, ignoring case;
-// `filter[awaitingSignatureFrom]`, those waiting on that player's signature. `meta.total` counts
-// the matches the filters keep. The api doesn't serve it yet: this schema is the contract, and MSW
+// `filter[awaitingSignatureFrom]`, those waiting on that player's signature. `meta.page.total`
+// counts the matches the filters keep. The api doesn't serve it yet: this schema is the contract, and MSW
 // serves it (src/mocks/matches.ts) in tests and on the dev server. Parsing flattens each resource
 // into a Match, so nothing past here sees JSON:API.
 
@@ -97,11 +97,15 @@ export function newestFirst(a: Match, b: Match) {
 export const matchesDocument = z
   .object({
     data: z.array(matchResource),
-    meta: z.object({ total: z.number().int().nonnegative() }),
+    meta: z.object({ page: z.object({ total: z.number().int().nonnegative() }) }),
     // `next` is null on the last page.
     links: z.object({ self: z.string(), next: z.string().nullable() }),
   })
-  .transform(({ data, meta, links }) => ({ matches: data, total: meta.total, next: links.next }))
+  .transform(({ data, meta, links }) => ({
+    matches: data,
+    total: meta.page.total,
+    next: links.next,
+  }))
 
 export type MatchesDocument = z.input<typeof matchesDocument>
 
@@ -111,7 +115,7 @@ export const matchesPageSize = 25
 // signature.
 export type MatchesState = 'all' | { awaitingSignatureFrom: string }
 
-// The filters, each left out when it keeps everything; paging as GET /api/v1/users'. With no
+// The filters, each left out when it keeps everything; paging as GET /api/v1/players'. With no
 // arguments, the path alone, for MSW to match.
 export function getMatchesUrl(params?: {
   search: string

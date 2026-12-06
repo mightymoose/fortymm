@@ -1,7 +1,0 @@
-# filter[username] is trimmed with Python's str.strip, which removes a different set than JavaScript's trim
-# file: app/services/users.py
-<<<<
-    return (filter_username or "").strip(_JS_WHITESPACE)
-====
-    return (filter_username or "").strip()
->>>>

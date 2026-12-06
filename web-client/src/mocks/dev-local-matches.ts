@@ -1,6 +1,6 @@
 import { type LocalMatchRow, readLocalMatches, saveLocalMatch } from '../device/local-matches.ts'
 import { whoami } from '../device/whoami.ts'
-import { allUsers } from './users.ts'
+import { allPlayers } from './players.ts'
 
 // Temporary, until the journal saves matches on this phone: the dev server's matches saved on
 // this phone (see src/main.tsx), so the matches list shows some. Three for this device's player:
@@ -18,7 +18,7 @@ export async function seedLocalMatches() {
   if (!me.ok || (await readLocalMatches()).length > 0) return
 
   const self = { id: me.identity.playerId }
-  const [lin, wes, rosa] = allUsers.slice(0, 3).map(({ id, username }) => ({ id, username }))
+  const [lin, wes, rosa] = allPlayers.slice(0, 3).map(({ id, username }) => ({ id, username }))
   const now = Date.now()
   const at = (hoursAgo: number) => new Date(now - hoursAgo * hour).toISOString()
   const rows: LocalMatchRow[] = [

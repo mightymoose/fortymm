@@ -89,7 +89,7 @@ export class AppLayoutPage {
     return within(await this.findSidebar()).findAllByRole('link')
   }
 
-  // A link in the sidebar, by its name ("Users").
+  // A link in the sidebar, by its name ("Players").
   async findSidebarLink(name: string) {
     return within(await this.findSidebar()).findByRole('link', { name })
   }

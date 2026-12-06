@@ -1,0 +1,7 @@
+# Players are seen newest first, so of two clashing keys the later keeps the short name
+# file: app/db/players.py
+<<<<
+            select(records.c.signer_key).group_by(records.c.signer_key).order_by(first)
+====
+            select(records.c.signer_key).group_by(records.c.signer_key).order_by(first.desc())
+>>>>

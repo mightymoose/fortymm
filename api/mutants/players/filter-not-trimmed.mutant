@@ -1,0 +1,7 @@
+# filter[username] is not trimmed
+# file: app/services/players.py
+<<<<
+    return (filter_username or "").strip(_JS_WHITESPACE)
+====
+    return filter_username or ""
+>>>>

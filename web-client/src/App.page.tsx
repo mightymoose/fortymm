@@ -20,8 +20,8 @@ import { MatchesScreenPage } from './components/MatchesScreen.page.tsx'
 import { NewMatchScreenPage } from './components/NewMatchScreen.page.tsx'
 import { NotFoundScreenPage } from './components/NotFoundScreen.page.tsx'
 import { SettingsScreenPage } from './components/SettingsScreen.page.tsx'
-import { UserScreenPage } from './components/UserScreen.page.tsx'
-import { UsersScreenPage } from './components/UsersScreen.page.tsx'
+import { PlayerScreenPage } from './components/PlayerScreen.page.tsx'
+import { PlayersScreenPage } from './components/PlayersScreen.page.tsx'
 import { type AppRouter, createAppRouter } from './router.ts'
 import { createTestQueryClient } from './testQueryClient.ts'
 
@@ -33,8 +33,8 @@ export class AppPage {
   readonly matches = new MatchesScreenPage()
   readonly match = new MatchScreenPage()
   readonly newMatch = new NewMatchScreenPage()
-  readonly users = new UsersScreenPage()
-  readonly user = new UserScreenPage()
+  readonly players = new PlayersScreenPage()
+  readonly player = new PlayerScreenPage()
   readonly admin = new AdminScreenPage()
   readonly settings = new SettingsScreenPage()
   readonly health = new HealthScreenPage()
@@ -79,7 +79,7 @@ export class AppPage {
   }
 
   // Watches the requests the api (MSW) gets from now until the test ends; `find` waits for one to
-  // `pathname` ("/api/v1/users") with each of `params` in its query, and resolves with its URL.
+  // `pathname` ("/api/v1/players") with each of `params` in its query, and resolves with its URL.
   static watchRequests() {
     const seen: URL[] = []
     const record = ({ request }: { request: Request }) => {
@@ -101,7 +101,7 @@ export class AppPage {
     }
   }
 
-  // The address: the path and its search ("/users?q=me").
+  // The address: the path and its search ("/players?q=me").
   get path() {
     const { pathname, search } = this.history.location
     return pathname + search

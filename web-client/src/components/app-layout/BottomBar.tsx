@@ -4,7 +4,7 @@ import './BottomBar.css'
 
 // The bottom bar, on phones only (AppLayout.css's breakpoint), where there is no sidebar: the
 // app's navigation on a phone, fixed to the bottom of the screen. Its four items share its width
-// equally: the dashboard's, the matches list's and the user list's links, each with its icon and
+// equally: the dashboard's, the matches list's and the players list's links, each with its icon and
 // its label, the router's <Link> marking the current one aria-current="page"; then "New match", a
 // link to /matches/new drawn as the bar's one primary action, where a right thumb rests. On its own
 // page it is the current page, the tinted pill like the others, and Matches is not current there,
@@ -22,9 +22,9 @@ export function BottomBar() {
         <Icon name="list" />
         <span>Matches</span>
       </Link>
-      <Link to="/users" className="bottom-bar__item">
+      <Link to="/players" className="bottom-bar__item">
         <Icon name="users" />
-        <span>Users</span>
+        <span>Players</span>
       </Link>
       <Link to="/matches/new" className="bottom-bar__item bottom-bar__item--action">
         <Icon name="plus" />

@@ -1,0 +1,8 @@
+# With a filter, meta.page.total counts every player, not those matching
+# file: app/services/players.py
+<<<<
+        return page_of(matching(players, search), search, size, cursor)
+====
+        page = page_of(matching(players, search), search, size, cursor)
+        return Page(players=page.players, total=len(players), next=page.next)
+>>>>

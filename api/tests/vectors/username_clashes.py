@@ -1,5 +1,5 @@
 """Writes username-clashes.json: keys whose generated usernames clash at four characters, each
-with honest signed `hello` records, for the users endpoint's tests (design section 8.4,
+with honest signed `hello` records, for the players endpoint's tests (design section 8.4,
 "Confirmation"). Run with `./bin/mise run api:username-clashes`.
 
 The signed records in core/vectors have no two keys whose four-character names clash: there are

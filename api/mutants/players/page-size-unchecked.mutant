@@ -1,0 +1,11 @@
+# page[size] is not checked: any whole number is served, and anything else fails
+# file: app/v1/players.py
+<<<<
+        if not (size_text.isascii() and size_text.isdigit() and len(size_text.lstrip("0")) <= 3):
+            return bad_request("page[size] must be a whole number from 1 to 100")
+        size = int(size_text.lstrip("0") or "0")
+        if not 1 <= size <= LARGEST_PAGE_SIZE:
+            return bad_request("page[size] must be a whole number from 1 to 100")
+====
+        size = int(size_text)
+>>>>

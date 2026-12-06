@@ -129,23 +129,14 @@ export interface ParcelsDocument {
   meta: ParcelsMeta;
 }
 
-export type UserAttributesAccount = typeof UserAttributesAccount[keyof typeof UserAttributesAccount];
-
-
-export const UserAttributesAccount = {
-  guest: 'guest',
-  approved: 'approved',
-} as const;
-
 /**
- * `username` is the player's confirmed username. `account` is always `guest` for now.
- * `matchCount` is always 0 and `lastPlayedAt` always null for now: decided, a match counts for
- * a player when a stored `match` record names them on a side, and last played is the time the
- * server received the newest such record, but the server cannot yet read who a record names.
+ * `username` is the player's confirmed username. `matchCount` is always 0 and `lastPlayedAt`
+ * always null for now: decided, a match counts for a player when a stored `match` record names
+ * them on a side, and last played is the time the server received the newest such record, but
+ * the server cannot yet read who a record names.
  */
-export interface UserAttributes {
+export interface PlayerAttributes {
   username: string;
-  account: UserAttributesAccount;
   /** @minimum 0 */
   matchCount: number;
   lastPlayedAt: string | null;
@@ -154,33 +145,40 @@ export interface UserAttributes {
 /**
  * A player. `id` is the player id, in lower-case hex.
  */
-export interface UserResource {
-  type: 'users';
+export interface PlayerResource {
+  type: 'players';
   /** @pattern ^[0-9a-f]{64}$ */
   id: string;
-  attributes: UserAttributes;
+  attributes: PlayerAttributes;
 }
 
 /**
- * `total` is how many users match, on every page, counted when the page was made.
+ * `total` is how many players match, on every page, counted when the page was made.
  */
-export interface UsersMeta {
+export interface PlayersPageMeta {
   /** @minimum 0 */
   total: number;
 }
 
 /**
+ * `page` is about the paging, as the JSON:API cursor pagination profile names it.
+ */
+export interface PlayersMeta {
+  page: PlayersPageMeta;
+}
+
+/**
  * `self` is this page's path and query. `next` is the next page's, or null on the last.
  */
-export interface UsersLinks {
+export interface PlayersLinks {
   self: string;
   next: string | null;
 }
 
-export interface UsersDocument {
-  data: UserResource[];
-  meta: UsersMeta;
-  links: UsersLinks;
+export interface PlayersDocument {
+  data: PlayerResource[];
+  meta: PlayersMeta;
+  links: PlayersLinks;
 }
 
 /**
@@ -216,11 +214,11 @@ export type PostParcelsParams = {
   epoch?: number;
 };
 
-export type GetUsersParams = {
-  /** Keeps only users whose username contains this, ignoring case, once trimmed. Empty means every user. */
+export type GetPlayersParams = {
+  /** Keeps only players whose username contains this, ignoring case, once trimmed. Empty means every player. */
   'filter[username]'?: string;
   /**
-   * How many users a page holds: a whole number from 1 to 100. 25 if left out.
+   * How many players a page holds: a whole number from 1 to 100. 25 if left out.
    * @minimum 1
    * @maximum 100
    */
@@ -365,26 +363,26 @@ export const postParcels = async (postParcelsBody: Blob,
 
 
 
-export type getUsersResponse200 = {
-  data: UsersDocument
+export type getPlayersResponse200 = {
+  data: PlayersDocument
   status: 200
 }
 
-export type getUsersResponse400 = {
+export type getPlayersResponse400 = {
   data: ErrorsDocument
   status: 400
 }
 
-export type getUsersResponseSuccess = (getUsersResponse200) & {
+export type getPlayersResponseSuccess = (getPlayersResponse200) & {
   headers: Headers;
 };
-export type getUsersResponseError = (getUsersResponse400) & {
+export type getPlayersResponseError = (getPlayersResponse400) & {
   headers: Headers;
 };
 
-export type getUsersResponse = (getUsersResponseSuccess | getUsersResponseError)
+export type getPlayersResponse = (getPlayersResponseSuccess | getPlayersResponseError)
 
-export const getGetUsersUrl = (params?: GetUsersParams,) => {
+export const getGetPlayersUrl = (params?: GetPlayersParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -396,16 +394,16 @@ export const getGetUsersUrl = (params?: GetUsersParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/users?${stringifiedParams}` : `/api/v1/users`
+  return stringifiedParams.length > 0 ? `/api/v1/players?${stringifiedParams}` : `/api/v1/players`
 }
 
 /**
- * Worked out from the stored records on every request. A player is listed once the ledger holds a record its key signed (for now; decided: also once a stored record names it), with the generated username confirmed for it when the ledger first saw it. In order A to Z by username, then id. For now every `account` is `guest`, every `matchCount` is 0 and every `lastPlayedAt` is null: the server cannot yet judge identity requests or read who a record names. It relies on every stored record's signer having been verified before it was stored, which is the parcels endpoint's job.
+ * Worked out from the stored records on every request. A player is listed once the ledger holds a record its key signed (for now; decided: also once a stored record names it), with the generated username confirmed for it when the ledger first saw it. In order A to Z by username, then id. `meta.page.total` is how many players match. For now every `matchCount` is 0 and every `lastPlayedAt` is null: the server cannot yet read who a record names. Whether a player's account has a verified email address will be added when email verification exists. It relies on every stored record's signer having been verified before it was stored, which is the parcels endpoint's job.
  * @summary Every player the ledger has seen, A to Z by username, a page at a time
  */
-export const getUsers = async (params?: GetUsersParams, options?: RequestInit): Promise<getUsersResponse> => {
+export const getPlayers = async (params?: GetPlayersParams, options?: RequestInit): Promise<getPlayersResponse> => {
 
-  const res = await fetch(getGetUsersUrl(params),
+  const res = await fetch(getGetPlayersUrl(params),
   {
     ...options,
     method: 'GET'
@@ -417,6 +415,6 @@ export const getUsers = async (params?: GetUsersParams, options?: RequestInit): 
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: getUsersResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getUsersResponse
+  const data: getPlayersResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getPlayersResponse
 }

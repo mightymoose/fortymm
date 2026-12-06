@@ -12,19 +12,20 @@ import {
   type MatchStatus,
   type Player,
 } from '../components/matches-query.ts'
-import { jsonApiMediaType } from '../components/users-query.ts'
-import { allUsers } from './users.ts'
+import { jsonApiMediaType } from '../components/players-query.ts'
+import { allPlayers } from './players.ts'
 
 // MSW handlers for GET /api/v1/matches, answering with JSON:API documents. `ok` is the default
 // (see handlers.ts) and the dev server's (see dev-handlers.ts); a test swaps in another with
 // `server.use(matches.serverError())`, or serves its own matches with `matches.ok({ all: [...] })`.
 
-// Seeded, so the same matches every run. Their players are the users list's (src/mocks/users.ts).
+// Seeded, so the same matches every run. Their players are the players list's
+// (src/mocks/players.ts).
 const faker = new Faker({ locale: [en, base] })
 faker.seed(41)
 
-const players: Player[] = allUsers.map(({ id, username }) => ({ id, username }))
-// The users list's longest usernames, long enough to wrap.
+const players: Player[] = allPlayers.map(({ id, username }) => ({ id, username }))
+// The players list's longest usernames.
 const longPlayers = [...players].sort((a, b) => b.username.length - a.username.length).slice(0, 3)
 
 const minute = 60_000
@@ -102,7 +103,7 @@ function statusOf(
   }
 }
 
-// A player of the users list's world, or, given a username, a new one.
+// A player of the players list's world, or, given a username, a new one.
 export function fakePlayer(username?: string): Player {
   if (username === undefined) return faker.helpers.arrayElement(players)
   return { id: faker.string.hexadecimal({ length: 64, casing: 'lower', prefix: '' }), username }
@@ -148,7 +149,7 @@ function minutesAgoOf(index: number) {
   return Math.round(index ** 2 * 0.27 * 24 * 60 + faker.number.int({ min: 0, max: 600 }))
 }
 
-// 41 matches: every status, singles and every fourth one doubles, two pairs with long
+// 41 matches: every status, singles and every fourth one doubles, two pairs with the longest
 // usernames (one waiting for a signature, one official).
 export const allMatches: Match[] = Array.from({ length: 41 }, (_, index) => {
   const size = index % 4 === 3 ? 2 : 1
@@ -244,7 +245,7 @@ function documentOf(all: Match[], request: Request): MatchesDocument {
   const end = start + size
   return {
     data: found.slice(start, end).map(matchResource),
-    meta: { total: found.length },
+    meta: { page: { total: found.length } },
     links: {
       self: url.pathname + url.search,
       next:

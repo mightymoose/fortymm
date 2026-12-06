@@ -1,4 +1,4 @@
-/* The parts every list screen shares (users and matches): the search field, the result
+/* The parts every list screen shares (players and matches): the search field, the result
    count, a row's highlighted match and the list's end. A list screen is a size container, so these
    switch to their wide layout from the width the screen has, not the viewport's: 640px is where a
    row's desktop columns fit. */
@@ -150,7 +150,7 @@
   text-underline-offset: 3px;
 }
 
-/* A list screen (users, matches): a size container at most 840px wide, centred. Its parts switch
+/* A list screen (players, matches): a size container at most 840px wide, centred. Its parts switch
    to their wide layout from the width it has, so the sidebar being open or closed decides it too. */
 .list-screen {
   container-type: inline-size;
@@ -194,7 +194,7 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
-/* A list's head row (UserColumns, MatchColumns), under the field: the result count and, on the
+/* A list's head row (PlayerColumns, MatchColumns), under the field: the result count and, on the
    same line, the list's column labels, quiet 12px words, with a rule under them, on the page's
    background, reaching 8px out either side as the pinned field does. Wide, it is pinned right
    under the field. --list-columns-height is its height: 12px, the count's 20px line, 8px and the

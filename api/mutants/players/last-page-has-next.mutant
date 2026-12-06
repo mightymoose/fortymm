@@ -1,0 +1,7 @@
+# The last page reports another page
+# file: app/services/players.py
+<<<<
+    has_more = start + size < len(found)
+====
+    has_more = True
+>>>>

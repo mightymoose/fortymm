@@ -25,8 +25,8 @@ import { Route as DesignSystemStatesRouteImport } from './routes/design-system/s
 import { Route as AppMatchesIndexRouteImport } from './routes/_app/matches/index'
 import { Route as AppMatchesMatchIdRouteImport } from './routes/_app/matches/$matchId'
 import { Route as AppMatchesNewRouteImport } from './routes/_app/matches/new'
-import { Route as AppUsersIndexRouteImport } from './routes/_app/users/index'
-import { Route as AppUsersUserIdRouteImport } from './routes/_app/users/$userId'
+import { Route as AppPlayersIndexRouteImport } from './routes/_app/players/index'
+import { Route as AppPlayersPlayerIdRouteImport } from './routes/_app/players/$playerId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -107,14 +107,14 @@ const AppMatchesNewRoute = AppMatchesNewRouteImport.update({
   path: '/matches/new',
   getParentRoute: () => AppRoute,
 } as any)
-const AppUsersIndexRoute = AppUsersIndexRouteImport.update({
-  id: '/users/',
-  path: '/users/',
+const AppPlayersIndexRoute = AppPlayersIndexRouteImport.update({
+  id: '/players/',
+  path: '/players/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppUsersUserIdRoute = AppUsersUserIdRouteImport.update({
-  id: '/users/$userId',
-  path: '/users/$userId',
+const AppPlayersPlayerIdRoute = AppPlayersPlayerIdRouteImport.update({
+  id: '/players/$playerId',
+  path: '/players/$playerId',
   getParentRoute: () => AppRoute,
 } as any)
 
@@ -133,9 +133,9 @@ export interface FileRoutesByFullPath {
   '/design-system/': typeof DesignSystemIndexRoute
   '/matches/$matchId': typeof AppMatchesMatchIdRoute
   '/matches/new': typeof AppMatchesNewRoute
-  '/users/$userId': typeof AppUsersUserIdRoute
+  '/players/$playerId': typeof AppPlayersPlayerIdRoute
   '/matches/': typeof AppMatchesIndexRoute
-  '/users/': typeof AppUsersIndexRoute
+  '/players/': typeof AppPlayersIndexRoute
 }
 export interface FileRoutesByTo {
   '/health': typeof HealthRoute
@@ -152,9 +152,9 @@ export interface FileRoutesByTo {
   '/design-system': typeof DesignSystemIndexRoute
   '/matches/$matchId': typeof AppMatchesMatchIdRoute
   '/matches/new': typeof AppMatchesNewRoute
-  '/users/$userId': typeof AppUsersUserIdRoute
+  '/players/$playerId': typeof AppPlayersPlayerIdRoute
   '/matches': typeof AppMatchesIndexRoute
-  '/users': typeof AppUsersIndexRoute
+  '/players': typeof AppPlayersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -173,9 +173,9 @@ export interface FileRoutesById {
   '/design-system/': typeof DesignSystemIndexRoute
   '/_app/matches/$matchId': typeof AppMatchesMatchIdRoute
   '/_app/matches/new': typeof AppMatchesNewRoute
-  '/_app/users/$userId': typeof AppUsersUserIdRoute
+  '/_app/players/$playerId': typeof AppPlayersPlayerIdRoute
   '/_app/matches/': typeof AppMatchesIndexRoute
-  '/_app/users/': typeof AppUsersIndexRoute
+  '/_app/players/': typeof AppPlayersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -194,9 +194,9 @@ export interface FileRouteTypes {
     | '/design-system/'
     | '/matches/$matchId'
     | '/matches/new'
-    | '/users/$userId'
+    | '/players/$playerId'
     | '/matches/'
-    | '/users/'
+    | '/players/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/health'
@@ -213,9 +213,9 @@ export interface FileRouteTypes {
     | '/design-system'
     | '/matches/$matchId'
     | '/matches/new'
-    | '/users/$userId'
+    | '/players/$playerId'
     | '/matches'
-    | '/users'
+    | '/players'
   id:
     | '__root__'
     | '/_app'
@@ -233,9 +233,9 @@ export interface FileRouteTypes {
     | '/design-system/'
     | '/_app/matches/$matchId'
     | '/_app/matches/new'
-    | '/_app/users/$userId'
+    | '/_app/players/$playerId'
     | '/_app/matches/'
-    | '/_app/users/'
+    | '/_app/players/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -365,18 +365,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMatchesNewRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/users/': {
-      id: '/_app/users/'
-      path: '/users'
-      fullPath: '/users/'
-      preLoaderRoute: typeof AppUsersIndexRouteImport
+    '/_app/players/': {
+      id: '/_app/players/'
+      path: '/players'
+      fullPath: '/players/'
+      preLoaderRoute: typeof AppPlayersIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/users/$userId': {
-      id: '/_app/users/$userId'
-      path: '/users/$userId'
-      fullPath: '/users/$userId'
-      preLoaderRoute: typeof AppUsersUserIdRouteImport
+    '/_app/players/$playerId': {
+      id: '/_app/players/$playerId'
+      path: '/players/$playerId'
+      fullPath: '/players/$playerId'
+      preLoaderRoute: typeof AppPlayersPlayerIdRouteImport
       parentRoute: typeof AppRoute
     }
   }
@@ -388,9 +388,9 @@ interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppMatchesMatchIdRoute: typeof AppMatchesMatchIdRoute
   AppMatchesNewRoute: typeof AppMatchesNewRoute
-  AppUsersUserIdRoute: typeof AppUsersUserIdRoute
+  AppPlayersPlayerIdRoute: typeof AppPlayersPlayerIdRoute
   AppMatchesIndexRoute: typeof AppMatchesIndexRoute
-  AppUsersIndexRoute: typeof AppUsersIndexRoute
+  AppPlayersIndexRoute: typeof AppPlayersIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -399,9 +399,9 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppMatchesMatchIdRoute: AppMatchesMatchIdRoute,
   AppMatchesNewRoute: AppMatchesNewRoute,
-  AppUsersUserIdRoute: AppUsersUserIdRoute,
+  AppPlayersPlayerIdRoute: AppPlayersPlayerIdRoute,
   AppMatchesIndexRoute: AppMatchesIndexRoute,
-  AppUsersIndexRoute: AppUsersIndexRoute,
+  AppPlayersIndexRoute: AppPlayersIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

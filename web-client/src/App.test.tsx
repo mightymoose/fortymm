@@ -18,9 +18,9 @@ describe('App', () => {
     expect(app.newMatch.heading).toBeInTheDocument()
   })
 
-  it('shows the user list at /users', async () => {
-    const app = await AppPage.render('/users')
-    expect(app.users.heading).toBeInTheDocument()
+  it('shows the players list at /players', async () => {
+    const app = await AppPage.render('/players')
+    expect(app.players.heading).toBeInTheDocument()
   })
 
   it('shows the admin screen at /admin', async () => {
@@ -56,14 +56,14 @@ describe('App', () => {
     it('keeps the sidebar collapsed from page to page', async ({ user }) => {
       const app = await AppPage.render('/')
       await user.click(await app.layout.findSidebarToggle())
-      await user.click(await app.layout.findSidebarLink('Users'))
-      await app.users.findHeading()
+      await user.click(await app.layout.findSidebarLink('Players'))
+      await app.players.findHeading()
       expect(await app.layout.findSidebarToggle()).toHaveAttribute('aria-expanded', 'false')
     })
 
     it.for([
       { name: 'Matches', screen: 'matches' },
-      { name: 'Users', screen: 'users' },
+      { name: 'Players', screen: 'players' },
       { name: 'Admin', screen: 'admin' },
       { name: 'Settings', screen: 'settings' },
     ] as const)('goes to $name from the sidebar', async ({ name, screen }, { user }) => {

@@ -1,9 +1,0 @@
-#!/usr/bin/env bash
-#MISE description="Break the users endpoint in one way at a time (api/mutants/users/) and check its tests catch each with at least 20 cases; the unchanged endpoint must pass. No arguments."
-set -euo pipefail
-[ "$#" -eq 0 ] || { echo "api:users-mutants takes no arguments" >&2; exit 2; }
-cd "$MISE_PROJECT_ROOT"
-docker compose up --detach --wait db >&2
-# The core's generated cases (core/vectors), which the tests read, mounted read-only.
-exec docker compose run --rm --build --no-deps -v "$PWD/core/vectors:/opt/fortymm-core/cases:ro" \
-  api bash mutants/users-run.sh

@@ -1,8 +1,0 @@
-# Every username is the four-character form: clashes are ignored
-# file: app/services/users.py
-<<<<
-            if name not in held:
-                break
-====
-            break
->>>>
