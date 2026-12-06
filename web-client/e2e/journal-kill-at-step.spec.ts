@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type BrowserContext, type BrowserServer, type LaunchOptions } from '@playwright/test'
-import { killRenderers } from './kill-renderers.ts'
+import { killRenderers, reaped } from './kill-renderers.ts'
 import { JournalPage, serveHarness, type StoredEntry } from './journal.page.ts'
 import { recordsForThisBuild, seeded, type HexRecord } from './journal-records.ts'
 
@@ -54,8 +54,12 @@ async function killAt(
       tab.page.once('crash', gone)
       tab.page.once('close', gone)
     })
-    if (killRenderers(server) === 0) throw new Error('no renderer to kill')
+    const killed = killRenderers(server)
+    if (killed.length === 0) throw new Error('no renderer to kill')
     await crashed
+    // The tab's crash says only that its own renderer is gone. Wait for the others killed too,
+    // or the tab opened next can be handed a dead one and never open.
+    if (!(await reaped(killed))) throw new Error('the browser did not reap the killed renderers')
     const reported = [...tab.reported]
     const stored = await (await openAfterKill(context)).readJournal()
     return { before, target, stored, reported }

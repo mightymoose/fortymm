@@ -1,11 +1,11 @@
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import type { BrowserServer } from '@playwright/test'
 
 // Kills every renderer process of the browser `server` runs with SIGKILL, as the operating system kills an app:
 // nothing in the page runs again, not even a tab stuck in a loop. The browser process lives on,
 // and so does what IndexedDB has committed. Linux only (it reads /proc), as in the web-client
 // container. Use it on a browser launched for one test, whose only tabs are the ones to kill.
-export function killRenderers(server: BrowserServer): number {
+export function killRenderers(server: BrowserServer): number[] {
   const root = server.process().pid
   if (root === undefined) throw new Error('the browser has no process id')
   const parents = new Map<number, number>()
@@ -27,12 +27,26 @@ export function killRenderers(server: BrowserServer): number {
     }
     return false
   }
-  let killed = 0
+  const killed: number[] = []
   for (const [pid, command] of commands) {
     if (descends(pid) && command.includes('--type=renderer')) {
       process.kill(pid, 'SIGKILL')
-      killed += 1
+      killed.push(pid)
     }
   }
   return killed
+}
+
+// Waits until the browser has reaped every process of `pids`: a killed process stays in /proc
+// until its parent, the browser, collects it, and only then does the browser know it is dead.
+// The browser keeps a spare renderer ready for the next tab, and killRenderers kills that one
+// too. A tab opened before the browser has noticed is handed the dead spare and never opens.
+// Gives up after `limit` milliseconds: the caller's own waits then decide.
+export async function reaped(pids: number[], limit = 5_000): Promise<boolean> {
+  const until = Date.now() + limit
+  while (pids.some((pid) => existsSync(`/proc/${pid}`))) {
+    if (Date.now() > until) return false
+    await new Promise((resolve) => setTimeout(resolve, 5))
+  }
+  return true
 }
