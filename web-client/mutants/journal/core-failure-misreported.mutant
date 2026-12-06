@@ -1,0 +1,6 @@
+# A core that does not load reported as no storage.
+<<<<
+    return { ok: false, reason: 'core-unavailable' }
+====
+    return { ok: false, reason: 'storage-unavailable' }
+>>>>

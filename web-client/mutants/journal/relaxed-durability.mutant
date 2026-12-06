@@ -1,0 +1,6 @@
+# The write's transaction asks for relaxed durability, so the browser may report it complete before it is on disk.
+<<<<
+    const transaction = database.transaction(recordsStore, 'readwrite', { durability: 'strict' })
+====
+    const transaction = database.transaction(recordsStore, 'readwrite', { durability: 'relaxed' })
+>>>>

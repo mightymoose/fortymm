@@ -1,10 +1,14 @@
 import init, {
   account_id,
   apply_reply,
+  check_record,
   compress_public_key,
+  hello_body,
   hello_world,
   next_batch,
   own_player_id,
+  pack,
+  unpack,
   username,
 } from 'fortymm-core-wasm'
 
@@ -26,6 +30,30 @@ export type Batch = { ids: Uint8Array[]; epoch: number | null }
 export type ReplyAnswer = Answer | { answer: 'retry-later' }
 export type ReplyItem = { id: Uint8Array; answer: ReplyAnswer }
 export type AppliedReply = { entries: JournalEntry[]; epoch: number; unusable: Uint8Array[] }
+
+// A signed record as it travels: its body's bytes and its 64-byte signature (r then s).
+export type SignedRecord = { body: Uint8Array; signature: Uint8Array }
+export type Parcel = { environment: bigint; records: SignedRecord[] }
+
+// The core's check of one record (core/FORMAT.md section 4, "Checking a record"). A signer is its
+// 33-byte key and its 32-byte account.
+export type Signer = { key: Uint8Array; account: Uint8Array }
+export type Check =
+  | { check: 'passed'; kind: RecordKind; signer: Signer; names: Uint8Array[] }
+  // The signer is null when it could not be read.
+  | { check: 'failed-decode'; signer: Signer | null }
+  | { check: 'failed-signature'; signer: Signer }
+export type RecordCheck = {
+  // The record id: the SHA-256 of the body.
+  id: Uint8Array
+  check: Check
+  // Why it failed, or null.
+  failure: string | null
+  // The players it names that `players` gave no account for.
+  unresolved: Uint8Array[]
+  // The body's kind number when it decodes strictly, or null.
+  kindNumber: bigint | null
+}
 
 // The core's functions, once its wasm has loaded. Only these work before init() resolves: calling
 // the package's exports directly before then throws. A function given bytes or values of the wrong
@@ -50,6 +78,27 @@ export interface Core {
     replyEpoch: number,
     reply: ReplyItem[],
   ) => AppliedReply
+  // The body of a hello record for the 33-byte `signer` to sign: `random` is 8 bytes from the
+  // platform's generator, `clock` the device clock in milliseconds since the Unix epoch, or
+  // undefined to leave it out.
+  hello_body: (
+    signer: Uint8Array,
+    environment: number | bigint,
+    random: Uint8Array,
+    clock: number | bigint | undefined,
+  ) => Uint8Array
+  // Checks one record as the server's intake would, in `environment`. `players` gives the account
+  // of each player the device knows, as [player, account] pairs.
+  check_record: (
+    body: Uint8Array,
+    signature: Uint8Array,
+    environment: number | bigint,
+    players: [Uint8Array, Uint8Array][],
+  ) => RecordCheck
+  // The bytes of a parcel of `records`, in order, for `environment`.
+  pack: (environment: bigint, records: SignedRecord[]) => Uint8Array
+  // The parcel in `bytes`. Throws "damaged parcel" for bytes that are not one.
+  unpack: (bytes: Uint8Array) => Parcel
 }
 
 const core: Core = {
@@ -60,6 +109,10 @@ const core: Core = {
   username,
   next_batch,
   apply_reply,
+  hello_body,
+  check_record,
+  pack,
+  unpack,
 }
 
 let loading: Promise<Core> | undefined

@@ -1,0 +1,10 @@
+# A record the journal holds acknowledged, taken in again, is put back as held (requirements/tla/README.md, finding 4).
+<<<<
+      if (kept.result !== undefined) return
+====
+      if (kept.result !== undefined) {
+        const stored = store.get(record.id)
+        stored.onsuccess = () => store.put({ ...stored.result, state: { state: 'held' } })
+        return
+      }
+>>>>

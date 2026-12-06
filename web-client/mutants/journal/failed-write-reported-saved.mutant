@@ -1,0 +1,8 @@
+# A write whose transaction failed or aborted reported as saved.
+<<<<
+    const full = error instanceof DOMException && error.name === 'QuotaExceededError'
+    return { ok: false, reason: full ? 'storage-full' : 'write-failed' }
+====
+    void error
+    return { ok: true, outcome: 'saved', id: checked.record.id }
+>>>>

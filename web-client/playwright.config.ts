@@ -7,10 +7,19 @@ import { defineConfig, devices } from '@playwright/test'
 const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:5173'
 
 // The specs that need a secure context (see the chromium-secure-context project).
-const secureContextSpecs = ['**/device-key.spec.ts', '**/device-avatar.spec.ts']
+// The journal's specs need it too: Web Locks exist only in a secure context.
+const secureContextSpecs = [
+  '**/device-key.spec.ts',
+  '**/device-avatar.spec.ts',
+  '**/journal-kill.spec.ts',
+  '**/journal-tabs.spec.ts',
+  '**/journal-kill-at-step.spec.ts',
+]
 
 export default defineConfig({
   testDir: './e2e',
+  // Builds the journal harness the journal's specs drive (e2e/journal-harness/build.ts).
+  globalSetup: './e2e/journal-harness/build.ts',
   // One screenshot per name for every target and platform: the design system specs check the app
   // against the reference's screenshots (see e2e/design-system/design-system.spec.ts).
   snapshotPathTemplate: '{testDir}/{testFileDir}/__screenshots__/{arg}{ext}',

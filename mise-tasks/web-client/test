@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-#MISE description="Run the Vitest unit tests in the web-client container, e.g. `./bin/mise run web-client:test -- HomeScreen`"
+#MISE description="Write the TLA+ trace set if it is out of date, then run the Vitest unit tests in the web-client container, e.g. `./bin/mise run web-client:test -- HomeScreen`"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
+# The journal's trace replay (src/journal/append.trace.test.ts) reads the trace set; this rewrites
+# it only when an input changed.
+./bin/mise run requirements:tla-traces
 exec docker compose run --rm --build --no-deps web-client npx vitest run "$@"

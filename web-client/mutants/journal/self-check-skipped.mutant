@@ -1,0 +1,6 @@
+# The self-check skipped: whatever the core's check says, the record is stored.
+<<<<
+  if (report.check.check !== 'passed') {
+====
+  if (report.check.check !== 'passed' && report.check.check === 'passed') {
+>>>>

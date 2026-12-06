@@ -1,0 +1,9 @@
+# A browser with no Web Locks saves anyway, with nothing keeping appends one at a time.
+<<<<
+  if (globalThis.navigator?.locks === undefined) return { ok: false, reason: 'locks-unavailable' }
+====
+  if (globalThis.navigator?.locks === undefined) {
+    const core = await loadCore()
+    return appendInsideLock(core, record, environment, pause)
+  }
+>>>>
