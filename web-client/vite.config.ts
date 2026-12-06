@@ -4,6 +4,17 @@ import { msw } from 'msw/vite'
 import { searchForWorkspaceRoot } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
+import { environmentNumber } from './src/device/environment-number.ts'
+
+// Every build is made for one environment, whose number the records it signs carry (see
+// src/device/environment-number.ts). Without a valid one the dev server, the tests and every
+// build refuse to start. docker-compose.yml sets it for each of them.
+if (environmentNumber(process.env.VITE_FORTYMM_ENVIRONMENT) === undefined) {
+  throw new Error(
+    `VITE_FORTYMM_ENVIRONMENT must be the environment's number in digits (3 for development), ` +
+      `not ${JSON.stringify(process.env.VITE_FORTYMM_ENVIRONMENT)}`,
+  )
+}
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -60,8 +71,30 @@ export default defineConfig({
   },
   // Unit tests (Vitest) sit next to the code they test as *.test.ts(x); e2e/ is Playwright's.
   test: {
-    environment: 'jsdom',
-    include: ['src/**/*.test.{ts,tsx}'],
-    setupFiles: ['./src/setupTests.ts'],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'app',
+          environment: 'jsdom',
+          include: ['src/**/*.test.{ts,tsx}'],
+          exclude: ['src/journal/**'],
+          setupFiles: ['./src/setupTests.ts'],
+        },
+      },
+      {
+        // The journal's tests run in plain Node, not jsdom: Node has the real Web Locks API
+        // (navigator.locks), which jsdom hides. IndexedDB is fake-indexeddb, a fresh one per test
+        // (src/journal/setupJournalTests.ts). It keeps everything in memory, so it can never lose
+        // a write: only the browser tests (e2e/journal-kill.spec.ts) show whole-record-or-nothing.
+        extends: true,
+        test: {
+          name: 'journal',
+          environment: 'node',
+          include: ['src/journal/**/*.test.ts'],
+          setupFiles: ['./src/journal/setupJournalTests.ts'],
+        },
+      },
+    ],
   },
 })

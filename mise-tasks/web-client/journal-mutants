@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="Run the journal's tests against each wrong version of the journal in web-client/mutants/journal/; each must be caught by at least 20 tests, and the unchanged code fail none"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+# The trace replay reads the trace set; this rewrites it only when an input changed.
+./bin/mise run requirements:tla-traces
+mutants=()
+for mutant in web-client/mutants/journal/*.mutant; do
+  mutants+=("src/journal/append.ts:mutants/journal/$(basename "$mutant")")
+done
+exec docker compose run --rm --build --no-deps web-client bash mutants/run.sh "${mutants[@]}"

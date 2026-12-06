@@ -1,4 +1,5 @@
 import { loadCore, type Core } from '../core/load-core.ts'
+import { hex } from '../lib/hex.ts'
 import { deviceKey, type DeviceKeyFailure } from './device-key.ts'
 
 // Who this device is (design 8.6, whoami), worked out from its key alone, with no server. A key
@@ -57,8 +58,4 @@ export function identityOf(exportedPublicKey: Uint8Array, core: Core): Identity 
     usernameConfirmed: false,
     account: 'guest',
   }
-}
-
-function hex(bytes: Uint8Array): string {
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
 }

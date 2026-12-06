@@ -1,0 +1,9 @@
+# The append lock ignored: a save goes straight to its check and write, whoever else is appending.
+<<<<
+    return await navigator.locks.request(appendLock, () =>
+      appendInsideLock(core, record, environment, pause),
+    )
+====
+    void appendLock
+    return await appendInsideLock(core, record, environment, pause)
+>>>>

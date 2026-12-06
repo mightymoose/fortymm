@@ -56,7 +56,8 @@ api_breaking() {
 
 check lint      in_web_client web-client npm run lint
 check typecheck in_web_client web-client npm run typecheck
-check unit      in_web_client web-client npm test
+# The journal's trace replay reads the TLA+ trace set: write it first if it is out of date.
+check unit      sh -c "./bin/mise run requirements:tla-traces && docker compose run --rm --no-deps web-client npm test"
 # Drift: the committed src/api/generated.ts must match what orval generates from api/openapi.json.
 check api-client-drift in_web_client -e ORVAL_TARGET=/tmp/generated.ts web-client sh -c 'npx orval >/dev/null && diff -u src/api/generated.ts /tmp/generated.ts && echo "generated.ts is current" || { echo "src/api/generated.ts is stale: run ./bin/mise run web-client:api-client" >&2; exit 1; }'
 # The web client's own pages, built and on nginx, against the real api (not the dev server's mocks).

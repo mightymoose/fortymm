@@ -1,0 +1,8 @@
+# Success reported when the add request succeeds, before the transaction has completed and the record is on disk.
+<<<<
+        store.add(entry)
+        outcome = 'saved'
+====
+        store.add(entry).onsuccess = () => resolve('saved')
+        outcome = 'saved'
+>>>>

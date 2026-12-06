@@ -1,0 +1,7 @@
+# A new entry takes the state of the entry before it, not held.
+<<<<
+        const entry: StoredEntry = { ...record, order, state: { state: 'held' } }
+====
+        const state = last.result === null ? { state: 'held' } : (last.result.value as StoredEntry).state
+        const entry = { ...record, order, state } as StoredEntry
+>>>>
