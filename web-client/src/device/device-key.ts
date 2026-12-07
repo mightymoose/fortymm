@@ -52,8 +52,9 @@ export async function deviceKey(): Promise<DeviceKeyResult> {
   }
 }
 
-// Inside the lock. Another caller may have made the key while this one waited for it.
-async function keptOrMade(): Promise<DeviceKeyResult> {
+// Inside the lock: the caller holds the append lock (deviceKey, or the journal's trace replay).
+// Another caller may have made the key while this one waited for it. Never throws.
+export async function keptOrMade(): Promise<DeviceKeyResult> {
   let database: IDBDatabase
   try {
     database = await openKeyDatabase()

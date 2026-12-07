@@ -9,6 +9,11 @@ x-web-client: &web-client
     # The core's wasm package, built by core/Dockerfile's wasm stage.
     additional_contexts:
       core-wasm: service:core-wasm
+  environment:
+    # The environment number every record this build signs carries (web-client/src/device/
+    # environment-number.ts): 3, development, as the api's FORTYMM_ENVIRONMENT. The dev server,
+    # the unit tests and the e2e tests' production build all read it.
+    - VITE_FORTYMM_ENVIRONMENT=3
   volumes:
     - ./web-client:/app/web-client
     # Keep the image's node_modules (Linux builds) instead of the host directory.
@@ -18,6 +23,9 @@ x-web-client: &web-client
     # Documents the real players endpoint made (api/contract/players.json), for the contract test
     # src/components/players-query.contract.test.ts.
     - ./api/contract:/app/api/contract:ro
+    # The fixed TLA+ trace set (requirements:tla-traces), which the journal's trace replay reads
+    # (src/journal/append.trace.test.ts). web-client:test writes it first.
+    - tla-traces:/traces:ro
   # Lets `docker compose up --wait` (the dev task) know when Vite is serving.
   healthcheck:
     test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:5173/"]
@@ -32,6 +40,9 @@ x-web-client-nginx: &web-client-nginx
     context: .
     dockerfile: web-client/Dockerfile
     target: serve
+    # The environment number the build bakes in, as for x-web-client above.
+    args:
+      VITE_FORTYMM_ENVIRONMENT: "3"
     additional_contexts:
       core-wasm: service:core-wasm
   healthcheck:

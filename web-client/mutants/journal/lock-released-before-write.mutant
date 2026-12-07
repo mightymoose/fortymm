@@ -1,0 +1,9 @@
+# The append lock taken and let go at once: the check and the write run after it, outside it.
+<<<<
+    return await navigator.locks.request(appendLock, () =>
+      appendInsideLock(core, record, environment, pause),
+    )
+====
+    await navigator.locks.request(appendLock, () => {})
+    return await appendInsideLock(core, record, environment, pause)
+>>>>

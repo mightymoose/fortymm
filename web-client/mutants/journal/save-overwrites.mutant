@@ -1,0 +1,6 @@
+# A save that overwrites a record the journal holds: it deletes the entry and adds it again at the end, as held (as an IndexedDB put on an order key would; requirements/tla/mutants/Journal-PutMovesToEnd.mutant).
+<<<<
+      if (kept.result !== undefined) return
+====
+      if (kept.result !== undefined) store.delete(record.id)
+>>>>

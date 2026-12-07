@@ -1,0 +1,206 @@
+import { readFile } from 'node:fs/promises'
+import { extname, join } from 'node:path'
+import type { BrowserContext, Page } from '@playwright/test'
+import { harnessDirectory } from './journal-harness/build.ts'
+import type { HexRecord } from './journal-records.ts'
+
+// One tab of the journal harness (e2e/journal-harness/), on the app's origin, so it shares the
+// app's IndexedDB and Web Locks: what it saves goes into the same journal the app will use.
+
+const types: Record<string, string> = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.wasm': 'application/wasm',
+}
+
+// A stored entry as the browser holds it, its bytes as hex.
+// What e2e/journal-harness/main.ts puts on the page.
+type Harness = {
+  journalHarness: {
+    append: (
+      body: string,
+      signature: string,
+    ) => Promise<{ ok: true; outcome: string; id: string } | { ok: false; reason: string }>
+  }
+}
+
+export type StoredEntry = { id: string; order: number; body: string; signature: string; state: string }
+
+// Serves the built harness under /journal-harness/ for every tab of `context`. Once per context.
+export async function serveHarness(context: BrowserContext) {
+  await context.route('**/journal-harness/**', async (route) => {
+    const path = new URL(route.request().url()).pathname.replace(/^\/journal-harness\//, '')
+    const file = join(harnessDirectory, path)
+    await route.fulfill({
+      body: await readFile(file),
+      contentType: types[extname(file)] ?? 'application/octet-stream',
+    })
+  })
+}
+
+export class JournalPage {
+  readonly page: Page
+  // The ids whose save the page reported done, and the ids whose save it started, as the reports
+  // arrive. A report sent just before a kill can be lost, so these are for describing a run, and
+  // a test may rely only on what they do hold.
+  readonly reported: string[] = []
+  readonly started: string[] = []
+  // Whether the tab has stopped at the step hangAt set.
+  hung = false
+
+  private constructor(page: Page) {
+    this.page = page
+  }
+
+  // A new tab of `context` (served by serveHarness) with the harness loaded.
+  static async open(context: BrowserContext): Promise<JournalPage> {
+    const journal = new JournalPage(await context.newPage())
+    await journal.page.exposeBinding('reportSaved', (_source, id: string) => {
+      journal.reported.push(id)
+    })
+    await journal.page.exposeBinding('reportStarted', (_source, id: string) => {
+      journal.started.push(id)
+    })
+    await journal.page.exposeBinding('reportHung', () => {
+      journal.hung = true
+    })
+    await journal.page.goto('/journal-harness/index.html')
+    await journal.page.waitForSelector('body[data-ready="true"]', { state: 'attached' })
+    return journal
+  }
+
+  // Saves `records` one after another, and resolves once every save has. Gives the outcomes.
+  async saveAll(records: HexRecord[]): Promise<string[]> {
+    return this.page.evaluate(async (records) => {
+      const outcomes: string[] = []
+      for (const record of records) {
+        const result = await (window as unknown as Harness).journalHarness.append(record.body, record.signature)
+        outcomes.push(result.ok ? result.outcome : result.reason)
+      }
+      return outcomes
+    }, records)
+  }
+
+  // Starts saving `records` one after another and returns at once. Each save is reported to the
+  // test as it starts (`started`) and, once it resolved done, as done (`reported`). The reports
+  // are not waited for, so the saves run back to back.
+  async startSaving(records: HexRecord[]) {
+    await this.page.evaluate((records) => {
+      const tell = window as unknown as {
+        reportSaved: (id: string) => Promise<void>
+        reportStarted: (id: string) => Promise<void>
+      }
+      void (async () => {
+        for (const record of records) {
+          void tell.reportStarted(record.id)
+          const result = await (window as unknown as Harness).journalHarness.append(
+            record.body,
+            record.signature,
+          )
+          if (result.ok) void tell.reportSaved(result.id)
+        }
+      })()
+    }, records)
+  }
+
+  // Waits until the tab has stopped at the step hangAt set.
+  async findHung() {
+    while (!this.hung) await new Promise((resolve) => setTimeout(resolve, 1))
+  }
+
+  // Waits until at least `count` saves have been reported done.
+  async findReported(count: number) {
+    while (this.reported.length < count) await new Promise((resolve) => setTimeout(resolve, 1))
+  }
+
+  // Before open: makes the tab stop dead at `step` of the next save after armHang() is called,
+  // looping for ever where it stands, so a kill lands exactly there. At `write`, the entry has
+  // been handed to IndexedDB but the transaction cannot commit (the page never returns to its
+  // event loop). At `after-write`, the transaction has completed, but the save is not told.
+  static async hangAt(context: BrowserContext, step: 'write' | 'after-write') {
+    await context.addInitScript((step) => {
+      const page = window as unknown as { hangArmed?: boolean }
+      const stop = () => {
+        // Tells the test it is about to stop (the message leaves before the loop starts).
+        void (window as unknown as { reportHung: () => Promise<void> }).reportHung()
+        for (;;) {
+          // Never returns: the tab is frozen here until it is killed.
+        }
+      }
+      if (step === 'write') {
+        const add = IDBObjectStore.prototype.add
+        IDBObjectStore.prototype.add = function (...args) {
+          const request = add.apply(this, args)
+          if (page.hangArmed && this.name === 'records') stop()
+          return request
+        }
+      } else {
+        const transaction = IDBDatabase.prototype.transaction
+        IDBDatabase.prototype.transaction = function (
+          this: IDBDatabase,
+          ...args: Parameters<IDBDatabase['transaction']>
+        ) {
+          const opened = transaction.apply(this, args)
+          // Added before the code under test sets oncomplete, so this runs first.
+          if (args[1] === 'readwrite' && page.hangArmed) {
+            opened.addEventListener('complete', () => {
+              if ([...opened.objectStoreNames].includes('records')) stop()
+            })
+          }
+          return opened
+        } as IDBDatabase['transaction']
+      }
+    }, step)
+  }
+
+  // Arms the hang set by hangAt: the next save stops there.
+  async armHang() {
+    await this.page.evaluate(() => {
+      ;(window as unknown as { hangArmed?: boolean }).hangArmed = true
+    })
+  }
+
+  // Kills the tab's renderer process, as the operating system or a browser crash would.
+  async crash() {
+    const session = await this.page.context().newCDPSession(this.page)
+    const crashed = this.page.waitForEvent('crash')
+    session.send('Page.crash').catch(() => {})
+    await crashed
+  }
+
+  // Every entry of the journal, read straight from IndexedDB, in journal order.
+  async readJournal(): Promise<StoredEntry[]> {
+    return this.page.evaluate(async () => {
+      const hex = (bytes: Uint8Array) =>
+        Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
+      const names = (await indexedDB.databases()).map((database) => database.name)
+      if (!names.includes('fortymm-journal')) return []
+      const database = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('fortymm-journal')
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => reject(request.error)
+      })
+      const entries = await new Promise<
+        { id: string; order: number; body: Uint8Array; signature: Uint8Array; state: { state: string } }[]
+      >((resolve, reject) => {
+        const request = database.transaction('records', 'readonly').objectStore('records').getAll()
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => reject(request.error)
+      })
+      database.close()
+      return entries
+        .sort((a, b) => a.order - b.order)
+        .map((e) => ({
+          id: e.id,
+          order: e.order,
+          body: hex(e.body),
+          signature: hex(e.signature),
+          state: e.state.state,
+        }))
+    })
+  }
+
+  async close() {
+    await this.page.close()
+  }
+}

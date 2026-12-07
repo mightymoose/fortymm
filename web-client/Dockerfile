@@ -30,6 +30,9 @@ CMD ["npm", "run", "dev"]
 
 # The production build (tsc -b, then vite build into dist/), for preview's nginx.
 FROM dev AS build
+# The environment number the build bakes in (web-client/src/device/environment-number.ts), from
+# the compose build args. vite.config.ts refuses to build without a valid one.
+ARG VITE_FORTYMM_ENVIRONMENT
 COPY web-client/ ./
 RUN /app/bin/mise exec -- npm run build
 
