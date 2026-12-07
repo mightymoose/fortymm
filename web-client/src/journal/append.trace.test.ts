@@ -1,40 +1,55 @@
 /// <reference types="node" />
 // Replays the fixed TLA+ trace set (requirements/tla/README.md, "Test traces") against the real
-// save, `append` in append.ts, as the app calls it: its own Web Lock request, its check, its write
-// and its return. Each context of the trace (tabs t1 to t3 and the service worker) is one call of
-// `append`, held at the point the trace has reached through append's `pause` hook:
-// - BeginCommit or BeginIntake calls append, which takes the append lock and stops once it holds
-//   it. If the trace's next state says the commit needs the device key first, it stays there;
-//   otherwise it goes on to check the record and stops;
-// - CreateDeviceKey runs device-key.ts's own step for making the key (keptOrMade) while that call
-//   of append holds the lock, then lets append check the record;
-// - WriteEntry lets append write and stops it before it returns;
-// - AppendReturns lets append return, and its result must be saved or already held;
-// - Crash makes the pause reject, so append stops where it stands, as a dead context would.
+// saves, as the app calls them: `append` (append.ts) for a record signed elsewhere, and `commit`
+// (commit.ts) for a record this device signs, each with its own Web Lock request, key step,
+// signing, check, write and return. Each context of the trace (tabs t1 to t3 and the service
+// worker) is one call, held at the point the trace has reached through its `pause` hook:
+// - BeginCommit of a record that is not a score is a real commit of a hello: it takes the append
+//   lock and stops there. If the trace says the key is needed first it stays there; otherwise it
+//   goes on to sign, and stops once signed. The bytes it signed become that record's, so a later
+//   intake of it takes in the same bytes. Nothing builds a score yet, so a commit of a score is
+//   stood in for by an intake of a score from the case files;
+// - BeginIntake calls append, which takes the lock, checks the record, and stops;
+// - CreateDeviceKey lets the commit make the key and sign (for a score's stand-in, device-key.ts's
+//   key step is run in its lock);
+// - WriteEntry lets it check and write, and stops it before it returns;
+// - AppendReturns lets it return, and its result must be saved or already held;
+// - Crash makes the pause reject, so the call stops where it stands, as a dead context would.
 // After every event the stored journal (each entry's id, order, kind, bytes, state and answer)
-// and the number of device keys are compared with the trace's state. The traces, the case files
-// and Node's own SHA-256 are the oracle; nothing expected comes from the code under test.
+// and the number of device keys are compared with the trace's state. The traces, the case files,
+// the core's real functions and Node's own SHA-256 are the oracle; nothing expected comes from the
+// code under test.
 //
-// What this checks: the order of the journal, each entry's state, and that taking in a record the
-// journal holds leaves it alone. The in-memory IndexedDB cannot lose a committed write, so it says
+// What this checks: the order of the journal, each entry's state, that taking in a record the
+// journal holds leaves it alone, one key made inside the lock, and that a commit killed after
+// signing leaves nothing. The in-memory IndexedDB cannot lose a committed write, so it says
 // nothing about whole-record-or-nothing; the browser kill tests do (e2e/journal-kill*.spec.ts).
-// Records are already signed (from the case files): signing comes in slice 2, so a commit here
-// is a save of a record made elsewhere, and the key it makes signs nothing yet.
 //
 // The sync cycle is not built yet (slice 3). After an event of the cycle's that changes the
 // journal (a reply applied, a newer epoch seen), a test-only writer sets the stored states to the
 // trace's. From then on the trace's comparisons are still made and must still match, but they are
 // counted apart and do not count towards the floors. The epoch and the unusable list are not
 // compared until the cycle writes them.
+import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
+import { loadCore } from '../core/load-core.ts'
+import { append, type AppendResult } from './append.ts'
 import { keptOrMade } from '../device/device-key.ts'
-import { append, type AppendResult, type SaveStep } from './append.ts'
+import {
+  commit,
+  webCryptoSign,
+  type CommitResult,
+  type CommitStep,
+  type Sign,
+} from './commit.ts'
 import { openJournal, recordsStore, type StoredEntry } from './journal-database.ts'
 import { readJournal, type RawEntry } from './journal-reader.ts'
 import { goodOfKind, type TestRecord } from './test-records.ts'
 
 const traceDirectory = '/traces'
+// The environment the replay's own commits are made in (compose's, for every build).
+const commitEnvironment = 3
 
 type ModelKind = 'Score' | 'Request' | 'Grant' | 'Player' | 'Other'
 type ModelEntry = { id: string; kind: 'Score' | 'Other'; state: 'Held' | 'Acknowledged'; answer: string }
@@ -52,11 +67,14 @@ type Step = {
 // The behaviours counted, each the event a comparison followed.
 const behaviours = {
   'a new record written as held at the end': 0,
+  'a new hello, committed here, written as held at the end': 0,
   'a held record taken in again, left alone': 0,
   'an acknowledged record taken in again, left alone': 0,
-  'the device key made inside the append lock': 0,
+  'the device key made by a commit, inside the append lock': 0,
   'a save returning': 0,
+  'a commit returning': 0,
   'a crash during a save, before its write': 0,
+  'a crash during a commit, after signing': 0,
   'a crash during a save, after its write': 0,
 }
 type Behaviour = keyof typeof behaviours
@@ -68,13 +86,24 @@ const tally = (): Record<Behaviour, Tally> =>
 // Before the test-only writer first set the storage in a trace, and after.
 const real = tally()
 const afterWriter = tally()
-const totals = { traces: 0, tracesWithWriter: 0, comparisons: 0, comparisonsAfterWriter: 0 }
+const totals = {
+  traces: 0,
+  tracesWithWriter: 0,
+  comparisons: 0,
+  comparisonsAfterWriter: 0,
+  // Real commits of a hello started, and those that were written.
+  commitsStarted: 0,
+  commitsWritten: 0,
+}
 
-// One context: a call of append, stopped at `at`.
+// One context: a call of append or commit, stopped at `at`. `record` is the trace's name for its
+// record; `commit` marks a real commit.
 type Context = {
-  result: Promise<AppendResult>
+  result: Promise<AppendResult | CommitResult>
+  record?: string
+  commit?: boolean
   settled: boolean
-  at?: SaveStep
+  at?: CommitStep
   go?: () => void
   stop?: (error: Error) => void
 }
@@ -215,8 +244,52 @@ async function begin(r: TestRecord): Promise<Context | string> {
   return context
 }
 
+// Starts a real commit of a hello for a context (commit.ts, as the app calls it), and waits until
+// it holds the append lock. `signed` is told the record once it is signed: its body, and the
+// signature as stored (the core's own conversion of what WebCrypto gave), with its id taken here
+// with Node's SHA-256.
+async function beginCommit(signed: (r: TestRecord) => void): Promise<Context | string> {
+  vi.stubEnv('VITE_FORTYMM_ENVIRONMENT', String(commitEnvironment))
+  const core = await loadCore()
+  const sign: Sign = async (key, body) => {
+    const signature = await webCryptoSign(key, body)
+    signed({
+      name: 'committed',
+      record: { body, signature: core.stored_signature(signature) },
+      id: createHash('sha256').update(body).digest('hex'),
+      environment: commitEnvironment,
+      kind: 'other',
+    } as TestRecord)
+    return signature
+  }
+  const context = { settled: false } as Context
+  context.result = commit(
+    { kind: 'hello' },
+    {
+      sign,
+      pause: (step) => {
+        context.at = step
+        return new Promise<void>((go, stop) => {
+          context.go = go
+          context.stop = stop
+        })
+      },
+    },
+  )
+  void context.result.finally(() => {
+    context.settled = true
+  })
+  if (!(await until(() => context.at === 'locked' || context.settled))) {
+    return 'commit never got the append lock, which the trace says is free'
+  }
+  if (context.settled) {
+    return `commit returned before taking the lock: ${JSON.stringify(await context.result)}`
+  }
+  return context
+}
+
 // Lets a stopped save go on to its next pause, `to`.
-async function goOn(context: Context, to: SaveStep): Promise<string | undefined> {
+async function goOn(context: Context, to: CommitStep): Promise<string | undefined> {
   const from = context.at
   context.at = undefined
   context.go!()
@@ -249,6 +322,11 @@ async function replay(n: number, contexts: Map<string, Context>): Promise<string
   const steps = JSON.parse(readFileSync(`${traceDirectory}/trace-${n}.json`, 'utf8')) as Step[]
   const records = chooseRecords(n, steps[0].event.records!)
   const names = new Map([...records].map(([name, r]) => [r.id, name]))
+  // What each model record is: its kind, and the bytes its first real commit signed, if any.
+  const kindOf = new Map(steps[0].event.records!.map(({ id, kind }) => [id, kind]))
+  const committed = new Map<string, TestRecord>()
+  const recordOf = (name: string) => committed.get(name) ?? records.get(name)!
+  const everyRecord = () => new Map([...records.keys()].map((name) => [name, recordOf(name)]))
   let wroteStates = false
   const seen = new Set<string>()
   totals.traces += 1
@@ -262,24 +340,48 @@ async function replay(n: number, contexts: Map<string, Context>): Promise<string
     switch (event.action) {
       case 'BeginCommit':
       case 'BeginIntake': {
-        const started = await begin(records.get(event.record!)!)
-        if (typeof started === 'string') return fail(started)
-        contexts.set(name!, started)
         const step = state.contexts.find((c) => c.context === name)!.appendStep
+        const own = event.action === 'BeginCommit' && kindOf.get(event.record!) !== 'Score'
+        let started: Context | string
+        if (own) {
+          // A record this device signs: a real commit, of a hello.
+          const r = event.record!
+          started = await beginCommit((signed) => {
+            committed.set(r, signed)
+            names.set(signed.id, r)
+          })
+          if (typeof started === 'string') return fail(started)
+          started.commit = true
+          totals.commitsStarted += 1
+        } else {
+          // A record signed elsewhere, or a score this device signed (nothing builds a score
+          // yet): its case-file bytes are taken in.
+          started = await begin(recordOf(event.record!))
+          if (typeof started === 'string') return fail(started)
+        }
+        started.record = event.record!
+        contexts.set(name!, started)
         // With no key kept, a commit makes it first, still holding the lock.
         if (step === 'KeyNeeded') break
-        const stopped = await goOn(started, 'checked')
+        const stopped = await goOn(started, own ? 'signed' : 'checked')
         if (stopped !== undefined) return fail(stopped)
         break
       }
       case 'CreateDeviceKey': {
         const c = contexts.get(name!)!
         if (c.at !== 'locked') return fail('the save is not holding the lock for the key')
-        const made = await keptOrMade()
-        if (!made.ok) return fail(`no device key: ${made.reason}`)
-        const stopped = await goOn(c, 'checked')
-        if (stopped !== undefined) return fail(stopped)
-        behaviour = 'the device key made inside the append lock'
+        if (c.commit) {
+          // The commit makes the key itself, then signs.
+          const stopped = await goOn(c, 'signed')
+          if (stopped !== undefined) return fail(stopped)
+          behaviour = 'the device key made by a commit, inside the append lock'
+        } else {
+          // A score commit stood in for by an intake: the key step is run for it, in its lock.
+          const made = await keptOrMade()
+          if (!made.ok) return fail(`no device key: ${made.reason}`)
+          const stopped = await goOn(c, 'checked')
+          if (stopped !== undefined) return fail(stopped)
+        }
         break
       }
       case 'WriteEntry': {
@@ -290,8 +392,17 @@ async function replay(n: number, contexts: Map<string, Context>): Promise<string
             : before.state === 'Held'
               ? 'a held record taken in again, left alone'
               : 'an acknowledged record taken in again, left alone'
-        const stopped = await goOn(contexts.get(name!)!, 'written')
+        if (contexts.get(name!)!.commit && before === undefined) {
+          behaviour = 'a new hello, committed here, written as held at the end'
+        }
+        const c = contexts.get(name!)!
+        if (c.commit) {
+          const checked = await goOn(c, 'checked')
+          if (checked !== undefined) return fail(checked)
+        }
+        const stopped = await goOn(c, 'written')
         if (stopped !== undefined) return fail(stopped)
+        if (c.commit) totals.commitsWritten += 1
         break
       }
       case 'AppendReturns': {
@@ -299,11 +410,11 @@ async function replay(n: number, contexts: Map<string, Context>): Promise<string
         c.go!()
         const result = await c.result
         contexts.delete(name!)
-        const id = records.get(event.record!)!.id
+        const id = recordOf(event.record!).id
         if (!(result.ok && result.id === id)) {
           return fail(`the save returned ${JSON.stringify(result)}, not done`)
         }
-        behaviour = 'a save returning'
+        behaviour = c.commit ? 'a commit returning' : 'a save returning'
         break
       }
       case 'Crash': {
@@ -312,11 +423,15 @@ async function replay(n: number, contexts: Map<string, Context>): Promise<string
           behaviour =
             event.appendStep === 'Written'
               ? 'a crash during a save, after its write'
-              : 'a crash during a save, before its write'
+              : c.commit && c.at === 'signed'
+                ? 'a crash during a commit, after signing'
+                : 'a crash during a save, before its write'
           c.stop!(new Error('crashed'))
           const result = await c.result
           contexts.delete(name!)
           if (result.ok) return fail(`a crashed save reported ${JSON.stringify(result)}`)
+          // A commit killed before its write left nothing: no later event takes its record in.
+          if (c.commit && event.appendStep !== 'Written') committed.delete(c.record!)
         }
         break
       }
@@ -325,7 +440,7 @@ async function replay(n: number, contexts: Map<string, Context>): Promise<string
         // epoch can change the journal; the writer stands in for the cycle when one did.
         const stored = asModel(await readJournal(), names)
         if (JSON.stringify(stored) !== JSON.stringify(modelJournal(state.journal))) {
-          await writeStates(state.journal, records)
+          await writeStates(state.journal, everyRecord())
           if (!wroteStates) totals.tracesWithWriter += 1
           wroteStates = true
         }
@@ -339,7 +454,7 @@ async function replay(n: number, contexts: Map<string, Context>): Promise<string
         `journal ${JSON.stringify(stored)}, trace ${JSON.stringify(modelJournal(state.journal))}`,
       )
     }
-    const detail = detailDifference(raw, records)
+    const detail = detailDifference(raw, everyRecord())
     if (detail !== undefined) return fail(detail)
     const keys = await keyCount()
     if (keys !== state.keyStore) return fail(`${keys} device keys, trace ${state.keyStore}`)

@@ -1,0 +1,6 @@
+# The hello carries no clock reading.
+<<<<
+      body = core.hello_body(signer, environment, random, Date.now())
+====
+      body = core.hello_body(signer, environment, random, undefined)
+>>>>

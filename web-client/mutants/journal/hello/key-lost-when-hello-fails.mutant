@@ -1,0 +1,6 @@
+# A launch whose hello cannot be saved reports the key as failed too.
+<<<<
+      if ('hello' in ready) return { key, hello: ready }
+====
+      if ('hello' in ready) return { key: { ok: false, reason: 'storage-unavailable' } }
+>>>>

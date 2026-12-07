@@ -1,0 +1,5 @@
+# A high s is stored as it is, not turned into n - s.
+<<<<
+    let signature = signature.normalize_s().unwrap_or(signature);
+====
+>>>>

@@ -514,6 +514,7 @@ fn every_set_has_its_cases() {
         ("key parity flipped", key_parity_flipped().len(), 20),
         ("other first bytes", other_first_bytes().len(), 20),
         ("generated boundary signatures", boundary().len(), 20),
+        ("signatures of other lengths", other_lengths().len(), 20),
         (
             "changed late in a long body",
             changed_late_in_a_long_body().len(),
@@ -615,6 +616,129 @@ fn the_record_id_of_a_body_that_decodes_is_the_one_its_vector_states() {
         .into_iter()
         .filter(|(_, body, id)| record::id(body).as_bytes()[..] != id[..])
         .map(|(name, _, _)| name)
+        .collect();
+    assert!(differ.is_empty(), "{}", report(&differ));
+}
+
+// Converting a platform's signature to the stored form (signature::stored). The expected stored
+// form of each published signature comes from the file and the n - s arithmetic above, never from
+// the code: the same r, and s if it is at most (n - 1) / 2, else n - s.
+
+/// The stored form a signature must convert to, worked out here.
+fn expected_stored(case: &Case) -> [u8; 64] {
+    if case.high_s() {
+        case.other_s("expected").signature
+    } else {
+        case.signature
+    }
+}
+
+/// The names of the cases whose conversion is not `expected(case)`.
+fn converting_differs(
+    cases: &[Case],
+    expected: impl Fn(&Case) -> Result<[u8; 64], signature::BadSignature>,
+) -> Vec<String> {
+    cases
+        .iter()
+        .filter(|c| signature::stored(&c.signature) != expected(c))
+        .map(|c| c.name.clone())
+        .collect()
+}
+
+#[test]
+fn a_published_signature_with_a_low_s_is_stored_unchanged() {
+    let differ = converting_differs(&good(), |c| Ok(c.signature));
+    assert!(differ.is_empty(), "{}", report(&differ));
+}
+
+#[test]
+fn a_published_signature_with_a_high_s_is_stored_with_n_minus_s() {
+    let differ = converting_differs(&published_high_s(), |c| Ok(expected_stored(c)));
+    assert!(differ.is_empty(), "{}", report(&differ));
+}
+
+#[test]
+fn a_good_signature_made_high_is_stored_low_again() {
+    let cases: Vec<Case> = good().iter().map(|c| c.other_s("s made high")).collect();
+    let differ = converting_differs(&cases, |c| Ok(expected_stored(c)));
+    assert!(differ.is_empty(), "{}", report(&differ));
+}
+
+#[test]
+fn every_published_valid_signature_verifies_once_stored() {
+    let cases: Vec<Case> = published()
+        .into_iter()
+        .filter(|(_, result, _)| result == "valid")
+        .map(|(case, _, _)| case)
+        .collect();
+    let differ: Vec<String> = cases
+        .iter()
+        .filter(|c| match signature::stored(&c.signature) {
+            Ok(stored) => !signature::verify(&c.key, &c.body, &stored),
+            Err(_) => true,
+        })
+        .map(|c| c.name.clone())
+        .collect();
+    assert!(differ.is_empty(), "{}", report(&differ));
+}
+
+#[test]
+fn a_signature_with_r_or_s_zero_or_too_large_is_not_stored() {
+    let differ = converting_differs(&r_or_s_zero_or_too_large(), |_| {
+        Err(signature::BadSignature)
+    });
+    assert!(differ.is_empty(), "{}", report(&differ));
+}
+
+#[test]
+fn a_published_invalid_signature_never_verifies_once_stored() {
+    let differ: Vec<String> = published_invalid()
+        .iter()
+        .filter(|c| {
+            signature::stored(&c.signature)
+                .is_ok_and(|stored| signature::verify(&c.key, &c.body, &stored))
+        })
+        .map(|c| c.name.clone())
+        .collect();
+    assert!(differ.is_empty(), "{}", report(&differ));
+}
+
+/// Published signatures cut short or made longer: every length but 64.
+fn other_lengths() -> Vec<(String, Vec<u8>)> {
+    let file = read_json(&format!(
+        "{WYCHEPROOF}/ecdsa_secp256r1_sha256_p1363_test.json"
+    ));
+    let mut out = Vec::new();
+    for group in file["testGroups"].as_array().unwrap() {
+        for test in group["tests"].as_array().unwrap() {
+            let signature = unhex(test["sig"].as_str().unwrap());
+            if signature.len() != 64 {
+                out.push((
+                    format!("wycheproof {} ({} bytes)", test["tcId"], signature.len()),
+                    signature,
+                ));
+            }
+        }
+    }
+    for (i, case) in good().iter().enumerate().take(20) {
+        let cut = i % 64;
+        out.push((
+            format!("{} (cut to {cut} bytes)", case.name),
+            case.signature[..cut].to_vec(),
+        ));
+        let mut longer = case.signature.to_vec();
+        longer.push(i as u8);
+        out.push((format!("{} (a byte added)", case.name), longer));
+    }
+    out
+}
+
+#[test]
+fn a_signature_of_any_length_but_64_is_not_stored() {
+    let differ: Vec<String> = other_lengths()
+        .into_iter()
+        .filter(|(_, bytes)| signature::stored(bytes) != Err(signature::BadSignature))
+        .map(|(name, _)| name)
         .collect();
     assert!(differ.is_empty(), "{}", report(&differ));
 }

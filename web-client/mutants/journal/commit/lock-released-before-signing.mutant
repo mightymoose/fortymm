@@ -1,0 +1,12 @@
+# The append lock is held only while the key is found or made, and let go before the record is signed and written.
+<<<<
+      const key = await keptOrMade()
+      if (!key.ok) return { ok: false, reason: key.reason }
+      return commitWithKey(core, environment, key.pair, draft, options)
+    })
+====
+      const key = await keptOrMade()
+      if (!key.ok) return { ok: false, reason: key.reason }
+      return key
+    }).then((key) => ('pair' in key ? commitWithKey(core, environment, key.pair, draft, options) : key))
+>>>>

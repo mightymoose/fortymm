@@ -21,6 +21,7 @@ type Harness = {
       body: string,
       signature: string,
     ) => Promise<{ ok: true; outcome: string; id: string } | { ok: false; reason: string }>
+    launch: () => Promise<{ key: string; hello: string }>
   }
 }
 
@@ -38,6 +39,26 @@ export async function serveHarness(context: BrowserContext) {
   })
 }
 
+// A new tab of `context`, or an error once `timeout` milliseconds have passed (0: no limit). Right
+// after a renderer is killed, the browser can take a new tab and never finish making it; a tab
+// that arrives after the limit is closed.
+async function newPage(context: BrowserContext, timeout: number): Promise<Page> {
+  if (timeout === 0) return context.newPage()
+  const opening = context.newPage()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      void opening.then((page) => page.close()).catch(() => {})
+      reject(new Error(`no new tab within ${timeout} ms`))
+    }, timeout)
+  })
+  try {
+    return await Promise.race([opening, late])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 export class JournalPage {
   readonly page: Page
   // The ids whose save the page reported done, and the ids whose save it started, as the reports
@@ -53,20 +74,30 @@ export class JournalPage {
   }
 
   // A new tab of `context` (served by serveHarness) with the harness loaded.
-  static async open(context: BrowserContext): Promise<JournalPage> {
-    const journal = new JournalPage(await context.newPage())
-    await journal.page.exposeBinding('reportSaved', (_source, id: string) => {
-      journal.reported.push(id)
+  // `timeout` limits how long the page may take to load, in milliseconds (none by default).
+  static async open(context: BrowserContext, timeout = 0): Promise<JournalPage> {
+    const journal = new JournalPage(await newPage(context, timeout))
+    try {
+      return await journal.load(timeout)
+    } catch (error) {
+      await journal.page.close().catch(() => {})
+      throw error
+    }
+  }
+
+  private async load(timeout: number): Promise<JournalPage> {
+    await this.page.exposeBinding('reportSaved', (_source, id: string) => {
+      this.reported.push(id)
     })
-    await journal.page.exposeBinding('reportStarted', (_source, id: string) => {
-      journal.started.push(id)
+    await this.page.exposeBinding('reportStarted', (_source, id: string) => {
+      this.started.push(id)
     })
-    await journal.page.exposeBinding('reportHung', () => {
-      journal.hung = true
+    await this.page.exposeBinding('reportHung', () => {
+      this.hung = true
     })
-    await journal.page.goto('/journal-harness/index.html')
-    await journal.page.waitForSelector('body[data-ready="true"]', { state: 'attached' })
-    return journal
+    await this.page.goto('/journal-harness/index.html', { timeout })
+    await this.page.waitForSelector('body[data-ready="true"]', { state: 'attached', timeout })
+    return this
   }
 
   // Saves `records` one after another, and resolves once every save has. Gives the outcomes.
@@ -103,6 +134,39 @@ export class JournalPage {
     }, records)
   }
 
+  // Lands as the app does (src/journal/hello.ts): the device key and the hello. Gives the key's
+  // outcome and the hello's.
+  async launch(): Promise<{ key: string; hello: string }> {
+    return this.page.evaluate(() => (window as unknown as Harness).journalHarness.launch())
+  }
+
+  // Starts landing and returns at once (for a launch that will hang).
+  async startLaunch() {
+    await this.page.evaluate(() => {
+      void (window as unknown as Harness).journalHarness.launch()
+    })
+  }
+
+  // How many device keys are kept, read straight from IndexedDB.
+  async countKeys(): Promise<number> {
+    return this.page.evaluate(async () => {
+      const names = (await indexedDB.databases()).map((database) => database.name)
+      if (!names.includes('fortymm-device-key')) return 0
+      const database = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('fortymm-device-key')
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => reject(request.error)
+      })
+      const count = await new Promise<number>((resolve, reject) => {
+        const request = database.transaction('keys', 'readonly').objectStore('keys').count()
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => reject(request.error)
+      })
+      database.close()
+      return count
+    })
+  }
+
   // Waits until the tab has stopped at the step hangAt set.
   async findHung() {
     while (!this.hung) await new Promise((resolve) => setTimeout(resolve, 1))
@@ -114,10 +178,11 @@ export class JournalPage {
   }
 
   // Before open: makes the tab stop dead at `step` of the next save after armHang() is called,
-  // looping for ever where it stands, so a kill lands exactly there. At `write`, the entry has
+  // looping for ever where it stands, so a kill lands exactly there. At `signed`, the device key
+  // has signed a new record but nothing is written. At `write`, the entry has
   // been handed to IndexedDB but the transaction cannot commit (the page never returns to its
   // event loop). At `after-write`, the transaction has completed, but the save is not told.
-  static async hangAt(context: BrowserContext, step: 'write' | 'after-write') {
+  static async hangAt(context: BrowserContext, step: 'signed' | 'write' | 'after-write') {
     await context.addInitScript((step) => {
       const page = window as unknown as { hangArmed?: boolean }
       const stop = () => {
@@ -127,7 +192,15 @@ export class JournalPage {
           // Never returns: the tab is frozen here until it is killed.
         }
       }
-      if (step === 'write') {
+      if (step === 'signed') {
+        // Once the device key has signed, before anything is written.
+        const sign = SubtleCrypto.prototype.sign
+        SubtleCrypto.prototype.sign = async function (...args) {
+          const signature = await sign.apply(this, args)
+          if (page.hangArmed) stop()
+          return signature
+        }
+      } else if (step === 'write') {
         const add = IDBObjectStore.prototype.add
         IDBObjectStore.prototype.add = function (...args) {
           const request = add.apply(this, args)

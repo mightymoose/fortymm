@@ -1,0 +1,7 @@
+# Every s is turned into n - s, low ones too.
+<<<<
+    let signature = signature.normalize_s().unwrap_or(signature);
+====
+    let flipped = Signature::from_scalars(signature.r(), -*signature.s()).map_err(|_| BadSignature)?;
+    let signature = flipped;
+>>>>

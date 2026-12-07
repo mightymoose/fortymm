@@ -452,3 +452,15 @@ describe('saving again a record the journal holds acknowledged', () => {
     },
   )
 })
+
+describe('saving a new record after an acknowledged last entry', () => {
+  it.each(pairs.map(([a, b], i) => [a.name, acknowledgements[i % 3], a, b, acknowledgements[i % 3]] as const))(
+    'stores it held, after %s acknowledged %s',
+    async (_a, _answer, a, b, answer) => {
+      await save(a)
+      await acknowledge(a.id, answer)
+      await save(b)
+      expect((await readJournal()).at(-1)!.state).toEqual({ state: 'held' })
+    },
+  )
+})

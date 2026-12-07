@@ -48,6 +48,21 @@ failing() {
   ' "$RESULT"
 }
 
+# The failing tests of the last run, counted by the group (outermost describe) each is in.
+by_group() {
+  node -e '
+    const r = require(process.argv[1])
+    const groups = new Map()
+    for (const file of r.testResults)
+      for (const t of file.assertionResults)
+        if (t.status === "failed") {
+          const g = t.ancestorTitles[0] ?? t.title
+          groups.set(g, (groups.get(g) ?? 0) + 1)
+        }
+    for (const [g, count] of groups) console.log(`    ${count}  ${g}`)
+  ' "$RESULT"
+}
+
 fresh
 unchanged=$(failing)
 echo "unchanged: $unchanged failing"
@@ -66,7 +81,8 @@ for spec in "$@"; do
   caught=$(failing)
   verdict=caught
   [ "$caught" -ge "$MIN_CAUGHT" ] || { verdict="NOT CAUGHT ENOUGH (fewer than $MIN_CAUGHT)"; status=1; }
-  echo "$(basename "$mutant" .mutant): $caught failing, $verdict"
+  echo "$(basename "$(dirname "$mutant")")/$(basename "$mutant" .mutant): $caught failing, $verdict"
+  by_group
 done
 rm -rf "$WORK"
 exit $status

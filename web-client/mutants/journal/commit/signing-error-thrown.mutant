@@ -1,0 +1,10 @@
+# A signer that fails, or gives bytes the core will not take, is not caught: commit throws.
+<<<<
+  } catch {
+    return { ok: false, reason: 'signing-failed' }
+  }
+====
+  } finally {
+    void 0
+  }
+>>>>

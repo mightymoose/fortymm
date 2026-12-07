@@ -1,0 +1,12 @@
+# The device key is found or made before the append lock is taken, so two contexts can each make one.
+<<<<
+    return await navigator.locks.request(appendLock, async () => {
+      await options.pause?.('locked')
+      const key = await keptOrMade()
+      if (!key.ok) return { ok: false, reason: key.reason }
+====
+    const key = await keptOrMade()
+    return await navigator.locks.request(appendLock, async () => {
+      await options.pause?.('locked')
+      if (!key.ok) return { ok: false, reason: key.reason }
+>>>>
