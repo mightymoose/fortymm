@@ -8,6 +8,7 @@ import init, {
   next_batch,
   own_player_id,
   pack,
+  stored_signature,
   unpack,
   username,
 } from 'fortymm-core-wasm'
@@ -87,6 +88,10 @@ export interface Core {
     random: Uint8Array,
     clock: number | bigint | undefined,
   ) => Uint8Array
+  // The 64-byte form a record stores of a signature WebCrypto made (r then s): the same r, and s
+  // turned into n - s when it is high. Throws for any other length, and for an r or s of 0 or of n
+  // or more. Checks no key or body.
+  stored_signature: (signature: Uint8Array) => Uint8Array
   // Checks one record as the server's intake would, in `environment`. `players` gives the account
   // of each player the device knows, as [player, account] pairs.
   check_record: (
@@ -110,6 +115,7 @@ const core: Core = {
   next_batch,
   apply_reply,
   hello_body,
+  stored_signature,
   check_record,
   pack,
   unpack,

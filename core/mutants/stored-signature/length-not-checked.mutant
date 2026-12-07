@@ -1,0 +1,9 @@
+# A signature of the wrong length is cut or padded to 64 bytes instead of refused.
+<<<<
+    let signature = Signature::from_slice(signature).map_err(|_| BadSignature)?;
+====
+    let mut padded = [0u8; LENGTH];
+    let n = signature.len().min(LENGTH);
+    padded[..n].copy_from_slice(&signature[..n]);
+    let signature = Signature::from_slice(&padded).map_err(|_| BadSignature)?;
+>>>>

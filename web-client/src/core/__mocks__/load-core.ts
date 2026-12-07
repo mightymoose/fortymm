@@ -14,6 +14,7 @@ import {
   next_batch,
   own_player_id,
   pack,
+  stored_signature,
   unpack,
   username,
 } from 'fortymm-core-wasm'
@@ -34,6 +35,7 @@ export const loadCore = vi.fn(async (): Promise<Core> => {
       next_batch,
       apply_reply,
       hello_body,
+      stored_signature,
       check_record,
       pack,
       unpack,

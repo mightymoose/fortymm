@@ -42,7 +42,7 @@ Under these rules each value has exactly one encoding. `tests/cbor.rs` checks th
 
 ## 4. Record body
 
-Ported from the earlier core (`~/Development/fortymm/core/FORMAT.md`, sections 2 to 6 and 9), its decoding half: `src/record.rs` decodes a body (`record::decode`). It also builds the body of a `hello` (`record::hello`, "Building" below), and no other. Signatures are checked (section 5); parcels are packed and unpacked (section 6); converting each platform's signature and outcome ids come later.
+Ported from the earlier core (`~/Development/fortymm/core/FORMAT.md`, sections 2 to 6 and 9), its decoding half: `src/record.rs` decodes a body (`record::decode`). It also builds the body of a `hello` (`record::hello`, "Building" below), and no other. Signatures are checked, and WebCrypto's converted to the stored form (section 5); parcels are packed and unpacked (section 6); converting the other platforms' signatures, and outcome ids, come later.
 
 A body is one CBOR map in the profile of section 3. Keys 0 to 6 are the header and mean the same in every kind. Key 7 is reserved. Keys from 8 up are the kind's own fields.
 
@@ -238,9 +238,13 @@ The design (section 4, "Algorithms") fixes ECDSA over P-256 with SHA-256, stored
 - **Signed message:** the body bytes exactly. Nothing is added before or after them, and the signature is not part of the record id (section 1).
 - **Key:** the 33-byte compressed key of section 1, first byte `0x02` or `0x03`. Any other first byte verifies nothing, `0x05` included: SEC1's "compact" form is the same 33 bytes with `0x05` first, and the library reads it as a key, so the core checks the byte itself. A key whose X is not a point on the curve verifies nothing.
 - **Range:** r and s must each be 1 to n - 1, where n is the order of the P-256 group.
-- **Low S:** s must be at most (n - 1) / 2. ECDSA accepts both (r, s) and (r, n - s), so without this rule anyone holding a record could make a second valid signature for its body. A stored signature with a high s is refused rather than changed, because stored bytes are never rebuilt (design R6). ECDSA signers are free to give either form, so the conversion of a platform's signature, which comes later, must replace a high s with n - s before a record is assembled.
+- **Low S:** s must be at most (n - 1) / 2. ECDSA accepts both (r, s) and (r, n - s), so without this rule anyone holding a record could make a second valid signature for its body. A stored signature with a high s is refused rather than changed, because stored bytes are never rebuilt (design R6). ECDSA signers are free to give either form, so the conversion of a platform's signature replaces a high s with n - s before a record is assembled (Converting, below).
 
-The checks that need no curve arithmetic (the key's first byte, the range, low s) come before the key is decompressed. The core never signs. No public function takes bytes and returns a signature.
+The checks that need no curve arithmetic (the key's first byte, the range, low s) come before the key is decompressed. The core never signs: no function holds a private key or makes a signature from one. The only function that returns a signature, `stored`, rewrites one it is given.
+
+**Converting.** `signature::stored` takes a signature as a platform gives it and returns the stored form. So far it takes only WebCrypto's 64-byte r‖s form (IEEE P1363); DER, which the iOS and Android key stores give, comes with those platforms. It refuses any other length and an r or s of 0 or of n or more, and replaces a high s with n - s, keeping r. It checks no key or body: the caller verifies the whole record afterwards (design 4.5, "Self-check under fault"). It signs nothing: it only rewrites a signature it is given. The wasm binding is `stored_signature`; there is no Python binding, because no Python code signs.
+
+**Checks for converting.** `tests/signatures.rs` takes every expected stored form from the published Wycheproof file and the n - s arithmetic written in the test: each published low-s signature is stored unchanged, each published high-s one and each good one made high is stored with n - s, every published valid signature verifies once stored, no published invalid one does, and an r or s of 0 or of n or more, and every length but 64, is refused. The web client checks the same against OpenSSL (`web-client/src/journal/commit.test.ts`). Wrong versions of the conversion must each be caught by at least 20 cases (`./bin/mise run core:signature-mutants`, `mutants/stored-signature/`).
 
 **Checks for signatures.** `tests/signatures.rs` takes its expected answers from published vectors, kept in `vectors/published/` with their sources (its README), or from a stated change to one of their cases.
 - Valid published signatures with a low s must verify; those with a high s must be refused, and the same signatures with s replaced by n - s must verify.

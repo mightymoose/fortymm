@@ -1,0 +1,6 @@
+# The random value is always zero, not drawn from crypto.getRandomValues.
+<<<<
+  const random = crypto.getRandomValues(new Uint8Array(8))
+====
+  const random = new Uint8Array(8)
+>>>>

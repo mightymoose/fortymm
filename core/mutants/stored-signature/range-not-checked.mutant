@@ -1,0 +1,12 @@
+# Any 64 bytes are converted, with no check that r and s are from 1 to n - 1.
+<<<<
+    let signature = Signature::from_slice(signature).map_err(|_| BadSignature)?;
+    let signature = signature.normalize_s().unwrap_or(signature);
+    Ok(signature.to_bytes().into())
+====
+    let bytes: [u8; LENGTH] = signature.try_into().map_err(|_| BadSignature)?;
+    let Ok(parsed) = Signature::from_slice(&bytes) else {
+        return Ok(bytes);
+    };
+    Ok(parsed.normalize_s().unwrap_or(parsed).to_bytes().into())
+>>>>

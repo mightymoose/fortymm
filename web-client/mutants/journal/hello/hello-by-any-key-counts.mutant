@@ -1,0 +1,8 @@
+# Any hello in the journal counts as this device's, whoever signed it.
+<<<<
+        report.kindNumber === helloKind &&
+        sameBytes(report.check.signer.key, signer)
+====
+        report.kindNumber === helloKind &&
+        (sameBytes(report.check.signer.key, signer) || true)
+>>>>

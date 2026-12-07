@@ -1,10 +1,11 @@
 import type { Page } from '@playwright/test'
 
 // What a page load does for the device (src/device/land.ts), seen from the browser: the User
-// Timing marks the app sets, and the key as kept in IndexedDB.
+// Timing marks the app sets, the key as kept in IndexedDB, and the journal's length.
 
 // The marks' names and the key's place, as in src/device/land.ts and src/device/device-key.ts.
 const deviceKeyMark = 'fortymm:device-key'
+const helloMark = 'fortymm:hello'
 const persistStorageMark = 'fortymm:persist-storage'
 const keyDatabase = 'fortymm-device-key'
 const keyStore = 'keys'
@@ -13,6 +14,8 @@ const keyEntry = 'signing'
 export type DeviceKeyMark =
   | { ok: true; outcome: 'made' | 'kept' }
   | { ok: false; reason: string }
+
+export type HelloMark = { hello: 'saved'; id: string } | { hello: 'already-saved' } | { hello: 'failed'; reason: string }
 
 export type SigningKey = {
   // Whether script can export the private half: it must not.
@@ -36,6 +39,34 @@ export class DevicePage {
     await this.page.reload()
   }
 
+  // Before goto: the browser has no Web Locks.
+  async withoutWebLocks() {
+    await this.page.addInitScript(() => {
+      Object.defineProperty(Navigator.prototype, 'locks', { get: () => undefined })
+    })
+  }
+
+  // Before goto: every write to the journal's records fails for lack of space, as on a full disk.
+  async withFullJournal() {
+    await this.page.addInitScript(() => {
+      const add = IDBObjectStore.prototype.add
+      IDBObjectStore.prototype.add = function (...args) {
+        const request = add.apply(this, args)
+        if (this.name === 'records') {
+          const full = new DOMException('No space left', 'QuotaExceededError')
+          Object.defineProperty(this.transaction, 'error', { get: () => full })
+          this.transaction.abort()
+        }
+        return request
+      }
+    })
+  }
+
+  // Before goto: the core's .wasm never loads.
+  async withoutCore() {
+    await this.page.route('**/*.wasm', (route) => route.abort())
+  }
+
   // Before goto: counts every call the app makes to navigator.storage.persist().
   async countPersistRequests() {
     await this.page.addInitScript(() => {
@@ -53,6 +84,32 @@ export class DevicePage {
   // The device key's outcome on this page load, once it has settled.
   async findDeviceKeyMark(): Promise<DeviceKeyMark> {
     return (await this.findMark(deviceKeyMark)) as DeviceKeyMark
+  }
+
+  // The hello's outcome on this page load, once it has settled.
+  async findHelloMark(): Promise<HelloMark> {
+    return (await this.findMark(helloMark)) as HelloMark
+  }
+
+  // How many entries the journal holds, once this page load's hello step has settled.
+  async findJournalLength(): Promise<number> {
+    await this.findMark(helloMark)
+    return this.page.evaluate(async () => {
+      const names = (await indexedDB.databases()).map((database) => database.name)
+      if (!names.includes('fortymm-journal')) return 0
+      const database = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('fortymm-journal')
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => reject(request.error)
+      })
+      const count = await new Promise<number>((resolve, reject) => {
+        const request = database.transaction('records', 'readonly').objectStore('records').count()
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => reject(request.error)
+      })
+      database.close()
+      return count
+    })
   }
 
   // The kept key, once this page load's key step has settled.

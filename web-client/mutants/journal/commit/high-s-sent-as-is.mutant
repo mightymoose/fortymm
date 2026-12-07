@@ -1,0 +1,6 @@
+# The signer's signature is sent as it is, without converting a high s to n - s.
+<<<<
+    signature = core.stored_signature(signed)
+====
+    signature = signed
+>>>>

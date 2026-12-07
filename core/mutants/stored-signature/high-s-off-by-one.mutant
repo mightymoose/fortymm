@@ -1,0 +1,12 @@
+# A high s is turned into n - s - 1: the right idea, the wrong number.
+<<<<
+    let signature = signature.normalize_s().unwrap_or(signature);
+====
+    let signature = match signature.normalize_s() {
+        Some(low) => {
+            let s = *low.s() - p256::Scalar::ONE;
+            Signature::from_scalars(low.r(), s).map_err(|_| BadSignature)?
+        }
+        None => signature,
+    };
+>>>>

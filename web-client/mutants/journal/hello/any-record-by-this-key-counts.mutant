@@ -1,0 +1,6 @@
+# Any record signed by this key counts as its hello, whatever its kind.
+<<<<
+        report.kindNumber === helloKind &&
+====
+        report.kindNumber !== undefined &&
+>>>>

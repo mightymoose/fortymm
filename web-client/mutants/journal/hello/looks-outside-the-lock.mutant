@@ -1,0 +1,19 @@
+# The journal is searched for a hello in one hold of the append lock and the hello committed in another, so another launch can come between.
+<<<<
+      const found = await lookFor(ready)
+      if (found !== undefined) return { key, hello: found }
+      return { key, hello: await save(ready, key.pair, options) }
+    })
+====
+      return { key, ready }
+    }).then(async (held) => {
+      if (!('ready' in held)) return held
+      const { key, ready } = held
+      const found = await lookFor(ready)
+      if (found !== undefined) return { key, hello: found }
+      return await navigator.locks.request(appendLock, async () => ({
+        key,
+        hello: await save(ready, key.pair, options),
+      }))
+    })
+>>>>

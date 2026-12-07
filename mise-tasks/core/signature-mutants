@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-#MISE description="Break the core's signature check and record id in one way at a time (core/mutants/signature/, core/mutants/record-id/) and check tests/signatures.rs catches each in at least 20 cases. No arguments."
+#MISE description="Break the core's signature check and record id in one way at a time (core/mutants/signature/, core/mutants/record-id/), and its conversion of a platform's signature to the stored form (core/mutants/stored-signature/), and check tests/signatures.rs catches each in at least 20 cases. No arguments."
 set -euo pipefail
 [ "$#" -eq 0 ] || { echo "core:signature-mutants takes no arguments" >&2; exit 2; }
 cd "$MISE_PROJECT_ROOT"
 exec docker compose run --rm --build core \
-  bash mutants/caught.sh signatures signature:src/signature.rs record-id:src/record.rs
+  bash mutants/caught.sh signatures signature:src/signature.rs record-id:src/record.rs stored-signature:src/signature.rs

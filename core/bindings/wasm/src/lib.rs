@@ -92,6 +92,14 @@ pub fn hello_body(
     )?)
 }
 
+/// The 64-byte form a record stores of a signature WebCrypto made (its r‖s form, IEEE P1363): the
+/// same r, and s turned into n - s when it is high. Throws for any other length, and for an r or s
+/// of 0 or of n or more. Checks no key or body: verify the record afterwards.
+#[wasm_bindgen]
+pub fn stored_signature(signature: &[u8]) -> Result<Vec<u8>, JsError> {
+    Ok(fortymm_core::signature::stored(signature)?.to_vec())
+}
+
 /// A record id, which crosses as a 32-byte `Uint8Array`.
 struct Id(RecordId);
 

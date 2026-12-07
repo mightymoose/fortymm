@@ -74,8 +74,10 @@ async function killAt(
 async function openAfterKill(context: BrowserContext): Promise<JournalPage> {
   for (let attempt = 1; ; attempt++) {
     try {
-      return await JournalPage.open(context)
+      return await JournalPage.open(context, 5000)
     } catch (error) {
+      // A backstop: with reaped() waited for, a tab should always open first time.
+      console.log(`backstop: no tab after a kill, attempt ${attempt}: ${String(error)}`)
       if (attempt === 10) throw error
       await new Promise((resolve) => setTimeout(resolve, 100))
     }
@@ -126,6 +128,80 @@ for (let seed = 1; seed <= 20; seed++) {
 
     test('the tab was never told the record was saved', () => {
       expect(outcome.reported).not.toContain(outcome.target.id)
+    })
+  })
+}
+
+// The first launch (src/journal/hello.ts) killed once its hello is signed, before anything is
+// written (design 5.5, "after signing"). The tab first saves a few records; then it lands, and
+// stops dead once the device key has signed the hello.
+type LaunchOutcome = {
+  before: HexRecord[]
+  storedAfterKill: StoredEntry[]
+  keysAfterKill: number
+  next: { key: string; hello: string }
+  storedAfterNext: StoredEntry[]
+}
+
+async function killLaunchAfterSigning(
+  { playwright, launchOptions, channel }: Launch,
+  seed: number,
+): Promise<LaunchOutcome> {
+  const random = seeded(seed)
+  const before = [...recordsForThisBuild]
+    .map((record) => ({ record, key: random() }))
+    .sort((a, b) => a.key - b.key)
+    .map(({ record }) => record)
+    .slice(0, 1 + (seed % 5))
+  const server = await playwright.chromium.launchServer({ ...launchOptions, channel })
+  const browser = await playwright.chromium.connect(server.wsEndpoint())
+  const context = await browser.newContext()
+  try {
+    await serveHarness(context)
+    await JournalPage.hangAt(context, 'signed')
+    const tab = await JournalPage.open(context)
+    await tab.saveAll(before)
+    await tab.armHang()
+    await tab.startLaunch()
+    await tab.findHung()
+    const crashed = new Promise((gone) => {
+      tab.page.once('crash', gone)
+      tab.page.once('close', gone)
+    })
+    const killed = killRenderers(server)
+    if (killed.length === 0) throw new Error('no renderer to kill')
+    await crashed
+    if (!(await reaped(killed))) throw new Error('the browser did not reap the killed renderers')
+    const after = await openAfterKill(context)
+    const storedAfterKill = await after.readJournal()
+    const keysAfterKill = await after.countKeys()
+    const next = await after.launch()
+    const storedAfterNext = await after.readJournal()
+    return { before, storedAfterKill, keysAfterKill, next, storedAfterNext }
+  } finally {
+    await browser.close()
+    await server.close()
+  }
+}
+
+for (let seed = 1; seed <= 20; seed++) {
+  test.describe(`a first launch killed after signing its hello, run ${seed}`, () => {
+    test.describe.configure({ mode: 'serial' })
+    let outcome: LaunchOutcome
+    test.beforeAll(async ({ playwright, launchOptions, channel }) => {
+      outcome = await killLaunchAfterSigning({ playwright, launchOptions, channel }, seed)
+    })
+
+    test('leaves the device key kept', () => {
+      expect(outcome.keysAfterKill).toBe(1)
+    })
+
+    test('is followed by a launch that saves the hello', () => {
+      expect(outcome.next).toEqual({ key: 'kept', hello: 'saved' })
+    })
+
+    test('is followed by a launch that adds one entry, after the rest', () => {
+      expect(outcome.storedAfterNext.slice(0, -1)).toEqual(outcome.storedAfterKill)
     })
   })
 }

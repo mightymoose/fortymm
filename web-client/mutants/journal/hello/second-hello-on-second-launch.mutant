@@ -1,0 +1,6 @@
+# A launch saves a hello even when the journal already holds one by this key.
+<<<<
+      if (found !== undefined) return { key, hello: found }
+====
+      if (found !== undefined && found.hello === 'failed') return { key, hello: found }
+>>>>
