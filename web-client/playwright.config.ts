@@ -12,6 +12,8 @@ const secureContextSpecs = [
   '**/device-key.spec.ts',
   '**/device-avatar.spec.ts',
   '**/hello.spec.ts',
+  '**/sync.spec.ts',
+  '**/sync-kill.spec.ts',
   '**/journal-kill.spec.ts',
   '**/journal-tabs.spec.ts',
   '**/journal-kill-at-step.spec.ts',

@@ -25,15 +25,37 @@
 // signing leaves nothing. The in-memory IndexedDB cannot lose a committed write, so it says
 // nothing about whole-record-or-nothing; the browser kill tests do (e2e/journal-kill*.spec.ts).
 //
-// The sync cycle is not built yet (slice 3). After an event of the cycle's that changes the
-// journal (a reply applied, a newer epoch seen), a test-only writer sets the stored states to the
-// trace's. From then on the trace's comparisons are still made and must still match, but they are
-// counted apart and do not count towards the floors. The epoch and the unusable list are not
-// compared until the cycle writes them.
+// The sync cycle's events drive the real cycle (sync.ts, `syncCycle`, as the app calls it, with
+// the model's batch of 2), one call per context, held at the point the trace has reached through
+// its `pause` hook, and a stubbed fetch that stands in for the api:
+// - StartCycle starts it: it takes the sync lock (only if free) and stops;
+// - SendParcel lets it read the journal, pack and post. What it posted must be the trace's
+//   parcel, in its order, with the trace's epoch (none for the model's 0). The post stays open;
+// - NothingToSend lets it read the journal and find nothing held;
+// - ReceiveResponse answers the open post with the trace's response, its answers by record id in
+//   a shuffled order, and lets the cycle check and apply it. Its result must be the reply applied,
+//   or ignored when the reply's epoch is lower than the journal's;
+// - AbandonFetch fails the open post, as a network failure would;
+// - Crash stops it where it stands.
+// Two events are not built yet, and a test-only writer stands in for them, setting the stored
+// states and epoch to the trace's: a sync lock taken over from a frozen tab (from that event on,
+// both contexts' cycles are the writer's, and the frozen tab's real cycle is stopped), and a pull
+// that hears a newer epoch. Comparisons after the writer first set the storage are counted apart.
+// Cycle behaviours are counted only for real cycles. After every event the epoch and the list of
+// records whose answer could not be used (always empty: the model never gives a record an answer
+// its kind never gets) are compared too.
+//
+// A commit of a request or a signature on a grant is a real commit of a hello, as for any record
+// this device signs that is not a score. A hello is not a request, so the stand-in api answers it
+// as the server answers such a record: "holds" where the trace says applied or refused (a retry
+// later stays one). Its state, held or acknowledged, is compared exactly; only the name of its
+// answer is read as the trace's.
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { loadCore } from '../core/load-core.ts'
+import { syncCycle, type SyncResult, type SyncStep } from './sync.ts'
+import { seeded, shuffled } from './sync-cases.ts'
 import { append, type AppendResult } from './append.ts'
 import { keptOrMade } from '../device/device-key.ts'
 import {
@@ -43,7 +65,16 @@ import {
   type CommitStep,
   type Sign,
 } from './commit.ts'
-import { openJournal, recordsStore, type StoredEntry } from './journal-database.ts'
+import {
+  epochKey,
+  journalDatabase,
+  metaStore,
+  openJournal,
+  readMeta,
+  recordsStore,
+  type JournalMeta,
+  type StoredEntry,
+} from './journal-database.ts'
 import { readJournal, type RawEntry } from './journal-reader.ts'
 import { goodOfKind, type TestRecord } from './test-records.ts'
 
@@ -53,16 +84,35 @@ const commitEnvironment = 3
 
 type ModelKind = 'Score' | 'Request' | 'Grant' | 'Player' | 'Other'
 type ModelEntry = { id: string; kind: 'Score' | 'Other'; state: 'Held' | 'Acknowledged'; answer: string }
+type ModelResponse = {
+  records: string[]
+  to: string
+  epoch: number
+  answers: { id: string; answer: string }[]
+}
 type Step = {
-  event: { action: string; context?: string; record?: string; appendStep?: string } & {
+  event: {
+    action: string
+    context?: string
+    record?: string
+    appendStep?: string
+    cycleStep?: string
+    from?: string
+    parcel?: string[]
+    response?: ModelResponse
+  } & {
     records?: { id: string; kind: ModelKind }[]
   }
   state: {
     journal: ModelEntry[]
     keyStore: number
-    contexts: { context: string; appendStep: string }[]
+    journalEpoch: number
+    contexts: { context: string; appendStep: string; cycleStep: string }[]
   }
 }
+
+// The model's batch (requirements/tla/JournalSim.cfg, Batch).
+const modelBatch = 2
 
 // The behaviours counted, each the event a comparison followed.
 const behaviours = {
@@ -94,7 +144,56 @@ const totals = {
   // Real commits of a hello started, and those that were written.
   commitsStarted: 0,
   commitsWritten: 0,
+  // Real cycles started, and the cycle events the writer stood in for.
+  cyclesStarted: 0,
+  writerCycleEvents: 0,
 }
+
+// The behaviours of real cycles counted, each the event a comparison followed. Real cycles only,
+// whether or not the writer set the storage earlier in the trace.
+const cycleBehaviours = {
+  'a cycle taking the sync lock': 0,
+  'a cycle posting its batch': 0,
+  'a cycle with nothing to send': 0,
+  'a reply applied: the first epoch the journal hears': 0,
+  'a reply applied: the epoch the journal has heard': 0,
+  'a reply applied: a higher epoch than the journal has heard (a restore)': 0,
+  'a reply from a lower epoch, ignored': 0,
+  'a cycle giving up on its post': 0,
+  'a crash during a cycle, before it posts': 0,
+  'a crash during a cycle, with its post open': 0,
+}
+type CycleBehaviour = keyof typeof cycleBehaviours
+const cycleCounts = Object.fromEntries(
+  Object.keys(cycleBehaviours).map((b) => [b, { comparisons: 0, traces: 0 }]),
+) as Record<CycleBehaviour, Tally>
+// Accepted as fewer than 20 traces for now (requirements/tla/README.md: a restore is mostly heard
+// through the pull); 25 unit cases each cover them (sync.test.ts), and traces come with the pull.
+const fewerThan20: CycleBehaviour[] = [
+  'a reply applied: a higher epoch than the journal has heard (a restore)',
+  'a reply from a lower epoch, ignored',
+]
+
+// One context's sync cycle. A real one is a call of syncCycle stopped at `at`, or waiting on its
+// open post; one the writer stands in for has no call.
+type Cycle = {
+  real: boolean
+  result?: Promise<SyncResult>
+  settled: boolean
+  at?: SyncStep
+  go?: () => void
+  stop?: (error: Error) => void
+  post?: OpenPost
+}
+// A post the stubbed fetch holds open: what was posted, and how to answer it.
+type OpenPost = {
+  query: string
+  ids: string[]
+  answer: (response: Response) => void
+  fail: (error: Error) => void
+}
+// The post a cycle has just made, until its context takes it.
+let lastPost: OpenPost | undefined
 
 // One context: a call of append or commit, stopped at `at`. `record` is the trace's name for its
 // record; `commit` marks a real commit.
@@ -116,6 +215,7 @@ const answers: Record<string, StoredEntry['state']> = {
 
 afterEach(() => {
   vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
 })
 
 // The model's records r1 to r6 as real signed records of the kind each is, a different choice for
@@ -144,6 +244,18 @@ async function keyCount(): Promise<number> {
       request.onsuccess = () => resolve(request.result)
       request.onerror = () => reject(request.error)
     })
+  } finally {
+    database.close()
+  }
+}
+
+// The stored epoch and list; none and empty while the journal does not exist yet.
+async function readStoredMeta(): Promise<JournalMeta> {
+  const names = (await indexedDB.databases()).map((database) => database.name)
+  if (!names.includes(journalDatabase)) return { epoch: null, unusable: [] }
+  const database = await openJournal()
+  try {
+    return await readMeta(database)
   } finally {
     database.close()
   }
@@ -188,13 +300,19 @@ function detailDifference(stored: RawEntry[], records: Map<string, TestRecord>):
   return undefined
 }
 
-// The test-only writer: gives each stored entry the state the trace says. It never adds or
-// removes an entry, so a trace whose journal holds an entry the real one does not still differs.
-async function writeStates(journal: ModelEntry[], records: Map<string, TestRecord>) {
+// The test-only writer: gives each stored entry the state the trace says, and the journal the
+// trace's epoch. It never adds or removes an entry, so a trace whose journal holds an entry the
+// real one does not still differs.
+async function writeStates(
+  journal: ModelEntry[],
+  epoch: number,
+  records: Map<string, TestRecord>,
+) {
   const database = await openJournal()
   try {
     await new Promise<void>((resolve, reject) => {
-      const transaction = database.transaction(recordsStore, 'readwrite')
+      const transaction = database.transaction([recordsStore, metaStore], 'readwrite')
+      transaction.objectStore(metaStore).put(epoch === 0 ? null : epoch, epochKey)
       const store = transaction.objectStore(recordsStore)
       for (const entry of journal) {
         const request = store.get(records.get(entry.id)!.id)
@@ -302,11 +420,90 @@ async function goOn(context: Context, to: CommitStep): Promise<string | undefine
   return undefined
 }
 
-// Replays trace `n`, then stops every save still running, so a failed trace leaves no lock held.
+// The api's attributes for each of the model's answers. The model gives no reason for a refusal.
+const modelAttributes: Record<string, { answer: string; reason?: number }> = {
+  Holds: { answer: 'holds' },
+  Applied: { answer: 'applied' },
+  Refused: { answer: 'refused', reason: 0 },
+  RetryLater: { answer: 'retry_later' },
+}
+
+// Stubs fetch as the api: each post is unpacked with the core, its records named by Node's own
+// SHA-256 of their bodies, and held open for the trace to answer or fail.
+async function stubApi() {
+  const core = await loadCore()
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    const parcel = core.unpack(new Uint8Array(await (init.body as Blob).arrayBuffer()))
+    return new Promise<Response>((answer, fail) => {
+      lastPost = {
+        query: new URL(url, 'http://device.test').search,
+        ids: parcel.records.map((r) => createHash('sha256').update(r.body).digest('hex')),
+        answer,
+        fail,
+      }
+    })
+  })
+}
+
+// Starts a real sync cycle for a context, as the app calls it but with the model's batch, and
+// waits until it holds the sync lock.
+async function startCycle(): Promise<Cycle | string> {
+  vi.stubEnv('VITE_FORTYMM_ENVIRONMENT', String(commitEnvironment))
+  const cycle: Cycle = { real: true, settled: false }
+  cycle.result = syncCycle({
+    limit: modelBatch,
+    pause: (step) => {
+      cycle.at = step
+      return new Promise<void>((go, stop) => {
+        cycle.go = go
+        cycle.stop = stop
+      })
+    },
+  })
+  void cycle.result.finally(() => {
+    cycle.settled = true
+  })
+  if (!(await until(() => cycle.at === 'locked' || cycle.settled))) {
+    return 'the cycle never took the sync lock, which the trace says is free'
+  }
+  if (cycle.settled) {
+    return `the cycle returned before taking the lock: ${JSON.stringify(await cycle.result)}`
+  }
+  return cycle
+}
+
+// Lets a stopped cycle go on to its next pause, `to`.
+async function cycleOn(cycle: Cycle, to: SyncStep): Promise<string | undefined> {
+  const from = cycle.at
+  cycle.at = undefined
+  cycle.go!()
+  if (!(await until(() => cycle.at === to || cycle.settled))) {
+    return `the cycle did not reach "${to}" after "${from}"`
+  }
+  if (cycle.settled) {
+    return `the cycle returned instead of reaching "${to}": ${JSON.stringify(await cycle.result)}`
+  }
+  return undefined
+}
+
+// Stops a real cycle where it stands, as a context that died: its open post fails, or its pause
+// rejects. Gives its result, which must never be a reply applied.
+async function stopCycle(cycle: Cycle): Promise<SyncResult | undefined> {
+  if (!cycle.real || cycle.settled) return undefined
+  if (cycle.post !== undefined) cycle.post.fail(new Error('the context died'))
+  else cycle.stop?.(new Error('the context died'))
+  return cycle.result
+}
+
+// Replays trace `n`, then stops every save and cycle still running, so a failed trace leaves no
+// lock held.
 async function replayAndStop(n: number): Promise<string | undefined> {
   const contexts = new Map<string, Context>()
+  const cycles = new Map<string, Cycle>()
+  lastPost = undefined
+  await stubApi()
   try {
-    return await replay(n, contexts)
+    return await replay(n, contexts, cycles)
   } finally {
     for (const c of contexts.values()) {
       if (!c.settled) {
@@ -314,11 +511,16 @@ async function replayAndStop(n: number): Promise<string | undefined> {
         await c.result
       }
     }
+    for (const cycle of cycles.values()) await stopCycle(cycle)
   }
 }
 
 // Replays trace `n`. Gives the first difference from the trace, or undefined.
-async function replay(n: number, contexts: Map<string, Context>): Promise<string | undefined> {
+async function replay(
+  n: number,
+  contexts: Map<string, Context>,
+  cycles: Map<string, Cycle>,
+): Promise<string | undefined> {
   const steps = JSON.parse(readFileSync(`${traceDirectory}/trace-${n}.json`, 'utf8')) as Step[]
   const records = chooseRecords(n, steps[0].event.records!)
   const names = new Map([...records].map(([name, r]) => [r.id, name]))
@@ -330,13 +532,30 @@ async function replay(n: number, contexts: Map<string, Context>): Promise<string
   let wroteStates = false
   const seen = new Set<string>()
   totals.traces += 1
+  const random = seeded(n)
+  // The writer stands in for the cycle at this step.
+  // The trace's journal with each committed hello's answer as the server gives a hello (see the top).
+  const served = (journal: ModelEntry[]) =>
+    journal.map((entry) =>
+      committed.has(entry.id) && (entry.answer === 'Applied' || entry.answer === 'Refused')
+        ? { ...entry, answer: 'Holds' }
+        : entry,
+    )
+  const writer = async (journal: ModelEntry[], epoch: number) => {
+    await writeStates(served(journal), epoch, everyRecord())
+    if (!wroteStates) totals.tracesWithWriter += 1
+    wroteStates = true
+    totals.writerCycleEvents += 1
+  }
 
   for (const [index, { event, state }] of steps.entries()) {
     if (index === 0) continue
     const previous = steps[index - 1].state
     const fail = (why: string) => `step ${index} (${event.action}): ${why}`
     let behaviour: Behaviour | undefined
+    let cycleBehaviour: CycleBehaviour | undefined
     const name = event.context
+    const cycle = name === undefined ? undefined : cycles.get(name)
     switch (event.action) {
       case 'BeginCommit':
       case 'BeginIntake': {
@@ -433,35 +652,164 @@ async function replay(n: number, contexts: Map<string, Context>): Promise<string
           // A commit killed before its write left nothing: no later event takes its record in.
           if (c.commit && event.appendStep !== 'Written') committed.delete(c.record!)
         }
+        // The context's cycle dies with it.
+        if (cycle !== undefined) {
+          if (cycle.real) {
+            cycleBehaviour =
+              cycle.post !== undefined
+                ? 'a crash during a cycle, with its post open'
+                : 'a crash during a cycle, before it posts'
+            const result = await stopCycle(cycle)
+            if (result?.sync === 'applied' || result?.sync === 'ignored') {
+              return fail(`a crashed cycle reported ${JSON.stringify(result)}`)
+            }
+          }
+          cycles.delete(name!)
+        }
         break
       }
-      default: {
-        // An event of the sync cycle, the network or the server. Only a reply applied or a newer
-        // epoch can change the journal; the writer stands in for the cycle when one did.
-        const stored = asModel(await readJournal(), names)
-        if (JSON.stringify(stored) !== JSON.stringify(modelJournal(state.journal))) {
-          await writeStates(state.journal, everyRecord())
-          if (!wroteStates) totals.tracesWithWriter += 1
-          wroteStates = true
-        }
+      case 'StartCycle': {
+        const started = await startCycle()
+        if (typeof started === 'string') return fail(started)
+        cycles.set(name!, started)
+        totals.cyclesStarted += 1
+        cycleBehaviour = 'a cycle taking the sync lock'
+        break
       }
+      case 'TakeOverLock': {
+        // Not built yet: the frozen tab's real cycle is stopped, and the writer stands in for
+        // both contexts' cycles from here on.
+        const from = cycles.get(event.from!)
+        if (from !== undefined) await stopCycle(from)
+        cycles.set(event.from!, { real: false, settled: true })
+        cycles.set(name!, { real: false, settled: false })
+        break
+      }
+      case 'SendParcel': {
+        if (cycle === undefined) return fail('no cycle is running')
+        if (!cycle.real) break
+        const batched = await cycleOn(cycle, 'batched')
+        if (batched !== undefined) return fail(batched)
+        lastPost = undefined
+        cycle.at = undefined
+        cycle.go!()
+        if (!(await until(() => lastPost !== undefined || cycle.settled)) || cycle.settled) {
+          return fail(`the cycle did not post: ${JSON.stringify(cycle.settled ? await cycle.result : 'still waiting')}`)
+        }
+        cycle.post = lastPost
+        lastPost = undefined
+        const posted = cycle.post!.ids.map((id) => names.get(id) ?? id)
+        if (JSON.stringify(posted) !== JSON.stringify(event.parcel)) {
+          return fail(`posted ${JSON.stringify(posted)}, trace ${JSON.stringify(event.parcel)}`)
+        }
+        const query = previous.journalEpoch === 0 ? '' : `?epoch=${previous.journalEpoch}`
+        if (cycle.post!.query !== query) {
+          return fail(`posted with "${cycle.post!.query}", trace's epoch ${previous.journalEpoch}`)
+        }
+        cycleBehaviour = 'a cycle posting its batch'
+        break
+      }
+      case 'NothingToSend': {
+        if (cycle === undefined) return fail('no cycle is running')
+        cycles.delete(name!)
+        if (!cycle.real) break
+        cycle.at = undefined
+        cycle.go!()
+        const result = await cycle.result
+        if (result?.sync !== 'nothing-to-send') {
+          return fail(`the cycle returned ${JSON.stringify(result)}, not nothing to send`)
+        }
+        cycleBehaviour = 'a cycle with nothing to send'
+        break
+      }
+      case 'ReceiveResponse': {
+        if (cycle === undefined) return fail('no cycle is running')
+        cycles.delete(name!)
+        const response = event.response!
+        if (!cycle.real) {
+          await writer(state.journal, state.journalEpoch)
+          break
+        }
+        const data = shuffled(response.answers, random).map(({ id, answer }) => ({
+          type: 'record',
+          id: recordOf(id).id,
+          // A committed hello stands in for a request or a grant signature (see the top).
+          attributes:
+            committed.has(id) && answer !== 'RetryLater' ? modelAttributes.Holds : modelAttributes[answer],
+        }))
+        cycle.post!.answer(
+          new Response(JSON.stringify({ data, meta: { stamp: '0'.repeat(16), epoch: response.epoch } }), {
+            status: 200,
+          }),
+        )
+        if (!(await until(() => cycle.at === 'replied' || cycle.settled)) || cycle.settled) {
+          return fail(`the cycle did not take the reply: ${JSON.stringify(cycle.settled ? await cycle.result : 'still waiting')}`)
+        }
+        cycle.at = undefined
+        cycle.go!()
+        const result = await cycle.result!
+        const known = previous.journalEpoch
+        const lower = known !== 0 && response.epoch < known
+        if (result.sync !== (lower ? 'ignored' : 'applied') || result.epoch !== state.journalEpoch) {
+          return fail(`the cycle returned ${JSON.stringify(result)}`)
+        }
+        cycleBehaviour = lower
+          ? 'a reply from a lower epoch, ignored'
+          : known === 0
+            ? 'a reply applied: the first epoch the journal hears'
+            : response.epoch === known
+              ? 'a reply applied: the epoch the journal has heard'
+              : 'a reply applied: a higher epoch than the journal has heard (a restore)'
+        break
+      }
+      case 'AbandonFetch': {
+        if (cycle === undefined) return fail('no cycle is running')
+        cycles.delete(name!)
+        if (!cycle.real) break
+        cycle.post!.fail(new TypeError('fetch failed'))
+        const result = await cycle.result!
+        if (!(result.sync === 'failed' && result.reason === 'unreachable')) {
+          return fail(`the cycle returned ${JSON.stringify(result)}, not unreachable`)
+        }
+        cycleBehaviour = 'a cycle giving up on its post'
+        break
+      }
+      case 'PullSeesEpoch': {
+        // Not built yet: the writer stands in for the pull.
+        await writer(state.journal, state.journalEpoch)
+        break
+      }
+      default:
+        // An event of the network, the server, or a frozen or thawed tab: nothing on the device
+        // changes.
+        break
     }
 
     const raw = await readJournal()
     const stored = asModel(raw, names)
-    if (JSON.stringify(stored) !== JSON.stringify(modelJournal(state.journal))) {
-      return fail(
-        `journal ${JSON.stringify(stored)}, trace ${JSON.stringify(modelJournal(state.journal))}`,
-      )
+    const expected = modelJournal(served(state.journal))
+    if (JSON.stringify(stored) !== JSON.stringify(expected)) {
+      return fail(`journal ${JSON.stringify(stored)}, trace ${JSON.stringify(expected)}`)
     }
     const detail = detailDifference(raw, everyRecord())
     if (detail !== undefined) return fail(detail)
     const keys = await keyCount()
     if (keys !== state.keyStore) return fail(`${keys} device keys, trace ${state.keyStore}`)
+    const meta = await readStoredMeta()
+    const epoch = state.journalEpoch === 0 ? null : state.journalEpoch
+    if (meta.epoch !== epoch || JSON.stringify(meta.unusable) !== '[]') {
+      return fail(`epoch ${meta.epoch} and list ${JSON.stringify(meta.unusable)}, trace epoch ${epoch}`)
+    }
 
     const counts = wroteStates ? afterWriter : real
     if (wroteStates) totals.comparisonsAfterWriter += 1
     else totals.comparisons += 1
+    if (cycleBehaviour !== undefined) {
+      cycleCounts[cycleBehaviour].comparisons += 1
+      const key = `cycle:${cycleBehaviour}`
+      if (!seen.has(key)) cycleCounts[cycleBehaviour].traces += 1
+      seen.add(key)
+    }
     if (behaviour !== undefined) {
       counts[behaviour].comparisons += 1
       const key = `${wroteStates}:${behaviour}`
@@ -500,6 +848,17 @@ describe('the TLA+ trace set', () => {
   })
 })
 
+describe('the sync cycle in the TLA+ trace set', () => {
+  // Each behaviour of a real cycle must be seen in at least 20 traces, apart from the two accepted
+  // for now as fewer (listed with their counts below).
+  it.each((Object.keys(cycleBehaviours) as CycleBehaviour[]).filter((b) => !fewerThan20.includes(b)))(
+    'sees "%s" in at least 20 traces',
+    (behaviour) => {
+      expect(cycleCounts[behaviour].traces).toBeGreaterThanOrEqual(20)
+    },
+  )
+})
+
 afterAll(() => {
   const rows = (Object.keys(behaviours) as Behaviour[]).map((b) => ({
     behaviour: b,
@@ -508,5 +867,11 @@ afterAll(() => {
     'traces (after writer)': afterWriter[b].traces,
     'comparisons (after writer)': afterWriter[b].comparisons,
   }))
-  console.log(JSON.stringify({ totals, behaviours: rows }, null, 1))
+  const cycleRows = (Object.keys(cycleBehaviours) as CycleBehaviour[]).map((b) => ({
+    behaviour: b,
+    traces: cycleCounts[b].traces,
+    comparisons: cycleCounts[b].comparisons,
+    'fewer than 20 accepted': fewerThan20.includes(b),
+  }))
+  console.log(JSON.stringify({ totals, behaviours: rows, cycles: cycleRows }, null, 1))
 })

@@ -1,0 +1,6 @@
+# "Retry later" is taken as an acknowledgement.
+<<<<
+  if (attributes.answer === 'retry_later') return { answer: 'retry-later' }
+====
+  if (attributes.answer === 'retry_later') return { answer: 'holds' }
+>>>>

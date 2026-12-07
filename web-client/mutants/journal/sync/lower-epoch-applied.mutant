@@ -1,0 +1,11 @@
+# A reply from a lower epoch than the journal's is applied as if from the journal's own.
+<<<<
+        applied = core.apply_reply(entries.map(journalEntry), epoch, replyEpoch, items)
+====
+        applied = core.apply_reply(
+          entries.map(journalEntry),
+          epoch !== null && replyEpoch < epoch ? replyEpoch : epoch,
+          replyEpoch,
+          items,
+        )
+>>>>

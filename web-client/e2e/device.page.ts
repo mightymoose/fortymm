@@ -7,6 +7,7 @@ import type { Page } from '@playwright/test'
 const deviceKeyMark = 'fortymm:device-key'
 const helloMark = 'fortymm:hello'
 const persistStorageMark = 'fortymm:persist-storage'
+const syncMark = 'fortymm:sync'
 const keyDatabase = 'fortymm-device-key'
 const keyStore = 'keys'
 const keyEntry = 'signing'
@@ -16,6 +17,9 @@ export type DeviceKeyMark =
   | { ok: false; reason: string }
 
 export type HelloMark = { hello: 'saved'; id: string } | { hello: 'already-saved' } | { hello: 'failed'; reason: string }
+
+// What src/journal/sync.ts's syncCycle gave, as far as the tests read it.
+export type SyncMark = { sync: string; reason?: string; sent?: number; acknowledged?: number }
 
 export type SigningKey = {
   // Whether script can export the private half: it must not.
@@ -89,6 +93,32 @@ export class DevicePage {
   // The hello's outcome on this page load, once it has settled.
   async findHelloMark(): Promise<HelloMark> {
     return (await this.findMark(helloMark)) as HelloMark
+  }
+
+  // The sync cycle's outcome on this page load, once it has settled.
+  async findSyncMark(): Promise<SyncMark> {
+    return (await this.findMark(syncMark)) as SyncMark
+  }
+
+  // Each entry's state, in journal order, once this page load's sync cycle has settled.
+  async findJournalStates(): Promise<string[]> {
+    await this.findMark(syncMark)
+    return this.page.evaluate(async () => {
+      const database = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('fortymm-journal')
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => reject(request.error)
+      })
+      const entries = await new Promise<{ order: number; state: { state: string } }[]>(
+        (resolve, reject) => {
+          const request = database.transaction('records', 'readonly').objectStore('records').getAll()
+          request.onsuccess = () => resolve(request.result)
+          request.onerror = () => reject(request.error)
+        },
+      )
+      database.close()
+      return entries.sort((a, b) => a.order - b.order).map((entry) => entry.state.state)
+    })
   }
 
   // How many entries the journal holds, once this page load's hello step has settled.

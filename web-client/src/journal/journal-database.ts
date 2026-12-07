@@ -87,3 +87,18 @@ export function readMeta(database: IDBDatabase): Promise<JournalMeta> {
     transaction.onabort = () => reject(transaction.error)
   })
 }
+
+// Every entry, in journal order, and the epoch, read in one transaction so they agree.
+export function readEntriesAndEpoch(
+  database: IDBDatabase,
+): Promise<{ entries: StoredEntry[]; epoch: number | null }> {
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction([recordsStore, metaStore], 'readonly')
+    const entries = transaction.objectStore(recordsStore).index(orderIndex).getAll()
+    const epoch = transaction.objectStore(metaStore).get(epochKey)
+    transaction.oncomplete = () =>
+      resolve({ entries: entries.result as StoredEntry[], epoch: epoch.result as number | null })
+    transaction.onerror = () => reject(transaction.error)
+    transaction.onabort = () => reject(transaction.error)
+  })
+}

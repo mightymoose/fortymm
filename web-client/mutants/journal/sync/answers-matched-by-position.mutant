@@ -1,0 +1,6 @@
+# Each answer goes to the record sent in its place in the parcel, not to the record its id names.
+<<<<
+    items: reply.data.map((item) => ({ id: fromHex(item.id), answer: replyAnswer(item) })),
+====
+    items: reply.data.map((item, i) => ({ id: fromHex(sent[i]), answer: replyAnswer(item) })),
+>>>>

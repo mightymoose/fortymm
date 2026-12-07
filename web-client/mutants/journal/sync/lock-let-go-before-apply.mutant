@@ -1,0 +1,16 @@
+# The sync lock is let go once the reply is checked, before it is applied.
+<<<<
+    return await navigator.locks.request(syncLock, { ifAvailable: true }, async (lock) => {
+      if (lock === null) return { sync: 'busy' } as const
+      const sent = await send(core, environment, options)
+      if (sent.sync !== 'replied') return sent
+      return await apply(core, sent, options.pause)
+    })
+====
+    const sent = await navigator.locks.request(syncLock, { ifAvailable: true }, async (lock) => {
+      if (lock === null) return { sync: 'busy' } as const
+      return await send(core, environment, options)
+    })
+    if (sent.sync !== 'replied') return sent
+    return await apply(core, sent, options.pause)
+>>>>

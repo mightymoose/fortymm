@@ -1,0 +1,6 @@
+# A journal that has never heard an epoch posts epoch=0 instead of none.
+<<<<
+      epoch === null ? undefined : { epoch },
+====
+      { epoch: epoch ?? 0 },
+>>>>

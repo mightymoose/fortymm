@@ -1,0 +1,5 @@
+# The epoch a reply carries is never stored.
+<<<<
+      if (applied.epoch !== epoch) meta.put(applied.epoch, epochKey)
+====
+>>>>
