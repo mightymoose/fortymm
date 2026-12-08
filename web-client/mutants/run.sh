@@ -6,8 +6,9 @@
 # (a path under the web client) of a copy of the web client. The unchanged copy must fail no test,
 # and each wrong version must fail at least MIN_CAUGHT tests. The browser tests are not run here.
 #
-# A .mutant file is a `#` comment line, then the text between `<<<<` and `====`, which must occur
-# exactly once in FILE, and its replacement between `====` and `>>>>`.
+# A .mutant file is a `#` comment line, then one or more hunks: the text between `<<<<` and `====`,
+# which must occur exactly once in FILE, and its replacement between `====` and `>>>>`. Hunks are
+# applied in order, each to the file as the ones before it left it.
 set -euo pipefail
 
 MIN_CAUGHT=20
@@ -16,7 +17,15 @@ WORK=/tmp/web-client-mutant
 RESULT=/tmp/web-client-mutant.json
 [ "$#" -ge 1 ] || { echo "usage: run.sh FILE:MUTANT..." >&2; exit 2; }
 
-section() { awk -v start="$2" -v stop="$3" '$0 == stop { f = 0 } f { print } $0 == start { f = 1 }' "$1"; }
+# The lines between `start` and `stop` in hunk $4 (from 1) of file $1.
+section() {
+  awk -v start="$2" -v stop="$3" -v want="$4" '
+    $0 == "<<<<" { hunk++ }
+    $0 == stop { f = 0 }
+    f && hunk == want { print }
+    $0 == start { f = 1 }
+  ' "$1"
+}
 
 # A fresh copy of the web client, sharing the image's node_modules.
 fresh() {
@@ -26,15 +35,19 @@ fresh() {
   ln -s "$SRC/node_modules" "$WORK/node_modules"
 }
 
-# Applies mutant $1 to file $2 of the copy; fails if its text is not there exactly once.
+# Applies each hunk of mutant $1 to file $2 of the copy; fails if a hunk's text is not there
+# exactly once.
 apply() {
-  local from to content rest file="$WORK/$2"
-  from=$(section "$1" '<<<<' '====')
-  to=$(section "$1" '====' '>>>>')
-  content=$(cat "$file")
-  rest=${content//"$from"/}
-  [ $(( (${#content} - ${#rest}) / ${#from} )) -eq 1 ] || return 1
-  printf '%s\n' "${content/"$from"/"$to"}" > "$file"
+  local from to content rest hunk hunks file="$WORK/$2"
+  hunks=$(grep -c '^<<<<$' "$1")
+  for hunk in $(seq 1 "$hunks"); do
+    from=$(section "$1" '<<<<' '====' "$hunk")
+    to=$(section "$1" '====' '>>>>' "$hunk")
+    content=$(cat "$file")
+    rest=${content//"$from"/}
+    [ $(( (${#content} - ${#rest}) / ${#from} )) -eq 1 ] || return 1
+    printf '%s\n' "${content/"$from"/"$to"}" > "$file"
+  done
 }
 
 # How many of the journal's tests fail in the copy. Fails if no test ran at all.

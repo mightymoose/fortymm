@@ -1,0 +1,13 @@
+# The states are written in a transaction of their own, apart from the epoch and the list.
+<<<<
+      entries.forEach((entry, i) => {
+        const state = applied.entries[i].state
+        if (JSON.stringify(state) !== JSON.stringify(entry.state)) records.put({ ...entry, state })
+      })
+====
+      const own = database.transaction(recordsStore, 'readwrite').objectStore(recordsStore)
+      entries.forEach((entry, i) => {
+        const state = applied.entries[i].state
+        if (JSON.stringify(state) !== JSON.stringify(entry.state)) own.put({ ...entry, state })
+      })
+>>>>

@@ -1,0 +1,6 @@
+# The post never carries the epoch the journal has heard.
+<<<<
+      epoch === null ? undefined : { epoch },
+====
+      undefined,
+>>>>

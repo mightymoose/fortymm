@@ -1,0 +1,6 @@
+# A reply that does not name exactly the records sent is applied anyway.
+<<<<
+    return failed('reply-names-other-records')
+====
+    // the check is skipped
+>>>>

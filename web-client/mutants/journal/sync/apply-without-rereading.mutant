@@ -1,0 +1,23 @@
+# The reply is applied to the journal and epoch read before the post, not read again in the apply's transaction.
+<<<<
+  return {
+    sync: 'replied',
+    sent,
+====
+  return {
+    sync: 'replied',
+    firstRead: read,
+    sent,
+>>>>
+<<<<
+  { sent, epoch: replyEpoch, items }: Replied,
+====
+  { sent, epoch: replyEpoch, items, firstRead }: Replied & { firstRead: { entries: StoredEntry[]; epoch: number | null } },
+>>>>
+<<<<
+      const entries = read.result as StoredEntry[]
+      const epoch = readEpoch.result as number | null
+====
+      const entries = firstRead.entries
+      const epoch = firstRead.epoch
+>>>>

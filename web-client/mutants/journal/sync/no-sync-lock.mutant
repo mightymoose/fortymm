@@ -1,0 +1,13 @@
+# The cycle runs without the sync lock.
+<<<<
+    return await navigator.locks.request(syncLock, { ifAvailable: true }, async (lock) => {
+====
+    return await (async (lock: unknown) => {
+>>>>
+<<<<
+      return await apply(core, sent, options.pause)
+    })
+====
+      return await apply(core, sent, options.pause)
+    })({})
+>>>>

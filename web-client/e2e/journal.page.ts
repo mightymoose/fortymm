@@ -22,8 +22,16 @@ type Harness = {
       signature: string,
     ) => Promise<{ ok: true; outcome: string; id: string } | { ok: false; reason: string }>
     launch: () => Promise<{ key: string; hello: string }>
+    sync: (hangAt?: string, tellAt?: string) => Promise<SyncResult>
+    username: () => Promise<string | undefined>
   }
 }
+
+// What src/journal/sync.ts's syncCycle gives, as far as the tests read it.
+export type SyncResult = { sync: string; reason?: string; sent?: number; acknowledged?: number; epoch?: number }
+
+// The journal's epoch (null: none heard) and its list of records whose answer could not be used.
+export type JournalMeta = { epoch: number | null; unusable: string[] }
 
 export type StoredEntry = { id: string; order: number; body: string; signature: string; state: string }
 
@@ -270,6 +278,55 @@ export class JournalPage {
           signature: hex(e.signature),
           state: e.state.state,
         }))
+    })
+  }
+
+  // Runs one sync cycle (src/journal/sync.ts) and gives its result.
+  async sync(): Promise<SyncResult> {
+    return this.page.evaluate(() => (window as unknown as Harness).journalHarness.sync())
+  }
+
+  // Starts a sync cycle that stops dead at `step` (see e2e/journal-harness/main.ts), and returns at
+  // once. Pass no step for a cycle that runs through. With `tellAt`, `hung` is set once the cycle
+  // reaches that step, and the cycle goes on.
+  async startSync(step?: 'locked' | 'batched' | 'replied', tellAt?: 'replied') {
+    await this.page.evaluate(
+      ({ step, tellAt }) => {
+        void (window as unknown as Harness).journalHarness.sync(step, tellAt)
+      },
+      { step, tellAt },
+    )
+  }
+
+  // This device's provisional username (src/device/whoami.ts).
+  async username(): Promise<string | undefined> {
+    return this.page.evaluate(() => (window as unknown as Harness).journalHarness.username())
+  }
+
+  // The journal's epoch and list, read straight from IndexedDB.
+  async readMeta(): Promise<JournalMeta> {
+    return this.page.evaluate(async () => {
+      // Opening an absent database would make an empty one the journal could not then upgrade.
+      const names = (await indexedDB.databases()).map((database) => database.name)
+      if (!names.includes('fortymm-journal')) return { epoch: null, unusable: [] }
+      const database = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('fortymm-journal')
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => reject(request.error)
+      })
+      try {
+        if (!database.objectStoreNames.contains('meta')) return { epoch: null, unusable: [] }
+        return await new Promise<JournalMeta>((resolve, reject) => {
+          const transaction = database.transaction('meta', 'readonly')
+          const epoch = transaction.objectStore('meta').get('epoch')
+          const unusable = transaction.objectStore('meta').get('unusable')
+          transaction.oncomplete = () =>
+            resolve({ epoch: epoch.result as number | null, unusable: unusable.result as string[] })
+          transaction.onerror = () => reject(transaction.error)
+        })
+      } finally {
+        database.close()
+      }
     })
   }
 
