@@ -1,5 +1,5 @@
 import { helloAtLaunch } from '../journal/hello.ts'
-import { syncCycle } from '../journal/sync.ts'
+import { deviceSync, syncMark } from './device-sync.ts'
 import { persistStorage } from './persist-storage.ts'
 
 // What every page load does for the device, whatever the route: make sure this device has its
@@ -10,17 +10,19 @@ import { persistStorage } from './persist-storage.ts'
 // step that fails is tried again on the next page load; a hello that cannot be saved stops
 // nothing, and the key made for it is kept.
 //
-// Once the hello is saved or has failed, and the append lock is let go, one sync cycle sends what
-// the journal holds (journal/sync.ts). Nothing on screen waits for it, the username included.
+// Once the hello is saved or has failed, and the append lock is let go, a sync run sends what the
+// journal holds (device-sync.ts, journal/sync-triggers.ts): the start trigger, which also covers
+// the hello just saved. Nothing on screen waits for it, the username included.
 //
 // Each step sets a User Timing mark once it settles, with its outcome as the mark's detail, so
 // tests (and the performance panel) can see what happened: deviceKeyMark has a DeviceKeyResult
 // without the keys, helloMark a HelloOutcome (or the key's failure), persistStorageMark a
-// PersistStorageOutcome, syncMark a SyncResult.
+// PersistStorageOutcome. device-sync.ts sets syncMark, a SyncResult, for every cycle; the first of
+// a page load is this one's.
+export { syncMark }
 export const deviceKeyMark = 'fortymm:device-key'
 export const helloMark = 'fortymm:hello'
 export const persistStorageMark = 'fortymm:persist-storage'
-export const syncMark = 'fortymm:sync'
 
 // Never rejects.
 export async function land(): Promise<void> {
@@ -32,9 +34,7 @@ export async function land(): Promise<void> {
       // With no key, there is no hello either, for the same reason.
       const hello = result.key.ok ? result.hello : { hello: 'failed', reason: result.key.reason }
       performance.mark(helloMark, { detail: hello })
-    }).then(async () => {
-      performance.mark(syncMark, { detail: await syncCycle() })
-    }),
+    }).then(() => deviceSync.request()),
     persistStorage().then((outcome) => {
       performance.mark(persistStorageMark, { detail: outcome })
     }),

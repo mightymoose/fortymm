@@ -4,8 +4,9 @@ import { allPlayers } from './players.ts'
 
 // Temporary, until the journal saves matches on this phone: the dev server's matches saved on
 // this phone (see src/main.tsx), so the matches list shows some. Three for this device's player:
-// a singles against a player the server hasn't seen (a provisional username), one against a known
-// player, and a doubles. Their ids are none of the mock server's, so none is on the server yet.
+// a singles against a player the server hasn't seen (a provisional username), one against a player
+// of the mocked matches (made up, so not on the real api's players list), and a doubles. Their ids
+// are none of the mock server's, so none is on the server yet.
 // Seeded once, into an empty table, so a reload keeps the same ones.
 
 const hour = 60 * 60_000

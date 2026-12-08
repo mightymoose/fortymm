@@ -24,6 +24,13 @@ type Harness = {
     launch: () => Promise<{ key: string; hello: string }>
     sync: (hangAt?: string, tellAt?: string) => Promise<SyncResult>
     username: () => Promise<string | undefined>
+    saveAndSync: (
+      body: string,
+      signature: string,
+    ) => Promise<{ ok: true; outcome: string; id: string } | { ok: false; reason: string }>
+    requestSync: () => void
+    followTriggers: () => void
+    settle: () => Promise<void>
   }
 }
 
@@ -296,6 +303,46 @@ export class JournalPage {
       },
       { step, tellAt },
     )
+  }
+
+  // Saves `records` one after another as features do (src/journal/sync-triggers.ts's
+  // appendAndSync), each asking for a run once it is new. Resolves once every save has, not the
+  // runs (see settle). Gives the outcomes.
+  async saveAndSync(records: HexRecord[]): Promise<string[]> {
+    return this.page.evaluate(async (records) => {
+      const outcomes: string[] = []
+      for (const record of records) {
+        const result = await (window as unknown as Harness).journalHarness.saveAndSync(
+          record.body,
+          record.signature,
+        )
+        outcomes.push(result.ok ? result.outcome : result.reason)
+      }
+      return outcomes
+    }, records)
+  }
+
+  // Asks the page's sync runs for a run, as a trigger does, and returns at once.
+  async requestSync() {
+    await this.page.evaluate(() => (window as unknown as Harness).journalHarness.requestSync())
+  }
+
+  // Follows the browser's online and visible events, as the app does.
+  async followTriggers() {
+    await this.page.evaluate(() => (window as unknown as Harness).journalHarness.followTriggers())
+  }
+
+  // Fires the browser's `online` event and a `visibilitychange` (the tab stays visible) at the page.
+  async fireOnlineAndVisible() {
+    await this.page.evaluate(() => {
+      window.dispatchEvent(new Event('online'))
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+  }
+
+  // Resolves once every run asked for so far has ended.
+  async settle() {
+    await this.page.evaluate(() => (window as unknown as Harness).journalHarness.settle())
   }
 
   // This device's provisional username (src/device/whoami.ts).

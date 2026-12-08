@@ -1,0 +1,6 @@
+# A record saved asks for no run: it waits for an unrelated later trigger.
+<<<<
+  const run = result.ok && result.outcome === 'saved' ? runs.request() : Promise.resolve()
+====
+  const run = Promise.resolve()
+>>>>

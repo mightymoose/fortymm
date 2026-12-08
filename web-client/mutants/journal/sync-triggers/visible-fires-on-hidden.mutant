@@ -1,0 +1,6 @@
+# The visibility trigger fires when the tab is hidden, not when it becomes visible.
+<<<<
+    if (targets.document.visibilityState === 'visible') void runs.request()
+====
+    if (targets.document.visibilityState === 'hidden') void runs.request()
+>>>>

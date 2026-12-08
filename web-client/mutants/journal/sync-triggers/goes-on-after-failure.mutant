@@ -1,0 +1,7 @@
+# A failed cycle does not end the run.
+<<<<
+      if (result.sync !== 'applied' || result.sent < limit || result.acknowledged === 0) return
+====
+      if (result.sync === 'failed') continue
+      if (result.sync !== 'applied' || result.sent < limit || result.acknowledged === 0) return
+>>>>

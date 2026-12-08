@@ -1,0 +1,6 @@
+# Busy ends the run at once, with no wait for the lock and no second try.
+<<<<
+        if (retried) return
+====
+        return
+>>>>
