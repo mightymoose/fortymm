@@ -1,0 +1,6 @@
+# Busy is waited out and retried every time, not once a pass.
+<<<<
+        if (retried) return
+====
+        if (retried && Number.isNaN(0)) return
+>>>>

@@ -1,0 +1,6 @@
+# A full batch goes on to another cycle even when nothing in it was acknowledged.
+<<<<
+      if (result.sync !== 'applied' || result.sent < limit || result.acknowledged === 0) return
+====
+      if (result.sync !== 'applied' || result.sent < limit) return
+>>>>

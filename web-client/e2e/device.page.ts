@@ -100,9 +100,40 @@ export class DevicePage {
     return (await this.findMark(syncMark)) as SyncMark
   }
 
-  // Each entry's state, in journal order, once this page load's sync cycle has settled.
-  async findJournalStates(): Promise<string[]> {
-    await this.findMark(syncMark)
+  // The results of this page load's first `count` sync cycles, once that many have settled (the
+  // first is the one at start; src/device/device-sync.ts marks every cycle).
+  async findSyncMarks(count: number): Promise<SyncMark[]> {
+    const handle = await this.page.waitForFunction(
+      ({ name, count }) => {
+        const marks = performance.getEntriesByName(name, 'mark') as PerformanceMark[]
+        return marks.length >= count ? marks.slice(0, count).map((mark) => mark.detail) : undefined
+      },
+      { name: syncMark, count },
+    )
+    try {
+      return (await handle.jsonValue()) as SyncMark[]
+    } finally {
+      await handle.dispose()
+    }
+  }
+
+  // Hides the tab and shows it again. Faked: headless Chromium keeps every page visible, whether
+  // another tab is brought to the front or the window is minimized through the DevTools protocol
+  // (both tried). So the page's document.visibilityState is set by hand, to "hidden" and then
+  // "visible", with the browser's visibilitychange event fired at each, as a real switch does.
+  async hideAndShow() {
+    await this.page.evaluate(() => {
+      for (const state of ['hidden', 'visible'] as const) {
+        Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state })
+        document.dispatchEvent(new Event('visibilitychange'))
+      }
+    })
+  }
+
+  // Each entry's state, in journal order, once this page load's first `cycles` sync cycles have
+  // settled (one by default: the one at start).
+  async findJournalStates(cycles = 1): Promise<string[]> {
+    await this.findSyncMarks(cycles)
     return this.page.evaluate(async () => {
       const database = await new Promise<IDBDatabase>((resolve, reject) => {
         const request = indexedDB.open('fortymm-journal')

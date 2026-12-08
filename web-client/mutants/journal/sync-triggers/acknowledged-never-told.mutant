@@ -1,0 +1,5 @@
+# Nothing is told when records are acknowledged, so the players list is never fetched again.
+<<<<
+      if (result.sync === 'applied' && result.acknowledged > 0) onAcknowledged?.()
+====
+>>>>

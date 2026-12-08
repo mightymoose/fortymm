@@ -1,0 +1,5 @@
+# A request during a run is dropped: a record saved during a cycle is not sent by this run.
+<<<<
+        again = true
+====
+>>>>

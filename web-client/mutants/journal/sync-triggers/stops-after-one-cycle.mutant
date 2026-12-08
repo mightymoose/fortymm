@@ -1,0 +1,6 @@
+# A run makes one cycle, so a backlog over a batch is not drained.
+<<<<
+      if (result.sync !== 'applied' || result.sent < limit || result.acknowledged === 0) return
+====
+      return
+>>>>
