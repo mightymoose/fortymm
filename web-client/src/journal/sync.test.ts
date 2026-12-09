@@ -111,6 +111,7 @@ function expectedAfter(run: Run, stored: Stored, queryEpoch: number | null = run
         sent: sent.length,
         acknowledged: sent.filter((n) => after.get(n) !== 'held').length,
         unusable: cycle.expected.unusable.length,
+        returned: cycle.journal.filter(([n, , state]) => state !== 'held' && after.get(n) === 'held').length,
         epoch: cycle.expected.epoch,
         pull: pullAnswered503,
       }

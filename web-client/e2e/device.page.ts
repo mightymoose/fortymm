@@ -19,7 +19,15 @@ export type DeviceKeyMark =
 export type HelloMark = { hello: 'saved'; id: string } | { hello: 'already-saved' } | { hello: 'failed'; reason: string }
 
 // What src/journal/sync.ts's syncCycle gave, as far as the tests read it.
-export type SyncMark = { sync: string; reason?: string; sent?: number; acknowledged?: number }
+export type SyncMark = {
+  sync: string
+  reason?: string
+  sent?: number
+  acknowledged?: number
+  returned?: number
+  epoch?: number
+  pull?: { pull: string; reason?: string; epoch?: number; previous?: number; returned?: number }
+}
 
 export type SigningKey = {
   // Whether script can export the private half: it must not.
@@ -115,6 +123,25 @@ export class DevicePage {
     } finally {
       await handle.dispose()
     }
+  }
+
+  // Takes the browser offline and back online, as a lost connection does: the browser fires the
+  // page's offline and online events.
+  async goOfflineAndOnline() {
+    await this.page.context().setOffline(true)
+    await this.page.context().setOffline(false)
+  }
+
+  // Leaves a mark on this page load's window, which a reload or a navigation would clear.
+  async markThisLoad() {
+    await this.page.evaluate(() => {
+      ;(window as unknown as { loadMarked?: boolean }).loadMarked = true
+    })
+  }
+
+  // Whether the page is still the load markThisLoad marked.
+  async isSameLoad(): Promise<boolean> {
+    return this.page.evaluate(() => (window as unknown as { loadMarked?: boolean }).loadMarked === true)
   }
 
   // Hides the tab and shows it again. Faked: headless Chromium keeps every page visible, whether

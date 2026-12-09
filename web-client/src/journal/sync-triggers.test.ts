@@ -6,9 +6,9 @@
 //   sync-triggers.ts's header. Every script goes on, after the case's own results, with full
 //   batches all acknowledged, so a run that does not stop where it should makes more cycles;
 // - runs of the real cycle (sync.ts) on a journal stored straight into IndexedDB, against a stubbed
-//   POST /api/v1/parcels that unpacks what was posted with the core. What must be posted and left
-//   behind is worked out here from the records stored and the server's answers, never asked of the
-//   code under test.
+//   POST /api/v1/parcels that unpacks what was posted with the core, and a stubbed GET /api/v1/pull
+//   that gives the epoch the case says. What must be posted and left behind is worked out here from
+//   the records stored and the server's answers, never asked of the code under test.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { loadCore, type Core } from '../core/load-core.ts'
 import { syncLock } from '../device/locks.ts'
@@ -21,7 +21,7 @@ import {
   followSyncTriggers,
   type SyncRuns,
 } from './sync-triggers.ts'
-import { syncCycle, type SyncResult } from './sync.ts'
+import { syncCycle, type PullResult, type SyncResult } from './sync.ts'
 import { goodRecords, refusedRecords, type TestRecord } from './test-records.ts'
 
 // The environment the real cycles here run in (compose's), and the records a save takes in it.
@@ -43,19 +43,40 @@ afterEach(() => {
 
 // --- Scripted cycles --------------------------------------------------------------------------
 
-// A cycle's result, written short: "A100/37" applied, 100 sent and 37 acknowledged; "N" nothing
-// to send; "B" busy; "F" failed (unreachable); "I" a reply from an older epoch, ignored. Each pull
-// but the skipped one after "F" hears the epoch the journal has, so changes nothing.
+// A cycle's result, written short: its send, then its pull.
+// - The send: "A100/37" applied, 100 sent and 37 acknowledged, and "A100/37r5" too with 5 records
+//   returned to held by the reply (from a higher epoch); "N" nothing to send; "B" busy (no pull);
+//   "F" failed, unreachable (no pull); "S" failed, a status the api does not give (the pull still
+//   runs); "I" a reply from an older epoch, ignored.
+// - The pull, after the send: "^3" a higher epoch heard, 3 records returned to held ("^0": none
+//   had been acknowledged); "*3" a first epoch heard, 3 returned; "x" failed, unreachable; nothing
+//   written: it heard the epoch the journal has, so changed nothing.
 function result(code: string): SyncResult {
-  const same = { pull: { pull: 'same-epoch', epoch: 2 } } as const
-  if (code === 'N') return { sync: 'nothing-to-send', ...same }
-  if (code === 'B') return { sync: 'busy' }
-  if (code === 'F') return { sync: 'failed', reason: 'unreachable', pull: { pull: 'skipped' } }
-  if (code === 'I') return { sync: 'ignored', sent: 100, replyEpoch: 1, epoch: 2, ...same }
-  const applied = /^A(\d+)\/(\d+)$/.exec(code)
-  if (!applied) throw new Error(`not a result: ${code}`)
-  const [sent, acknowledged] = [Number(applied[1]), Number(applied[2])]
-  return { sync: 'applied', sent, acknowledged, unusable: 0, epoch: 2, ...same }
+  const parts = /^(N|B|F|S|I|A(\d+)\/(\d+)(?:r(\d+))?)(?:\^(\d+)|\*(\d+)|(x))?$/.exec(code)
+  if (!parts) throw new Error(`not a result: ${code}`)
+  const [, send, sent, acknowledged, bySend, raised, first, pullFailed] = parts
+  if (send === 'B') return { sync: 'busy' }
+  if (send === 'F') return { sync: 'failed', reason: 'unreachable', pull: { pull: 'skipped' } }
+  const pull: PullResult =
+    raised !== undefined
+      ? { pull: 'new-epoch', previous: 2, epoch: 3, returned: Number(raised) }
+      : first !== undefined
+        ? { pull: 'first-epoch', epoch: 2, returned: Number(first) }
+        : pullFailed !== undefined
+          ? { pull: 'failed', reason: 'unreachable' }
+          : { pull: 'same-epoch', epoch: 2 }
+  if (send === 'N') return { sync: 'nothing-to-send', pull }
+  if (send === 'S') return { sync: 'failed', reason: 'unexpected-status', status: 503, pull }
+  if (send === 'I') return { sync: 'ignored', sent: 100, replyEpoch: 1, epoch: 2, pull }
+  return {
+    sync: 'applied',
+    sent: Number(sent),
+    acknowledged: Number(acknowledged),
+    unusable: 0,
+    returned: Number(bySend ?? 0),
+    epoch: 2,
+    pull,
+  }
 }
 
 // A backstop for runs that never stop: past this many cycles or posts, everything fails, so a wrong
@@ -154,6 +175,162 @@ describe('a run', () => {
     'stops at the limit when every cycle acknowledges a full batch (%s)',
     async (_, limit, codes) => {
       const { runs, counts } = scripted(codes, limit)
+      await runs.request()
+      expect(counts.cycles).toBe(agreedLimit)
+    },
+  )
+})
+
+describe('records returned to held', () => {
+  // [the cycles' results, how many cycles the run makes]: each case's run goes on after every
+  // cycle that returned a record, whatever its send did, and stops at the first that returned none
+  // and was not a full batch with a record acknowledged.
+  const goingOn: [string[], number][] = [
+    [['N^1', 'A1/1'], 2],
+    [['N^5', 'A5/5'], 2],
+    [['S^1', 'S'], 2],
+    [['A3/0^2', 'A5/5'], 2],
+    [['A1/1r4', 'A4/4'], 2],
+    [['A1/0r4', 'A5/0'], 2],
+    [['I^3', 'N'], 2],
+    [['N*2', 'A2/2'], 2],
+    [['A50/50r50', 'A50/50'], 2],
+    [['N^1', 'N^1', 'N'], 3],
+    [['N^1', 'A1/1^1', 'A1/1'], 3],
+    [['A2/2r3^4', 'A7/7'], 2],
+    [['N^100', 'A100/100', 'N'], 3],
+    [['N^150', 'A100/100', 'A50/50'], 3],
+    [['N^1', 'F'], 2],
+    [['N^1', 'B', 'A1/1'], 3],
+    [['S^1', 'S^1', 'S^1', 'S'], 4],
+    [['A100/0^100', 'A100/100', 'N'], 3],
+    [['N^1', 'I'], 2],
+    [['A99/99r1', 'N'], 2],
+    [['A1/1*1', 'N'], 2],
+    [['N^2', 'A2/1'], 2],
+    [['A100/100', 'N^5', 'A5/5'], 3],
+    [['A100/100', 'A100/100', 'S^200', 'A100/100', 'A100/100', 'N'], 6],
+    [['N^1', 'N^1', 'N^1', 'N^1', 'N^1', 'N^1', 'N^1', 'N^1', 'N^1', 'N'], 10],
+  ]
+  it.each(goingOn.map(([codes, cycles]) => [codes.join(' '), codes, cycles] as const))(
+    'a run goes on after a cycle that returned records to held, by its reply or its pull (%s)',
+    async (_, codes, cycles) => {
+      const { runs, counts } = scripted(codes)
+      await runs.request()
+      expect(counts.cycles).toBe(cycles)
+    },
+  )
+
+  // [the cycles' results, how many cycles the run makes]: a first epoch heard counts as a higher one
+  // does, for whatever it returned.
+  const firstHeard: [string[], number][] = [
+    [['N*1', 'N'], 2],
+    [['N*1', 'A1/1'], 2],
+    [['S*1', 'S'], 2],
+    [['A1/0*1', 'A1/0'], 2],
+    [['A5/5*3', 'A3/3'], 2],
+    [['I*2', 'N'], 2],
+    [['N*100', 'A100/100', 'N'], 3],
+    [['N*1', 'N*1', 'N'], 3],
+    [['N*1', 'S*1', 'A1/0*1', 'N'], 4],
+    [['A99/99*1', 'A1/1'], 2],
+    [['N*7', 'A7/7'], 2],
+    [['N*2', 'F'], 2],
+    [['N*2', 'B', 'N'], 3],
+    [['S*4', 'Sx'], 2],
+    [['N*1', 'A2/1'], 2],
+    [['A100/100', 'N*1', 'N'], 3],
+    [['N*3', 'I'], 2],
+    [['A10/0*10', 'A10/10'], 2],
+    [['N*1', 'N*0'], 2],
+    [['N*5000', 'A100/100', 'A100/100', 'A1/1'], 4],
+    [['N*1', 'N*1', 'N*1', 'N*1', 'N'], 5],
+    [['S*1', 'A100/100', 'N'], 3],
+    [['A1/1r1*1', 'N'], 2],
+    [['N*50', 'A50/50'], 2],
+    [['A2/2*2', 'A2/2*0'], 2],
+  ]
+  it.each(firstHeard.map(([codes, cycles]) => [codes.join(' '), codes, cycles] as const))(
+    'a run goes on after a first epoch heard that returned records to held (%s)',
+    async (_, codes, cycles) => {
+      const { runs, counts } = scripted(codes)
+      await runs.request()
+      expect(counts.cycles).toBe(cycles)
+    },
+  )
+
+  // [the cycles' results, how many cycles the run makes]: a new epoch that returned nothing, or a
+  // pull that failed, ends a run as before.
+  const nothingReturned: [string[], number][] = [
+    [['N^0'], 1],
+    [['S'], 1],
+    [['S^0'], 1],
+    [['Sx'], 1],
+    [['Nx'], 1],
+    [['A5/5^0'], 1],
+    [['A5/5r0'], 1],
+    [['A100/0^0'], 1],
+    [['I^0'], 1],
+    [['F'], 1],
+    [['A1/1x'], 1],
+    [['N*0'], 1],
+    [['A50/50r0^0'], 1],
+    [['A100/100', 'N^0'], 2],
+    [['A100/100', 'Sx'], 2],
+    [['N^1', 'N^0'], 2],
+    [['N^1', 'S'], 2],
+    [['A1/1r2', 'A2/2^0'], 2],
+    [['S^3', 'Sx'], 2],
+    [['A100/0x'], 1],
+    [['A99/99^0'], 1],
+    [['N^1', 'A3/0'], 2],
+    [['Ix'], 1],
+    [['A2/2*0'], 1],
+    [['A100/100', 'A100/100', 'N^0'], 3],
+  ]
+  it.each(nothingReturned.map(([codes, cycles]) => [codes.join(' '), codes, cycles] as const))(
+    'a cycle that returned nothing and was not a full batch acknowledged ends the run (%s)',
+    async (_, codes, cycles) => {
+      const { runs, counts } = scripted(codes)
+      await runs.request()
+      expect(counts.cycles).toBe(cycles)
+    },
+  )
+
+  // Each pattern repeated for longer than the limit: every cycle returns records, so only the limit
+  // stops the run.
+  const returningForEver: string[][] = [
+    ['N^1'],
+    ['S^3'],
+    ['A5/5r1'],
+    ['A1/0^1'],
+    ['I^2'],
+    ['N*1'],
+    ['A2/2r1^1'],
+    ['A1/1r1'],
+    ['N^100'],
+    ['A100/0^100'],
+    ['N^1', 'S^1'],
+    ['A3/3r3', 'N^3'],
+    ['N^1', 'A100/100'],
+    ['S^2', 'A1/0r2'],
+    ['I^1', 'N^1', 'S^1'],
+    ['A100/100', 'A100/100', 'N^200'],
+    ['N^7', 'A7/7r7'],
+    ['A1/1^1', 'A1/1r1', 'N*1'],
+    ['A99/99r1'],
+    ['A100/1', 'N^1'],
+    ['A50/50r50'],
+    ['S^5', 'S^5', 'A5/0r5'],
+    ['N^1', 'N^2', 'N^3', 'N^4'],
+    ['A10/0^10', 'I^10'],
+    ['N^5000'],
+  ]
+  it.each(returningForEver.map((pattern, i) => [`${i}: ${pattern.join(' ')}`, pattern] as const))(
+    'a run whose every cycle returns records stops at the limit (%s)',
+    async (_, pattern) => {
+      const codes = Array.from({ length: agreedLimit + 20 }, (_, k) => pattern[k % pattern.length])
+      const { runs, counts } = scripted(codes)
       await runs.request()
       expect(counts.cycles).toBe(agreedLimit)
     },
@@ -406,21 +583,27 @@ function stubEnvironment() {
 
 // `records` stored straight into the journal as held, in that order, with no epoch heard.
 async function storeHeld(records: TestRecord[]): Promise<void> {
+  await storeJournal(records.map((record) => [record, 'held']), null)
+}
+
+// `entries` stored straight into the journal, in that order, each held or acknowledged ("holds"),
+// with `epoch` heard.
+async function storeJournal(entries: [TestRecord, 'held' | 'acknowledged'][], epoch: number | null): Promise<void> {
   const database = await openJournal()
   try {
     await new Promise<void>((resolve, reject) => {
       const transaction = database.transaction([recordsStore, metaStore], 'readwrite')
-      records.forEach((r, i) => {
+      entries.forEach(([r, state], i) => {
         transaction.objectStore(recordsStore).add({
           id: r.id,
           order: i + 1,
           body: r.record.body,
           signature: r.record.signature,
           kind: r.kind,
-          state: { state: 'held' },
+          state: state === 'held' ? { state: 'held' } : { state: 'acknowledged', answer: { answer: 'holds' } },
         })
       })
-      transaction.objectStore(metaStore).put(null, epochKey)
+      transaction.objectStore(metaStore).put(epoch, epochKey)
       transaction.objectStore(metaStore).put([], unusableKey)
       transaction.oncomplete = () => resolve()
       transaction.onabort = () => reject(transaction.error)
@@ -455,15 +638,22 @@ function answered(ids: string[], answer: (i: number) => string): Response {
 
 const holdsAll: Answering = async (_, ids) => reply(ids, 'holds')
 
+// The epoch the stand-in server gives the `pull`th pull (from 0), told the epoch of the last reply
+// to a post (1 before any).
+type Pulling = (pull: number, lastReplyEpoch: number) => number
+
 // Stubs fetch with `answering`, and gives the ids of each post, as it is posted. A pull is
-// answered with the epoch of the last reply to a post (1 before any), as a server keeping to its
-// own word would, so it changes nothing.
-function serve(answering: Answering): string[][] {
+// answered with the epoch `pulling` gives; by default the epoch of the last reply to a post, as a
+// server keeping to its own word would, so it changes nothing.
+function serve(answering: Answering, pulling: Pulling = (_, last) => last): string[][] {
   const posts: string[][] = []
   let serverEpoch = 1
+  let pulls = 0
   vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
     if (new URL(url, 'http://device.test').pathname === '/api/v1/pull') {
-      return json(200, { meta: { epoch: serverEpoch } })
+      pulls += 1
+      if (pulls > backstop) return json(500, {})
+      return json(200, { meta: { epoch: pulling(pulls - 1, serverEpoch) } })
     }
     const parcel = core.unpack(new Uint8Array(await (init.body as Blob).arrayBuffer()))
     const ids = parcel.records.map((r) => idOf(r.body))
@@ -583,6 +773,83 @@ describe('a backlog, on the real cycle', () => {
       const posted = serve(async (post, ids) => reply(ids, 'holds', post + 1))
       await realRuns().request()
       expect(posted.length).toBe(agreedLimit)
+    },
+  )
+})
+
+// --- A new epoch, on the real cycle -----------------------------------------------------------
+
+// The sizes of the posts that send `held` records, in batches of at most 100.
+function batches(held: number): number[] {
+  return Array.from({ length: Math.ceil(held / 100) }, (_, i) => Math.min(100, held - i * 100))
+}
+
+describe('a new epoch, on the real cycle', () => {
+  // Every record acknowledged at epoch 1, and a server at epoch 2 since a restore: the first cycle
+  // has nothing to send, and its pull returns every record to held.
+  const acknowledgedSizes = [1, 2, 5, 37, 50, 99, 100, 101, 150, 199, 200, 201, 250, 299, 300, 301, 350, 3, 7, 64, 120, 180, 260, 330, 345]
+  async function heardAtPull(acknowledged: number): Promise<string[][]> {
+    stubEnvironment()
+    await storeJournal(backlog(acknowledged).map((record) => [record, 'acknowledged']), 1)
+    const posts = serve(async (_, ids) => reply(ids, 'holds', 2), () => 2)
+    await realRuns().request()
+    return posts
+  }
+
+  it.each(acknowledgedSizes.map((n) => [n] as const))(
+    'nothing to send, then a higher epoch at the pull: the same run sends every record again (%i acknowledged)',
+    async (acknowledged) => {
+      const posts = await heardAtPull(acknowledged)
+      expect(posts.map((ids) => ids.length)).toEqual(batches(acknowledged))
+    },
+  )
+
+  it.each(acknowledgedSizes.map((n) => [n] as const))(
+    'nothing to send, then a higher epoch at the pull: the run ends with nothing held (%i acknowledged)',
+    async (acknowledged) => {
+      await heardAtPull(acknowledged)
+      expect(await stillHeld()).toEqual([])
+    },
+  )
+
+  // [acknowledged at epoch 1, then held]: the first post's reply comes from epoch 2, so it returns
+  // every record acknowledged before to held, and the run sends them, first in journal order.
+  const replied: [number, number][] = [
+    [1, 1], [1, 5], [5, 1], [10, 10], [50, 49], [99, 1], [1, 99], [100, 1], [150, 1], [200, 5],
+    [250, 50], [37, 3], [3, 37], [64, 20], [120, 80], [180, 2], [2, 180], [300, 1], [1, 150], [45, 45],
+    [99, 99], [101, 1], [7, 7], [260, 10], [20, 260],
+  ]
+  it.each(replied.map(([acknowledged, held]) => [`${acknowledged} acknowledged, ${held} held`, acknowledged, held] as const))(
+    'a reply from a higher epoch: the same run sends the records it returned to held (%s)',
+    async (_, acknowledged, held) => {
+      stubEnvironment()
+      const records = backlog(acknowledged + held)
+      await storeJournal(
+        records.map((record, i) => [record, i < acknowledged ? 'acknowledged' : 'held']),
+        1,
+      )
+      const posts = serve(async (_, ids) => reply(ids, 'holds', 2))
+      await realRuns().request()
+      const first = Math.min(held, 100)
+      expect(posts.map((ids) => ids.length)).toEqual([first, ...batches(acknowledged + held - first)])
+    },
+  )
+
+  // A server that raises its epoch at every pull: the `post`th reply (from 0) comes from the epoch
+  // the journal heard last (1 at first), and the `pull`th pull says one higher than that reply.
+  // Every cycle's pull returns what its send acknowledged, so only the limit stops the run.
+  const raisingSizes = [1, 2, 3, 5, 10, 20, 37, 50, 64, 99, 100, 101, 120, 150, 180, 199, 200, 201, 250, 260, 299, 300, 330, 345, 350]
+  it.each(raisingSizes.map((n) => [n] as const))(
+    'a server raising its epoch at every pull is stopped by the limit (%i held)',
+    async (held) => {
+      stubEnvironment()
+      await storeHeld(backlog(held))
+      const posts = serve(
+        async (post, ids) => reply(ids, 'holds', post + 1),
+        (pull) => pull + 2,
+      )
+      await realRuns().request()
+      expect(posts.length).toBe(agreedLimit)
     },
   )
 })

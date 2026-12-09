@@ -23,7 +23,7 @@ const secureContextSpecs = [
 ]
 
 // The specs that raise the server's epoch (see the epoch project).
-const epochSpecs = ['**/pull-kill.spec.ts']
+const epochSpecs = ['**/pull-kill.spec.ts', '**/pull-run.spec.ts']
 
 export default defineConfig({
   testDir: './e2e',
@@ -72,11 +72,12 @@ export default defineConfig({
       // The specs that raise the server's epoch for real (e2e/server-epoch.ts). The epoch is the
       // whole dev database's, so a raise breaks any other test mid-cycle at the time: these run
       // after every other project, in a secure context as the journal's specs do, one at a time
-      // (each file is serial, and there is one).
+      // (one worker, and each file's tests in order).
       name: 'epoch',
       testMatch: epochSpecs,
       dependencies: ['chromium', 'chromium-secure-context'],
       fullyParallel: false,
+      workers: 1,
       use: {
         ...devices['Desktop Chrome'],
         channel: 'chromium',
