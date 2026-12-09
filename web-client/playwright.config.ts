@@ -12,6 +12,7 @@ const secureContextSpecs = [
   '**/device-key.spec.ts',
   '**/device-avatar.spec.ts',
   '**/user-menu.spec.ts',
+  '**/welcome.spec.ts',
   '**/hello.spec.ts',
   '**/sync.spec.ts',
   '**/sync-triggers.spec.ts',
