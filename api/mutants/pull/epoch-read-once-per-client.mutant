@@ -1,0 +1,15 @@
+# The pull keeps the epoch for each connection pool it is given, so a running server never sees a raise
+# file: app/v1/pull.py
+<<<<
+router = APIRouter()
+====
+router = APIRouter()
+_kept: dict[int, int] = {}
+>>>>
+<<<<
+    return PullDocument(meta=PullMeta(epoch=await read_epoch(engine)))
+====
+    if id(engine) not in _kept:
+        _kept[id(engine)] = await read_epoch(engine)
+    return PullDocument(meta=PullMeta(epoch=_kept[id(engine)]))
+>>>>

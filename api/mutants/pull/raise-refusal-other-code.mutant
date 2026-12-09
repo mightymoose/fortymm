@@ -1,0 +1,7 @@
+# raise_epoch refuses with a generic error code, not its own
+# file: migrations/versions/0002_raise_epoch.py
+<<<<
+              now_epoch, to_epoch using errcode = 'FM030';
+====
+              now_epoch, to_epoch using errcode = 'P0001';
+>>>>

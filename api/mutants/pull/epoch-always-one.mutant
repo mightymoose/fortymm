@@ -1,0 +1,7 @@
+# The pull always answers epoch 1, the epoch a new server starts at
+# file: app/v1/pull.py
+<<<<
+    return PullDocument(meta=PullMeta(epoch=await read_epoch(engine)))
+====
+    return PullDocument(meta=PullMeta(epoch=1))
+>>>>

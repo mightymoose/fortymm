@@ -1,0 +1,7 @@
+# The pull answers one more than the server's epoch
+# file: app/v1/pull.py
+<<<<
+    return PullDocument(meta=PullMeta(epoch=await read_epoch(engine)))
+====
+    return PullDocument(meta=PullMeta(epoch=await read_epoch(engine) + 1))
+>>>>

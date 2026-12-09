@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Break the pull endpoint and raise_epoch in one way at a time (api/mutants/pull/) and check their tests catch each in at least 20 tests; the unchanged api must pass. With mutant names (such as epoch-read-once), runs only those and lists the tests that catch each."
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+docker compose up --detach --wait db >&2
+exec docker compose run --rm --build --no-deps \
+  -e MUTANT_GROUP=pull -e "MUTANT_TESTS=tests/v1/test_pull.py tests/db/test_raise_epoch.py" \
+  api bash mutants/endpoint.sh "$@"

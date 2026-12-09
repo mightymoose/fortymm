@@ -1,0 +1,9 @@
+# raise_epoch gives back the epoch it replaced, not the new one
+# file: migrations/versions/0002_raise_epoch.py
+<<<<
+          update server_epoch set epoch = to_epoch where epoch < to_epoch
+            returning epoch into now_epoch;
+====
+          select epoch into now_epoch from server_epoch where epoch < to_epoch;
+          update server_epoch set epoch = to_epoch where epoch < to_epoch;
+>>>>

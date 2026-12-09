@@ -1,0 +1,12 @@
+# The epoch goes under data, not meta
+# file: app/v1/pull.py
+<<<<
+    meta: PullMeta
+====
+    data: PullMeta
+>>>>
+<<<<
+    return PullDocument(meta=PullMeta(epoch=await read_epoch(engine)))
+====
+    return PullDocument(data=PullMeta(epoch=await read_epoch(engine)))
+>>>>

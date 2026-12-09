@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#MISE description="Raise the server's epoch to <epoch>, as the schema's owner (raise_epoch, api/migrations/versions/0002_raise_epoch.py), and print it. After restoring a backup, give a number higher than any epoch the server has ever given out, not only higher than the backup's. Refused, changing nothing, if <epoch> is not higher than the epoch now."
+#USAGE arg "<epoch>" help="The new epoch: a whole number higher than the epoch now"
+# Temporary: until an admin action raises the epoch. Delete this task then.
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+# Digits only, so nothing else reaches psql; the database refuses a number too large for a bigint.
+[[ "$usage_epoch" =~ ^[0-9]+$ ]] || { echo "the epoch must be a whole number" >&2; exit 2; }
+docker compose up --detach --wait db >&2
+# -T: no terminal, so the script on stdin is read. -t -A: just the value.
+docker compose exec -T db psql -U fortymm_owner -d fortymm -v ON_ERROR_STOP=1 -t -A \
+  -v "to_epoch=$usage_epoch" <<'SQL'
+select raise_epoch(:'to_epoch'::bigint);
+SQL
