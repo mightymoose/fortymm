@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Verify the Dafny specs, compile them to Python and write core/vectors/journal.json (the NextBatch and ApplyEpochReply cases) and core/vectors/intake.json (the IntakeParcel cases), which core:test replays. `-- --check` compares with the committed files instead. Don't run it alongside requirements:oracle: both rebuild requirements/build/oracle"
+#MISE description="Verify the Dafny specs, compile them to Python and write core/vectors/journal.json (the NextBatch, ApplyEpochReply and SeeEpoch cases) and core/vectors/intake.json (the IntakeParcel cases), which core:test replays. `-- --check` compares with the committed files instead. Don't run it alongside requirements:oracle: both rebuild requirements/build/oracle"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
 exec docker compose run --rm -v "$PWD/core/vectors:/app/core/vectors" --entrypoint /app/bin/mise check-requirements exec -- /app/requirements/oracle/vectors.sh "$@"

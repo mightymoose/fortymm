@@ -190,6 +190,39 @@ pub fn apply_reply(
     }
 }
 
+/// The journal after hearing the server's epoch from a pull.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Seen {
+    /// The entries, in the same journal order.
+    pub entries: Vec<Entry>,
+    /// The highest epoch the journal has seen, now `seen` or a higher one.
+    pub epoch: Epoch,
+}
+
+/// The journal `entries` at `epoch` (none if it has never heard one) after a pull carried the
+/// server's epoch `seen`. A higher one than the journal's starts a new epoch: every record goes
+/// back to held in its place, its stored answer dropped, because it described a ledger that may no
+/// longer exist. Any other changes nothing. A journal that has never heard an epoch takes the one
+/// it sees.
+pub fn see_epoch(entries: &[Entry], epoch: Option<Epoch>, seen: Epoch) -> Seen {
+    match epoch {
+        Some(journal_epoch) if journal_epoch >= seen => Seen {
+            entries: entries.to_vec(),
+            epoch: journal_epoch,
+        },
+        _ => Seen {
+            entries: entries
+                .iter()
+                .map(|&e| Entry {
+                    state: State::Held,
+                    ..e
+                })
+                .collect(),
+            epoch: seen,
+        },
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

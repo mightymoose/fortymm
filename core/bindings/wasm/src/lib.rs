@@ -4,7 +4,8 @@
 //! a string field. A value of the wrong form throws an `Error` saying why.
 
 use fortymm_core::{
-    Answer, Applied, Batch, Entry, Epoch, Kind, PlayerId, PublicKey, RecordId, ReplyAnswer, State,
+    Answer, Applied, Batch, Entry, Epoch, Kind, PlayerId, PublicKey, RecordId, ReplyAnswer, Seen,
+    State,
 };
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
 use wasm_bindgen::prelude::*;
@@ -260,6 +261,12 @@ struct AppliedJs {
     unusable: Vec<Id>,
 }
 
+#[derive(Serialize)]
+struct SeenJs {
+    entries: Vec<EntryJs>,
+    epoch: u64,
+}
+
 /// The largest whole number a JS number holds exactly, 2^53 - 1.
 const MAX_SAFE_INTEGER: f64 = 9_007_199_254_740_991.0;
 
@@ -344,6 +351,20 @@ pub fn apply_reply(
         entries: entries.into_iter().map(EntryJs::from).collect(),
         epoch: epoch.0,
         unusable: unusable.into_iter().map(Id).collect(),
+    })
+}
+
+/// The journal, `{ entries, epoch }`, after a pull carried the server's epoch `seen` (from 1), from
+/// the journal's `entries` at `epoch` (`null` if it has never heard one). A higher one than the
+/// journal's returns every record to held; a journal that never heard one takes it.
+#[wasm_bindgen]
+pub fn see_epoch(entries: JsValue, epoch: JsValue, seen: JsValue) -> Result<JsValue, JsError> {
+    let seen = server_epoch(&seen, "the epoch seen")?;
+    let epoch = journal_epoch(&epoch)?;
+    let Seen { entries, epoch } = fortymm_core::see_epoch(&read_entries(entries)?, epoch, seen);
+    to_js(&SeenJs {
+        entries: entries.into_iter().map(EntryJs::from).collect(),
+        epoch: epoch.0,
     })
 }
 
