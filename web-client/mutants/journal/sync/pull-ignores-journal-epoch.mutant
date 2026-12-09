@@ -1,0 +1,7 @@
+# The pull's apply takes the server's epoch whatever the journal has heard: a lower or equal one
+# returns every record to held.
+<<<<
+        heard = core.see_epoch(entries.map(journalEntry), epoch, seen)
+====
+        heard = core.see_epoch(entries.map(journalEntry), null, seen)
+>>>>

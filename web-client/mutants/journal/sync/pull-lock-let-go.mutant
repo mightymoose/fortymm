@@ -1,0 +1,21 @@
+# The sync lock is let go once the send is over, before the pull.
+<<<<
+    return await navigator.locks.request(syncLock, { ifAvailable: true }, async (lock) => {
+      if (lock === null) return { sync: 'busy' } as const
+      const replied = await send(core, environment, options)
+      const sent = replied.sync === 'replied' ? await apply(core, replied, options.pause) : replied
+      if (!pullsAfter(sent)) return { ...sent, pull: skipped }
+      await options.pause?.('sent')
+      return { ...sent, pull: await pullEpoch(core, options) }
+    })
+====
+    const sent = await navigator.locks.request(syncLock, { ifAvailable: true }, async (lock) => {
+      if (lock === null) return { sync: 'busy' } as const
+      const replied = await send(core, environment, options)
+      return replied.sync === 'replied' ? await apply(core, replied, options.pause) : replied
+    })
+    if (sent.sync === 'busy') return sent
+    if (!pullsAfter(sent)) return { ...sent, pull: skipped }
+    await options.pause?.('sent')
+    return { ...sent, pull: await pullEpoch(core, options) }
+>>>>

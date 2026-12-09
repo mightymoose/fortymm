@@ -1,0 +1,10 @@
+# The pull counts every record held after a new epoch as returned, those held before included.
+<<<<
+        if (JSON.stringify(state) === JSON.stringify(entry.state)) return
+        records.put({ ...entry, state })
+        if (entry.state.state !== 'held' && state.state === 'held') returned++
+====
+        if (state.state === 'held' && seen !== epoch) returned++
+        if (JSON.stringify(state) === JSON.stringify(entry.state)) return
+        records.put({ ...entry, state })
+>>>>

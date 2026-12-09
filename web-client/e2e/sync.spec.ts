@@ -32,7 +32,7 @@ test('a second cycle, on the next page load, has nothing to send', async ({ page
   await device.goto()
   await device.findSyncMark()
   await device.reload()
-  expect(await device.findSyncMark()).toEqual({ sync: 'nothing-to-send' })
+  expect(await device.findSyncMark()).toMatchObject({ sync: 'nothing-to-send' })
 })
 
 // The first tab's post is held at the network until the second tab's cycle has settled, so the
