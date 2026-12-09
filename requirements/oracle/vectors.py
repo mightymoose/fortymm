@@ -1,6 +1,6 @@
-"""Write core/vectors/journal.json: NextBatch and ApplyEpochReply cases from the compiled
+"""Write core/vectors/journal.json: NextBatch, ApplyEpochReply and SeeEpoch cases from the compiled
 SyncDecisions spec, which the core's Rust test (core/tests/journal_vectors.rs) replays against its
-`next_batch` and `apply_reply`; and core/vectors/intake.json: IntakeParcel cases from the
+`next_batch`, `apply_reply` and `see_epoch`; and core/vectors/intake.json: IntakeParcel cases from the
 compiled ServerIntake spec (intake_vectors.py), which core/tests/intake_vectors.rs replays
 against `intake`.
 
@@ -15,6 +15,11 @@ could not be used. The spec's epoch 0 stands for none; a server's epochs start a
 carries 0. The list is the spec's too: none for a reply from a lower epoch, which is ignored
 whole, else the misfits on the journal after the reply's epoch is seen (a higher one returns every
 record to held first).
+
+Each see_epoch case is a journal, its epoch (none or a number), the epoch a pull carried (from 1),
+and what SeeEpoch gives: the journal's epoch and the journal after it. A journal that never heard
+an epoch is the spec's 0, so it takes any epoch it sees (the rule agreed for the pull). Its
+entries are all held: every reply carries an epoch, so nothing is acknowledged before one is heard.
 
 Cases are random inputs from the explorer's strategy, and every small one, exhaustively.
 Each run prints how often the cases show each feature, and refuses to write if one is rare.
@@ -55,7 +60,10 @@ ABOUT = (
     "journal's (null if it never heard one, the spec's 0); expected.epoch, expected.journal and "
     "expected.unusable are ReceiveReply(epoch, journal, reply_epoch, reply): its epoch and journal are "
     "ApplyEpochReply's, and its unusable list is [] for a reply from a lower epoch, else UnusableIds on "
-    "the journal after SeeEpoch."
+    "the journal after SeeEpoch. "
+    "see_epoch cases are SeeEpoch: epoch is the journal's (null if it never heard one, the spec's 0; "
+    "such a journal holds only held records), seen the epoch a pull carried; expected.epoch and "
+    "expected.journal are SeeEpoch(epoch, journal, seen)."
 )
 
 type Case = dict[str, Any]
@@ -306,13 +314,105 @@ REPLY_FEATURES: dict[str, Callable[[Case], bool]] = {
 }
 
 
-def render(cases: list[Case], reply_cases: list[Case]) -> str:
+RANDOM_SEEN_CASES = 1000
+
+
+def seen_case(j: Journal, epoch: int | None, seen: int) -> Case:
+    e = 0 if epoch is None else epoch
+    after_epoch, after = sync.see_epoch(e, j, seen)
+    return {
+        "journal": [list(x) for x in j],
+        "epoch": epoch,
+        "seen": seen,
+        "expected": {"journal": [list(x) for x in after], "epoch": after_epoch},
+    }
+
+
+def never_heard(j: Journal) -> Journal:
+    """A device that never heard an epoch has nothing acknowledged: every reply carries one."""
+    return [(i, k, "held") for i, k, _ in j]
+
+
+def random_seen_cases() -> list[Case]:
+    out: dict[str, Case] = {}
+
+    @settings(
+        derandomize=True,
+        database=None,
+        max_examples=RANDOM_SEEN_CASES * 2,
+        deadline=None,
+        phases=[Phase.generate],
+        suppress_health_check=list(HealthCheck),
+    )
+    @given(journals(), st.one_of(st.none(), st.integers(1, 5)), st.integers(1, 6))
+    def run(j: Journal, epoch: int | None, seen: int) -> None:
+        c = seen_case(never_heard(j) if epoch is None else j, epoch, seen)
+        out.setdefault(json.dumps(c), c)
+
+    run()
+    if len(out) < RANDOM_SEEN_CASES:
+        sys.exit(f"only {len(out)} distinct random see_epoch cases; raise max_examples")
+    return list(out.values())[:RANDOM_SEEN_CASES]
+
+
+def exhaustive_seen_cases() -> list[Case]:
+    """Every journal of up to two entries, of every kind and state, at epoch 2 seeing 1, 2 and 3;
+    and every journal of up to two held entries that never heard an epoch, seeing 1 and 2."""
+    def entries(states: Callable[[str], list[str]]) -> list[tuple[str, str]]:
+        return [(k, s) for k in KIND_NAMES for s in states(k)]
+
+    any_state = entries(lambda k: ["held", FITTING[k], "no_answer"])
+    held_only = entries(lambda k: ["held"])
+    out: list[Case] = []
+    for n in range(3):
+        for js in itertools.product(any_state, repeat=n):
+            j = [(i, k, s) for i, (k, s) in enumerate(js, 1)]
+            out += [seen_case(j, 2, seen) for seen in (1, 2, 3)]
+        for js in itertools.product(held_only, repeat=n):
+            j = [(i, k, s) for i, (k, s) in enumerate(js, 1)]
+            out += [seen_case(j, None, seen) for seen in (1, 2)]
+    return out
+
+
+def seen_higher(c: Case) -> bool:
+    return c["seen"] > (0 if c["epoch"] is None else c["epoch"])
+
+
+def seen_resets(state: Callable[[str], bool]) -> Callable[[Case], bool]:
+    return lambda c: seen_higher(c) and c["epoch"] is not None and any(state(s) for _, _, s in c["journal"])
+
+
+SEEN_FEATURES: dict[str, Callable[[Case], bool]] = {
+    "lower epoch seen": lambda c: c["epoch"] is not None and c["seen"] < c["epoch"],
+    "lower epoch seen, something acknowledged": lambda c: c["epoch"] is not None
+    and c["seen"] < c["epoch"]
+    and any(s != "held" for _, _, s in c["journal"]),
+    "equal epoch seen": lambda c: c["seen"] == c["epoch"],
+    "equal epoch seen, something acknowledged": lambda c: c["seen"] == c["epoch"]
+    and any(s != "held" for _, _, s in c["journal"]),
+    "higher epoch resets an acknowledged record": seen_resets(lambda s: s not in ("held", "no_answer")),
+    "higher epoch resets a no_answer record": seen_resets(lambda s: s == "no_answer"),
+    "higher epoch resets a refused record": seen_resets(lambda s: s.startswith("refused")),
+    "higher epoch keeps a held record held": seen_resets(lambda s: s == "held"),
+    "higher epoch by more than one": lambda c: c["epoch"] is not None and c["seen"] > c["epoch"] + 1,
+    "higher epoch, journal with acknowledged and held": lambda c: seen_higher(c)
+    and len({s == "held" for _, _, s in c["journal"]}) == 2,
+    "never-heard journal takes the epoch": lambda c: c["epoch"] is None,
+    "never-heard journal with records takes the epoch": lambda c: c["epoch"] is None and bool(c["journal"]),
+    "never-heard journal takes an epoch above 1": lambda c: c["epoch"] is None and c["seen"] > 1,
+    "empty journal": lambda c: not c["journal"],
+    "three or more records": lambda c: len(c["journal"]) >= 3,
+}
+
+
+def render(cases: list[Case], reply_cases: list[Case], seen_cases: list[Case]) -> str:
     def array(cs: list[Case]) -> str:
         return ",\n".join("    " + json.dumps(c) for c in cs)
 
     return (
         f'{{\n  "about": {json.dumps(ABOUT)},\n  "next_batch": [\n{array(cases)}\n  ],\n'
-        f'  "apply_reply": [\n{array(reply_cases)}\n  ]\n}}\n'
+        f'  "apply_reply": [\n{array(reply_cases)}\n  ],\n'
+        f'  "see_epoch": [\n{array(seen_cases)}\n  ]\n}}\n'
     )
 
 
@@ -353,6 +453,7 @@ def main() -> None:
 
     exhaustive, drawn = exhaustive_cases(), random_cases()
     reply_exhaustive, reply_drawn = exhaustive_reply_cases(), random_reply_cases()
+    seen_exhaustive, seen_drawn = exhaustive_seen_cases(), random_seen_cases()
     passed_exhaustive = intake_vectors.exhaustive_cases()
     passed_drawn = intake_vectors.random_cases(passed_exhaustive)
     failed_exhaustive, failed_drawn = intake_vectors.failed_cases(passed_exhaustive + passed_drawn)
@@ -360,11 +461,16 @@ def main() -> None:
     intake_drawn = passed_drawn + failed_drawn
     rare = counted("next_batch", exhaustive, drawn, FEATURES)
     rare += counted("apply_reply", reply_exhaustive, reply_drawn, REPLY_FEATURES)
+    rare += counted("see_epoch", seen_exhaustive, seen_drawn, SEEN_FEATURES)
     rare += counted("intake", intake_exhaustive, intake_drawn, intake_vectors.FEATURES)
     if rare:
         sys.exit(f"fewer than {MIN_PER_FEATURE} cases show: {', '.join(rare)}")
 
-    write(args.out, render(exhaustive + drawn, reply_exhaustive + reply_drawn), args.check)
+    write(
+        args.out,
+        render(exhaustive + drawn, reply_exhaustive + reply_drawn, seen_exhaustive + seen_drawn),
+        args.check,
+    )
     write(args.intake_out, render_intake(passed_exhaustive + passed_drawn + failed_exhaustive + failed_drawn), args.check)
 
 

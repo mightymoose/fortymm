@@ -14,6 +14,7 @@ import {
   next_batch,
   own_player_id,
   pack,
+  see_epoch,
   stored_signature,
   unpack,
   username,
@@ -39,6 +40,7 @@ export const loadCore = vi.fn(async (): Promise<Core> => {
       check_record,
       pack,
       unpack,
+      see_epoch,
     }
   }
   return core

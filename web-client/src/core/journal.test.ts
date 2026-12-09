@@ -17,6 +17,7 @@ import {
   type RecordState,
   type ReplyAnswer,
   type ReplyItem,
+  type SeenEpoch,
 } from './load-core.ts'
 
 type CaseEntry = [number, RecordKind, string]
@@ -33,7 +34,17 @@ type ApplyReplyCase = {
   reply: [number, string][]
   expected: { journal: CaseEntry[]; epoch: number; unusable: number[] }
 }
-type Cases = { next_batch: NextBatchCase[]; apply_reply: ApplyReplyCase[] }
+type SeeEpochCase = {
+  journal: CaseEntry[]
+  epoch: number | null
+  seen: number
+  expected: { journal: CaseEntry[]; epoch: number }
+}
+type Cases = {
+  next_batch: NextBatchCase[]
+  apply_reply: ApplyReplyCase[]
+  see_epoch: SeeEpochCase[]
+}
 
 const cases = JSON.parse(
   readFileSync('node_modules/fortymm-core-wasm/journal.json', 'utf8'),
@@ -113,6 +124,40 @@ describe("the core's journal", () => {
       return isDeepStrictEqual(got, want) ? [] : [readable({ index, case: c, got, want })]
     })
     expect(differing).toEqual([])
+  })
+
+  it('sees an epoch as every see_epoch case expects', () => {
+    const differing = cases.see_epoch.flatMap((c, index) => {
+      const got = core.see_epoch(journal(c.journal), c.epoch, c.seen)
+      const want: SeenEpoch = { entries: journal(c.expected.journal), epoch: c.expected.epoch }
+      return isDeepStrictEqual(got, want) ? [] : [readable({ index, case: c, got, want })]
+    })
+    expect(differing).toEqual([])
+  })
+
+  it('refuses an epoch seen of 0, since the server starts at 1', () => {
+    expect(() => core.see_epoch(heldScore, null, 0)).toThrow(
+      'the epoch seen is a whole number from 1',
+    )
+  })
+
+  it('refuses no epoch seen', () => {
+    const noEpoch = null as unknown as number
+    expect(() => core.see_epoch(heldScore, null, noEpoch)).toThrow(
+      'the epoch seen is a whole number from 1',
+    )
+  })
+
+  it('refuses an epoch seen past 2^53 - 1, which a number cannot hold exactly', () => {
+    expect(() => core.see_epoch(heldScore, null, 2 ** 53)).toThrow(
+      'the epoch seen is a whole number from 1 to 2^53 - 1',
+    )
+  })
+
+  it("refuses a journal epoch of 0 when seeing one, since the server's start at 1", () => {
+    expect(() => core.see_epoch(heldScore, 0, 1)).toThrow(
+      "the journal's epoch (or null) is a whole number from 1",
+    )
   })
 
   it('refuses a reply epoch of 0, since the server starts at 1', () => {

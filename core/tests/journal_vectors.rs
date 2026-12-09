@@ -1,4 +1,5 @@
-//! `next_batch` and `apply_reply` against the SyncDecisions Dafny spec: core/vectors/journal.json
+//! `next_batch`, `apply_reply` and `see_epoch` against the SyncDecisions Dafny spec:
+//! core/vectors/journal.json
 //! holds cases the compiled spec decided (requirements/oracle/vectors.py,
 //! `./bin/mise run requirements:oracle-vectors`), and every case must give the same result here.
 //! The wrong versions below show the cases are enough to catch each mistake they stand for.
@@ -6,8 +7,8 @@
 use std::sync::LazyLock;
 
 use fortymm_core::{
-    Answer, Applied, Batch, Entry, Epoch, Kind, RecordId, ReplyAnswer, State, apply_reply,
-    next_batch,
+    Answer, Applied, Batch, Entry, Epoch, Kind, RecordId, ReplyAnswer, Seen, State, apply_reply,
+    next_batch, see_epoch,
 };
 use serde_json::Value as Json;
 
@@ -581,4 +582,195 @@ fn the_cases_catch_keeping_the_journal_s_epoch_after_a_higher_one() {
 #[test]
 fn the_cases_catch_listing_unusable_answers_in_reply_order() {
     assert!(caught(Mistake::UnusableInReplyOrder));
+}
+
+// ---------------------------------------------------------------------------------------------
+// see_epoch, against SeeEpoch: what a pull's epoch does to the journal.
+
+#[derive(Debug)]
+struct SeenCase {
+    journal: Vec<Entry>,
+    epoch: Option<Epoch>,
+    seen: Epoch,
+    expected: (Vec<Entry>, Option<Epoch>),
+}
+
+fn seen_case(value: &Json) -> SeenCase {
+    let expected = &value["expected"];
+    SeenCase {
+        journal: entries(&value["journal"]),
+        epoch: epoch(&value["epoch"]),
+        seen: Epoch(value["seen"].as_u64().unwrap()),
+        expected: (entries(&expected["journal"]), epoch(&expected["epoch"])),
+    }
+}
+
+static SEEN_CASES: LazyLock<Vec<SeenCase>> = LazyLock::new(|| cases("see_epoch", seen_case));
+
+/// A journal and its epoch, `None` if it has heard none, so that a wrong version may keep none.
+type Heard = (Vec<Entry>, Option<Epoch>);
+
+/// The cases where `f` gives a journal or epoch other than the spec's, each with what it gave.
+fn seen_differences(
+    f: impl Fn(&[Entry], Option<Epoch>, Epoch) -> Heard,
+) -> Vec<(&'static SeenCase, Heard)> {
+    SEEN_CASES
+        .iter()
+        .filter_map(|case| {
+            let got = f(&case.journal, case.epoch, case.seen);
+            (got != case.expected).then_some((case, got))
+        })
+        .collect()
+}
+
+fn the_core(entries: &[Entry], epoch: Option<Epoch>, seen: Epoch) -> Heard {
+    let Seen { entries, epoch } = see_epoch(entries, epoch, seen);
+    (entries, Some(epoch))
+}
+
+#[test]
+fn see_epoch_matches_the_spec_on_every_case() {
+    let found = seen_differences(the_core);
+    assert!(
+        found.is_empty(),
+        "{} cases differ, the first: {:#?}",
+        found.len(),
+        found.first()
+    );
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SeenMistake {
+    EqualResets,
+    LowerResets,
+    NoReset,
+    NoAnswerKept,
+    RefusedKept,
+    EpochNotTaken,
+    LowerTaken,
+    NeverHeardIgnored,
+    OneUp,
+    ResetToTheBack,
+}
+
+/// `see_epoch` written again with at most one mistake, so each wrong version changes one thing.
+fn seen_with(mistake: Option<SeenMistake>) -> impl Fn(&[Entry], Option<Epoch>, Epoch) -> Heard {
+    let is = move |m| mistake == Some(m);
+    move |entries, epoch, seen| {
+        if epoch.is_none() && is(SeenMistake::NeverHeardIgnored) {
+            return (entries.to_vec(), None);
+        }
+        let higher = match epoch {
+            None => true,
+            Some(e) if e == seen => is(SeenMistake::EqualResets),
+            Some(e) if e > seen => is(SeenMistake::LowerResets),
+            Some(_) => true,
+        };
+        let kept = |e: &Entry| {
+            is(SeenMistake::NoReset)
+                || (is(SeenMistake::NoAnswerKept) && e.state == State::AcknowledgedNoAnswer)
+                || (is(SeenMistake::RefusedKept)
+                    && matches!(e.state, State::Acknowledged(Answer::Refused(_))))
+        };
+        let mut after: Vec<Entry> = entries
+            .iter()
+            .map(|&e| {
+                if higher && !kept(&e) {
+                    Entry {
+                        state: State::Held,
+                        ..e
+                    }
+                } else {
+                    e
+                }
+            })
+            .collect();
+        if higher && is(SeenMistake::ResetToTheBack) {
+            let (was_held, reset): (Vec<Entry>, Vec<Entry>) = entries
+                .iter()
+                .copied()
+                .partition(|e| e.state == State::Held);
+            after = was_held
+                .into_iter()
+                .chain(reset.into_iter().map(|e| Entry {
+                    state: State::Held,
+                    ..e
+                }))
+                .collect();
+        }
+        let epoch = if is(SeenMistake::LowerTaken) {
+            seen
+        } else if !higher {
+            epoch.unwrap()
+        } else if is(SeenMistake::EpochNotTaken) {
+            epoch.unwrap_or(seen)
+        } else if is(SeenMistake::OneUp) {
+            epoch.map_or(seen, |e| Epoch(e.0 + 1))
+        } else {
+            seen
+        };
+        (after, Some(epoch))
+    }
+}
+
+/// The most cases a wrong version must differ in, so that one is not caught by a single case.
+const MIN_CAUGHT: usize = 20;
+
+fn seen_caught(mistake: SeenMistake) -> usize {
+    seen_differences(seen_with(Some(mistake))).len()
+}
+
+#[test]
+fn the_see_epoch_wrong_versions_differ_from_the_spec_only_by_their_mistake() {
+    assert!(seen_differences(seen_with(None)).is_empty());
+}
+
+#[test]
+fn the_cases_catch_an_equal_epoch_returning_records_to_held() {
+    assert!(seen_caught(SeenMistake::EqualResets) >= MIN_CAUGHT);
+}
+
+#[test]
+fn the_cases_catch_a_lower_epoch_returning_records_to_held() {
+    assert!(seen_caught(SeenMistake::LowerResets) >= MIN_CAUGHT);
+}
+
+#[test]
+fn the_cases_catch_a_higher_epoch_keeping_acknowledged_records() {
+    assert!(seen_caught(SeenMistake::NoReset) >= MIN_CAUGHT);
+}
+
+#[test]
+fn the_cases_catch_a_higher_epoch_keeping_records_with_no_answer() {
+    assert!(seen_caught(SeenMistake::NoAnswerKept) >= MIN_CAUGHT);
+}
+
+#[test]
+fn the_cases_catch_a_higher_epoch_keeping_refused_records() {
+    assert!(seen_caught(SeenMistake::RefusedKept) >= MIN_CAUGHT);
+}
+
+#[test]
+fn the_cases_catch_keeping_the_journal_s_epoch_after_hearing_a_higher_one() {
+    assert!(seen_caught(SeenMistake::EpochNotTaken) >= MIN_CAUGHT);
+}
+
+#[test]
+fn the_cases_catch_the_epoch_going_down() {
+    assert!(seen_caught(SeenMistake::LowerTaken) >= MIN_CAUGHT);
+}
+
+#[test]
+fn the_cases_catch_a_journal_that_never_heard_an_epoch_ignoring_a_pull() {
+    assert!(seen_caught(SeenMistake::NeverHeardIgnored) >= MIN_CAUGHT);
+}
+
+#[test]
+fn the_cases_catch_a_new_epoch_one_above_the_journal_s_instead_of_the_one_seen() {
+    assert!(seen_caught(SeenMistake::OneUp) >= MIN_CAUGHT);
+}
+
+#[test]
+fn the_cases_catch_records_returned_to_held_moving_behind_the_held_ones() {
+    assert!(seen_caught(SeenMistake::ResetToTheBack) >= MIN_CAUGHT);
 }

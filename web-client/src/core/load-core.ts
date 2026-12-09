@@ -8,14 +8,15 @@ import init, {
   next_batch,
   own_player_id,
   pack,
+  see_epoch,
   stored_signature,
   unpack,
   username,
 } from 'fortymm-core-wasm'
 
-// The journal's records, as the core's next_batch and apply_reply take and give them. A record id
-// is 32 bytes. A journal epoch of null means the journal has never heard one; the server's start
-// at 1.
+// The journal's records, as the core's next_batch, apply_reply and see_epoch take and give them. A
+// record id is 32 bytes. A journal epoch of null means the journal has never heard one; the
+// server's start at 1.
 export type RecordKind = 'score' | 'request' | 'grant' | 'player' | 'other' | 'unknown'
 export type Answer =
   | { answer: 'holds' }
@@ -31,6 +32,7 @@ export type Batch = { ids: Uint8Array[]; epoch: number | null }
 export type ReplyAnswer = Answer | { answer: 'retry-later' }
 export type ReplyItem = { id: Uint8Array; answer: ReplyAnswer }
 export type AppliedReply = { entries: JournalEntry[]; epoch: number; unusable: Uint8Array[] }
+export type SeenEpoch = { entries: JournalEntry[]; epoch: number }
 
 // A signed record as it travels: its body's bytes and its 64-byte signature (r then s).
 export type SignedRecord = { body: Uint8Array; signature: Uint8Array }
@@ -79,6 +81,9 @@ export interface Core {
     replyEpoch: number,
     reply: ReplyItem[],
   ) => AppliedReply
+  // The journal after a pull carried the server's epoch `seen`: a higher one than the journal's
+  // returns every record to held; a journal that never heard one takes it.
+  see_epoch: (entries: JournalEntry[], epoch: number | null, seen: number) => SeenEpoch
   // The body of a hello record for the 33-byte `signer` to sign: `random` is 8 bytes from the
   // platform's generator, `clock` the device clock in milliseconds since the Unix epoch, or
   // undefined to leave it out.
@@ -118,6 +123,7 @@ const core: Core = {
   stored_signature,
   check_record,
   pack,
+  see_epoch,
   unpack,
 }
 
