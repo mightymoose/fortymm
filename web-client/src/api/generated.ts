@@ -182,6 +182,21 @@ export interface PlayersDocument {
 }
 
 /**
+ * `epoch` is the server's epoch, which only ever goes up.
+ */
+export interface PullMeta {
+  /** @minimum 1 */
+  epoch: number;
+}
+
+/**
+ * What the server tells the device: for now, its epoch.
+ */
+export interface PullDocument {
+  meta: PullMeta;
+}
+
+/**
  * The environment the parcel was made for, and the one this server runs in (1 production,
  * 2 UAT, 3 development).
  */
@@ -417,4 +432,48 @@ export const getPlayers = async (params?: GetPlayersParams, options?: RequestIni
 
   const data: getPlayersResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as getPlayersResponse
+}
+
+
+
+export type pullResponse200 = {
+  data: PullDocument
+  status: 200
+}
+
+export type pullResponseSuccess = (pullResponse200) & {
+  headers: Headers;
+};
+;
+
+export type pullResponse = (pullResponseSuccess)
+
+export const getPullUrl = () => {
+
+
+
+
+  return `/api/v1/pull`
+}
+
+/**
+ * Read on every request; never cached, since an epoch kept from an earlier answer could hide a restore. Asks nothing of the device: the epoch is the whole server's.
+ * @summary Ask the server what it knows: for now, its epoch
+ */
+export const pull = async ( options?: RequestInit): Promise<pullResponse> => {
+
+  const res = await fetch(getPullUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: pullResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as pullResponse
 }

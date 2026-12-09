@@ -161,6 +161,25 @@
           }
         ]
       }
+    },
+    "/api/v1/pull": {
+      "get": {
+        "summary": "Ask the server what it knows: for now, its epoch",
+        "description": "Read on every request; never cached, since an epoch kept from an earlier answer could hide a restore. Asks nothing of the device: the epoch is the whole server's.",
+        "operationId": "pull",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PullDocument"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -530,6 +549,36 @@
         ],
         "title": "PlayersPageMeta",
         "description": "`total` is how many players match, on every page, counted when the page was made."
+      },
+      "PullDocument": {
+        "properties": {
+          "meta": {
+            "$ref": "#/components/schemas/PullMeta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "meta"
+        ],
+        "title": "PullDocument",
+        "description": "What the server tells the device: for now, its epoch."
+      },
+      "PullMeta": {
+        "properties": {
+          "epoch": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Epoch"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "epoch"
+        ],
+        "title": "PullMeta",
+        "description": "`epoch` is the server's epoch, which only ever goes up."
       },
       "RecordAttributes": {
         "properties": {

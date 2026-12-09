@@ -1,0 +1,8 @@
+# The reply carries an empty data list that this cut does not have
+# file: app/v1/pull.py
+<<<<
+    meta: PullMeta
+====
+    meta: PullMeta
+    data: list[int] = []
+>>>>

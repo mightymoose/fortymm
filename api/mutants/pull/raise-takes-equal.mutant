@@ -1,0 +1,7 @@
+# raise_epoch takes the epoch it already has
+# file: migrations/versions/0002_raise_epoch.py
+<<<<
+          update server_epoch set epoch = to_epoch where epoch < to_epoch
+====
+          update server_epoch set epoch = to_epoch where epoch <= to_epoch
+>>>>

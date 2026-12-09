@@ -1,0 +1,15 @@
+# The pull reads the epoch once per process and keeps answering it
+# file: app/v1/pull.py
+<<<<
+router = APIRouter()
+====
+router = APIRouter()
+_kept: list[int] = []
+>>>>
+<<<<
+    return PullDocument(meta=PullMeta(epoch=await read_epoch(engine)))
+====
+    if not _kept:
+        _kept.append(await read_epoch(engine))
+    return PullDocument(meta=PullMeta(epoch=_kept[0]))
+>>>>

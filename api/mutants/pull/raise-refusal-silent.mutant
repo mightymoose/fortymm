@@ -1,0 +1,8 @@
+# raise_epoch refuses an epoch not higher without an error, so the operator is not told
+# file: migrations/versions/0002_raise_epoch.py
+<<<<
+            raise exception 'the epoch is %, and a raise must be higher: % is not',
+              now_epoch, to_epoch using errcode = 'FM030';
+====
+            return now_epoch;
+>>>>

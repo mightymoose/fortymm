@@ -1,0 +1,7 @@
+# The pull's reply may be cached, so a browser can answer an old epoch from its cache
+# file: app/v1/pull.py
+<<<<
+    response.headers["Cache-Control"] = "no-store"
+====
+    pass
+>>>>

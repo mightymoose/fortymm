@@ -1,0 +1,7 @@
+# raise_epoch keeps PostgreSQL's default, so every role, the app's too, may run it
+# file: migrations/versions/0002_raise_epoch.py
+<<<<
+    op.execute("revoke all on function raise_epoch(bigint) from public")
+====
+    pass
+>>>>

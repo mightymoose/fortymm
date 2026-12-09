@@ -4,4 +4,5 @@ set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
 docker compose up --detach --wait db >&2
 exec docker compose run --rm --build --no-deps -v "$PWD/core/vectors:/opt/fortymm-core/cases:ro" \
-  api bash mutants/parcels.sh "$@"
+  -e MUTANT_GROUP=parcels -e MUTANT_TESTS=tests/v1/test_parcels.py \
+  api bash mutants/endpoint.sh "$@"
