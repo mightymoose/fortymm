@@ -70,6 +70,19 @@ export class AppLayoutPage {
     return this.page.getByRole('banner').getByRole('button', { name: username, exact: true })
   }
 
+  // Opens the user menu from `button` with the keyboard: focuses it and presses Enter. Resolves once
+  // the menu is open.
+  async openUserMenuWithKeyboard(button: Locator) {
+    await button.focus()
+    await this.page.keyboard.press('Enter')
+    await this.userMenu.waitFor()
+  }
+
+  // A link in the sidebar, by its name ("Dashboard").
+  sidebarLink(name: string) {
+    return this.sidebar.getByRole('link', { name, exact: true })
+  }
+
   // Opens the user menu from `button` and chooses the item named `name` ("Settings").
   async chooseFromUserMenu(button: Locator, name: string) {
     await button.click()

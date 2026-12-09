@@ -41,3 +41,37 @@ test('takes the same place on a phone with no identity as the avatar does', asyn
   const avatarButton = await (await withIdentity.findUserMenuButton()).boundingBox()
   expect(await without.noIdentityMenuButton.boundingBox()).toEqual(avatarButton)
 })
+
+test.describe('with the menu open from the keyboard on a desktop', () => {
+  test('Tab closes it', async ({ page }) => {
+    const layout = new AppLayoutPage(page)
+    await layout.gotoOnDesktop()
+    await layout.openUserMenuWithKeyboard(await layout.findUserMenuButton())
+    await page.keyboard.press('Tab')
+    await expect(layout.userMenu).toBeHidden()
+  })
+
+  test('Tab moves focus to the sidebar’s first link, after the button', async ({ page }) => {
+    const layout = new AppLayoutPage(page)
+    await layout.gotoOnDesktop()
+    await layout.openUserMenuWithKeyboard(await layout.findUserMenuButton())
+    await page.keyboard.press('Tab')
+    await expect(layout.sidebarLink('Dashboard')).toBeFocused()
+  })
+
+  test('Shift+Tab closes it', async ({ page }) => {
+    const layout = new AppLayoutPage(page)
+    await layout.gotoOnDesktop()
+    await layout.openUserMenuWithKeyboard(await layout.findUserMenuButton())
+    await page.keyboard.press('Shift+Tab')
+    await expect(layout.userMenu).toBeHidden()
+  })
+
+  test('Shift+Tab moves focus to the brand, before the button', async ({ page }) => {
+    const layout = new AppLayoutPage(page)
+    await layout.gotoOnDesktop()
+    await layout.openUserMenuWithKeyboard(await layout.findUserMenuButton())
+    await page.keyboard.press('Shift+Tab')
+    await expect(layout.brand).toBeFocused()
+  })
+})
