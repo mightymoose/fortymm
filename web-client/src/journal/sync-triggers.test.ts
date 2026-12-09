@@ -44,16 +44,18 @@ afterEach(() => {
 // --- Scripted cycles --------------------------------------------------------------------------
 
 // A cycle's result, written short: "A100/37" applied, 100 sent and 37 acknowledged; "N" nothing
-// to send; "B" busy; "F" failed (unreachable); "I" a reply from an older epoch, ignored.
+// to send; "B" busy; "F" failed (unreachable); "I" a reply from an older epoch, ignored. Each pull
+// but the skipped one after "F" hears the epoch the journal has, so changes nothing.
 function result(code: string): SyncResult {
-  if (code === 'N') return { sync: 'nothing-to-send' }
+  const same = { pull: { pull: 'same-epoch', epoch: 2 } } as const
+  if (code === 'N') return { sync: 'nothing-to-send', ...same }
   if (code === 'B') return { sync: 'busy' }
-  if (code === 'F') return { sync: 'failed', reason: 'unreachable' }
-  if (code === 'I') return { sync: 'ignored', sent: 100, replyEpoch: 1, epoch: 2 }
+  if (code === 'F') return { sync: 'failed', reason: 'unreachable', pull: { pull: 'skipped' } }
+  if (code === 'I') return { sync: 'ignored', sent: 100, replyEpoch: 1, epoch: 2, ...same }
   const applied = /^A(\d+)\/(\d+)$/.exec(code)
   if (!applied) throw new Error(`not a result: ${code}`)
   const [sent, acknowledged] = [Number(applied[1]), Number(applied[2])]
-  return { sync: 'applied', sent, acknowledged, unusable: 0, epoch: 1 }
+  return { sync: 'applied', sent, acknowledged, unusable: 0, epoch: 2, ...same }
 }
 
 // A backstop for runs that never stop: past this many cycles or posts, everything fails, so a wrong
@@ -250,7 +252,7 @@ function gated() {
       const finished = new Promise<void>((resolve) => (finishNow = resolve))
       startedNow()
       await finished
-      return { sync: 'nothing-to-send' }
+      return { sync: 'nothing-to-send', pull: { pull: 'same-epoch', epoch: 2 } }
     },
     waitForLock: async () => {},
   })
@@ -453,15 +455,24 @@ function answered(ids: string[], answer: (i: number) => string): Response {
 
 const holdsAll: Answering = async (_, ids) => reply(ids, 'holds')
 
-// Stubs fetch with `answering`, and gives the ids of each post, as it is posted.
+// Stubs fetch with `answering`, and gives the ids of each post, as it is posted. A pull is
+// answered with the epoch of the last reply to a post (1 before any), as a server keeping to its
+// own word would, so it changes nothing.
 function serve(answering: Answering): string[][] {
   const posts: string[][] = []
-  vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+  let serverEpoch = 1
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    if (new URL(url, 'http://device.test').pathname === '/api/v1/pull') {
+      return json(200, { meta: { epoch: serverEpoch } })
+    }
     const parcel = core.unpack(new Uint8Array(await (init.body as Blob).arrayBuffer()))
     const ids = parcel.records.map((r) => idOf(r.body))
     posts.push(ids)
     if (posts.length > backstop) return json(500, {})
-    return answering(posts.length - 1, ids)
+    const response = await answering(posts.length - 1, ids)
+    const said = (await response.clone().json().catch(() => undefined)) as { meta?: { epoch?: number } } | undefined
+    if (typeof said?.meta?.epoch === 'number') serverEpoch = said.meta.epoch
+    return response
   })
   return posts
 }

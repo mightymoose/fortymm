@@ -1,0 +1,6 @@
+# The cycle never pulls: a device with nothing to send never hears a new epoch.
+<<<<
+      if (!pullsAfter(sent)) return { ...sent, pull: skipped }
+====
+      if (sent.sync !== 'busy') return { ...sent, pull: skipped }
+>>>>

@@ -1,0 +1,10 @@
+# The pull's reply is read strictly: a member the api adds later stops the epoch being heard.
+<<<<
+const pullDocument = z.object({
+  meta: z.object({ epoch: z.int().min(1) }),
+}) satisfies z.ZodType<PullDocument>
+====
+const pullDocument = z.strictObject({
+  meta: z.strictObject({ epoch: z.int().min(1) }),
+}) satisfies z.ZodType<PullDocument>
+>>>>

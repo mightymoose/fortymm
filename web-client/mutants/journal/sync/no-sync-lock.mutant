@@ -5,9 +5,9 @@
     return await (async (lock: unknown) => {
 >>>>
 <<<<
-      return await apply(core, sent, options.pause)
+      return { ...sent, pull: await pullEpoch(core, options) }
     })
 ====
-      return await apply(core, sent, options.pause)
+      return { ...sent, pull: await pullEpoch(core, options) }
     })({})
 >>>>

@@ -1,12 +1,20 @@
 #!/usr/bin/env bash
-#MISE description="Run the journal's tests against each wrong version in web-client/mutants/journal/<file>/ (applied to src/journal/<file>.ts); each must be caught by at least 20 tests, and the unchanged code fail none"
+#MISE description="Run the journal's tests against each wrong version in web-client/mutants/journal/<file>/ (applied to src/journal/<file>.ts); each must be caught by at least 20 tests, and the unchanged code fail none. With names (such as sync/pull-never-runs), runs only those."
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
 # The trace replay reads the trace set; this rewrites it only when an input changed.
 ./bin/mise run requirements:tla-traces
 mutants=()
-for mutant in web-client/mutants/journal/*/*.mutant; do
-  file=$(basename "$(dirname "$mutant")")
-  mutants+=("src/journal/$file.ts:mutants/journal/$file/$(basename "$mutant")")
-done
+if [ "$#" -gt 0 ]; then
+  for name in "$@"; do
+    mutant=web-client/mutants/journal/$name.mutant
+    [ -f "$mutant" ] || { echo "no wrong version $mutant" >&2; exit 2; }
+    mutants+=("src/journal/${name%%/*}.ts:mutants/journal/$name.mutant")
+  done
+else
+  for mutant in web-client/mutants/journal/*/*.mutant; do
+    file=$(basename "$(dirname "$mutant")")
+    mutants+=("src/journal/$file.ts:mutants/journal/$file/$(basename "$mutant")")
+  done
+fi
 exec docker compose run --rm --build --no-deps web-client bash mutants/run.sh "${mutants[@]}"

@@ -17,7 +17,9 @@
 <<<<
       const entries = read.result as StoredEntry[]
       const epoch = readEpoch.result as number | null
+      const unusable = readUnusable.result as string[]
 ====
       const entries = firstRead.entries
       const epoch = firstRead.epoch
+      const unusable = readUnusable.result as string[]
 >>>>

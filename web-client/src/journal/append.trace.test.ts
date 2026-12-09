@@ -35,7 +35,10 @@
 // - ReceiveResponse answers the open post with the trace's response, its answers by record id in
 //   a shuffled order, and lets the cycle check and apply it. Its result must be the reply applied,
 //   or ignored when the reply's epoch is lower than the journal's;
-// - AbandonFetch fails the open post, as a network failure would;
+// - AbandonFetch fails the open post, as a network failure would, and the cycle skips its pull;
+// - after NothingToSend and ReceiveResponse the cycle goes on to its pull, which the model has no
+//   step for there: the stand-in answers every pull 503, so it changes nothing, and the result
+//   must say so. (Replaying PullSeesEpoch through the real pull comes later.)
 // - Crash stops it where it stands.
 // Two events are not built yet, and a test-only writer stands in for them, setting the stored
 // states and epoch to the trace's: a sync lock taken over from a frozen tab (from that event on,
@@ -433,6 +436,7 @@ const modelAttributes: Record<string, { answer: string; reason?: number }> = {
 async function stubApi() {
   const core = await loadCore()
   vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    if (new URL(url, 'http://device.test').pathname === '/api/v1/pull') return new Response('{}', { status: 503 })
     const parcel = core.unpack(new Uint8Array(await (init.body as Blob).arrayBuffer()))
     return new Promise<Response>((answer, fail) => {
       lastPost = {
@@ -486,12 +490,26 @@ async function cycleOn(cycle: Cycle, to: SyncStep): Promise<string | undefined> 
   return undefined
 }
 
+// The pull of every cycle that got a reply or had nothing to send: the stand-in's 503.
+const pullAnswered503 = { pull: 'failed', reason: 'unexpected-status', status: 503 }
+
+// Lets a cycle whose send is over go on through its pull to its end, and gives its result.
+async function endCycle(cycle: Cycle): Promise<SyncResult | string> {
+  if (!(await until(() => cycle.at === 'sent' || cycle.settled))) return 'the cycle never reached its pull'
+  if (!cycle.settled) {
+    cycle.at = undefined
+    cycle.go!()
+  }
+  return cycle.result!
+}
+
 // Stops a real cycle where it stands, as a context that died: its open post fails, or its pause
 // rejects. Gives its result, which must never be a reply applied.
 async function stopCycle(cycle: Cycle): Promise<SyncResult | undefined> {
   if (!cycle.real || cycle.settled) return undefined
-  if (cycle.post !== undefined) cycle.post.fail(new Error('the context died'))
-  else cycle.stop?.(new Error('the context died'))
+  // Stopped at a pause (its post may be long answered), or waiting on its open post.
+  if (cycle.at !== undefined || cycle.post === undefined) cycle.stop?.(new Error('the context died'))
+  else cycle.post.fail(new Error('the context died'))
   return cycle.result
 }
 
@@ -715,8 +733,9 @@ async function replay(
         if (!cycle.real) break
         cycle.at = undefined
         cycle.go!()
-        const result = await cycle.result
-        if (result?.sync !== 'nothing-to-send') {
+        const result = await endCycle(cycle)
+        if (typeof result === 'string') return fail(result)
+        if (result.sync !== 'nothing-to-send' || JSON.stringify(result.pull) !== JSON.stringify(pullAnswered503)) {
           return fail(`the cycle returned ${JSON.stringify(result)}, not nothing to send`)
         }
         cycleBehaviour = 'a cycle with nothing to send'
@@ -747,10 +766,15 @@ async function replay(
         }
         cycle.at = undefined
         cycle.go!()
-        const result = await cycle.result!
+        const result = await endCycle(cycle)
+        if (typeof result === 'string') return fail(result)
         const known = previous.journalEpoch
         const lower = known !== 0 && response.epoch < known
-        if (result.sync !== (lower ? 'ignored' : 'applied') || result.epoch !== state.journalEpoch) {
+        if (
+          result.sync !== (lower ? 'ignored' : 'applied') ||
+          result.epoch !== state.journalEpoch ||
+          JSON.stringify(result.pull) !== JSON.stringify(pullAnswered503)
+        ) {
           return fail(`the cycle returned ${JSON.stringify(result)}`)
         }
         cycleBehaviour = lower
@@ -767,8 +791,14 @@ async function replay(
         cycles.delete(name!)
         if (!cycle.real) break
         cycle.post!.fail(new TypeError('fetch failed'))
+        // A cycle that goes on to its pull stops at "sent" instead of ending: a difference, not a
+        // wait for ever (the cleanup stops it).
+        if (!(await until(() => cycle.settled || cycle.at !== undefined))) {
+          return fail('the cycle neither ended nor paused after giving up on its post')
+        }
+        if (!cycle.settled) return fail(`the cycle went on to "${cycle.at}" after giving up on its post`)
         const result = await cycle.result!
-        if (!(result.sync === 'failed' && result.reason === 'unreachable')) {
+        if (!(result.sync === 'failed' && result.reason === 'unreachable' && result.pull.pull === 'skipped')) {
           return fail(`the cycle returned ${JSON.stringify(result)}, not unreachable`)
         }
         cycleBehaviour = 'a cycle giving up on its post'

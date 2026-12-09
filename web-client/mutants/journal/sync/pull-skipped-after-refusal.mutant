@@ -1,0 +1,7 @@
+# The pull is skipped after any failed send, so a journal stuck on a refused parcel never hears a
+# restore.
+<<<<
+  if (sent.sync !== 'failed') return true
+====
+  if (sent.sync === 'failed') return false
+>>>>

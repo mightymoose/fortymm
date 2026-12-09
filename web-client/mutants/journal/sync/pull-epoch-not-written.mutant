@@ -1,0 +1,7 @@
+# The pull's apply returns the records to held but does not keep the new epoch.
+<<<<
+      if (heard.epoch !== epoch) meta.put(heard.epoch, epochKey)
+
+====
+
+>>>>
