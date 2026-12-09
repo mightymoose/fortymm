@@ -1,6 +1,6 @@
 import { type Locator, type Page } from '@playwright/test'
 import { sectionHeading } from '../locators.ts'
-import { type OverlaysBoard } from './overlays.board.ts'
+import { type OverlaysBoard, type OverlaysExample } from './overlays.board.ts'
 
 // The Overlays board in the app: /design-system/overlays.
 export class OverlaysAppPage implements OverlaysBoard {
@@ -14,5 +14,9 @@ export class OverlaysAppPage implements OverlaysBoard {
 
   async goto() {
     await this.page.goto('/design-system/overlays')
+  }
+
+  example(testId: OverlaysExample) {
+    return this.page.getByTestId(testId)
   }
 }

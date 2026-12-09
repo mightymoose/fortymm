@@ -2,7 +2,7 @@
 
    The phone/non-phone breakpoint is 768px, written here and nowhere else (a media query can't read
    a custom property). Narrower is a phone: no sidebar and no toggle for it, the brand centred, the
-   device's avatar alone, and the bottom bar, fixed to the bottom, as the navigation. At 768px and
+   user menu's button alone (the avatar), and the bottom bar, fixed to the bottom, as the navigation. At 768px and
    wider, the sidebar and its toggle show, the brand sits on the left after the toggle, the whole
    username shows beside the avatar, and the bottom bar is not displayed.
    The top bar, the sidebar and the bottom bar read what the breakpoint decides from the custom
@@ -42,6 +42,7 @@ body:has(.app-layout) .fm-toast-region {
     --app-layout-sidebar-display: flex;
     --app-layout-brand-justify: flex-start;
     --app-layout-username-display: inline;
+    --app-layout-username-end: var(--s-3);
     --app-layout-bottom-bar-display: none;
     --app-layout-wide-only-display: inline-flex;
     --app-layout-bottom-clear: env(safe-area-inset-bottom, 0px);
