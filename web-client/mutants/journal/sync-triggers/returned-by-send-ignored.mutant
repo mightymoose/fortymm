@@ -1,0 +1,6 @@
+# What the send's reply returned to held is not counted: only the pull is.
+<<<<
+  const bySend = result.sync === 'applied' ? result.returned : 0
+====
+  const bySend = 0
+>>>>

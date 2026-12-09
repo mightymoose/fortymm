@@ -1,0 +1,6 @@
+# A first epoch heard is not counted, only a higher one.
+<<<<
+  const byPull = pull.pull === 'first-epoch' || pull.pull === 'new-epoch' ? pull.returned : 0
+====
+  const byPull = pull.pull === 'new-epoch' ? pull.returned : 0
+>>>>

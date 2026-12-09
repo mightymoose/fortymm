@@ -125,11 +125,13 @@ export type SyncFailure =
 // What a send did.
 // - nothing-to-send: nothing is held;
 // - applied: the reply was applied. `sent` records went; `acknowledged` of them are no longer
-//   held; `unusable` of them got an answer their kind never gets; `epoch` is the journal's then;
+//   held; `unusable` of them got an answer their kind never gets; `returned` records of the
+//   journal were no longer held and now are (a reply from a higher epoch returns every record
+//   acknowledged before, sent or not); `epoch` is the journal's then;
 // - ignored: the reply came from `replyEpoch`, lower than the journal's `epoch`, so nothing changed.
 export type SendResult =
   | { sync: 'nothing-to-send' }
-  | { sync: 'applied'; sent: number; acknowledged: number; unusable: number; epoch: number }
+  | { sync: 'applied'; sent: number; acknowledged: number; unusable: number; returned: number; epoch: number }
   | { sync: 'ignored'; sent: number; replyEpoch: number; epoch: number }
   | SyncFailure
 
@@ -436,6 +438,9 @@ function applyInOneTransaction(
         acknowledged: sent.filter((id) => after.get(id) !== undefined && after.get(id) !== 'held')
           .length,
         unusable: applied.unusable.length,
+        returned: entries.filter(
+          (entry, i) => entry.state.state !== 'held' && applied.entries[i].state.state === 'held',
+        ).length,
         epoch: applied.epoch,
       }
     }

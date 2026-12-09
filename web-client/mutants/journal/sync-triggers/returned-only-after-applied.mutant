@@ -1,0 +1,7 @@
+# Records returned keep a run going only after a reply applied, not after nothing to send, a
+# failure or an ignored reply.
+<<<<
+      if (returned(result) > 0) continue
+====
+      if (returned(result) > 0 && result.sync === 'applied') continue
+>>>>

@@ -1,0 +1,6 @@
+# What the pull returned to held is not counted: only the send's reply is.
+<<<<
+  const byPull = pull.pull === 'first-epoch' || pull.pull === 'new-epoch' ? pull.returned : 0
+====
+  const byPull = pull.pull === 'first-epoch' || pull.pull === 'new-epoch' ? 0 : 0
+>>>>
