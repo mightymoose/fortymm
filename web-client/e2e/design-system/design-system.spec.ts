@@ -4,6 +4,7 @@ import { type ControlRole, type Margins, type NamedRole } from './locators.ts'
 import { type ContainersExample } from './containers/containers.board.ts'
 import { type ChoiceRole, type FormsExample } from './forms/forms.board.ts'
 import { type FoundationsExample, type SwatchGroup } from './main/main.board.ts'
+import { type OverlaysExample } from './overlays/overlays.board.ts'
 import { type RolesExample, type RolesRole } from './roles/roles.board.ts'
 
 // The colour swatches on the Foundations board, by group and name.
@@ -280,6 +281,10 @@ const containersNamed: Partial<Record<ContainersExample, [NamedRole, string][]>>
   ],
 }
 const containersExamples: ContainersExample[] = ['ex-card', 'ex-scroll-area', 'ex-split-view']
+
+// The examples on the Overlays board, each captured whole: a menu's and a dialog's shadows fall
+// inside it.
+const overlaysExamples: OverlaysExample[] = ['ex-tooltip', 'ex-dialog', 'ex-menu']
 
 // The toasts on the Containers board: each one's message, and its screenshot's name. Each is
 // captured with its shadow (toastMargins); the stage's 28px gap is less than the shadow's reach
@@ -843,6 +848,20 @@ for (const target of targets) {
       const { overlays } = target.boards(page)
       await overlays.goto()
       await expect(overlays.overlaysHeading).toBeVisible()
+    })
+
+    test.describe('Overlays board', () => {
+      for (const example of overlaysExamples) {
+        test(`matches the ${example} example`, async ({ page }) => {
+          const { overlays } = target.boards(page)
+          await overlays.goto()
+          await expect(overlays.example(example)).toHaveScreenshot([
+            'overlays',
+            'examples',
+            `${example}.png`,
+          ])
+        })
+      }
     })
 
     test('match board shows Match components', async ({ page }) => {

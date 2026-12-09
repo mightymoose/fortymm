@@ -4,7 +4,7 @@ import { AppPage } from '../../App.page.tsx'
 import { AppLayoutPage } from '../AppLayout.page.tsx'
 
 describe('Sidebar', () => {
-  it('links to the dashboard, matches, players, admin and settings, in that order', async () => {
+  it('links to the dashboard, matches, players and admin, in that order', async () => {
     const page = await AppLayoutPage.renderSidebar()
     const links = await page.findSidebarLinks()
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
@@ -12,7 +12,6 @@ describe('Sidebar', () => {
       ['Matches', '/matches'],
       ['Players', '/players'],
       ['Admin', '/admin'],
-      ['Settings', '/settings'],
     ])
   })
 
@@ -22,7 +21,6 @@ describe('Sidebar', () => {
     { path: '/matches/new', current: 'Matches' },
     { path: '/players', current: 'Players' },
     { path: '/admin', current: 'Admin' },
-    { path: '/settings', current: 'Settings' },
   ])('at $path, marks $current as the current page, and no other', async ({ path, current }) => {
     const page = await AppLayoutPage.renderSidebar({ path })
     expect(AppLayoutPage.current(await page.findSidebarLinks())).toEqual([current])
@@ -31,7 +29,7 @@ describe('Sidebar', () => {
   it('collapsed, shows each link’s icon only', async () => {
     const page = await AppLayoutPage.renderSidebar({ expanded: false })
     const links = await page.findSidebarLinks()
-    expect(links.map((link) => link.textContent)).toEqual(['', '', '', '', ''])
+    expect(links.map((link) => link.textContent)).toEqual(['', '', '', ''])
   })
 
   it('collapsed, names each link by its tooltip', async () => {

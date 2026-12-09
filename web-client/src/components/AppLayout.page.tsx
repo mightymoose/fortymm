@@ -74,6 +74,32 @@ export class AppLayoutPage {
     return within(screen.getByRole('banner')).queryByRole('img')
   }
 
+  // The user menu's button in the top bar, by its name: the device's username, or "Menu" while it
+  // has none.
+  async findUserMenuButton(name: string) {
+    return within(await this.findBanner()).findByRole('button', { name })
+  }
+
+  // The user menu, once it is open.
+  findUserMenu() {
+    return screen.findByRole('menu')
+  }
+
+  // The user menu, or null if it is closed.
+  queryUserMenu() {
+    return screen.queryByRole('menu')
+  }
+
+  // The items in the open user menu, in order.
+  async findUserMenuItems() {
+    return within(await this.findUserMenu()).findAllByRole('menuitem')
+  }
+
+  // An item in the open user menu, by its name ("Settings").
+  async findUserMenuItem(name: string) {
+    return within(await this.findUserMenu()).findByRole('menuitem', { name })
+  }
+
   // The button in the top bar that collapses and expands the sidebar.
   findSidebarToggle() {
     return screen.findByRole('button', { name: 'Sidebar' })

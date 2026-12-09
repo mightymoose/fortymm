@@ -51,18 +51,24 @@
   border-radius: var(--r-sm);
 }
 
-/* The device's avatar (the kit's 36px .fm-avatar), and at non-phone widths its whole username
-   after it (AppLayout.css's breakpoint): at the far end of the bar, centred in it, the toggle's
-   12px inset from the edge. Out of the flow, so the brand stays centred on phones and after the
-   toggle wider. */
-.top-bar__account {
+/* The user menu's button (UserMenu): at the far end of the bar, centred in it, in the bar's 8px
+   padding as the toggle is at the start. Out of the flow, so the brand stays centred on phones and
+   after the toggle wider, and the button's width moves nothing. */
+.top-bar__menu {
   position: absolute;
-  inset-inline-end: var(--s-3);
+  inset-inline-end: var(--s-2);
   top: 50%;
   display: flex;
-  align-items: center;
-  gap: var(--s-2);
   transform: translateY(-50%);
+}
+
+/* The button once the device knows who it is: a ghost button (the kit's fm-btn--ghost) holding the
+   device's avatar (the kit's 36px .fm-avatar), 1px inside the kit's 1px border, so on phones it is
+   40px square like the icon-only button before it. At non-phone widths (AppLayout.css's breakpoint)
+   the whole username follows the avatar, and the button ends the toggle's 12px past it. */
+.top-bar__account {
+  padding: 1px;
+  padding-inline-end: var(--app-layout-username-end, 1px);
 }
 
 /* The username: secondary text (fg-2), so it doesn't compete with the brand. */

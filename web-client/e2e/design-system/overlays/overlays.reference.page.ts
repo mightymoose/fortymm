@@ -1,7 +1,7 @@
 import { type Locator, type Page } from '@playwright/test'
 import { sectionHeading } from '../locators.ts'
 import { gotoReference } from '../reference.ts'
-import { type OverlaysBoard } from './overlays.board.ts'
+import { type OverlaysBoard, type OverlaysExample } from './overlays.board.ts'
 
 // The Overlays board in the reference: Overlays.dc.html.
 export class OverlaysReferencePage implements OverlaysBoard {
@@ -15,5 +15,9 @@ export class OverlaysReferencePage implements OverlaysBoard {
 
   async goto() {
     await gotoReference(this.page, 'Overlays.dc.html')
+  }
+
+  example(testId: OverlaysExample) {
+    return this.page.getByTestId(testId)
   }
 }
