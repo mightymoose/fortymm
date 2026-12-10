@@ -1,0 +1,7 @@
+# Any rated number other than 0 reads as rated.
+<<<<
+        layout::rated::YES => true,
+        _ => return Err(Unreadable::Damaged),
+====
+        _ => true,
+>>>>

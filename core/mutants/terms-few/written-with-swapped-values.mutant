@@ -1,0 +1,8 @@
+# Best of is written under the rated key and rated under the best of key.
+<<<<
+        (layout::key::BEST_OF, Value::Uint(terms.best_of.games())),
+        (layout::key::RATED, Value::Uint(rated)),
+====
+        (layout::key::BEST_OF, Value::Uint(rated)),
+        (layout::key::RATED, Value::Uint(terms.best_of.games())),
+>>>>

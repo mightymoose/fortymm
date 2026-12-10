@@ -1,0 +1,8 @@
+# The version is not checked: any number is read as version 1.
+<<<<
+        Some((layout::key::VERSION, Value::Uint(version))) => {
+            return Err(Unreadable::AnotherVersion(*version));
+        }
+====
+        Some((layout::key::VERSION, Value::Uint(_))) => {}
+>>>>

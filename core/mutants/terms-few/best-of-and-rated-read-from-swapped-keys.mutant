@@ -1,0 +1,10 @@
+# Best of is read from key 2 and rated from key 1.
+<<<<
+        _,
+        (layout::key::BEST_OF, Value::Uint(games)),
+        (layout::key::RATED, Value::Uint(rated)),
+====
+        _,
+        (layout::key::BEST_OF, Value::Uint(rated)),
+        (layout::key::RATED, Value::Uint(games)),
+>>>>

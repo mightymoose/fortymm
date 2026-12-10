@@ -1,0 +1,5121 @@
+{
+  "about": "A match's terms, layout version 1 (core/FORMAT.md section 7). Written by core/tests/terms.rs. Each case gives bytes and what reading them must give: the terms, another layout version, or damaged. The group \"good\" holds every terms of version 1, and its bytes are what writing those terms must make.",
+  "cases": [
+    {
+      "bytes": "a3000101010200",
+      "expected": {
+        "terms": {
+          "best_of": 1,
+          "rated": false
+        }
+      },
+      "group": "good",
+      "name": "good/best-of-1-not-rated"
+    },
+    {
+      "bytes": "a3000101010201",
+      "expected": {
+        "terms": {
+          "best_of": 1,
+          "rated": true
+        }
+      },
+      "group": "good",
+      "name": "good/best-of-1-rated"
+    },
+    {
+      "bytes": "a3000101030200",
+      "expected": {
+        "terms": {
+          "best_of": 3,
+          "rated": false
+        }
+      },
+      "group": "good",
+      "name": "good/best-of-3-not-rated"
+    },
+    {
+      "bytes": "a3000101030201",
+      "expected": {
+        "terms": {
+          "best_of": 3,
+          "rated": true
+        }
+      },
+      "group": "good",
+      "name": "good/best-of-3-rated"
+    },
+    {
+      "bytes": "a3000101050200",
+      "expected": {
+        "terms": {
+          "best_of": 5,
+          "rated": false
+        }
+      },
+      "group": "good",
+      "name": "good/best-of-5-not-rated"
+    },
+    {
+      "bytes": "a3000101050201",
+      "expected": {
+        "terms": {
+          "best_of": 5,
+          "rated": true
+        }
+      },
+      "group": "good",
+      "name": "good/best-of-5-rated"
+    },
+    {
+      "bytes": "a3000101070200",
+      "expected": {
+        "terms": {
+          "best_of": 7,
+          "rated": false
+        }
+      },
+      "group": "good",
+      "name": "good/best-of-7-not-rated"
+    },
+    {
+      "bytes": "a3000101070201",
+      "expected": {
+        "terms": {
+          "best_of": 7,
+          "rated": true
+        }
+      },
+      "group": "good",
+      "name": "good/best-of-7-rated"
+    },
+    {
+      "bytes": "a3000001050201",
+      "expected": {
+        "another_version": 0
+      },
+      "group": "another-version",
+      "name": "another-version/version-0-version-1-fields"
+    },
+    {
+      "bytes": "a10000",
+      "expected": {
+        "another_version": 0
+      },
+      "group": "another-version",
+      "name": "another-version/version-0-nothing-else"
+    },
+    {
+      "bytes": "a40000010502010300",
+      "expected": {
+        "another_version": 0
+      },
+      "group": "another-version",
+      "name": "another-version/version-0-an-extra-key"
+    },
+    {
+      "bytes": "a3000001090202",
+      "expected": {
+        "another_version": 0
+      },
+      "group": "another-version",
+      "name": "another-version/version-0-fields-version-1-refuses"
+    },
+    {
+      "bytes": "a3000201050201",
+      "expected": {
+        "another_version": 2
+      },
+      "group": "another-version",
+      "name": "another-version/version-2-version-1-fields"
+    },
+    {
+      "bytes": "a10002",
+      "expected": {
+        "another_version": 2
+      },
+      "group": "another-version",
+      "name": "another-version/version-2-nothing-else"
+    },
+    {
+      "bytes": "a40002010502010300",
+      "expected": {
+        "another_version": 2
+      },
+      "group": "another-version",
+      "name": "another-version/version-2-an-extra-key"
+    },
+    {
+      "bytes": "a3000201090202",
+      "expected": {
+        "another_version": 2
+      },
+      "group": "another-version",
+      "name": "another-version/version-2-fields-version-1-refuses"
+    },
+    {
+      "bytes": "a3000301050201",
+      "expected": {
+        "another_version": 3
+      },
+      "group": "another-version",
+      "name": "another-version/version-3-version-1-fields"
+    },
+    {
+      "bytes": "a10003",
+      "expected": {
+        "another_version": 3
+      },
+      "group": "another-version",
+      "name": "another-version/version-3-nothing-else"
+    },
+    {
+      "bytes": "a40003010502010300",
+      "expected": {
+        "another_version": 3
+      },
+      "group": "another-version",
+      "name": "another-version/version-3-an-extra-key"
+    },
+    {
+      "bytes": "a3000301090202",
+      "expected": {
+        "another_version": 3
+      },
+      "group": "another-version",
+      "name": "another-version/version-3-fields-version-1-refuses"
+    },
+    {
+      "bytes": "a3001701050201",
+      "expected": {
+        "another_version": 23
+      },
+      "group": "another-version",
+      "name": "another-version/version-23-version-1-fields"
+    },
+    {
+      "bytes": "a10017",
+      "expected": {
+        "another_version": 23
+      },
+      "group": "another-version",
+      "name": "another-version/version-23-nothing-else"
+    },
+    {
+      "bytes": "a40017010502010300",
+      "expected": {
+        "another_version": 23
+      },
+      "group": "another-version",
+      "name": "another-version/version-23-an-extra-key"
+    },
+    {
+      "bytes": "a3001701090202",
+      "expected": {
+        "another_version": 23
+      },
+      "group": "another-version",
+      "name": "another-version/version-23-fields-version-1-refuses"
+    },
+    {
+      "bytes": "a300181801050201",
+      "expected": {
+        "another_version": 24
+      },
+      "group": "another-version",
+      "name": "another-version/version-24-version-1-fields"
+    },
+    {
+      "bytes": "a1001818",
+      "expected": {
+        "another_version": 24
+      },
+      "group": "another-version",
+      "name": "another-version/version-24-nothing-else"
+    },
+    {
+      "bytes": "a4001818010502010300",
+      "expected": {
+        "another_version": 24
+      },
+      "group": "another-version",
+      "name": "another-version/version-24-an-extra-key"
+    },
+    {
+      "bytes": "a300181801090202",
+      "expected": {
+        "another_version": 24
+      },
+      "group": "another-version",
+      "name": "another-version/version-24-fields-version-1-refuses"
+    },
+    {
+      "bytes": "a30018ff01050201",
+      "expected": {
+        "another_version": 255
+      },
+      "group": "another-version",
+      "name": "another-version/version-255-version-1-fields"
+    },
+    {
+      "bytes": "a10018ff",
+      "expected": {
+        "another_version": 255
+      },
+      "group": "another-version",
+      "name": "another-version/version-255-nothing-else"
+    },
+    {
+      "bytes": "a40018ff010502010300",
+      "expected": {
+        "another_version": 255
+      },
+      "group": "another-version",
+      "name": "another-version/version-255-an-extra-key"
+    },
+    {
+      "bytes": "a30018ff01090202",
+      "expected": {
+        "another_version": 255
+      },
+      "group": "another-version",
+      "name": "another-version/version-255-fields-version-1-refuses"
+    },
+    {
+      "bytes": "a30019010001050201",
+      "expected": {
+        "another_version": 256
+      },
+      "group": "another-version",
+      "name": "another-version/version-256-version-1-fields"
+    },
+    {
+      "bytes": "a100190100",
+      "expected": {
+        "another_version": 256
+      },
+      "group": "another-version",
+      "name": "another-version/version-256-nothing-else"
+    },
+    {
+      "bytes": "a400190100010502010300",
+      "expected": {
+        "another_version": 256
+      },
+      "group": "another-version",
+      "name": "another-version/version-256-an-extra-key"
+    },
+    {
+      "bytes": "a30019010001090202",
+      "expected": {
+        "another_version": 256
+      },
+      "group": "another-version",
+      "name": "another-version/version-256-fields-version-1-refuses"
+    },
+    {
+      "bytes": "a30019ffff01050201",
+      "expected": {
+        "another_version": 65535
+      },
+      "group": "another-version",
+      "name": "another-version/version-65535-version-1-fields"
+    },
+    {
+      "bytes": "a10019ffff",
+      "expected": {
+        "another_version": 65535
+      },
+      "group": "another-version",
+      "name": "another-version/version-65535-nothing-else"
+    },
+    {
+      "bytes": "a40019ffff010502010300",
+      "expected": {
+        "another_version": 65535
+      },
+      "group": "another-version",
+      "name": "another-version/version-65535-an-extra-key"
+    },
+    {
+      "bytes": "a30019ffff01090202",
+      "expected": {
+        "another_version": 65535
+      },
+      "group": "another-version",
+      "name": "another-version/version-65535-fields-version-1-refuses"
+    },
+    {
+      "bytes": "a3001a0001000001050201",
+      "expected": {
+        "another_version": 65536
+      },
+      "group": "another-version",
+      "name": "another-version/version-65536-version-1-fields"
+    },
+    {
+      "bytes": "a1001a00010000",
+      "expected": {
+        "another_version": 65536
+      },
+      "group": "another-version",
+      "name": "another-version/version-65536-nothing-else"
+    },
+    {
+      "bytes": "a4001a00010000010502010300",
+      "expected": {
+        "another_version": 65536
+      },
+      "group": "another-version",
+      "name": "another-version/version-65536-an-extra-key"
+    },
+    {
+      "bytes": "a3001a0001000001090202",
+      "expected": {
+        "another_version": 65536
+      },
+      "group": "another-version",
+      "name": "another-version/version-65536-fields-version-1-refuses"
+    },
+    {
+      "bytes": "a3001affffffff01050201",
+      "expected": {
+        "another_version": 4294967295
+      },
+      "group": "another-version",
+      "name": "another-version/version-4294967295-version-1-fields"
+    },
+    {
+      "bytes": "a1001affffffff",
+      "expected": {
+        "another_version": 4294967295
+      },
+      "group": "another-version",
+      "name": "another-version/version-4294967295-nothing-else"
+    },
+    {
+      "bytes": "a4001affffffff010502010300",
+      "expected": {
+        "another_version": 4294967295
+      },
+      "group": "another-version",
+      "name": "another-version/version-4294967295-an-extra-key"
+    },
+    {
+      "bytes": "a3001affffffff01090202",
+      "expected": {
+        "another_version": 4294967295
+      },
+      "group": "another-version",
+      "name": "another-version/version-4294967295-fields-version-1-refuses"
+    },
+    {
+      "bytes": "a3001b000000010000000001050201",
+      "expected": {
+        "another_version": 4294967296
+      },
+      "group": "another-version",
+      "name": "another-version/version-4294967296-version-1-fields"
+    },
+    {
+      "bytes": "a1001b0000000100000000",
+      "expected": {
+        "another_version": 4294967296
+      },
+      "group": "another-version",
+      "name": "another-version/version-4294967296-nothing-else"
+    },
+    {
+      "bytes": "a4001b0000000100000000010502010300",
+      "expected": {
+        "another_version": 4294967296
+      },
+      "group": "another-version",
+      "name": "another-version/version-4294967296-an-extra-key"
+    },
+    {
+      "bytes": "a3001b000000010000000001090202",
+      "expected": {
+        "another_version": 4294967296
+      },
+      "group": "another-version",
+      "name": "another-version/version-4294967296-fields-version-1-refuses"
+    },
+    {
+      "bytes": "a3001bffffffffffffffff01050201",
+      "expected": {
+        "another_version": 18446744073709551615
+      },
+      "group": "another-version",
+      "name": "another-version/version-18446744073709551615-version-1-fields"
+    },
+    {
+      "bytes": "a1001bffffffffffffffff",
+      "expected": {
+        "another_version": 18446744073709551615
+      },
+      "group": "another-version",
+      "name": "another-version/version-18446744073709551615-nothing-else"
+    },
+    {
+      "bytes": "a4001bffffffffffffffff010502010300",
+      "expected": {
+        "another_version": 18446744073709551615
+      },
+      "group": "another-version",
+      "name": "another-version/version-18446744073709551615-an-extra-key"
+    },
+    {
+      "bytes": "a3001bffffffffffffffff01090202",
+      "expected": {
+        "another_version": 18446744073709551615
+      },
+      "group": "another-version",
+      "name": "another-version/version-18446744073709551615-fields-version-1-refuses"
+    },
+    {
+      "bytes": "a30000010502f5",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-0-rated-true"
+    },
+    {
+      "bytes": "a300000161350201",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-0-best-of-text"
+    },
+    {
+      "bytes": "a300000105020100",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-0-a-byte-after"
+    },
+    {
+      "bytes": "bf000001050201ff",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-0-an-indefinite-map"
+    },
+    {
+      "bytes": "a30002010502f5",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-2-rated-true"
+    },
+    {
+      "bytes": "a300020161350201",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-2-best-of-text"
+    },
+    {
+      "bytes": "a300020105020100",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-2-a-byte-after"
+    },
+    {
+      "bytes": "bf000201050201ff",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-2-an-indefinite-map"
+    },
+    {
+      "bytes": "a30003010502f5",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-3-rated-true"
+    },
+    {
+      "bytes": "a300030161350201",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-3-best-of-text"
+    },
+    {
+      "bytes": "a300030105020100",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-3-a-byte-after"
+    },
+    {
+      "bytes": "bf000301050201ff",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-3-an-indefinite-map"
+    },
+    {
+      "bytes": "a3001818010502f5",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-24-rated-true"
+    },
+    {
+      "bytes": "a30018180161350201",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-24-best-of-text"
+    },
+    {
+      "bytes": "a30018180105020100",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-24-a-byte-after"
+    },
+    {
+      "bytes": "bf00181801050201ff",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-24-an-indefinite-map"
+    },
+    {
+      "bytes": "a30018ff010502f5",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-255-rated-true"
+    },
+    {
+      "bytes": "a30018ff0161350201",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-255-best-of-text"
+    },
+    {
+      "bytes": "a30018ff0105020100",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-255-a-byte-after"
+    },
+    {
+      "bytes": "bf0018ff01050201ff",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-255-an-indefinite-map"
+    },
+    {
+      "bytes": "a300190100010502f5",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-256-rated-true"
+    },
+    {
+      "bytes": "a3001901000161350201",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-256-best-of-text"
+    },
+    {
+      "bytes": "a3001901000105020100",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-256-a-byte-after"
+    },
+    {
+      "bytes": "bf0019010001050201ff",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-256-an-indefinite-map"
+    },
+    {
+      "bytes": "a3001b0000000100000000010502f5",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-4294967296-rated-true"
+    },
+    {
+      "bytes": "a3001b00000001000000000161350201",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-4294967296-best-of-text"
+    },
+    {
+      "bytes": "a3001b00000001000000000105020100",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-4294967296-a-byte-after"
+    },
+    {
+      "bytes": "bf001b000000010000000001050201ff",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-4294967296-an-indefinite-map"
+    },
+    {
+      "bytes": "a3001bffffffffffffffff010502f5",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-18446744073709551615-rated-true"
+    },
+    {
+      "bytes": "a3001bffffffffffffffff0161350201",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-18446744073709551615-best-of-text"
+    },
+    {
+      "bytes": "a3001bffffffffffffffff0105020100",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-18446744073709551615-a-byte-after"
+    },
+    {
+      "bytes": "bf001bffffffffffffffff01050201ff",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-18446744073709551615-an-indefinite-map"
+    },
+    {
+      "bytes": "a300410101010200",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-1-not-rated-version-bytes"
+    },
+    {
+      "bytes": "a3004001010200",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-1-not-rated-version-empty-bytes"
+    },
+    {
+      "bytes": "a300810101010200",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-1-not-rated-version-array"
+    },
+    {
+      "bytes": "a300a1000101010200",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-1-not-rated-version-map"
+    },
+    {
+      "bytes": "a300410101010201",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-1-rated-version-bytes"
+    },
+    {
+      "bytes": "a3004001010201",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-1-rated-version-empty-bytes"
+    },
+    {
+      "bytes": "a300810101010201",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-1-rated-version-array"
+    },
+    {
+      "bytes": "a300a1000101010201",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-1-rated-version-map"
+    },
+    {
+      "bytes": "a300410101030200",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-3-not-rated-version-bytes"
+    },
+    {
+      "bytes": "a3004001030200",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-3-not-rated-version-empty-bytes"
+    },
+    {
+      "bytes": "a300810101030200",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-3-not-rated-version-array"
+    },
+    {
+      "bytes": "a300a1000101030200",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-3-not-rated-version-map"
+    },
+    {
+      "bytes": "a300410101030201",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-3-rated-version-bytes"
+    },
+    {
+      "bytes": "a3004001030201",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-3-rated-version-empty-bytes"
+    },
+    {
+      "bytes": "a300810101030201",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-3-rated-version-array"
+    },
+    {
+      "bytes": "a300a1000101030201",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-3-rated-version-map"
+    },
+    {
+      "bytes": "a300410101050200",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-5-not-rated-version-bytes"
+    },
+    {
+      "bytes": "a3004001050200",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-5-not-rated-version-empty-bytes"
+    },
+    {
+      "bytes": "a300810101050200",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-5-not-rated-version-array"
+    },
+    {
+      "bytes": "a300a1000101050200",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-5-not-rated-version-map"
+    },
+    {
+      "bytes": "a300410101050201",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-5-rated-version-bytes"
+    },
+    {
+      "bytes": "a3004001050201",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-5-rated-version-empty-bytes"
+    },
+    {
+      "bytes": "a300810101050201",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-5-rated-version-array"
+    },
+    {
+      "bytes": "a300a1000101050201",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-5-rated-version-map"
+    },
+    {
+      "bytes": "a300410101070200",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-7-not-rated-version-bytes"
+    },
+    {
+      "bytes": "a3004001070200",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-7-not-rated-version-empty-bytes"
+    },
+    {
+      "bytes": "a300810101070200",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-7-not-rated-version-array"
+    },
+    {
+      "bytes": "a300a1000101070200",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-7-not-rated-version-map"
+    },
+    {
+      "bytes": "a300410101070201",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-7-rated-version-bytes"
+    },
+    {
+      "bytes": "a3004001070201",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-7-rated-version-empty-bytes"
+    },
+    {
+      "bytes": "a300810101070201",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-7-rated-version-array"
+    },
+    {
+      "bytes": "a300a1000101070201",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/best-of-7-rated-version-map"
+    },
+    {
+      "bytes": "a0",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/empty-map"
+    },
+    {
+      "bytes": "a201010200",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-1-not-rated"
+    },
+    {
+      "bytes": "a3010102000301",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-1-not-rated-and-key-3"
+    },
+    {
+      "bytes": "a10101",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-1-alone"
+    },
+    {
+      "bytes": "a10200",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/rated-0-alone"
+    },
+    {
+      "bytes": "a201010201",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-1-rated"
+    },
+    {
+      "bytes": "a3010102010301",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-1-rated-and-key-3"
+    },
+    {
+      "bytes": "a10201",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/rated-1-alone"
+    },
+    {
+      "bytes": "a201030200",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-3-not-rated"
+    },
+    {
+      "bytes": "a3010302000301",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-3-not-rated-and-key-3"
+    },
+    {
+      "bytes": "a10103",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-3-alone"
+    },
+    {
+      "bytes": "a201030201",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-3-rated"
+    },
+    {
+      "bytes": "a3010302010301",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-3-rated-and-key-3"
+    },
+    {
+      "bytes": "a201050200",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-5-not-rated"
+    },
+    {
+      "bytes": "a3010502000301",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-5-not-rated-and-key-3"
+    },
+    {
+      "bytes": "a10105",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-5-alone"
+    },
+    {
+      "bytes": "a201050201",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-5-rated"
+    },
+    {
+      "bytes": "a3010502010301",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-5-rated-and-key-3"
+    },
+    {
+      "bytes": "a201070200",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-7-not-rated"
+    },
+    {
+      "bytes": "a3010702000301",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-7-not-rated-and-key-3"
+    },
+    {
+      "bytes": "a10107",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-7-alone"
+    },
+    {
+      "bytes": "a201070201",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-7-rated"
+    },
+    {
+      "bytes": "a3010702010301",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/best-of-7-rated-and-key-3"
+    },
+    {
+      "bytes": "a200010200",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-best-of-from-best-of-1-not-rated"
+    },
+    {
+      "bytes": "a200010101",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-rated-from-best-of-1-not-rated"
+    },
+    {
+      "bytes": "a10001",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/version-alone-from-best-of-1-not-rated"
+    },
+    {
+      "bytes": "a3000101010300",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-rated-and-key-3-from-best-of-1-not-rated"
+    },
+    {
+      "bytes": "a3000102000301",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-best-of-and-key-3-from-best-of-1-not-rated"
+    },
+    {
+      "bytes": "a200010301",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/version-and-key-3-from-best-of-1-not-rated"
+    },
+    {
+      "bytes": "a200010201",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-best-of-from-best-of-1-rated"
+    },
+    {
+      "bytes": "a3000101010301",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-rated-and-key-3-from-best-of-1-rated"
+    },
+    {
+      "bytes": "a3000102010301",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-best-of-and-key-3-from-best-of-1-rated"
+    },
+    {
+      "bytes": "a200010302",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/version-and-key-3-from-best-of-1-rated"
+    },
+    {
+      "bytes": "a200010103",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-rated-from-best-of-3-not-rated"
+    },
+    {
+      "bytes": "a3000101030300",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-rated-and-key-3-from-best-of-3-not-rated"
+    },
+    {
+      "bytes": "a3000102000303",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-best-of-and-key-3-from-best-of-3-not-rated"
+    },
+    {
+      "bytes": "a200010303",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/version-and-key-3-from-best-of-3-not-rated"
+    },
+    {
+      "bytes": "a3000101030301",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-rated-and-key-3-from-best-of-3-rated"
+    },
+    {
+      "bytes": "a3000102010303",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-best-of-and-key-3-from-best-of-3-rated"
+    },
+    {
+      "bytes": "a200010304",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/version-and-key-3-from-best-of-3-rated"
+    },
+    {
+      "bytes": "a200010105",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-rated-from-best-of-5-not-rated"
+    },
+    {
+      "bytes": "a3000101050300",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-rated-and-key-3-from-best-of-5-not-rated"
+    },
+    {
+      "bytes": "a3000102000305",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-best-of-and-key-3-from-best-of-5-not-rated"
+    },
+    {
+      "bytes": "a200010305",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/version-and-key-3-from-best-of-5-not-rated"
+    },
+    {
+      "bytes": "a3000101050301",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-rated-and-key-3-from-best-of-5-rated"
+    },
+    {
+      "bytes": "a3000102010305",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-best-of-and-key-3-from-best-of-5-rated"
+    },
+    {
+      "bytes": "a200010306",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/version-and-key-3-from-best-of-5-rated"
+    },
+    {
+      "bytes": "a200010107",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-rated-from-best-of-7-not-rated"
+    },
+    {
+      "bytes": "a3000101070300",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-rated-and-key-3-from-best-of-7-not-rated"
+    },
+    {
+      "bytes": "a3000102000307",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-best-of-and-key-3-from-best-of-7-not-rated"
+    },
+    {
+      "bytes": "a200010307",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/version-and-key-3-from-best-of-7-not-rated"
+    },
+    {
+      "bytes": "a3000101070301",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-rated-and-key-3-from-best-of-7-rated"
+    },
+    {
+      "bytes": "a3000102010307",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/no-best-of-and-key-3-from-best-of-7-rated"
+    },
+    {
+      "bytes": "a200010308",
+      "expected": "damaged",
+      "group": "missing-field",
+      "name": "missing-field/version-and-key-3-from-best-of-7-rated"
+    },
+    {
+      "bytes": "a3000101000200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-0-not-rated"
+    },
+    {
+      "bytes": "a3000101000201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-0-rated"
+    },
+    {
+      "bytes": "a3000101020200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-2-not-rated"
+    },
+    {
+      "bytes": "a3000101020201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-2-rated"
+    },
+    {
+      "bytes": "a3000101040200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-4-not-rated"
+    },
+    {
+      "bytes": "a3000101040201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-4-rated"
+    },
+    {
+      "bytes": "a3000101060200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-6-not-rated"
+    },
+    {
+      "bytes": "a3000101060201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-6-rated"
+    },
+    {
+      "bytes": "a3000101080200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-8-not-rated"
+    },
+    {
+      "bytes": "a3000101080201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-8-rated"
+    },
+    {
+      "bytes": "a3000101090200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-9-not-rated"
+    },
+    {
+      "bytes": "a3000101090201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-9-rated"
+    },
+    {
+      "bytes": "a30001010a0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-10-not-rated"
+    },
+    {
+      "bytes": "a30001010a0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-10-rated"
+    },
+    {
+      "bytes": "a30001010b0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-11-not-rated"
+    },
+    {
+      "bytes": "a30001010b0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-11-rated"
+    },
+    {
+      "bytes": "a30001010c0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-12-not-rated"
+    },
+    {
+      "bytes": "a30001010c0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-12-rated"
+    },
+    {
+      "bytes": "a30001010d0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-13-not-rated"
+    },
+    {
+      "bytes": "a30001010d0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-13-rated"
+    },
+    {
+      "bytes": "a30001010e0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-14-not-rated"
+    },
+    {
+      "bytes": "a30001010e0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-14-rated"
+    },
+    {
+      "bytes": "a30001010f0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-15-not-rated"
+    },
+    {
+      "bytes": "a30001010f0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-15-rated"
+    },
+    {
+      "bytes": "a3000101100200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-16-not-rated"
+    },
+    {
+      "bytes": "a3000101100201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-16-rated"
+    },
+    {
+      "bytes": "a3000101110200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-17-not-rated"
+    },
+    {
+      "bytes": "a3000101110201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-17-rated"
+    },
+    {
+      "bytes": "a3000101120200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-18-not-rated"
+    },
+    {
+      "bytes": "a3000101120201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-18-rated"
+    },
+    {
+      "bytes": "a3000101130200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-19-not-rated"
+    },
+    {
+      "bytes": "a3000101130201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-19-rated"
+    },
+    {
+      "bytes": "a3000101140200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-20-not-rated"
+    },
+    {
+      "bytes": "a3000101140201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-20-rated"
+    },
+    {
+      "bytes": "a3000101150200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-21-not-rated"
+    },
+    {
+      "bytes": "a3000101150201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-21-rated"
+    },
+    {
+      "bytes": "a3000101160200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-22-not-rated"
+    },
+    {
+      "bytes": "a3000101160201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-22-rated"
+    },
+    {
+      "bytes": "a3000101170200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-23-not-rated"
+    },
+    {
+      "bytes": "a3000101170201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-23-rated"
+    },
+    {
+      "bytes": "a300010118180200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-24-not-rated"
+    },
+    {
+      "bytes": "a300010118180201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-24-rated"
+    },
+    {
+      "bytes": "a300010118190200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-25-not-rated"
+    },
+    {
+      "bytes": "a300010118190201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-25-rated"
+    },
+    {
+      "bytes": "a3000101181a0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-26-not-rated"
+    },
+    {
+      "bytes": "a3000101181a0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-26-rated"
+    },
+    {
+      "bytes": "a3000101181b0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-27-not-rated"
+    },
+    {
+      "bytes": "a3000101181b0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-27-rated"
+    },
+    {
+      "bytes": "a3000101181c0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-28-not-rated"
+    },
+    {
+      "bytes": "a3000101181c0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-28-rated"
+    },
+    {
+      "bytes": "a3000101181d0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-29-not-rated"
+    },
+    {
+      "bytes": "a3000101181d0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-29-rated"
+    },
+    {
+      "bytes": "a3000101181e0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-30-not-rated"
+    },
+    {
+      "bytes": "a3000101181e0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-30-rated"
+    },
+    {
+      "bytes": "a3000101181f0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-31-not-rated"
+    },
+    {
+      "bytes": "a3000101181f0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-31-rated"
+    },
+    {
+      "bytes": "a300010118200200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-32-not-rated"
+    },
+    {
+      "bytes": "a300010118200201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-32-rated"
+    },
+    {
+      "bytes": "a300010118210200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-33-not-rated"
+    },
+    {
+      "bytes": "a300010118210201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-33-rated"
+    },
+    {
+      "bytes": "a300010118220200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-34-not-rated"
+    },
+    {
+      "bytes": "a300010118220201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-34-rated"
+    },
+    {
+      "bytes": "a300010118230200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-35-not-rated"
+    },
+    {
+      "bytes": "a300010118230201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-35-rated"
+    },
+    {
+      "bytes": "a300010118240200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-36-not-rated"
+    },
+    {
+      "bytes": "a300010118240201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-36-rated"
+    },
+    {
+      "bytes": "a300010118250200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-37-not-rated"
+    },
+    {
+      "bytes": "a300010118250201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-37-rated"
+    },
+    {
+      "bytes": "a300010118260200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-38-not-rated"
+    },
+    {
+      "bytes": "a300010118260201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-38-rated"
+    },
+    {
+      "bytes": "a300010118270200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-39-not-rated"
+    },
+    {
+      "bytes": "a300010118270201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-39-rated"
+    },
+    {
+      "bytes": "a300010118280200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-40-not-rated"
+    },
+    {
+      "bytes": "a300010118280201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-40-rated"
+    },
+    {
+      "bytes": "a300010118290200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-41-not-rated"
+    },
+    {
+      "bytes": "a300010118290201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-41-rated"
+    },
+    {
+      "bytes": "a3000101182a0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-42-not-rated"
+    },
+    {
+      "bytes": "a3000101182a0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-42-rated"
+    },
+    {
+      "bytes": "a3000101182b0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-43-not-rated"
+    },
+    {
+      "bytes": "a3000101182b0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-43-rated"
+    },
+    {
+      "bytes": "a3000101182c0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-44-not-rated"
+    },
+    {
+      "bytes": "a3000101182c0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-44-rated"
+    },
+    {
+      "bytes": "a3000101182d0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-45-not-rated"
+    },
+    {
+      "bytes": "a3000101182d0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-45-rated"
+    },
+    {
+      "bytes": "a3000101182e0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-46-not-rated"
+    },
+    {
+      "bytes": "a3000101182e0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-46-rated"
+    },
+    {
+      "bytes": "a3000101182f0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-47-not-rated"
+    },
+    {
+      "bytes": "a3000101182f0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-47-rated"
+    },
+    {
+      "bytes": "a300010118300200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-48-not-rated"
+    },
+    {
+      "bytes": "a300010118300201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-48-rated"
+    },
+    {
+      "bytes": "a300010118310200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-49-not-rated"
+    },
+    {
+      "bytes": "a300010118310201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-49-rated"
+    },
+    {
+      "bytes": "a300010118320200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-50-not-rated"
+    },
+    {
+      "bytes": "a300010118320201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-50-rated"
+    },
+    {
+      "bytes": "a300010118330200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-51-not-rated"
+    },
+    {
+      "bytes": "a300010118330201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-51-rated"
+    },
+    {
+      "bytes": "a300010118340200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-52-not-rated"
+    },
+    {
+      "bytes": "a300010118340201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-52-rated"
+    },
+    {
+      "bytes": "a300010118350200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-53-not-rated"
+    },
+    {
+      "bytes": "a300010118350201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-53-rated"
+    },
+    {
+      "bytes": "a300010118360200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-54-not-rated"
+    },
+    {
+      "bytes": "a300010118360201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-54-rated"
+    },
+    {
+      "bytes": "a300010118370200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-55-not-rated"
+    },
+    {
+      "bytes": "a300010118370201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-55-rated"
+    },
+    {
+      "bytes": "a300010118380200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-56-not-rated"
+    },
+    {
+      "bytes": "a300010118380201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-56-rated"
+    },
+    {
+      "bytes": "a300010118390200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-57-not-rated"
+    },
+    {
+      "bytes": "a300010118390201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-57-rated"
+    },
+    {
+      "bytes": "a3000101183a0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-58-not-rated"
+    },
+    {
+      "bytes": "a3000101183a0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-58-rated"
+    },
+    {
+      "bytes": "a3000101183b0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-59-not-rated"
+    },
+    {
+      "bytes": "a3000101183b0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-59-rated"
+    },
+    {
+      "bytes": "a3000101183c0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-60-not-rated"
+    },
+    {
+      "bytes": "a3000101183c0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-60-rated"
+    },
+    {
+      "bytes": "a3000101183d0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-61-not-rated"
+    },
+    {
+      "bytes": "a3000101183d0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-61-rated"
+    },
+    {
+      "bytes": "a3000101183e0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-62-not-rated"
+    },
+    {
+      "bytes": "a3000101183e0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-62-rated"
+    },
+    {
+      "bytes": "a3000101183f0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-63-not-rated"
+    },
+    {
+      "bytes": "a3000101183f0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-63-rated"
+    },
+    {
+      "bytes": "a300010118400200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-64-not-rated"
+    },
+    {
+      "bytes": "a300010118400201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-64-rated"
+    },
+    {
+      "bytes": "a300010118ff0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-255-not-rated"
+    },
+    {
+      "bytes": "a300010118ff0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-255-rated"
+    },
+    {
+      "bytes": "a30001011901000200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-256-not-rated"
+    },
+    {
+      "bytes": "a30001011901000201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-256-rated"
+    },
+    {
+      "bytes": "a300010119ffff0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-65535-not-rated"
+    },
+    {
+      "bytes": "a300010119ffff0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-65535-rated"
+    },
+    {
+      "bytes": "a30001011a000100000200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-65536-not-rated"
+    },
+    {
+      "bytes": "a30001011a000100000201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-65536-rated"
+    },
+    {
+      "bytes": "a30001011affffffff0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-4294967295-not-rated"
+    },
+    {
+      "bytes": "a30001011affffffff0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-4294967295-rated"
+    },
+    {
+      "bytes": "a30001011b00000001000000000200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-4294967296-not-rated"
+    },
+    {
+      "bytes": "a30001011b00000001000000000201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-4294967296-rated"
+    },
+    {
+      "bytes": "a30001011bffffffffffffffff0200",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-18446744073709551615-not-rated"
+    },
+    {
+      "bytes": "a30001011bffffffffffffffff0201",
+      "expected": "damaged",
+      "group": "best-of-out-of-range",
+      "name": "best-of-out-of-range/best-of-18446744073709551615-rated"
+    },
+    {
+      "bytes": "a300010141010200",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-1-not-rated-best-of-bytes"
+    },
+    {
+      "bytes": "a3000101400200",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-1-not-rated-best-of-empty-bytes"
+    },
+    {
+      "bytes": "a300010181010200",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-1-not-rated-best-of-array"
+    },
+    {
+      "bytes": "a3000101a100010200",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-1-not-rated-best-of-map"
+    },
+    {
+      "bytes": "a300010141010201",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-1-rated-best-of-bytes"
+    },
+    {
+      "bytes": "a3000101400201",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-1-rated-best-of-empty-bytes"
+    },
+    {
+      "bytes": "a300010181010201",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-1-rated-best-of-array"
+    },
+    {
+      "bytes": "a3000101a100010201",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-1-rated-best-of-map"
+    },
+    {
+      "bytes": "a300010141030200",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-3-not-rated-best-of-bytes"
+    },
+    {
+      "bytes": "a300010181030200",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-3-not-rated-best-of-array"
+    },
+    {
+      "bytes": "a3000101a100030200",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-3-not-rated-best-of-map"
+    },
+    {
+      "bytes": "a300010141030201",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-3-rated-best-of-bytes"
+    },
+    {
+      "bytes": "a300010181030201",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-3-rated-best-of-array"
+    },
+    {
+      "bytes": "a3000101a100030201",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-3-rated-best-of-map"
+    },
+    {
+      "bytes": "a300010141050200",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-5-not-rated-best-of-bytes"
+    },
+    {
+      "bytes": "a300010181050200",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-5-not-rated-best-of-array"
+    },
+    {
+      "bytes": "a3000101a100050200",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-5-not-rated-best-of-map"
+    },
+    {
+      "bytes": "a300010141050201",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-5-rated-best-of-bytes"
+    },
+    {
+      "bytes": "a300010181050201",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-5-rated-best-of-array"
+    },
+    {
+      "bytes": "a3000101a100050201",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-5-rated-best-of-map"
+    },
+    {
+      "bytes": "a300010141070200",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-7-not-rated-best-of-bytes"
+    },
+    {
+      "bytes": "a300010181070200",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-7-not-rated-best-of-array"
+    },
+    {
+      "bytes": "a3000101a100070200",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-7-not-rated-best-of-map"
+    },
+    {
+      "bytes": "a300010141070201",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-7-rated-best-of-bytes"
+    },
+    {
+      "bytes": "a300010181070201",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-7-rated-best-of-array"
+    },
+    {
+      "bytes": "a3000101a100070201",
+      "expected": "damaged",
+      "group": "best-of-not-a-number",
+      "name": "best-of-not-a-number/best-of-7-rated-best-of-map"
+    },
+    {
+      "bytes": "a3000101010202",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-2"
+    },
+    {
+      "bytes": "a3000101010203",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-3"
+    },
+    {
+      "bytes": "a3000101010204",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-4"
+    },
+    {
+      "bytes": "a3000101010205",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-5"
+    },
+    {
+      "bytes": "a3000101010206",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-6"
+    },
+    {
+      "bytes": "a3000101010207",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-7"
+    },
+    {
+      "bytes": "a3000101010208",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-8"
+    },
+    {
+      "bytes": "a3000101010209",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-9"
+    },
+    {
+      "bytes": "a300010101020a",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-10"
+    },
+    {
+      "bytes": "a300010101020b",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-11"
+    },
+    {
+      "bytes": "a300010101020c",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-12"
+    },
+    {
+      "bytes": "a300010101020d",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-13"
+    },
+    {
+      "bytes": "a300010101020e",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-14"
+    },
+    {
+      "bytes": "a300010101020f",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-15"
+    },
+    {
+      "bytes": "a3000101010210",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-16"
+    },
+    {
+      "bytes": "a3000101010211",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-17"
+    },
+    {
+      "bytes": "a3000101010212",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-18"
+    },
+    {
+      "bytes": "a3000101010213",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-19"
+    },
+    {
+      "bytes": "a3000101010214",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-20"
+    },
+    {
+      "bytes": "a3000101010215",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-21"
+    },
+    {
+      "bytes": "a3000101010216",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-22"
+    },
+    {
+      "bytes": "a3000101010217",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-23"
+    },
+    {
+      "bytes": "a300010101021818",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-24"
+    },
+    {
+      "bytes": "a3000101010218ff",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-255"
+    },
+    {
+      "bytes": "a30001010102190100",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-256"
+    },
+    {
+      "bytes": "a3000101010219ffff",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-65535"
+    },
+    {
+      "bytes": "a300010101021a00010000",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-65536"
+    },
+    {
+      "bytes": "a300010101021affffffff",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-4294967295"
+    },
+    {
+      "bytes": "a300010101021b0000000100000000",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-4294967296"
+    },
+    {
+      "bytes": "a300010101021bffffffffffffffff",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-1-rated-18446744073709551615"
+    },
+    {
+      "bytes": "a3000101030202",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-2"
+    },
+    {
+      "bytes": "a3000101030203",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-3"
+    },
+    {
+      "bytes": "a3000101030204",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-4"
+    },
+    {
+      "bytes": "a3000101030205",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-5"
+    },
+    {
+      "bytes": "a3000101030206",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-6"
+    },
+    {
+      "bytes": "a3000101030207",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-7"
+    },
+    {
+      "bytes": "a3000101030208",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-8"
+    },
+    {
+      "bytes": "a3000101030209",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-9"
+    },
+    {
+      "bytes": "a300010103020a",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-10"
+    },
+    {
+      "bytes": "a300010103020b",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-11"
+    },
+    {
+      "bytes": "a300010103020c",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-12"
+    },
+    {
+      "bytes": "a300010103020d",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-13"
+    },
+    {
+      "bytes": "a300010103020e",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-14"
+    },
+    {
+      "bytes": "a300010103020f",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-15"
+    },
+    {
+      "bytes": "a3000101030210",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-16"
+    },
+    {
+      "bytes": "a3000101030211",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-17"
+    },
+    {
+      "bytes": "a3000101030212",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-18"
+    },
+    {
+      "bytes": "a3000101030213",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-19"
+    },
+    {
+      "bytes": "a3000101030214",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-20"
+    },
+    {
+      "bytes": "a3000101030215",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-21"
+    },
+    {
+      "bytes": "a3000101030216",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-22"
+    },
+    {
+      "bytes": "a3000101030217",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-23"
+    },
+    {
+      "bytes": "a300010103021818",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-24"
+    },
+    {
+      "bytes": "a3000101030218ff",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-255"
+    },
+    {
+      "bytes": "a30001010302190100",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-256"
+    },
+    {
+      "bytes": "a3000101030219ffff",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-65535"
+    },
+    {
+      "bytes": "a300010103021a00010000",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-65536"
+    },
+    {
+      "bytes": "a300010103021affffffff",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-4294967295"
+    },
+    {
+      "bytes": "a300010103021b0000000100000000",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-4294967296"
+    },
+    {
+      "bytes": "a300010103021bffffffffffffffff",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-3-rated-18446744073709551615"
+    },
+    {
+      "bytes": "a3000101050202",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-2"
+    },
+    {
+      "bytes": "a3000101050203",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-3"
+    },
+    {
+      "bytes": "a3000101050204",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-4"
+    },
+    {
+      "bytes": "a3000101050205",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-5"
+    },
+    {
+      "bytes": "a3000101050206",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-6"
+    },
+    {
+      "bytes": "a3000101050207",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-7"
+    },
+    {
+      "bytes": "a3000101050208",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-8"
+    },
+    {
+      "bytes": "a3000101050209",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-9"
+    },
+    {
+      "bytes": "a300010105020a",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-10"
+    },
+    {
+      "bytes": "a300010105020b",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-11"
+    },
+    {
+      "bytes": "a300010105020c",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-12"
+    },
+    {
+      "bytes": "a300010105020d",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-13"
+    },
+    {
+      "bytes": "a300010105020e",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-14"
+    },
+    {
+      "bytes": "a300010105020f",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-15"
+    },
+    {
+      "bytes": "a3000101050210",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-16"
+    },
+    {
+      "bytes": "a3000101050211",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-17"
+    },
+    {
+      "bytes": "a3000101050212",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-18"
+    },
+    {
+      "bytes": "a3000101050213",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-19"
+    },
+    {
+      "bytes": "a3000101050214",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-20"
+    },
+    {
+      "bytes": "a3000101050215",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-21"
+    },
+    {
+      "bytes": "a3000101050216",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-22"
+    },
+    {
+      "bytes": "a3000101050217",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-23"
+    },
+    {
+      "bytes": "a300010105021818",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-24"
+    },
+    {
+      "bytes": "a3000101050218ff",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-255"
+    },
+    {
+      "bytes": "a30001010502190100",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-256"
+    },
+    {
+      "bytes": "a3000101050219ffff",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-65535"
+    },
+    {
+      "bytes": "a300010105021a00010000",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-65536"
+    },
+    {
+      "bytes": "a300010105021affffffff",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-4294967295"
+    },
+    {
+      "bytes": "a300010105021b0000000100000000",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-4294967296"
+    },
+    {
+      "bytes": "a300010105021bffffffffffffffff",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-5-rated-18446744073709551615"
+    },
+    {
+      "bytes": "a3000101070202",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-2"
+    },
+    {
+      "bytes": "a3000101070203",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-3"
+    },
+    {
+      "bytes": "a3000101070204",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-4"
+    },
+    {
+      "bytes": "a3000101070205",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-5"
+    },
+    {
+      "bytes": "a3000101070206",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-6"
+    },
+    {
+      "bytes": "a3000101070207",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-7"
+    },
+    {
+      "bytes": "a3000101070208",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-8"
+    },
+    {
+      "bytes": "a3000101070209",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-9"
+    },
+    {
+      "bytes": "a300010107020a",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-10"
+    },
+    {
+      "bytes": "a300010107020b",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-11"
+    },
+    {
+      "bytes": "a300010107020c",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-12"
+    },
+    {
+      "bytes": "a300010107020d",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-13"
+    },
+    {
+      "bytes": "a300010107020e",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-14"
+    },
+    {
+      "bytes": "a300010107020f",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-15"
+    },
+    {
+      "bytes": "a3000101070210",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-16"
+    },
+    {
+      "bytes": "a3000101070211",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-17"
+    },
+    {
+      "bytes": "a3000101070212",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-18"
+    },
+    {
+      "bytes": "a3000101070213",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-19"
+    },
+    {
+      "bytes": "a3000101070214",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-20"
+    },
+    {
+      "bytes": "a3000101070215",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-21"
+    },
+    {
+      "bytes": "a3000101070216",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-22"
+    },
+    {
+      "bytes": "a3000101070217",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-23"
+    },
+    {
+      "bytes": "a300010107021818",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-24"
+    },
+    {
+      "bytes": "a3000101070218ff",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-255"
+    },
+    {
+      "bytes": "a30001010702190100",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-256"
+    },
+    {
+      "bytes": "a3000101070219ffff",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-65535"
+    },
+    {
+      "bytes": "a300010107021a00010000",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-65536"
+    },
+    {
+      "bytes": "a300010107021affffffff",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-4294967295"
+    },
+    {
+      "bytes": "a300010107021b0000000100000000",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-4294967296"
+    },
+    {
+      "bytes": "a300010107021bffffffffffffffff",
+      "expected": "damaged",
+      "group": "rated-out-of-range",
+      "name": "rated-out-of-range/best-of-7-rated-18446744073709551615"
+    },
+    {
+      "bytes": "a300010101024100",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-1-not-rated-rated-bytes"
+    },
+    {
+      "bytes": "a3000101010240",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-1-not-rated-rated-empty-bytes"
+    },
+    {
+      "bytes": "a300010101028100",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-1-not-rated-rated-array"
+    },
+    {
+      "bytes": "a30001010102a10000",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-1-not-rated-rated-map"
+    },
+    {
+      "bytes": "a300010101024101",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-1-rated-rated-bytes"
+    },
+    {
+      "bytes": "a300010101028101",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-1-rated-rated-array"
+    },
+    {
+      "bytes": "a30001010102a10001",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-1-rated-rated-map"
+    },
+    {
+      "bytes": "a300010103024100",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-3-not-rated-rated-bytes"
+    },
+    {
+      "bytes": "a3000101030240",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-3-not-rated-rated-empty-bytes"
+    },
+    {
+      "bytes": "a300010103028100",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-3-not-rated-rated-array"
+    },
+    {
+      "bytes": "a30001010302a10000",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-3-not-rated-rated-map"
+    },
+    {
+      "bytes": "a300010103024101",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-3-rated-rated-bytes"
+    },
+    {
+      "bytes": "a300010103028101",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-3-rated-rated-array"
+    },
+    {
+      "bytes": "a30001010302a10001",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-3-rated-rated-map"
+    },
+    {
+      "bytes": "a300010105024100",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-5-not-rated-rated-bytes"
+    },
+    {
+      "bytes": "a3000101050240",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-5-not-rated-rated-empty-bytes"
+    },
+    {
+      "bytes": "a300010105028100",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-5-not-rated-rated-array"
+    },
+    {
+      "bytes": "a30001010502a10000",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-5-not-rated-rated-map"
+    },
+    {
+      "bytes": "a300010105024101",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-5-rated-rated-bytes"
+    },
+    {
+      "bytes": "a300010105028101",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-5-rated-rated-array"
+    },
+    {
+      "bytes": "a30001010502a10001",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-5-rated-rated-map"
+    },
+    {
+      "bytes": "a300010107024100",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-7-not-rated-rated-bytes"
+    },
+    {
+      "bytes": "a3000101070240",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-7-not-rated-rated-empty-bytes"
+    },
+    {
+      "bytes": "a300010107028100",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-7-not-rated-rated-array"
+    },
+    {
+      "bytes": "a30001010702a10000",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-7-not-rated-rated-map"
+    },
+    {
+      "bytes": "a300010107024101",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-7-rated-rated-bytes"
+    },
+    {
+      "bytes": "a300010107028101",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-7-rated-rated-array"
+    },
+    {
+      "bytes": "a30001010702a10001",
+      "expected": "damaged",
+      "group": "rated-not-a-number",
+      "name": "rated-not-a-number/best-of-7-rated-rated-map"
+    },
+    {
+      "bytes": "a40001010102000300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-1-not-rated-and-key-3"
+    },
+    {
+      "bytes": "a40001010102000400",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-1-not-rated-and-key-4"
+    },
+    {
+      "bytes": "a40001010102001700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-1-not-rated-and-key-23"
+    },
+    {
+      "bytes": "a4000101010200181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-1-not-rated-and-key-24"
+    },
+    {
+      "bytes": "a40001010102001bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-1-not-rated-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a40001010102010300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-1-rated-and-key-3"
+    },
+    {
+      "bytes": "a40001010102010400",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-1-rated-and-key-4"
+    },
+    {
+      "bytes": "a40001010102011700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-1-rated-and-key-23"
+    },
+    {
+      "bytes": "a4000101010201181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-1-rated-and-key-24"
+    },
+    {
+      "bytes": "a40001010102011bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-1-rated-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a40001010302000300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-3-not-rated-and-key-3"
+    },
+    {
+      "bytes": "a40001010302000400",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-3-not-rated-and-key-4"
+    },
+    {
+      "bytes": "a40001010302001700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-3-not-rated-and-key-23"
+    },
+    {
+      "bytes": "a4000101030200181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-3-not-rated-and-key-24"
+    },
+    {
+      "bytes": "a40001010302001bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-3-not-rated-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a40001010302010300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-3-rated-and-key-3"
+    },
+    {
+      "bytes": "a40001010302010400",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-3-rated-and-key-4"
+    },
+    {
+      "bytes": "a40001010302011700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-3-rated-and-key-23"
+    },
+    {
+      "bytes": "a4000101030201181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-3-rated-and-key-24"
+    },
+    {
+      "bytes": "a40001010302011bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-3-rated-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a40001010502000300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-5-not-rated-and-key-3"
+    },
+    {
+      "bytes": "a40001010502000400",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-5-not-rated-and-key-4"
+    },
+    {
+      "bytes": "a40001010502001700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-5-not-rated-and-key-23"
+    },
+    {
+      "bytes": "a4000101050200181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-5-not-rated-and-key-24"
+    },
+    {
+      "bytes": "a40001010502001bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-5-not-rated-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a40001010502010300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-5-rated-and-key-3"
+    },
+    {
+      "bytes": "a40001010502010400",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-5-rated-and-key-4"
+    },
+    {
+      "bytes": "a40001010502011700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-5-rated-and-key-23"
+    },
+    {
+      "bytes": "a4000101050201181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-5-rated-and-key-24"
+    },
+    {
+      "bytes": "a40001010502011bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-5-rated-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a40001010702000300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-7-not-rated-and-key-3"
+    },
+    {
+      "bytes": "a40001010702000400",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-7-not-rated-and-key-4"
+    },
+    {
+      "bytes": "a40001010702001700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-7-not-rated-and-key-23"
+    },
+    {
+      "bytes": "a4000101070200181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-7-not-rated-and-key-24"
+    },
+    {
+      "bytes": "a40001010702001bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-7-not-rated-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a40001010702010300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-7-rated-and-key-3"
+    },
+    {
+      "bytes": "a40001010702010400",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-7-rated-and-key-4"
+    },
+    {
+      "bytes": "a40001010702011700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-7-rated-and-key-23"
+    },
+    {
+      "bytes": "a4000101070201181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-7-rated-and-key-24"
+    },
+    {
+      "bytes": "a40001010702011bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/best-of-7-rated-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a3000102000101",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-1-not-rated-keys-0-2-1"
+    },
+    {
+      "bytes": "a3010100010200",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-1-not-rated-keys-1-0-2"
+    },
+    {
+      "bytes": "a3010102000001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-1-not-rated-keys-1-2-0"
+    },
+    {
+      "bytes": "a3020000010101",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-1-not-rated-keys-2-0-1"
+    },
+    {
+      "bytes": "a3020001010001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-1-not-rated-keys-2-1-0"
+    },
+    {
+      "bytes": "a40001010101010200",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-1-not-rated-keys-0-1-1-2"
+    },
+    {
+      "bytes": "a40001010102000200",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-1-not-rated-keys-0-1-2-2"
+    },
+    {
+      "bytes": "a40001000101010200",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-1-not-rated-keys-0-0-1-2"
+    },
+    {
+      "bytes": "a3000102010101",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-1-rated-keys-0-2-1"
+    },
+    {
+      "bytes": "a3010100010201",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-1-rated-keys-1-0-2"
+    },
+    {
+      "bytes": "a3010102010001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-1-rated-keys-1-2-0"
+    },
+    {
+      "bytes": "a3020100010101",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-1-rated-keys-2-0-1"
+    },
+    {
+      "bytes": "a3020101010001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-1-rated-keys-2-1-0"
+    },
+    {
+      "bytes": "a40001010101010201",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-1-rated-keys-0-1-1-2"
+    },
+    {
+      "bytes": "a40001010102010201",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-1-rated-keys-0-1-2-2"
+    },
+    {
+      "bytes": "a40001000101010201",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-1-rated-keys-0-0-1-2"
+    },
+    {
+      "bytes": "a3000102000103",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-3-not-rated-keys-0-2-1"
+    },
+    {
+      "bytes": "a3010300010200",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-3-not-rated-keys-1-0-2"
+    },
+    {
+      "bytes": "a3010302000001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-3-not-rated-keys-1-2-0"
+    },
+    {
+      "bytes": "a3020000010103",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-3-not-rated-keys-2-0-1"
+    },
+    {
+      "bytes": "a3020001030001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-3-not-rated-keys-2-1-0"
+    },
+    {
+      "bytes": "a40001010301030200",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-3-not-rated-keys-0-1-1-2"
+    },
+    {
+      "bytes": "a40001010302000200",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-3-not-rated-keys-0-1-2-2"
+    },
+    {
+      "bytes": "a40001000101030200",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-3-not-rated-keys-0-0-1-2"
+    },
+    {
+      "bytes": "a3000102010103",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-3-rated-keys-0-2-1"
+    },
+    {
+      "bytes": "a3010300010201",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-3-rated-keys-1-0-2"
+    },
+    {
+      "bytes": "a3010302010001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-3-rated-keys-1-2-0"
+    },
+    {
+      "bytes": "a3020100010103",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-3-rated-keys-2-0-1"
+    },
+    {
+      "bytes": "a3020101030001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-3-rated-keys-2-1-0"
+    },
+    {
+      "bytes": "a40001010301030201",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-3-rated-keys-0-1-1-2"
+    },
+    {
+      "bytes": "a40001010302010201",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-3-rated-keys-0-1-2-2"
+    },
+    {
+      "bytes": "a40001000101030201",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-3-rated-keys-0-0-1-2"
+    },
+    {
+      "bytes": "a3000102000105",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-5-not-rated-keys-0-2-1"
+    },
+    {
+      "bytes": "a3010500010200",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-5-not-rated-keys-1-0-2"
+    },
+    {
+      "bytes": "a3010502000001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-5-not-rated-keys-1-2-0"
+    },
+    {
+      "bytes": "a3020000010105",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-5-not-rated-keys-2-0-1"
+    },
+    {
+      "bytes": "a3020001050001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-5-not-rated-keys-2-1-0"
+    },
+    {
+      "bytes": "a40001010501050200",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-5-not-rated-keys-0-1-1-2"
+    },
+    {
+      "bytes": "a40001010502000200",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-5-not-rated-keys-0-1-2-2"
+    },
+    {
+      "bytes": "a40001000101050200",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-5-not-rated-keys-0-0-1-2"
+    },
+    {
+      "bytes": "a3000102010105",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-5-rated-keys-0-2-1"
+    },
+    {
+      "bytes": "a3010500010201",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-5-rated-keys-1-0-2"
+    },
+    {
+      "bytes": "a3010502010001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-5-rated-keys-1-2-0"
+    },
+    {
+      "bytes": "a3020100010105",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-5-rated-keys-2-0-1"
+    },
+    {
+      "bytes": "a3020101050001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-5-rated-keys-2-1-0"
+    },
+    {
+      "bytes": "a40001010501050201",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-5-rated-keys-0-1-1-2"
+    },
+    {
+      "bytes": "a40001010502010201",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-5-rated-keys-0-1-2-2"
+    },
+    {
+      "bytes": "a40001000101050201",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-5-rated-keys-0-0-1-2"
+    },
+    {
+      "bytes": "a3000102000107",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-7-not-rated-keys-0-2-1"
+    },
+    {
+      "bytes": "a3010700010200",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-7-not-rated-keys-1-0-2"
+    },
+    {
+      "bytes": "a3010702000001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-7-not-rated-keys-1-2-0"
+    },
+    {
+      "bytes": "a3020000010107",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-7-not-rated-keys-2-0-1"
+    },
+    {
+      "bytes": "a3020001070001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-7-not-rated-keys-2-1-0"
+    },
+    {
+      "bytes": "a40001010701070200",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-7-not-rated-keys-0-1-1-2"
+    },
+    {
+      "bytes": "a40001010702000200",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-7-not-rated-keys-0-1-2-2"
+    },
+    {
+      "bytes": "a40001000101070200",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-7-not-rated-keys-0-0-1-2"
+    },
+    {
+      "bytes": "a3000102010107",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-7-rated-keys-0-2-1"
+    },
+    {
+      "bytes": "a3010700010201",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-7-rated-keys-1-0-2"
+    },
+    {
+      "bytes": "a3010702010001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-7-rated-keys-1-2-0"
+    },
+    {
+      "bytes": "a3020100010107",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-7-rated-keys-2-0-1"
+    },
+    {
+      "bytes": "a3020101070001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-7-rated-keys-2-1-0"
+    },
+    {
+      "bytes": "a40001010701070201",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-7-rated-keys-0-1-1-2"
+    },
+    {
+      "bytes": "a40001010702010201",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-7-rated-keys-0-1-2-2"
+    },
+    {
+      "bytes": "a40001000101070201",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/best-of-7-rated-keys-0-0-1-2"
+    },
+    {
+      "bytes": "a300180101010200",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-1-not-rated-wide-version"
+    },
+    {
+      "bytes": "a300010118010200",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-1-not-rated-wide-best-of"
+    },
+    {
+      "bytes": "a300010101021800",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-1-not-rated-wide-rated"
+    },
+    {
+      "bytes": "b803000101010200",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-1-not-rated-wide-map-count"
+    },
+    {
+      "bytes": "a300011801010200",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-1-not-rated-wide-a-key"
+    },
+    {
+      "bytes": "a300180101010201",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-1-rated-wide-version"
+    },
+    {
+      "bytes": "a300010118010201",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-1-rated-wide-best-of"
+    },
+    {
+      "bytes": "a300010101021801",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-1-rated-wide-rated"
+    },
+    {
+      "bytes": "b803000101010201",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-1-rated-wide-map-count"
+    },
+    {
+      "bytes": "a300011801010201",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-1-rated-wide-a-key"
+    },
+    {
+      "bytes": "a300180101030200",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-3-not-rated-wide-version"
+    },
+    {
+      "bytes": "a300010118030200",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-3-not-rated-wide-best-of"
+    },
+    {
+      "bytes": "a300010103021800",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-3-not-rated-wide-rated"
+    },
+    {
+      "bytes": "b803000101030200",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-3-not-rated-wide-map-count"
+    },
+    {
+      "bytes": "a300011801030200",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-3-not-rated-wide-a-key"
+    },
+    {
+      "bytes": "a300180101030201",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-3-rated-wide-version"
+    },
+    {
+      "bytes": "a300010118030201",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-3-rated-wide-best-of"
+    },
+    {
+      "bytes": "a300010103021801",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-3-rated-wide-rated"
+    },
+    {
+      "bytes": "b803000101030201",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-3-rated-wide-map-count"
+    },
+    {
+      "bytes": "a300011801030201",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-3-rated-wide-a-key"
+    },
+    {
+      "bytes": "a300180101050200",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-5-not-rated-wide-version"
+    },
+    {
+      "bytes": "a300010118050200",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-5-not-rated-wide-best-of"
+    },
+    {
+      "bytes": "a300010105021800",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-5-not-rated-wide-rated"
+    },
+    {
+      "bytes": "b803000101050200",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-5-not-rated-wide-map-count"
+    },
+    {
+      "bytes": "a300011801050200",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-5-not-rated-wide-a-key"
+    },
+    {
+      "bytes": "a300180101050201",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-5-rated-wide-version"
+    },
+    {
+      "bytes": "a300010118050201",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-5-rated-wide-best-of"
+    },
+    {
+      "bytes": "a300010105021801",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-5-rated-wide-rated"
+    },
+    {
+      "bytes": "b803000101050201",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-5-rated-wide-map-count"
+    },
+    {
+      "bytes": "a300011801050201",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-5-rated-wide-a-key"
+    },
+    {
+      "bytes": "a300180101070200",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-7-not-rated-wide-version"
+    },
+    {
+      "bytes": "a300010118070200",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-7-not-rated-wide-best-of"
+    },
+    {
+      "bytes": "a300010107021800",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-7-not-rated-wide-rated"
+    },
+    {
+      "bytes": "b803000101070200",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-7-not-rated-wide-map-count"
+    },
+    {
+      "bytes": "a300011801070200",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-7-not-rated-wide-a-key"
+    },
+    {
+      "bytes": "a300180101070201",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-7-rated-wide-version"
+    },
+    {
+      "bytes": "a300010118070201",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-7-rated-wide-best-of"
+    },
+    {
+      "bytes": "a300010107021801",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-7-rated-wide-rated"
+    },
+    {
+      "bytes": "b803000101070201",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-7-rated-wide-map-count"
+    },
+    {
+      "bytes": "a300011801070201",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/best-of-7-rated-wide-a-key"
+    },
+    {
+      "bytes": "a30001010102f4",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-1-not-rated-rated-as-a-simple-value"
+    },
+    {
+      "bytes": "a3002001010200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-1-not-rated-negative-version"
+    },
+    {
+      "bytes": "a3000101200200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-1-not-rated-negative-best-of"
+    },
+    {
+      "bytes": "a3000101010220",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-1-not-rated-negative-rated"
+    },
+    {
+      "bytes": "a300010161350200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-1-not-rated-best-of-as-text"
+    },
+    {
+      "bytes": "a3000101f93c000200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-1-not-rated-best-of-as-a-float"
+    },
+    {
+      "bytes": "d818a3000101010200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-1-not-rated-tagged"
+    },
+    {
+      "bytes": "bf000101010200ff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-1-not-rated-indefinite-map"
+    },
+    {
+      "bytes": "a300016762657374206f66010200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-1-not-rated-text-key"
+    },
+    {
+      "bytes": "a30001010102f5",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-1-rated-rated-as-a-simple-value"
+    },
+    {
+      "bytes": "a3002001010201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-1-rated-negative-version"
+    },
+    {
+      "bytes": "a3000101200201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-1-rated-negative-best-of"
+    },
+    {
+      "bytes": "a3000101010221",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-1-rated-negative-rated"
+    },
+    {
+      "bytes": "a300010161350201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-1-rated-best-of-as-text"
+    },
+    {
+      "bytes": "a3000101f93c000201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-1-rated-best-of-as-a-float"
+    },
+    {
+      "bytes": "d818a3000101010201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-1-rated-tagged"
+    },
+    {
+      "bytes": "bf000101010201ff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-1-rated-indefinite-map"
+    },
+    {
+      "bytes": "a300016762657374206f66010201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-1-rated-text-key"
+    },
+    {
+      "bytes": "a30001010302f4",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-3-not-rated-rated-as-a-simple-value"
+    },
+    {
+      "bytes": "a3002001030200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-3-not-rated-negative-version"
+    },
+    {
+      "bytes": "a3000101220200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-3-not-rated-negative-best-of"
+    },
+    {
+      "bytes": "a3000101030220",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-3-not-rated-negative-rated"
+    },
+    {
+      "bytes": "a3000101f942000200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-3-not-rated-best-of-as-a-float"
+    },
+    {
+      "bytes": "d818a3000101030200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-3-not-rated-tagged"
+    },
+    {
+      "bytes": "bf000101030200ff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-3-not-rated-indefinite-map"
+    },
+    {
+      "bytes": "a300016762657374206f66030200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-3-not-rated-text-key"
+    },
+    {
+      "bytes": "a30001010302f5",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-3-rated-rated-as-a-simple-value"
+    },
+    {
+      "bytes": "a3002001030201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-3-rated-negative-version"
+    },
+    {
+      "bytes": "a3000101220201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-3-rated-negative-best-of"
+    },
+    {
+      "bytes": "a3000101030221",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-3-rated-negative-rated"
+    },
+    {
+      "bytes": "a3000101f942000201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-3-rated-best-of-as-a-float"
+    },
+    {
+      "bytes": "d818a3000101030201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-3-rated-tagged"
+    },
+    {
+      "bytes": "bf000101030201ff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-3-rated-indefinite-map"
+    },
+    {
+      "bytes": "a300016762657374206f66030201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-3-rated-text-key"
+    },
+    {
+      "bytes": "a30001010502f4",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-5-not-rated-rated-as-a-simple-value"
+    },
+    {
+      "bytes": "a3002001050200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-5-not-rated-negative-version"
+    },
+    {
+      "bytes": "a3000101240200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-5-not-rated-negative-best-of"
+    },
+    {
+      "bytes": "a3000101050220",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-5-not-rated-negative-rated"
+    },
+    {
+      "bytes": "a3000101f945000200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-5-not-rated-best-of-as-a-float"
+    },
+    {
+      "bytes": "d818a3000101050200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-5-not-rated-tagged"
+    },
+    {
+      "bytes": "bf000101050200ff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-5-not-rated-indefinite-map"
+    },
+    {
+      "bytes": "a300016762657374206f66050200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-5-not-rated-text-key"
+    },
+    {
+      "bytes": "a30001010502f5",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-5-rated-rated-as-a-simple-value"
+    },
+    {
+      "bytes": "a3002001050201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-5-rated-negative-version"
+    },
+    {
+      "bytes": "a3000101240201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-5-rated-negative-best-of"
+    },
+    {
+      "bytes": "a3000101050221",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-5-rated-negative-rated"
+    },
+    {
+      "bytes": "a3000101f945000201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-5-rated-best-of-as-a-float"
+    },
+    {
+      "bytes": "d818a3000101050201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-5-rated-tagged"
+    },
+    {
+      "bytes": "bf000101050201ff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-5-rated-indefinite-map"
+    },
+    {
+      "bytes": "a300016762657374206f66050201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-5-rated-text-key"
+    },
+    {
+      "bytes": "a30001010702f4",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-7-not-rated-rated-as-a-simple-value"
+    },
+    {
+      "bytes": "a3002001070200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-7-not-rated-negative-version"
+    },
+    {
+      "bytes": "a3000101260200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-7-not-rated-negative-best-of"
+    },
+    {
+      "bytes": "a3000101070220",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-7-not-rated-negative-rated"
+    },
+    {
+      "bytes": "a3000101f947000200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-7-not-rated-best-of-as-a-float"
+    },
+    {
+      "bytes": "d818a3000101070200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-7-not-rated-tagged"
+    },
+    {
+      "bytes": "bf000101070200ff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-7-not-rated-indefinite-map"
+    },
+    {
+      "bytes": "a300016762657374206f66070200",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-7-not-rated-text-key"
+    },
+    {
+      "bytes": "a30001010702f5",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-7-rated-rated-as-a-simple-value"
+    },
+    {
+      "bytes": "a3002001070201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-7-rated-negative-version"
+    },
+    {
+      "bytes": "a3000101260201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-7-rated-negative-best-of"
+    },
+    {
+      "bytes": "a3000101070221",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-7-rated-negative-rated"
+    },
+    {
+      "bytes": "a3000101f947000201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-7-rated-best-of-as-a-float"
+    },
+    {
+      "bytes": "d818a3000101070201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-7-rated-tagged"
+    },
+    {
+      "bytes": "bf000101070201ff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-7-rated-indefinite-map"
+    },
+    {
+      "bytes": "a300016762657374206f66070201",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/best-of-7-rated-text-key"
+    },
+    {
+      "bytes": "",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/empty"
+    },
+    {
+      "bytes": "01",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/the-number-1"
+    },
+    {
+      "bytes": "83010100",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-1-not-rated-as-an-array"
+    },
+    {
+      "bytes": "820100",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-1-not-rated-as-an-array-without-version"
+    },
+    {
+      "bytes": "47a3000101010200",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-1-not-rated-in-a-byte-string"
+    },
+    {
+      "bytes": "83010101",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-1-rated-as-an-array"
+    },
+    {
+      "bytes": "820101",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-1-rated-as-an-array-without-version"
+    },
+    {
+      "bytes": "47a3000101010201",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-1-rated-in-a-byte-string"
+    },
+    {
+      "bytes": "83010300",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-3-not-rated-as-an-array"
+    },
+    {
+      "bytes": "820300",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-3-not-rated-as-an-array-without-version"
+    },
+    {
+      "bytes": "47a3000101030200",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-3-not-rated-in-a-byte-string"
+    },
+    {
+      "bytes": "83010301",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-3-rated-as-an-array"
+    },
+    {
+      "bytes": "820301",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-3-rated-as-an-array-without-version"
+    },
+    {
+      "bytes": "47a3000101030201",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-3-rated-in-a-byte-string"
+    },
+    {
+      "bytes": "83010500",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-5-not-rated-as-an-array"
+    },
+    {
+      "bytes": "820500",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-5-not-rated-as-an-array-without-version"
+    },
+    {
+      "bytes": "47a3000101050200",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-5-not-rated-in-a-byte-string"
+    },
+    {
+      "bytes": "83010501",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-5-rated-as-an-array"
+    },
+    {
+      "bytes": "820501",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-5-rated-as-an-array-without-version"
+    },
+    {
+      "bytes": "47a3000101050201",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-5-rated-in-a-byte-string"
+    },
+    {
+      "bytes": "83010700",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-7-not-rated-as-an-array"
+    },
+    {
+      "bytes": "820700",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-7-not-rated-as-an-array-without-version"
+    },
+    {
+      "bytes": "47a3000101070200",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-7-not-rated-in-a-byte-string"
+    },
+    {
+      "bytes": "83010701",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-7-rated-as-an-array"
+    },
+    {
+      "bytes": "820701",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-7-rated-as-an-array-without-version"
+    },
+    {
+      "bytes": "47a3000101070201",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/best-of-7-rated-in-a-byte-string"
+    },
+    {
+      "bytes": "a300010101020000",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-1-not-rated-then-0"
+    },
+    {
+      "bytes": "a3000101010200ff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-1-not-rated-then-ff"
+    },
+    {
+      "bytes": "a3000101010200a3000101010200",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-1-not-rated-twice"
+    },
+    {
+      "bytes": "a300010101020100",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-1-rated-then-0"
+    },
+    {
+      "bytes": "a3000101010201ff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-1-rated-then-ff"
+    },
+    {
+      "bytes": "a3000101010201a3000101010201",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-1-rated-twice"
+    },
+    {
+      "bytes": "a300010103020000",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-3-not-rated-then-0"
+    },
+    {
+      "bytes": "a3000101030200ff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-3-not-rated-then-ff"
+    },
+    {
+      "bytes": "a3000101030200a3000101030200",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-3-not-rated-twice"
+    },
+    {
+      "bytes": "a300010103020100",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-3-rated-then-0"
+    },
+    {
+      "bytes": "a3000101030201ff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-3-rated-then-ff"
+    },
+    {
+      "bytes": "a3000101030201a3000101030201",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-3-rated-twice"
+    },
+    {
+      "bytes": "a300010105020000",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-5-not-rated-then-0"
+    },
+    {
+      "bytes": "a3000101050200ff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-5-not-rated-then-ff"
+    },
+    {
+      "bytes": "a3000101050200a3000101050200",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-5-not-rated-twice"
+    },
+    {
+      "bytes": "a300010105020100",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-5-rated-then-0"
+    },
+    {
+      "bytes": "a3000101050201ff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-5-rated-then-ff"
+    },
+    {
+      "bytes": "a3000101050201a3000101050201",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-5-rated-twice"
+    },
+    {
+      "bytes": "a300010107020000",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-7-not-rated-then-0"
+    },
+    {
+      "bytes": "a3000101070200ff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-7-not-rated-then-ff"
+    },
+    {
+      "bytes": "a3000101070200a3000101070200",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-7-not-rated-twice"
+    },
+    {
+      "bytes": "a300010107020100",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-7-rated-then-0"
+    },
+    {
+      "bytes": "a3000101070201ff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-7-rated-then-ff"
+    },
+    {
+      "bytes": "a3000101070201a3000101070201",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/best-of-7-rated-twice"
+    },
+    {
+      "bytes": "a3",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/best-of-1-not-rated-first-1-bytes"
+    },
+    {
+      "bytes": "a300",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/best-of-1-not-rated-first-2-bytes"
+    },
+    {
+      "bytes": "a30001",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/best-of-1-not-rated-first-3-bytes"
+    },
+    {
+      "bytes": "a3000101",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/best-of-1-not-rated-first-4-bytes"
+    },
+    {
+      "bytes": "a300010101",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/best-of-1-not-rated-first-5-bytes"
+    },
+    {
+      "bytes": "a30001010102",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/best-of-1-not-rated-first-6-bytes"
+    },
+    {
+      "bytes": "a300010103",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/best-of-3-not-rated-first-5-bytes"
+    },
+    {
+      "bytes": "a30001010302",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/best-of-3-not-rated-first-6-bytes"
+    },
+    {
+      "bytes": "a300010105",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/best-of-5-not-rated-first-5-bytes"
+    },
+    {
+      "bytes": "a30001010502",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/best-of-5-not-rated-first-6-bytes"
+    },
+    {
+      "bytes": "a300010107",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/best-of-7-not-rated-first-5-bytes"
+    },
+    {
+      "bytes": "a30001010702",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/best-of-7-not-rated-first-6-bytes"
+    },
+    {
+      "bytes": "a30000",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-0-first-3-bytes"
+    },
+    {
+      "bytes": "a3000001",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-0-first-4-bytes"
+    },
+    {
+      "bytes": "a300000105",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-0-first-5-bytes"
+    },
+    {
+      "bytes": "a30000010502",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-0-first-6-bytes"
+    },
+    {
+      "bytes": "a30002",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-2-first-3-bytes"
+    },
+    {
+      "bytes": "a3000201",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-2-first-4-bytes"
+    },
+    {
+      "bytes": "a300020105",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-2-first-5-bytes"
+    },
+    {
+      "bytes": "a30002010502",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-2-first-6-bytes"
+    },
+    {
+      "bytes": "a30003",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-3-first-3-bytes"
+    },
+    {
+      "bytes": "a3000301",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-3-first-4-bytes"
+    },
+    {
+      "bytes": "a300030105",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-3-first-5-bytes"
+    },
+    {
+      "bytes": "a30003010502",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-3-first-6-bytes"
+    },
+    {
+      "bytes": "a30017",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-23-first-3-bytes"
+    },
+    {
+      "bytes": "a3001701",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-23-first-4-bytes"
+    },
+    {
+      "bytes": "a300170105",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-23-first-5-bytes"
+    },
+    {
+      "bytes": "a30017010502",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-23-first-6-bytes"
+    },
+    {
+      "bytes": "a30018",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-24-first-3-bytes"
+    },
+    {
+      "bytes": "a3001818",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-24-first-4-bytes"
+    },
+    {
+      "bytes": "a300181801",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-24-first-5-bytes"
+    },
+    {
+      "bytes": "a30018180105",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-24-first-6-bytes"
+    },
+    {
+      "bytes": "a3001818010502",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-24-first-7-bytes"
+    },
+    {
+      "bytes": "a30018ff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-255-first-4-bytes"
+    },
+    {
+      "bytes": "a30018ff01",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-255-first-5-bytes"
+    },
+    {
+      "bytes": "a30018ff0105",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-255-first-6-bytes"
+    },
+    {
+      "bytes": "a30018ff010502",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-255-first-7-bytes"
+    },
+    {
+      "bytes": "a30019",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-256-first-3-bytes"
+    },
+    {
+      "bytes": "a3001901",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-256-first-4-bytes"
+    },
+    {
+      "bytes": "a300190100",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-256-first-5-bytes"
+    },
+    {
+      "bytes": "a30019010001",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-256-first-6-bytes"
+    },
+    {
+      "bytes": "a3001901000105",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-256-first-7-bytes"
+    },
+    {
+      "bytes": "a300190100010502",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-256-first-8-bytes"
+    },
+    {
+      "bytes": "a30019ff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65535-first-4-bytes"
+    },
+    {
+      "bytes": "a30019ffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65535-first-5-bytes"
+    },
+    {
+      "bytes": "a30019ffff01",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65535-first-6-bytes"
+    },
+    {
+      "bytes": "a30019ffff0105",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65535-first-7-bytes"
+    },
+    {
+      "bytes": "a30019ffff010502",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65535-first-8-bytes"
+    },
+    {
+      "bytes": "a3001a",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65536-first-3-bytes"
+    },
+    {
+      "bytes": "a3001a00",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65536-first-4-bytes"
+    },
+    {
+      "bytes": "a3001a0001",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65536-first-5-bytes"
+    },
+    {
+      "bytes": "a3001a000100",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65536-first-6-bytes"
+    },
+    {
+      "bytes": "a3001a00010000",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65536-first-7-bytes"
+    },
+    {
+      "bytes": "a3001a0001000001",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65536-first-8-bytes"
+    },
+    {
+      "bytes": "a3001a000100000105",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65536-first-9-bytes"
+    },
+    {
+      "bytes": "a3001a00010000010502",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65536-first-10-bytes"
+    },
+    {
+      "bytes": "a3001aff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967295-first-4-bytes"
+    },
+    {
+      "bytes": "a3001affff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967295-first-5-bytes"
+    },
+    {
+      "bytes": "a3001affffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967295-first-6-bytes"
+    },
+    {
+      "bytes": "a3001affffffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967295-first-7-bytes"
+    },
+    {
+      "bytes": "a3001affffffff01",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967295-first-8-bytes"
+    },
+    {
+      "bytes": "a3001affffffff0105",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967295-first-9-bytes"
+    },
+    {
+      "bytes": "a3001affffffff010502",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967295-first-10-bytes"
+    },
+    {
+      "bytes": "a3001b",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-3-bytes"
+    },
+    {
+      "bytes": "a3001b00",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-4-bytes"
+    },
+    {
+      "bytes": "a3001b0000",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-5-bytes"
+    },
+    {
+      "bytes": "a3001b000000",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-6-bytes"
+    },
+    {
+      "bytes": "a3001b00000001",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-7-bytes"
+    },
+    {
+      "bytes": "a3001b0000000100",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-8-bytes"
+    },
+    {
+      "bytes": "a3001b000000010000",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-9-bytes"
+    },
+    {
+      "bytes": "a3001b00000001000000",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-10-bytes"
+    },
+    {
+      "bytes": "a3001b0000000100000000",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-11-bytes"
+    },
+    {
+      "bytes": "a3001b000000010000000001",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-12-bytes"
+    },
+    {
+      "bytes": "a3001b00000001000000000105",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-13-bytes"
+    },
+    {
+      "bytes": "a3001b0000000100000000010502",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-14-bytes"
+    },
+    {
+      "bytes": "a3001bff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-4-bytes"
+    },
+    {
+      "bytes": "a3001bffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-5-bytes"
+    },
+    {
+      "bytes": "a3001bffffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-6-bytes"
+    },
+    {
+      "bytes": "a3001bffffffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-7-bytes"
+    },
+    {
+      "bytes": "a3001bffffffffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-8-bytes"
+    },
+    {
+      "bytes": "a3001bffffffffffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-9-bytes"
+    },
+    {
+      "bytes": "a3001bffffffffffffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-10-bytes"
+    },
+    {
+      "bytes": "a3001bffffffffffffffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-11-bytes"
+    },
+    {
+      "bytes": "a3001bffffffffffffffff01",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-12-bytes"
+    },
+    {
+      "bytes": "a3001bffffffffffffffff0105",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-13-bytes"
+    },
+    {
+      "bytes": "a3001bffffffffffffffff010502",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-14-bytes"
+    }
+  ]
+}

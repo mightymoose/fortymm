@@ -1,0 +1,10 @@
+# Terms are always written as rated.
+<<<<
+    } else {
+        layout::rated::NO
+    };
+====
+    } else {
+        layout::rated::YES
+    };
+>>>>

@@ -1647,3 +1647,29 @@ pub mod parcel {
     /// The checksum register starts at this value, and the result is inverted.
     pub const CHECKSUM_INITIAL: u32 = 0xffff_ffff;
 }
+
+/// A `match` record's terms (FORMAT.md section 7): a product layout with its own version, carried
+/// as the bytes of the record's terms field.
+pub mod terms {
+    /// The layout version this build writes and reads. Version 1 also means games to 11, won by
+    /// 2 clear points; no field says so.
+    pub const VERSION: u64 = 1;
+
+    /// The lengths a match may have, as the most games it can take.
+    pub const BEST_OF: [u64; 4] = [1, 3, 5, 7];
+
+    /// Map keys of the terms.
+    pub mod key {
+        #![allow(missing_docs)]
+        pub const VERSION: u64 = 0;
+        pub const BEST_OF: u64 = 1;
+        pub const RATED: u64 = 2;
+    }
+
+    /// Values of the rated field.
+    pub mod rated {
+        #![allow(missing_docs)]
+        pub const NO: u64 = 0;
+        pub const YES: u64 = 1;
+    }
+}

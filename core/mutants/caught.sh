@@ -4,14 +4,14 @@
 # Shows how often tests/TEST.rs catches wrong versions of the core: each *.mutant in mutants/DIR/,
 # applied alone to FILE of a copy of the core. Every test there that fails reports "N cases differ"
 # and lists each case on a `differs:` line; the number of distinct cases listed must be at least
-# MIN_CAUGHT.
+# MIN_CAUGHT, 20 unless the environment sets it.
 #
 # A .mutant file has the form run.sh describes: a `#` comment line, then the text between `<<<<`
 # and `====`, which must occur exactly once in its file, and its replacement between `====` and
 # `>>>>`.
 set -euo pipefail
 
-MIN_CAUGHT=20
+MIN_CAUGHT=${MIN_CAUGHT:-20}
 SRC=/app/core
 [ "$#" -ge 2 ] || { echo "usage: caught.sh TEST DIR:FILE..." >&2; exit 2; }
 TEST=$1

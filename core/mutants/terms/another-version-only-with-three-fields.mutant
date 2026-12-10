@@ -1,0 +1,6 @@
+# Another version is reported only when the map has three entries, as version 1 terms do.
+<<<<
+        Some((layout::key::VERSION, Value::Uint(version))) => {
+====
+        Some((layout::key::VERSION, Value::Uint(version))) if entries.len() == 3 => {
+>>>>
