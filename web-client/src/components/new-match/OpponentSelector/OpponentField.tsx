@@ -41,7 +41,7 @@ export function OpponentField({
   else if (failed) listMessage = <SearchFailed onTryAgain={tryAgain} />
   else if (search === '' || query.data === undefined) listMessage = 'Searching…'
   else if (opponents.length === 0 && !query.isPlaceholderData)
-    listMessage = `No players called “${search}”. People show up here after they’ve opened fortymm once.`
+    listMessage = 'No players found.'
   else if (query.data.more) listMessage = 'Keep typing to narrow it down.'
 
   return (
