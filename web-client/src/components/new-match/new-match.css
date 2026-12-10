@@ -20,8 +20,7 @@
   }
 }
 
-/* You, and the chosen opponent: avatar and username, as the top bar shows them; Change at the
-   end. */
+/* The chosen opponent: avatar and username, as the top bar shows them; Change at the end. */
 .new-match__person {
   display: flex;
   align-items: center;
@@ -40,12 +39,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
-}
-
-.new-match__opponent {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
 }
 
 /* Cancel then Start match, at the right of the card's foot. */
@@ -67,15 +60,6 @@
 
 .new-match .fm-seg button {
   flex: 1;
-}
-
-/* "Recent opponents" with "Search all players" at the end of the same line. */
-.new-match__label-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-2);
-  min-height: 32px;
 }
 
 /* Recent opponents: a card each, two to a row. */
@@ -150,34 +134,22 @@
   }
 }
 
-/* Searching: "< Back to recent opponents" on the Opponent label's line, at the right, drawn as the
-   breadcrumb link above the Matches list is (matches-crumbs). */
-.new-match__opponent {
-  position: relative;
-}
 
-.new-match__back {
-  position: absolute;
-  top: 0;
-  right: 0;
-  display: inline-flex;
+/* A search that failed, in its dropdown: the message at the left, Try again at the right, both
+   centred on the line. On a narrow screen the message wraps first; Try again drops beneath it only
+   when even a wrapped message leaves it no room. */
+.new-match__failed {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-1);
-  padding: 0;
-  border: 0;
-  background: none;
-  font: 400 var(--text-sm) / 1.3 var(--font-ui);
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
+  margin: 0;
+  font: 400 14px/1.45 var(--font-ui);
   color: var(--fg-2);
-  cursor: pointer;
 }
 
-.new-match__back:hover {
-  color: var(--fg-1);
-  text-decoration: underline;
-}
-
-.new-match__back:focus-visible {
-  outline: none;
-  border-radius: var(--r-sm);
-  box-shadow: var(--focus-ring);
+.new-match__failed-message {
+  flex: 1 1 10ch;
+  min-width: 0;
 }

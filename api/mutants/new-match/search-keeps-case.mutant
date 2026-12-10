@@ -1,0 +1,7 @@
+# The search matches case
+# file: app/services/new_match.py
+<<<<
+        found = matching(await self._others(player), search)
+====
+        found = [p for p in await self._others(player) if search in p.username]
+>>>>

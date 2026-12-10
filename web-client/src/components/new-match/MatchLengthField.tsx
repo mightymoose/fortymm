@@ -1,6 +1,6 @@
 import { SegmentedControl } from '../../design-system/SegmentedControl.tsx'
 
-import { bestOfs, type BestOf } from '../../lib/best-of.ts'
+import { bestOfs, type BestOf } from './best-of.ts'
 
 // What a length means, said once, under the choices.
 function formatLine(bestOf: BestOf) {

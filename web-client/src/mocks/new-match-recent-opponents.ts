@@ -1,15 +1,15 @@
 import { delay, http, HttpResponse } from 'msw'
 import { jsonApiMediaType } from '../components/players-query.ts'
-import { type Opponent } from '../components/new-match/OpponentSelector/OpponentField/opponents-query.ts'
+import { type Opponent } from '../components/new-match/opponent.ts'
 import {
   getRecentOpponentsUrl,
   recentOpponentsLimit,
   type RecentOpponentsDocument,
-} from '../components/new-match/OpponentSelector/recent-opponents-query.ts'
+} from '../components/new-match/OpponentSelector/RecentOpponents/recent-opponents-query.ts'
 import { allPlayers } from './players.ts'
 
-// PROTOTYPE. MSW handlers for GET /api/v1/new-match/recent-opponents, as proposed: `recent`, most
-// recent first, without `player`, at most 4.
+// MSW handlers for GET /api/v1/new-match/recent-opponents, for tests, as the api serves it:
+// `recent` (the api picks at random for now), without `player`, at most 4.
 function documentOf(recent: Opponent[], request: Request): RecentOpponentsDocument {
   const player = new URL(request.url).searchParams.get('player')
   return {
@@ -35,7 +35,8 @@ export const newMatchRecentOpponents = {
         headers: { 'Content-Type': jsonApiMediaType },
       })
     }),
-  serverError: () =>
-    http.get(getRecentOpponentsUrl(), () => new HttpResponse(null, { status: 500 })),
+  // `once`: only the next request fails, so Try again works.
+  serverError: ({ once = false }: { once?: boolean } = {}) =>
+    http.get(getRecentOpponentsUrl(), () => new HttpResponse(null, { status: 500 }), { once }),
   networkError: () => http.get(getRecentOpponentsUrl(), () => HttpResponse.error()),
 }

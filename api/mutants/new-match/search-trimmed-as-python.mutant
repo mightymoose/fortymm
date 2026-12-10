@@ -1,0 +1,7 @@
+# The search is trimmed of Python's spaces, not JavaScript's
+# file: app/services/new_match.py
+<<<<
+        search = search_of(filter_username)
+====
+        search = (filter_username or "").strip()
+>>>>

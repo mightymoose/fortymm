@@ -1,0 +1,7 @@
+# Capital hexadecimal is taken as a player id
+# file: app/v1/new_match.py
+<<<<
+_PLAYER_ID = re.compile(r"[0-9a-f]{64}")
+====
+_PLAYER_ID = re.compile(r"[0-9a-fA-F]{64}")
+>>>>

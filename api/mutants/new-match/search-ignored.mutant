@@ -1,0 +1,7 @@
+# The search is ignored: every player is found
+# file: app/services/new_match.py
+<<<<
+        found = matching(await self._others(player), search)
+====
+        found = await self._others(player)
+>>>>

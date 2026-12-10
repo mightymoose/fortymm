@@ -4,12 +4,12 @@ import { jsonApiMediaType } from '../components/players-query.ts'
 import {
   getOpponentsUrl,
   opponentsLimit,
-  type Opponent,
   type OpponentsDocument,
 } from '../components/new-match/OpponentSelector/OpponentField/opponents-query.ts'
+import { type Opponent } from '../components/new-match/opponent.ts'
 import { allPlayers } from './players.ts'
 
-// PROTOTYPE. MSW handlers for GET /api/v1/new-match/opponents, as proposed: the players whose
+// MSW handlers for GET /api/v1/new-match/opponents, for tests, as the api serves it: the players whose
 // username contains the search, A–Z, at most 10, never `player`.
 function documentOf(all: Opponent[], request: Request): OpponentsDocument {
   const params = new URL(request.url).searchParams
@@ -40,6 +40,17 @@ export const newMatchOpponents = {
         headers: { 'Content-Type': jsonApiMediaType },
       })
     }),
-  serverError: () => http.get(getOpponentsUrl(), () => new HttpResponse(null, { status: 500 })),
+  // `search`: only searches for that text fail (others go on to the next handler); `once`: only the
+  // first of them, so Try again works.
+  serverError: ({ search, once = false }: { search?: string; once?: boolean } = {}) => {
+    let failed = false
+    return http.get(getOpponentsUrl(), ({ request }) => {
+      const searched = new URL(request.url).searchParams.get('filter[username]')
+      if (search !== undefined && searched !== search) return undefined
+      if (once && failed) return undefined
+      failed = true
+      return new HttpResponse(null, { status: 500 })
+    })
+  },
   networkError: () => http.get(getOpponentsUrl(), () => HttpResponse.error()),
 }

@@ -1,0 +1,7 @@
+# Five recent opponents, not four
+# file: app/services/new_match.py
+<<<<
+RECENT_LIMIT = 4
+====
+RECENT_LIMIT = 5
+>>>>

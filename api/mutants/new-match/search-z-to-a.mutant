@@ -1,0 +1,7 @@
+# Search results come Z to A
+# file: app/services/new_match.py
+<<<<
+        found = matching(await self._others(player), search)
+====
+        found = matching(await self._others(player), search)[::-1]
+>>>>

@@ -1,0 +1,7 @@
+# The last player A to Z is never picked
+# file: app/services/new_match.py
+<<<<
+        return self.chooser.sample(others, min(RECENT_LIMIT, len(others)))
+====
+        return self.chooser.sample(others[:-1], min(RECENT_LIMIT, len(others) - 1))
+>>>>

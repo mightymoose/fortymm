@@ -5,19 +5,18 @@ import { Button } from '../design-system/Button.tsx'
 import { ButtonLink } from '../design-system/ButtonLink.tsx'
 import { Card } from '../design-system/Card.tsx'
 import { whoamiQuery } from '../device/whoami-query.ts'
-import { type BestOf } from '../lib/best-of.ts'
+import { type BestOf } from './new-match/best-of.ts'
 import { hex } from '../lib/hex.ts'
 import { MatchLengthField } from './new-match/MatchLengthField.tsx'
 import { OpponentSelector } from './new-match/OpponentSelector.tsx'
 import { RatedField } from './new-match/RatedField.tsx'
-import { YouField } from './new-match/YouField.tsx'
-import { type Opponent } from './new-match/OpponentSelector/OpponentField/opponents-query.ts'
+import { type Opponent } from './new-match/opponent.ts'
 import './new-match/new-match.css'
 
-// The new match screen, at /matches/new: one card, with no title of its own. You (this device's
-// player, shown, not chosen); the opponent (OpponentSelector); the match format; and Rated, which
-// can be switched on once there is an opponent and goes off again if the opponent is cleared. In
-// the foot, at the right, Cancel and Start match, with or without an opponent.
+// The new match screen, at /matches/new: one card, with no title of its own. The opponent
+// (OpponentSelector); the match format; and Rated, which can be switched on once there is an
+// opponent and goes off again if the opponent is cleared. In the foot, at the right, Cancel and
+// Start match, with or without an opponent.
 export function NewMatchScreen() {
   const navigate = useNavigate()
   const me = useQuery(whoamiQuery)
@@ -58,7 +57,6 @@ export function NewMatchScreen() {
           </div>
         }
       >
-        <YouField username={identity?.username} />
         <OpponentSelector
           player={identity?.playerId}
           isReady={isReady}

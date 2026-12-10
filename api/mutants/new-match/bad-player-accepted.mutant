@@ -1,0 +1,9 @@
+# A player that is not a player id is taken as no player
+# file: app/v1/new_match.py
+<<<<
+        raise BadPlayer
+    return bytes.fromhex(text)
+====
+        return None
+    return bytes.fromhex(text)
+>>>>

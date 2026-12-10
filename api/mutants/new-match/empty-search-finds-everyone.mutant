@@ -1,0 +1,7 @@
+# An empty search finds every player
+# file: app/services/new_match.py
+<<<<
+        if search == "":
+            return Found(players=[], more=False)
+====
+>>>>

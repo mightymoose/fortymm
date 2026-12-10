@@ -50,6 +50,35 @@ export interface HTTPValidationError {
   detail?: ValidationError[];
 }
 
+/**
+ * `username` is the player's confirmed username.
+ */
+export interface OpponentAttributes {
+  username: string;
+}
+
+/**
+ * A player who can be chosen as the opponent. `id` is the player id, in lower-case hex.
+ */
+export interface OpponentResource {
+  type: 'players';
+  /** @pattern ^[0-9a-f]{64}$ */
+  id: string;
+  attributes: OpponentAttributes;
+}
+
+/**
+ * `more` says whether the search found more players than `data` holds.
+ */
+export interface OpponentsMeta {
+  more: boolean;
+}
+
+export interface OpponentsDocument {
+  data: OpponentResource[];
+  meta: OpponentsMeta;
+}
+
 export interface ParcelTooLargeMeta {
   /** @minimum 1 */
   max_bytes: number;
@@ -196,6 +225,10 @@ export interface PullDocument {
   meta: PullMeta;
 }
 
+export interface RecentOpponentsDocument {
+  data: OpponentResource[];
+}
+
 /**
  * The environment the parcel was made for, and the one this server runs in (1 production,
  * 2 UAT, 3 development).
@@ -220,6 +253,24 @@ export interface WrongEnvironmentError {
 export interface WrongEnvironmentDocument {
   errors: WrongEnvironmentError[];
 }
+
+export type GetRecentOpponentsParams = {
+  /**
+   * The device's own player id (64 lower-case hexadecimal digits), never in the reply: you cannot play yourself. An id the server does not know leaves nobody out.
+   * @pattern ^[0-9a-f]{64}$
+   */
+  player?: string;
+};
+
+export type GetOpponentsParams = {
+  /**
+   * The device's own player id (64 lower-case hexadecimal digits), never in the reply: you cannot play yourself. An id the server does not know leaves nobody out.
+   * @pattern ^[0-9a-f]{64}$
+   */
+  player?: string;
+  /** The search: finds the players whose username contains this, ignoring case, once trimmed. Empty or left out finds nobody. */
+  'filter[username]'?: string;
+};
 
 export type PostParcelsParams = {
   /**
@@ -301,6 +352,122 @@ export const health = async ( options?: RequestInit): Promise<healthResponse> =>
 
   const data: healthResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as healthResponse
+}
+
+
+
+export type getRecentOpponentsResponse200 = {
+  data: RecentOpponentsDocument
+  status: 200
+}
+
+export type getRecentOpponentsResponse400 = {
+  data: ErrorsDocument
+  status: 400
+}
+
+export type getRecentOpponentsResponseSuccess = (getRecentOpponentsResponse200) & {
+  headers: Headers;
+};
+export type getRecentOpponentsResponseError = (getRecentOpponentsResponse400) & {
+  headers: Headers;
+};
+
+export type getRecentOpponentsResponse = (getRecentOpponentsResponseSuccess | getRecentOpponentsResponseError)
+
+export const getGetRecentOpponentsUrl = (params?: GetRecentOpponentsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/new-match/recent-opponents?${stringifiedParams}` : `/api/v1/new-match/recent-opponents`
+}
+
+/**
+ * Up to 4 players other than `player`. TEMPORARY: picked at random on every request, until the server can read who a `match` record names; decided: the players `player` played most recently, most recent first.
+ * @summary The New match page's recent opponents
+ */
+export const getRecentOpponents = async (params?: GetRecentOpponentsParams, options?: RequestInit): Promise<getRecentOpponentsResponse> => {
+
+  const res = await fetch(getGetRecentOpponentsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getRecentOpponentsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getRecentOpponentsResponse
+}
+
+
+
+export type getOpponentsResponse200 = {
+  data: OpponentsDocument
+  status: 200
+}
+
+export type getOpponentsResponse400 = {
+  data: ErrorsDocument
+  status: 400
+}
+
+export type getOpponentsResponseSuccess = (getOpponentsResponse200) & {
+  headers: Headers;
+};
+export type getOpponentsResponseError = (getOpponentsResponse400) & {
+  headers: Headers;
+};
+
+export type getOpponentsResponse = (getOpponentsResponseSuccess | getOpponentsResponseError)
+
+export const getGetOpponentsUrl = (params?: GetOpponentsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/new-match/opponents?${stringifiedParams}` : `/api/v1/new-match/opponents`
+}
+
+/**
+ * The players other than `player` whose username contains `filter[username]`, ignoring case, once trimmed, as the players list matches: A to Z by username, then id, at most 10. `meta.more` says whether more matched. An empty search finds nobody.
+ * @summary The New match page's search of all players
+ */
+export const getOpponents = async (params?: GetOpponentsParams, options?: RequestInit): Promise<getOpponentsResponse> => {
+
+  const res = await fetch(getGetOpponentsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getOpponentsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getOpponentsResponse
 }
 
 

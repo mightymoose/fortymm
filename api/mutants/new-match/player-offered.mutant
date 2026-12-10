@@ -1,0 +1,7 @@
+# The device's own player is offered like anyone else
+# file: app/services/new_match.py
+<<<<
+        return [other for other in everyone if other.id != player]
+====
+        return everyone
+>>>>

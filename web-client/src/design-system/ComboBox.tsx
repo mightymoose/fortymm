@@ -1,5 +1,5 @@
 import { type ReactNode, useRef } from 'react'
-import { useComboBox, useFilter, useListBox } from 'react-aria'
+import { useButton, useComboBox, useFilter, useListBox } from 'react-aria'
 import { Item, useComboBoxState } from 'react-stately'
 import { type ComboBoxItem } from './ComboBoxItem.ts'
 import { ComboBoxOption } from './ComboBoxOption.tsx'
@@ -11,8 +11,12 @@ import { Icon } from './Icon.tsx'
 //
 // Searched elsewhere (a server): pass onInputChange, and `items` are shown as given, unfiltered.
 // `listMessage` is a line at the end of the open list (fm-combo__empty), e.g. "Searching…" or why
-// nothing was found; the list opens for it even with no items. autoFocus focuses the field as it
-// appears, for a field shown because someone asked to search.
+// nothing was found; the list opens for it even with no items.
+//
+// isClearable: while the field holds text, a small × at its right edge (fm-combo__clear) empties it
+// in one tap and closes the list, leaving the focus in the field. Like a search field's clear
+// button it is for pointers and touch only, out of the tab order: on the keyboard, Escape empties
+// the field.
 export function ComboBox({
   label,
   items,
@@ -22,7 +26,7 @@ export function ComboBox({
   onSelectionChange,
   onInputChange,
   listMessage,
-  autoFocus,
+  isClearable,
 }: {
   label: string
   items: readonly ComboBoxItem[]
@@ -32,7 +36,7 @@ export function ComboBox({
   onSelectionChange?: (id: string | null) => void
   onInputChange?: (value: string) => void
   listMessage?: ReactNode
-  autoFocus?: boolean
+  isClearable?: boolean
 }) {
   const { contains } = useFilter({ sensitivity: 'base' })
   const isSearchedElsewhere = onInputChange !== undefined
@@ -44,7 +48,6 @@ export function ComboBox({
       ? { items, onInputChange, allowsEmptyCollection: true }
       : { defaultItems: items, defaultFilter: contains }),
     defaultInputValue,
-    autoFocus,
     onSelectionChange: (key: unknown) => onSelectionChange?.(key === null ? null : String(key)),
     children: (item: ComboBoxItem) => (
       <Item key={item.id} textValue={item.name}>
@@ -60,6 +63,20 @@ export function ComboBox({
     state,
   )
   const { listBoxProps: listProps } = useListBox(listBoxProps, state, listBoxRef)
+  const clearRef = useRef<HTMLButtonElement>(null)
+  const { buttonProps: clearProps } = useButton(
+    {
+      'aria-label': 'Clear search',
+      excludeFromTabOrder: true,
+      preventFocusOnPress: true,
+      onPress: () => {
+        state.setInputValue('')
+        state.close()
+        inputRef.current?.focus()
+      },
+    },
+    clearRef,
+  )
   const hasContent = state.collection.size > 0 || Boolean(listMessage)
 
   return (
@@ -70,6 +87,15 @@ export function ComboBox({
       <div className="fm-combo">
         <Icon name="search" />
         <input {...inputProps} ref={inputRef} className="fm-input" />
+        {isClearable && state.inputValue !== '' && (
+          <button
+            {...clearProps}
+            ref={clearRef}
+            className="fm-btn fm-btn--ghost fm-btn--icon fm-btn--sm fm-combo__clear"
+          >
+            <Icon name="x" size="sm" />
+          </button>
+        )}
         {/* Drawn whenever it is open, even with nothing in it yet: React Aria hides everything
             outside the field and its list while it is open, so a list that appears later would be
             hidden too. */}

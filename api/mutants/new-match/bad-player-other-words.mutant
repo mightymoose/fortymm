@@ -1,0 +1,7 @@
+# The refusal gives no reason
+# file: app/v1/new_match.py
+<<<<
+BAD_PLAYER = "player must be a player id: 64 lower-case hexadecimal digits"
+====
+BAD_PLAYER = "bad request"
+>>>>

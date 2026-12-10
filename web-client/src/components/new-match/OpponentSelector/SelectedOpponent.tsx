@@ -1,9 +1,9 @@
 import { Avatar } from '../../../design-system/Avatar.tsx'
 import { Button } from '../../../design-system/Button.tsx'
 import { initialsOf } from '../../../lib/initials.ts'
-import { type Opponent } from './OpponentField/opponents-query.ts'
+import { type Opponent } from '../opponent.ts'
 
-// The chosen opponent, in place of the search (as fortymm-real's match setup shows it): their
+// The chosen opponent, in place of the search and the recent opponents (as fortymm-real's match setup shows it): their
 // avatar and username, and Change to search again.
 export function SelectedOpponent({
   opponent,
