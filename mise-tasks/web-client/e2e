@@ -12,4 +12,8 @@ if ! docker compose ps --status running --format '{{.Name}}' design-system | gre
   trap 'docker compose stop design-system >/dev/null 2>&1 || true' EXIT
   docker compose up --detach --wait --build design-system >&2
 fi
-docker compose run --rm --build web-client npx playwright test "$@"
+# Temporary: until an admin action raises the epoch. The owner's URL lets the `epoch` project
+# raise it for real (web-client/e2e/server-epoch.ts); drop it then.
+docker compose run --rm --build \
+  -e E2E_OWNER_DATABASE_URL=postgresql://fortymm_owner:fortymm_owner@db:5432/fortymm \
+  web-client npx playwright test "$@"

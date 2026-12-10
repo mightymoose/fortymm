@@ -1,0 +1,50 @@
+/* The dashboard, at /: at most 840px wide and centred, as the list screens are. */
+.dashboard {
+  max-width: 840px;
+  margin-inline: auto;
+}
+
+/* The welcome: the screen's heading at the list screens' title size, and Ryan's note in the
+   body type, kept to a readable measure. */
+.welcome {
+  max-width: 60ch;
+}
+.welcome__title {
+  margin: 0 0 var(--s-3);
+  font: 600 var(--text-xl) / var(--lh-snug) var(--font-ui);
+  color: var(--fg-1);
+}
+@media (min-width: 640px) {
+  .welcome__title {
+    font-size: var(--text-2xl);
+  }
+}
+.welcome p {
+  margin: 0 0 var(--s-3);
+}
+.welcome .welcome__signature {
+  color: var(--fg-1);
+}
+.welcome__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+}
+
+/* The note about the picked name: quieter than the welcome, with a rule above it. */
+.generated-name-note {
+  max-width: 60ch;
+  margin: var(--s-6) 0 0;
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--border-subtle);
+  font: 400 var(--text-sm) / var(--lh-normal) var(--font-ui);
+  color: var(--fg-3);
+}
+.generated-name-note__name {
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+.generated-name-note .fm-btn--link {
+  font-size: inherit;
+}

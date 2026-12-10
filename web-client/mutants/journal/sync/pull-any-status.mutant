@@ -1,0 +1,6 @@
+# The pull's reply is read whatever its status.
+<<<<
+  if (status !== 200) return { pull: 'failed', reason: 'unexpected-status', status }
+====
+  if (status === 204) return { pull: 'failed', reason: 'unexpected-status', status }
+>>>>

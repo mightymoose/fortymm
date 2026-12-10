@@ -1,0 +1,5 @@
+# Records returned to held never keep a run going: only a full batch acknowledged does.
+<<<<
+      if (returned(result) > 0) continue
+====
+>>>>

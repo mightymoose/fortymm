@@ -1,0 +1,6 @@
+# The send's `returned` counts every record held after the reply, not only those it returned.
+<<<<
+          (entry, i) => entry.state.state !== 'held' && applied.entries[i].state.state === 'held',
+====
+          (_entry, i) => applied.entries[i].state.state === 'held',
+>>>>

@@ -35,7 +35,17 @@ type Harness = {
 }
 
 // What src/journal/sync.ts's syncCycle gives, as far as the tests read it.
-export type SyncResult = { sync: string; reason?: string; sent?: number; acknowledged?: number; epoch?: number }
+export type SyncResult = {
+  sync: string
+  reason?: string
+  sent?: number
+  acknowledged?: number
+  epoch?: number
+  pull?: { pull: string; reason?: string; epoch?: number; previous?: number; returned?: number }
+}
+
+// The points src/journal/sync.ts's syncCycle can stop at.
+export type SyncStep = 'locked' | 'batched' | 'replied' | 'sent' | 'pulled'
 
 // The journal's epoch (null: none heard) and its list of records whose answer could not be used.
 export type JournalMeta = { epoch: number | null; unusable: string[] }
@@ -296,7 +306,7 @@ export class JournalPage {
   // Starts a sync cycle that stops dead at `step` (see e2e/journal-harness/main.ts), and returns at
   // once. Pass no step for a cycle that runs through. With `tellAt`, `hung` is set once the cycle
   // reaches that step, and the cycle goes on.
-  async startSync(step?: 'locked' | 'batched' | 'replied', tellAt?: 'replied') {
+  async startSync(step?: SyncStep, tellAt?: SyncStep) {
     await this.page.evaluate(
       ({ step, tellAt }) => {
         void (window as unknown as Harness).journalHarness.sync(step, tellAt)

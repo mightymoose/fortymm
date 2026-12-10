@@ -1,6 +1,8 @@
 /// <reference types="node" />
-// The sync cycle (sync.ts) against a stand-in for POST /api/v1/parcels: a stubbed fetch that
-// unpacks what was posted with the core and answers as each case says. Each test runs one cycle
+// The sync cycle's send (sync.ts) against a stand-in for POST /api/v1/parcels: a stubbed fetch that
+// unpacks what was posted with the core and answers as each case says. Its pull is answered 503
+// here, so it changes nothing, and its result says whether it ran (sync-pull.test.ts tests the pull
+// itself). Each test runs one cycle
 // on a journal stored straight into IndexedDB and compares everything it left behind (what it
 // returned, what it posted, every entry's state, the epoch and the list of records whose answer
 // could not be used) with what is expected, in one comparison.
@@ -10,11 +12,9 @@
 // for replies built here, from the core's apply_reply, which that file checks (core/journal.test.ts).
 // A cycle that changes nothing must leave the journal exactly as it was stored.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { loadCore, type Core, type JournalEntry, type RecordKind, type RecordState } from '../core/load-core.ts'
-import { syncLock } from '../device/locks.ts'
+import { loadCore, type Core, type JournalEntry, type RecordState } from '../core/load-core.ts'
 import { fromHex } from '../lib/hex.ts'
-import { epochKey, metaStore, openJournal, recordsStore, unusableKey } from './journal-database.ts'
-import { readJournal } from './journal-reader.ts'
+import { metaStore } from './journal-database.ts'
 import {
   attributesOf,
   cycleCases,
@@ -30,14 +30,27 @@ import {
   type CycleCase,
   type Era,
 } from './sync-cases.ts'
+import {
+  asStored,
+  describeStored,
+  environment,
+  holdSyncLock,
+  json,
+  perBehaviour,
+  pullAnswered503,
+  serveBoth,
+  snapshot,
+  spread,
+  store,
+  storedJournals,
+  strangers,
+  stubEnvironment,
+  writeMeta,
+  type Posted,
+  type Respond,
+  type Stored,
+} from './sync-test-journal.ts'
 import { syncCycle, type SyncOptions, type SyncResult } from './sync.ts'
-import type { TestRecord } from './test-records.ts'
-
-type CaseEntry = [number, RecordKind, string]
-// The environment every cycle here runs in (compose's).
-const environment = 3
-// How many cases each behaviour and each failure reason gets.
-const perBehaviour = 25
 
 let core: Core
 beforeAll(async () => {
@@ -48,112 +61,10 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-// A stored journal: each case number's real record, its kind and state, in the case's order.
-type Stored = { records: Map<number, TestRecord>; entries: CaseEntry[]; epoch: number | null; unusable: string[] }
-
-async function store({ records, entries, epoch, unusable }: Stored): Promise<void> {
-  const database = await openJournal()
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const transaction = database.transaction([recordsStore, metaStore], 'readwrite')
-      entries.forEach(([n, kind, state], i) => {
-        const r = records.get(n)!
-        transaction.objectStore(recordsStore).add({
-          id: r.id,
-          order: i + 1,
-          body: r.record.body,
-          signature: r.record.signature,
-          kind,
-          state: stateOf(state),
-        })
-      })
-      transaction.objectStore(metaStore).put(epoch, epochKey)
-      transaction.objectStore(metaStore).put(unusable, unusableKey)
-      transaction.oncomplete = () => resolve()
-      transaction.onabort = () => reject(transaction.error)
-    })
-  } finally {
-    database.close()
-  }
-}
-
-// Writes the epoch and the list straight into the journal, as another context would.
-async function writeMeta(epoch: number | null, unusable: string[]): Promise<void> {
-  const database = await openJournal()
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const transaction = database.transaction(metaStore, 'readwrite')
-      transaction.objectStore(metaStore).put(epoch, epochKey)
-      transaction.objectStore(metaStore).put(unusable, unusableKey)
-      transaction.oncomplete = () => resolve()
-      transaction.onabort = () => reject(transaction.error)
-    })
-  } finally {
-    database.close()
-  }
-}
-
-async function readMetaRaw(): Promise<{ epoch: unknown; unusable: unknown }> {
-  const database = await new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open('fortymm-journal')
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error)
-  })
-  try {
-    return await new Promise((resolve, reject) => {
-      const transaction = database.transaction('meta', 'readonly')
-      const epoch = transaction.objectStore('meta').get('epoch')
-      const unusable = transaction.objectStore('meta').get('unusable')
-      transaction.oncomplete = () => resolve({ epoch: epoch.result, unusable: unusable.result })
-      transaction.onerror = () => reject(transaction.error)
-    })
-  } finally {
-    database.close()
-  }
-}
-
-// The journal as it now stands, read straight from IndexedDB: each entry by case number (or id),
-// with its state, then the epoch and the list.
-async function snapshot(records: Map<number, TestRecord>) {
-  const names = new Map([...records].map(([n, r]) => [r.id, n]))
-  const journal = (await readJournal()).map((entry) => ({
-    entry: names.get(entry.id) ?? entry.id,
-    state: entry.state,
-  }))
-  return { journal, ...(await readMetaRaw()) }
-}
-
-// What a stored journal is, before anything changes it.
-function asStored({ entries, epoch, unusable }: Stored) {
-  return {
-    journal: entries.map(([n, , state]) => ({ entry: n, state: stateOf(state) })),
-    epoch,
-    unusable,
-  }
-}
-
-// What was posted: the path, the query, and the ids of the parcel's records in its order.
-type Posted = { path: string; query: string; ids: string[] }
-
-// Stubs fetch with `respond`, and gives the list of what was posted, as it is posted.
-function serve(respond: (posted: Posted, signal: AbortSignal | undefined) => Promise<Response>): Posted[] {
-  const posts: Posted[] = []
-  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
-    const where = new URL(url, 'http://device.test')
-    const parcel = core.unpack(new Uint8Array(await (init.body as Blob).arrayBuffer()))
-    const posted = {
-      path: where.pathname,
-      query: where.search,
-      ids: parcel.records.map((r) => idOf(r.body)),
-    }
-    posts.push(posted)
-    return respond(posted, init.signal ?? undefined)
-  })
-  return posts
-}
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+// Stubs fetch with `respond` for posts (every pull is answered 503, so changes nothing), and gives
+// the list of what was posted, as it is posted.
+function serve(respond: Respond): Posted[] {
+  return serveBoth(core, respond).posts
 }
 
 // The api's document for answers by record id (hex) and an epoch.
@@ -162,23 +73,6 @@ function replyDocument(items: [string, string][], epoch: number) {
     data: items.map(([id, name]) => ({ type: 'record', id, attributes: attributesOf(name) })),
     meta: { stamp: '0'.repeat(16), epoch },
   }
-}
-
-// Ids no journal here holds, for the list of records whose answer could not be used.
-function strangers(random: () => number, count: number): string[] {
-  return Array.from({ length: count }, () =>
-    Array.from({ length: 32 }, () => Math.floor(random() * 256).toString(16).padStart(2, '0')).join(''),
-  )
-}
-
-function stubEnvironment() {
-  vi.stubEnv('VITE_FORTYMM_ENVIRONMENT', String(environment))
-}
-
-// The cases a group of tests runs: `count` spread over the whole list.
-function spread<T>(items: T[], count: number): T[] {
-  if (items.length <= count) return items
-  return Array.from({ length: count }, (_, i) => items[Math.floor((i * items.length) / count)])
 }
 
 // --- A reply applied, as the core's case file says ------------------------------------------
@@ -211,13 +105,15 @@ function expectedAfter(run: Run, stored: Stored, queryEpoch: number | null = run
   const after = new Map(cycle.expected.journal.map(([n, , state]) => [n, state]))
   const added = cycle.expected.unusable.map(id).filter((u) => !stored.unusable.includes(u))
   const result: SyncResult = lower
-    ? { sync: 'ignored', sent: sent.length, replyEpoch: cycle.reply_epoch, epoch: cycle.epoch! }
+    ? { sync: 'ignored', sent: sent.length, replyEpoch: cycle.reply_epoch, epoch: cycle.epoch!, pull: pullAnswered503 }
     : {
         sync: 'applied',
         sent: sent.length,
         acknowledged: sent.filter((n) => after.get(n) !== 'held').length,
         unusable: cycle.expected.unusable.length,
+        returned: cycle.journal.filter(([n, , state]) => state !== 'held' && after.get(n) === 'held').length,
         epoch: cycle.expected.epoch,
+        pull: pullAnswered503,
       }
   return {
     result,
@@ -310,45 +206,6 @@ describe('a reply applied, as the core\'s case file says', () => {
 
 // --- The lock --------------------------------------------------------------------------------
 
-// Holds the sync lock as another context would, until the returned function is called.
-async function holdSyncLock(): Promise<() => void> {
-  let release!: () => void
-  const held = new Promise<void>((resolve) => {
-    release = resolve
-  })
-  await new Promise<void>((granted) => {
-    void navigator.locks.request(syncLock, () => {
-      granted()
-      return held
-    })
-  })
-  return release
-}
-
-type Journal = { journal: CaseEntry[]; epoch: number | null }
-
-function storedJournal(journal: Journal, seed: number): Stored | undefined {
-  const records = realRecords(journal.journal, seed)
-  if (records === undefined) return undefined
-  return {
-    records,
-    entries: journal.journal,
-    epoch: journal.epoch,
-    unusable: strangers(seeded(seed), seed % 3),
-  }
-}
-
-// `count` journals spread over `journals`, each stored with real records.
-function storedJournals(journals: Journal[], count: number, seedBase: number): Stored[] {
-  return spread(journals, count * 2)
-    .map((journal, i) => storedJournal(journal, seedBase + i))
-    .filter((s): s is Stored => s !== undefined)
-    .slice(0, count)
-}
-
-const describeStored = (s: Stored) =>
-  `${s.entries.length} entries, epoch ${s.epoch ?? 'none'}`
-
 describe('the sync lock', () => {
   it.each(storedJournals(heldJournals, perBehaviour, 100).map((s) => [describeStored(s), s] as const))(
     'a cycle while another context holds the lock is busy and changes nothing (%s)',
@@ -391,7 +248,7 @@ describe('nothing held', () => {
       const posts = serve(async () => json(503, {}))
       const result = await syncCycle()
       expect({ result, posts, ...(await snapshot(stored.records)) }).toEqual({
-        result: { sync: 'nothing-to-send' },
+        result: { sync: 'nothing-to-send', pull: pullAnswered503 },
         posts: [],
         ...asStored(stored),
       })
@@ -459,7 +316,7 @@ describe('the apply', () => {
       }
       const { journal, epoch, unusable } = asStored(stored)
       expect({ result, ...(await snapshot(stored.records)) }).toEqual({
-        result: { sync: 'failed', reason: 'write-failed' },
+        result: { sync: 'failed', reason: 'write-failed', pull: pullAnswered503 },
         journal,
         epoch,
         unusable,
@@ -548,7 +405,7 @@ const failures: {
   {
     why: 'a 400 for a damaged parcel',
     answer: async () => json(400, { errors: [{ code: 'damaged_parcel', detail: 'the bytes are not a parcel' }] }),
-    result: () => ({ sync: 'failed', reason: 'damaged-parcel' }),
+    result: () => ({ sync: 'failed', reason: 'damaged-parcel', pull: pullAnswered503 }),
   },
   {
     why: 'a 413 for a parcel too large',
@@ -558,7 +415,7 @@ const failures: {
           { code: 'parcel_too_large', detail: 'a parcel is at most so many bytes', meta: { max_bytes: 1_048_576 - i * 1000 } },
         ],
       }),
-    result: (i) => ({ sync: 'failed', reason: 'parcel-too-large', maxBytes: 1_048_576 - i * 1000 }),
+    result: (i) => ({ sync: 'failed', reason: 'parcel-too-large', maxBytes: 1_048_576 - i * 1000, pull: pullAnswered503 }),
   },
   {
     why: 'a 421 for another environment',
@@ -577,12 +434,13 @@ const failures: {
       reason: 'wrong-environment',
       parcelEnvironment: environment,
       serverEnvironment: [1, 2, 4, 2 ** 40][i % 4],
+      pull: pullAnswered503,
     }),
   },
   {
     why: 'a malformed reply',
     answer: async (posted, _s, i) => malformed(posted, i),
-    result: () => ({ sync: 'failed', reason: 'malformed-reply' }),
+    result: () => ({ sync: 'failed', reason: 'malformed-reply', pull: pullAnswered503 }),
   },
   {
     why: 'a status the api does not give',
@@ -590,14 +448,14 @@ const failures: {
       const status = unexpectedStatuses[i % unexpectedStatuses.length]
       return status === 204 ? new Response(null, { status }) : json(status, { detail: 'no' })
     },
-    result: (i) => ({ sync: 'failed', reason: 'unexpected-status', status: unexpectedStatuses[i % unexpectedStatuses.length] }),
+    result: (i) => ({ sync: 'failed', reason: 'unexpected-status', status: unexpectedStatuses[i % unexpectedStatuses.length], pull: pullAnswered503 }),
   },
   {
     why: 'no reply: the post fails',
     answer: async () => {
       throw new TypeError('fetch failed')
     },
-    result: () => ({ sync: 'failed', reason: 'unreachable' }),
+    result: () => ({ sync: 'failed', reason: 'unreachable', pull: { pull: 'skipped' } }),
   },
   {
     why: 'no reply within the time allowed',
@@ -605,13 +463,13 @@ const failures: {
       new Promise((_resolve, reject) => {
         signal!.addEventListener('abort', () => reject(signal!.reason))
       }),
-    result: () => ({ sync: 'failed', reason: 'timed-out' }),
+    result: () => ({ sync: 'failed', reason: 'timed-out', pull: { pull: 'skipped' } }),
     options: { timeout: 5 },
   },
   {
     why: 'a reply that names other records',
     answer: async (posted, _s, i) => json(200, replyDocument(otherRecords(posted.ids, i), 1)),
-    result: () => ({ sync: 'failed', reason: 'reply-names-other-records' }),
+    result: () => ({ sync: 'failed', reason: 'reply-names-other-records', pull: pullAnswered503 }),
   },
 ]
 

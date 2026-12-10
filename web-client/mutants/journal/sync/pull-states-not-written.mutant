@@ -1,0 +1,8 @@
+# The pull's apply writes the new epoch but leaves the states: records acknowledged before stay
+# acknowledged at the new epoch, and are never sent again.
+<<<<
+        records.put({ ...entry, state })
+        if (entry.state.state !== 'held' && state.state === 'held') returned++
+====
+        if (entry.state.state !== 'held' && state.state === 'held') returned++
+>>>>

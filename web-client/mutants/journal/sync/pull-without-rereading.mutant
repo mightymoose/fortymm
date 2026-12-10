@@ -1,0 +1,24 @@
+# The pull's apply works on the epoch read before the pull was asked, not the journal as it is.
+<<<<
+async function pullEpoch(core: Core, { timeout = postTimeout, pause }: SyncOptions): Promise<PullResult> {
+  const seen = await askEpoch(timeout)
+====
+let readBefore: number | null = null
+async function pullEpoch(core: Core, { timeout = postTimeout, pause }: SyncOptions): Promise<PullResult> {
+  try {
+    const before = await openJournal()
+    readBefore = (await readEntriesAndEpoch(before)).epoch
+    before.close()
+  } catch {
+    return pullFailed('storage-unavailable')
+  }
+  const seen = await askEpoch(timeout)
+>>>>
+<<<<
+      const epoch = readEpoch.result as number | null
+      let heard
+====
+      const epoch = readBefore
+      void readEpoch
+      let heard
+>>>>

@@ -18,23 +18,24 @@
 .fm-ic--sm{width:16px;height:16px;vertical-align:-3px}
 
 /* ---------- Buttons ---------- */
+/* Each variant's hover repeats its text colour, so an <a class="fm-btn"> keeps it rather than taking a:hover's (colors_and_type.css), which outranks the variant class alone (a local change: v2.1 lets it). */
 .fm-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;box-sizing:border-box;border-radius:var(--r-md);border:1px solid transparent;background:transparent;color:var(--fg-1);font:600 15px/1.2 var(--font-ui);text-decoration:none;cursor:pointer;transition:background-color var(--dur-change) var(--ease-out),border-color var(--dur-change),transform var(--dur-press) var(--ease-out)}
 .fm-btn:focus-visible,.fm-btn.is-focus{outline:none;box-shadow:var(--focus-ring)}
 .fm-btn:active,.fm-btn.is-active{transform:scale(0.98)}
 .fm-btn--primary{background:var(--accent);color:var(--on-accent)}
-.fm-btn--primary:hover,.fm-btn--primary.is-hover{background:var(--accent-hover)}
+.fm-btn--primary:hover,.fm-btn--primary.is-hover{background:var(--accent-hover);color:var(--on-accent)}
 .fm-btn--primary:active,.fm-btn--primary.is-active{background:var(--accent-press)}
 .fm-btn--secondary{border-color:var(--border-field)}
-.fm-btn--secondary:hover,.fm-btn--secondary.is-hover{background:var(--bg-hover);border-color:var(--border-field-hover)}
+.fm-btn--secondary:hover,.fm-btn--secondary.is-hover{background:var(--bg-hover);border-color:var(--border-field-hover);color:var(--fg-1)}
 .fm-btn--secondary:active,.fm-btn--secondary.is-active{background:var(--ink-600)}
 .fm-btn--ghost{color:var(--fg-2)}
 .fm-btn--ghost:hover,.fm-btn--ghost.is-hover{background:var(--bg-hover);color:var(--fg-1)}
 .fm-btn--ghost:active,.fm-btn--ghost.is-active{background:var(--ink-600)}
 .fm-btn--danger{color:var(--danger);border-color:rgba(255,107,107,0.55)}
-.fm-btn--danger:hover,.fm-btn--danger.is-hover{background:var(--danger-soft);border-color:var(--danger)}
+.fm-btn--danger:hover,.fm-btn--danger.is-hover{background:var(--danger-soft);border-color:var(--danger);color:var(--danger)}
 .fm-btn--danger:active,.fm-btn--danger.is-active{background:rgba(255,107,107,0.18)}
 .fm-btn--danger-solid{background:var(--danger);color:var(--ink-950)}
-.fm-btn--danger-solid:hover,.fm-btn--danger-solid.is-hover{background:#FF8787}
+.fm-btn--danger-solid:hover,.fm-btn--danger-solid.is-hover{background:#FF8787;color:var(--ink-950)}
 .fm-btn--link{min-height:0;padding:0;color:var(--ball-400);font-weight:500;text-decoration:underline;text-underline-offset:3px}
 .fm-btn--link:hover{color:var(--ball-200)}
 .fm-btn--sm{min-height:32px;padding:0 12px;font-size:14px}

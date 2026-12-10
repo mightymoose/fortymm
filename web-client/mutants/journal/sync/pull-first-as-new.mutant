@@ -1,0 +1,7 @@
+# A journal's first epoch is reported as a new one over epoch 0.
+<<<<
+      if (epoch === null) result = { pull: 'first-epoch', epoch: heard.epoch, returned }
+      else if (seen > epoch) result = { pull: 'new-epoch', previous: epoch, epoch: heard.epoch, returned }
+====
+      if (epoch === null || seen > epoch) result = { pull: 'new-epoch', previous: epoch ?? 0, epoch: heard.epoch, returned }
+>>>>

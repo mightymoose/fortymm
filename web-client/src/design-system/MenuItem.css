@@ -1,0 +1,7 @@
+/* A menu item that is a link looks like the board's, which are buttons: fg-1, never underlined,
+   under the pointer too (the page's links are orange and underlined, colors_and_type.css). */
+a.fm-menu__item,
+a.fm-menu__item:hover {
+  color: var(--fg-1);
+  text-decoration: none;
+}

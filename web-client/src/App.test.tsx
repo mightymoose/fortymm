@@ -65,7 +65,6 @@ describe('App', () => {
       { name: 'Matches', screen: 'matches' },
       { name: 'Players', screen: 'players' },
       { name: 'Admin', screen: 'admin' },
-      { name: 'Settings', screen: 'settings' },
     ] as const)('goes to $name from the sidebar', async ({ name, screen }, { user }) => {
       const app = await AppPage.render('/')
       await user.click(await app.layout.findSidebarLink(name))

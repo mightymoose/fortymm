@@ -1,0 +1,6 @@
+# The pull runs even when the server did not answer the post.
+<<<<
+  return !['unreachable', 'timed-out', 'storage-unavailable'].includes(sent.reason)
+====
+  return sent.reason !== 'storage-unavailable'
+>>>>

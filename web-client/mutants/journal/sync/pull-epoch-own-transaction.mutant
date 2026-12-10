@@ -1,0 +1,18 @@
+# The pull's apply writes the new epoch first, in a transaction of its own, then the states: if the
+# states' write fails, the epoch is raised while records stay acknowledged, and they are never sent
+# again.
+<<<<
+      let returned = 0
+====
+      if (heard.epoch !== epoch) {
+        const own = database.transaction(metaStore, 'readwrite')
+        own.objectStore(metaStore).put(heard.epoch, epochKey)
+      }
+      let returned = 0
+>>>>
+<<<<
+      if (heard.epoch !== epoch) meta.put(heard.epoch, epochKey)
+
+====
+
+>>>>

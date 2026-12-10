@@ -1,0 +1,6 @@
+# The pull's epoch is taken as any number.
+<<<<
+  meta: z.object({ epoch: z.int().min(1) }),
+====
+  meta: z.object({ epoch: z.coerce.number() }),
+>>>>

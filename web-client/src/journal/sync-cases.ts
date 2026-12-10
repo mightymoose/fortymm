@@ -1,10 +1,11 @@
 /// <reference types="node" />
-// Cases for the sync cycle's unit tests (sync.test.ts), built from the core's own case file,
-// core/vectors/journal.json (shipped beside the .wasm), which requirements/oracle/vectors.py writes
-// from the compiled SyncDecisions Dafny spec. Each case's numbered records become real signed
-// records of the case's kind (test-records.ts), so the cycle packs real bytes. Nothing here asks the
-// code under test anything: what a cycle must leave behind is the case's own expected journal,
-// epoch and list, and what it must send is the design's send order (J7) worked out here.
+// Cases for the sync cycle's unit tests (sync.test.ts, sync-pull.test.ts), built from the core's
+// own case file, core/vectors/journal.json (shipped beside the .wasm), which
+// requirements/oracle/vectors.py writes from the compiled SyncDecisions Dafny spec (NextBatch,
+// ApplyEpochReply and SeeEpoch). Each case's numbered records become real signed records of the
+// case's kind (test-records.ts), so the cycle packs real bytes. Nothing here asks the code under
+// test anything: what a cycle must leave behind is the case's own expected journal, epoch and list,
+// and what it must send is the design's send order (J7) worked out here.
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import type { RecordKind, RecordState } from '../core/load-core.ts'
@@ -19,7 +20,13 @@ export type ApplyReplyCase = {
   expected: { journal: CaseEntry[]; epoch: number; unusable: number[] }
 }
 type NextBatchCase = { journal: CaseEntry[]; epoch: number | null; limit: number }
-type Cases = { next_batch: NextBatchCase[]; apply_reply: ApplyReplyCase[] }
+export type SeeEpochCase = {
+  journal: CaseEntry[]
+  epoch: number | null
+  seen: number
+  expected: { journal: CaseEntry[]; epoch: number }
+}
+type Cases = { next_batch: NextBatchCase[]; apply_reply: ApplyReplyCase[]; see_epoch: SeeEpochCase[] }
 
 export const cases = JSON.parse(
   readFileSync('node_modules/fortymm-core-wasm/journal.json', 'utf8'),

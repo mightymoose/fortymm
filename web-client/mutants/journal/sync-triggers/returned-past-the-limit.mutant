@@ -1,0 +1,9 @@
+# A cycle that returned records does not count towards the limit.
+<<<<
+      if (returned(result) > 0) continue
+====
+      if (returned(result) > 0) {
+        cycles--
+        continue
+      }
+>>>>

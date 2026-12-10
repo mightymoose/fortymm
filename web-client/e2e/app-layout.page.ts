@@ -14,6 +14,11 @@ export class AppLayoutPage {
   public readonly brand: Locator
   // The whole username beside the avatar, at non-phone widths.
   public readonly shownUsername: Locator
+  // The user menu's button while the device has no identity (src/components/app-layout/
+  // UserMenu.tsx).
+  public readonly noIdentityMenuButton: Locator
+  // The user menu, while it is open.
+  public readonly userMenu: Locator
 
   constructor(page: Page) {
     this.page = page
@@ -24,6 +29,8 @@ export class AppLayoutPage {
     this.avatar = page.getByRole('banner').getByRole('img')
     this.brand = page.getByRole('banner').getByRole('link', { name: 'FortyMM' })
     this.shownUsername = page.getByRole('banner').getByText(/^[a-z]+-[a-z]+-[0-9a-z]{4}$/)
+    this.noIdentityMenuButton = page.getByRole('banner').getByRole('button', { name: 'Menu' })
+    this.userMenu = page.getByRole('menu')
   }
 
   // Phone widths are under 768px (AppLayout.css's breakpoint).
@@ -55,6 +62,31 @@ export class AppLayoutPage {
       document.body.append(region)
     }`)
     await this.toast.waitFor()
+  }
+
+  // The user menu's button, as the device has it once it knows who it is: named by its username.
+  async findUserMenuButton(): Promise<Locator> {
+    const username = await this.findUsername()
+    return this.page.getByRole('banner').getByRole('button', { name: username, exact: true })
+  }
+
+  // Opens the user menu from `button` with the keyboard: focuses it and presses Enter. Resolves once
+  // the menu is open.
+  async openUserMenuWithKeyboard(button: Locator) {
+    await button.focus()
+    await this.page.keyboard.press('Enter')
+    await this.userMenu.waitFor()
+  }
+
+  // A link in the sidebar, by its name ("Dashboard").
+  sidebarLink(name: string) {
+    return this.sidebar.getByRole('link', { name, exact: true })
+  }
+
+  // Opens the user menu from `button` and chooses the item named `name` ("Settings").
+  async chooseFromUserMenu(button: Locator, name: string) {
+    await button.click()
+    await this.userMenu.getByRole('menuitem', { name }).click()
   }
 
   // The username the avatar is named by, once it is shown.

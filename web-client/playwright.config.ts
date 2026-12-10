@@ -11,6 +11,8 @@ const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:5173'
 const secureContextSpecs = [
   '**/device-key.spec.ts',
   '**/device-avatar.spec.ts',
+  '**/user-menu.spec.ts',
+  '**/welcome.spec.ts',
   '**/hello.spec.ts',
   '**/sync.spec.ts',
   '**/sync-triggers.spec.ts',
@@ -18,7 +20,11 @@ const secureContextSpecs = [
   '**/journal-kill.spec.ts',
   '**/journal-tabs.spec.ts',
   '**/journal-kill-at-step.spec.ts',
+  '**/pull-kill-apply.spec.ts',
 ]
+
+// The specs that raise the server's epoch (see the epoch project).
+const epochSpecs = ['**/pull-kill.spec.ts', '**/pull-run.spec.ts']
 
 export default defineConfig({
   testDir: './e2e',
@@ -44,7 +50,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: secureContextSpecs,
+      testIgnore: [...secureContextSpecs, ...epochSpecs],
       use: { ...devices['Desktop Chrome'] },
     },
     {
@@ -55,6 +61,24 @@ export default defineConfig({
       // the design system screenshots were taken in, so only the specs that need it run here.
       name: 'chromium-secure-context',
       testMatch: secureContextSpecs,
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'chromium',
+        launchOptions: {
+          args: [`--unsafely-treat-insecure-origin-as-secure=${new URL(baseURL).origin}`],
+        },
+      },
+    },
+    {
+      // The specs that raise the server's epoch for real (e2e/server-epoch.ts). The epoch is the
+      // whole dev database's, so a raise breaks any other test mid-cycle at the time: these run
+      // after every other project, in a secure context as the journal's specs do, one at a time
+      // (one worker, and each file's tests in order).
+      name: 'epoch',
+      testMatch: epochSpecs,
+      dependencies: ['chromium', 'chromium-secure-context'],
+      fullyParallel: false,
+      workers: 1,
       use: {
         ...devices['Desktop Chrome'],
         channel: 'chromium',
