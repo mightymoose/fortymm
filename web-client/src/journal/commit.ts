@@ -16,8 +16,18 @@ import { appendInsideLock, type AppendFailure, type AppendOutcome } from './appe
 // 6. then append.ts's own check of the whole record, and its write.
 // Committing the same draft twice makes two records, with two random values and two ids.
 
-// What a feature asks to sign. Only the hello can be built so far.
-export type Draft = { kind: 'hello' }
+// What a feature asks to sign: a hello, or a match. A match's two sides are lists of 32-byte
+// player ids, each in the order to write it; one may be empty, never both, and a rated match needs
+// a player on both (design 4, "Rated needs two sides"). Which side is whose is the feature's
+// choice: nothing may assume the signer's player is on the first.
+export type Draft =
+  | { kind: 'hello' }
+  | {
+      kind: 'match'
+      sides: [Uint8Array[], Uint8Array[]]
+      bestOf: 1 | 3 | 5 | 7
+      rated: boolean
+    }
 
 // Signs `body` with `privateKey`, giving the platform's own signature bytes. The app always uses
 // WebCrypto's (webCryptoSign); a test gives another to stand in for a faulty signer.
@@ -44,9 +54,11 @@ export type CommitOptions = {
 // - signing-failed: signing threw, or gave bytes the core will not take as a signature;
 // - the device key's reasons (device-key.ts), and append's (append.ts). `refused` here means the
 //   record failed its own check: signed by another key, say.
+// - draft-refused: the core would not build the draft: a match with no players, rated with an
+//   empty side, or too many players to fit in a record.
 export type CommitFailure =
   | AppendFailure
-  | { ok: false; reason: DeviceKeyFailure | 'signing-failed' }
+  | { ok: false; reason: DeviceKeyFailure | 'signing-failed' | 'draft-refused' }
 
 // `id` is the record id in lower-case hex.
 export type CommitResult = { ok: true; outcome: AppendOutcome; id: string } | CommitFailure
@@ -79,6 +91,31 @@ export async function commit(draft: Draft, options: CommitOptions = {}): Promise
   }
 }
 
+// The body of `draft`, with the device clock as its display-only clock reading. Throws for a draft
+// the core refuses.
+function build(
+  core: Core,
+  draft: Draft,
+  signer: Uint8Array,
+  environment: number,
+  random: Uint8Array,
+): Uint8Array {
+  switch (draft.kind) {
+    case 'hello':
+      return core.hello_body(signer, environment, random, Date.now())
+    case 'match':
+      return core.match_body(
+        signer,
+        environment,
+        random,
+        Date.now(),
+        draft.sides,
+        draft.bestOf,
+        draft.rated,
+      )
+  }
+}
+
 // Steps 2 to 6, for a caller that holds the append lock and has the device key. Throws only what
 // a pause throws.
 export async function commitWithKey(
@@ -99,9 +136,10 @@ export async function commitWithKey(
   }
   const random = crypto.getRandomValues(new Uint8Array(8))
   let body: Uint8Array
-  switch (draft.kind) {
-    case 'hello':
-      body = core.hello_body(signer, environment, random, Date.now())
+  try {
+    body = build(core, draft, signer, environment, random)
+  } catch {
+    return { ok: false, reason: 'draft-refused' }
   }
   let signature: Uint8Array
   try {

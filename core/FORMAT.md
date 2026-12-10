@@ -333,7 +333,7 @@ Wrong versions of `src/parcel.rs` and of `src/cbor.rs` are in `mutants/parcel/` 
 
 ## 7. Match terms
 
-**Provisional.** The layout below becomes permanent once the first real match is signed with it; until then the user may change it. `src/terms.rs` writes and reads it (`terms::write`, `terms::read`), with its numbers in `layout::terms`.
+**Permanent.** The user confirmed this layout on 10 December 2026, before the first real match was signed with it. A released layout stays readable for ever, so it is never changed: a new setting means a new version (design section 4, "Adding a setting later"). `src/terms.rs` writes and reads it (`terms::write`, `terms::read`), with its numbers in `layout::terms`.
 
 The design puts the settings both sides agree to play under in a `match` record's terms, and leaves their layout to the product, with its own version number (section 4, "Match terms"). The record carries the terms as bytes (section 4, `match` key 9), and decoding a record never reads them: any bytes are a valid terms field.
 
