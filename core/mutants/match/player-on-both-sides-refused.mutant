@@ -1,0 +1,8 @@
+# A player on both sides is refused as no players.
+<<<<
+    if sides.iter().all(Vec::is_empty) {
+        return Err(BadMatch::NoPlayers);
+====
+    if sides.iter().all(Vec::is_empty) || sides[0].iter().any(|p| sides[1].contains(p)) {
+        return Err(BadMatch::NoPlayers);
+>>>>

@@ -31,7 +31,8 @@ FROM dev AS wasm
 RUN /app/bin/mise exec -- wasm-pack build bindings/wasm --release --target web --out-dir /out/pkg \
  && rm /out/pkg/.gitignore \
  && cp vectors/vectors.json vectors/journal.json vectors/records.json vectors/signed-records.json \
-      vectors/off-curve-keys.json vectors/parcels.json vectors/earlier-core.json /out/pkg/
+      vectors/off-curve-keys.json vectors/parcels.json vectors/earlier-core.json \
+      vectors/match-bodies.json /out/pkg/
 
 # The api's wheel in /out/wheels, and the golden vectors in /out/vectors.json for the api's
 # tests. api/Dockerfile copies them in through the core-python build context (docker-compose.yml).

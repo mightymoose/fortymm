@@ -1,6 +1,6 @@
 # The kind is written as 2, a player.
 <<<<
-        kind: Kind::Hello.number(),
+    let header = built_header(Kind::Hello, signer, environment, random, clock)?;
 ====
-        kind: Kind::Player.number(),
+    let header = built_header(Kind::Player, signer, environment, random, clock)?;
 >>>>

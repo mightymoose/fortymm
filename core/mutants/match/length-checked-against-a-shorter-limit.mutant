@@ -1,0 +1,8 @@
+# The limit is taken as 4,064 bytes, 32 short of the real one.
+<<<<
+    if body.len() > layout::MAX_BODY_LENGTH {
+        return Err(BadMatch::TooLarge);
+====
+    if body.len() > layout::MAX_BODY_LENGTH - 32 {
+        return Err(BadMatch::TooLarge);
+>>>>

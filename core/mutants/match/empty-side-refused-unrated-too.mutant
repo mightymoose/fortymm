@@ -1,0 +1,6 @@
+# An empty side is refused whether or not the terms are rated.
+<<<<
+    if terms.rated && sides.iter().any(Vec::is_empty) {
+====
+    if sides.iter().any(Vec::is_empty) {
+>>>>

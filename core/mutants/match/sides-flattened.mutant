@@ -1,0 +1,11 @@
+# Both sides are written as one list.
+<<<<
+                        sides
+                            .iter()
+                            .map(|side| {
+                                Value::Array(side.iter().map(|p| id_value(p.as_bytes())).collect())
+                            })
+                            .collect(),
+====
+                        vec![Value::Array(sides.iter().flatten().map(|p| id_value(p.as_bytes())).collect()), Value::Array(vec![])],
+>>>>
