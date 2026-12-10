@@ -128,7 +128,17 @@ export class DevicePage {
   // Takes the browser offline and back online, as a lost connection does: the browser fires the
   // page's offline and online events.
   async goOfflineAndOnline() {
+    await this.goOffline()
+    await this.goOnline()
+  }
+
+  // Takes the browser offline: the browser fires the page's offline event.
+  async goOffline() {
     await this.page.context().setOffline(true)
+  }
+
+  // Brings the browser back online: the browser fires the page's online event.
+  async goOnline() {
     await this.page.context().setOffline(false)
   }
 

@@ -6,6 +6,19 @@ import { defineConfig, devices } from '@playwright/test'
 // web client first.
 const baseURL = process.env.JOURNEYS_BASE_URL ?? 'http://web-client-nginx:5173'
 
+// The journeys that raise the server's epoch (see the epoch project).
+const epochJourneys = ['**/pull-epoch.journey.ts']
+
+// Chromium, told to treat the compose network's plain-http origin as secure.
+const browser = {
+  ...devices['Desktop Chrome'],
+  // Service workers need a secure context (https or localhost). The compose network serves
+  // plain http under a service name, so tell Chromium to treat that one origin as secure.
+  // Only full Chromium (new headless) honours the flag; the default headless shell ignores it.
+  channel: 'chromium',
+  launchOptions: { args: [`--unsafely-treat-insecure-origin-as-secure=${new URL(baseURL).origin}`] },
+}
+
 export default defineConfig({
   testDir: './tests',
   testMatch: '*.journey.ts',
@@ -21,14 +34,19 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: {
-        ...devices['Desktop Chrome'],
-        // Service workers need a secure context (https or localhost). The compose network serves
-        // plain http under a service name, so tell Chromium to treat that one origin as secure.
-        // Only full Chromium (new headless) honours the flag; the default headless shell ignores it.
-        channel: 'chromium',
-        launchOptions: { args: [`--unsafely-treat-insecure-origin-as-secure=${new URL(baseURL).origin}`] },
-      },
+      testIgnore: epochJourneys,
+      use: browser,
+    },
+    {
+      // The journeys that raise the server's epoch for real (server-epoch.ts). The epoch is the
+      // whole dev database's, so a raise breaks any other journey mid-cycle at the time: these run
+      // after every other project, one at a time (one worker, each file's journeys in order).
+      name: 'epoch',
+      testMatch: epochJourneys,
+      dependencies: ['chromium'],
+      fullyParallel: false,
+      workers: 1,
+      use: browser,
     },
   ],
 })

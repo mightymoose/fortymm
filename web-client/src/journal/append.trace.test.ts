@@ -36,14 +36,25 @@
 //   a shuffled order, and lets the cycle check and apply it. Its result must be the reply applied,
 //   or ignored when the reply's epoch is lower than the journal's;
 // - AbandonFetch fails the open post, as a network failure would, and the cycle skips its pull;
-// - after NothingToSend and ReceiveResponse the cycle goes on to its pull, which the model has no
-//   step for there: the stand-in answers every pull 503, so it changes nothing, and the result
-//   must say so. (Replaying PullSeesEpoch through the real pull comes later.)
+// - after NothingToSend and ReceiveResponse the cycle goes on to its pull, still holding the sync
+//   lock. The model's pull, PullSeesEpoch, is a step of its own that any context may take at any
+//   time, so it is matched to the real pull where one fits:
+//   - if the next PullSeesEpoch is this context's, and nothing before it needs the sync lock or
+//     ends this context's cycle, the cycle waits at its pull until then; the stand-in answers that
+//     pull with the trace's server epoch, and the result must be the send's, then the new epoch
+//     with every record acknowledged before and held after counted as returned;
+//   - otherwise the pull is answered now: with the server's epoch when that is the journal's (the
+//     result must say the same epoch), and 503 when it is higher or the journal has none (the
+//     result must say so), so the pull never takes an epoch the trace does not;
+// - a PullSeesEpoch with nothing held, no cycle running and the sync lock free is a whole real
+//   cycle: nothing to send, then the pull, answered with the trace's server epoch;
 // - Crash stops it where it stands.
-// Two events are not built yet, and a test-only writer stands in for them, setting the stored
-// states and epoch to the trace's: a sync lock taken over from a frozen tab (from that event on,
-// both contexts' cycles are the writer's, and the frozen tab's real cycle is stopped), and a pull
-// that hears a newer epoch. Comparisons after the writer first set the storage are counted apart.
+// Two events are not built yet, or cannot be, and a test-only writer stands in for them, setting
+// the stored states and epoch to the trace's: a sync lock taken over from a frozen tab (from that
+// event on, both contexts' cycles are the writer's, and the frozen tab's real cycle is stopped),
+// and a PullSeesEpoch while something is held or a cycle is running: the real pull runs only in a
+// cycle, after its send, which would change the journal, under the lock, which is taken.
+// Comparisons after the writer first set the storage are counted apart.
 // Cycle behaviours are counted only for real cycles. After every event the epoch and the list of
 // records whose answer could not be used (always empty: the model never gives a record an answer
 // its kind never gets) are compared too.
@@ -57,7 +68,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { loadCore } from '../core/load-core.ts'
-import { syncCycle, type SyncResult, type SyncStep } from './sync.ts'
+import { syncCycle, type PullResult, type SyncResult, type SyncStep } from './sync.ts'
 import { seeded, shuffled } from './sync-cases.ts'
 import { append, type AppendResult } from './append.ts'
 import { keptOrMade } from '../device/device-key.ts'
@@ -110,6 +121,8 @@ type Step = {
     journal: ModelEntry[]
     keyStore: number
     journalEpoch: number
+    serverEpoch: number
+    syncLockHolder: string
     contexts: { context: string; appendStep: string; cycleStep: string }[]
   }
 }
@@ -150,6 +163,8 @@ const totals = {
   // Real cycles started, and the cycle events the writer stood in for.
   cyclesStarted: 0,
   writerCycleEvents: 0,
+  // The PullSeesEpoch events the writer stood in for (something held, or a cycle running).
+  pullsByWriter: 0,
 }
 
 // The behaviours of real cycles counted, each the event a comparison followed. Real cycles only,
@@ -165,6 +180,9 @@ const cycleBehaviours = {
   'a cycle giving up on its post': 0,
   'a crash during a cycle, before it posts': 0,
   'a crash during a cycle, with its post open': 0,
+  'a pull hearing the epoch the journal has': 0,
+  "a cycle's pull hearing a higher epoch, after its send": 0,
+  'a cycle with nothing held, its pull hearing a higher epoch': 0,
 }
 type CycleBehaviour = keyof typeof cycleBehaviours
 const cycleCounts = Object.fromEntries(
@@ -187,6 +205,8 @@ type Cycle = {
   go?: () => void
   stop?: (error: Error) => void
   post?: OpenPost
+  // Set while the cycle waits at its pull for the trace's PullSeesEpoch: the check of its send.
+  awaitingPull?: (result: SyncResult) => string | undefined
 }
 // A post the stubbed fetch holds open: what was posted, and how to answer it.
 type OpenPost = {
@@ -197,6 +217,8 @@ type OpenPost = {
 }
 // The post a cycle has just made, until its context takes it.
 let lastPost: OpenPost | undefined
+// The epoch the stand-in api gives the next pull, or none: then it answers 503.
+let pullEpoch: number | undefined
 
 // One context: a call of append or commit, stopped at `at`. `record` is the trace's name for its
 // record; `commit` marks a real commit.
@@ -436,7 +458,10 @@ const modelAttributes: Record<string, { answer: string; reason?: number }> = {
 async function stubApi() {
   const core = await loadCore()
   vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
-    if (new URL(url, 'http://device.test').pathname === '/api/v1/pull') return new Response('{}', { status: 503 })
+    if (new URL(url, 'http://device.test').pathname === '/api/v1/pull') {
+      if (pullEpoch === undefined) return new Response('{}', { status: 503 })
+      return new Response(JSON.stringify({ meta: { epoch: pullEpoch } }), { status: 200 })
+    }
     const parcel = core.unpack(new Uint8Array(await (init.body as Blob).arrayBuffer()))
     return new Promise<Response>((answer, fail) => {
       lastPost = {
@@ -491,16 +516,73 @@ async function cycleOn(cycle: Cycle, to: SyncStep): Promise<string | undefined> 
 }
 
 // The pull of every cycle that got a reply or had nothing to send: the stand-in's 503.
-const pullAnswered503 = { pull: 'failed', reason: 'unexpected-status', status: 503 }
+const pullAnswered503: PullResult = { pull: 'failed', reason: 'unexpected-status', status: 503 }
 
-// Lets a cycle whose send is over go on through its pull to its end, and gives its result.
-async function endCycle(cycle: Cycle): Promise<SyncResult | string> {
+// Waits until a cycle whose send is over has reached its pull.
+async function atPull(cycle: Cycle): Promise<string | undefined> {
   if (!(await until(() => cycle.at === 'sent' || cycle.settled))) return 'the cycle never reached its pull'
-  if (!cycle.settled) {
-    cycle.at = undefined
-    cycle.go!()
+  if (cycle.settled) return `the cycle ended before its pull: ${JSON.stringify(await cycle.result)}`
+  return undefined
+}
+
+// Lets a cycle whose send is over go on through its pull to its end, the pull answered with
+// `epoch` (503 for none), and gives its result. A pull that heard an epoch pauses once more
+// ('pulled'), before it reads the journal: it is let go on from there too.
+async function endCycle(cycle: Cycle, epoch?: number): Promise<SyncResult | string> {
+  const reached = await atPull(cycle)
+  if (reached !== undefined) return reached
+  pullEpoch = epoch
+  cycle.at = undefined
+  cycle.go!()
+  try {
+    if (!(await until(() => cycle.at === 'pulled' || cycle.settled))) return 'the cycle never ended its pull'
+    if (!cycle.settled) {
+      cycle.at = undefined
+      cycle.go!()
+    }
+    return await cycle.result!
+  } finally {
+    pullEpoch = undefined
   }
-  return cycle.result!
+}
+
+// How a cycle's pull is answered when the trace has no PullSeesEpoch for it: with the server's
+// epoch when that is the journal's after the send (it changes nothing, as the trace says), else 503,
+// so the pull never takes an epoch the trace does not. The model's pull never takes the first epoch.
+function plainPull(state: Step['state']): { epoch?: number; expected: PullResult } {
+  if (state.journalEpoch !== 0 && state.serverEpoch === state.journalEpoch) {
+    return { epoch: state.serverEpoch, expected: { pull: 'same-epoch', epoch: state.serverEpoch } }
+  }
+  return { expected: pullAnswered503 }
+}
+
+// The step at which the trace has context `name` take PullSeesEpoch through the pull of the cycle
+// whose send ended at step `from`, or undefined: the first PullSeesEpoch after `from`, if it is
+// this context's and nothing before it needs the sync lock (the real cycle still holds it, waiting
+// at its pull) or ends this context's cycle another way.
+function pullOfCycle(steps: Step[], from: number, name: string): number | undefined {
+  for (let k = from + 1; k < steps.length; k++) {
+    const { action, context } = steps[k].event
+    if (action === 'PullSeesEpoch') return context === name ? k : undefined
+    if (action === 'StartCycle' || action === 'TakeOverLock') return undefined
+    if (context === name && ['Crash', 'Freeze', 'SendParcel', 'AbandonFetch', 'NothingToSend', 'ReceiveResponse'].includes(action)) {
+      return undefined
+    }
+  }
+  return undefined
+}
+
+// The pull's part of a cycle's result (a busy cycle has none).
+function pullOf(result: SyncResult): PullResult | undefined {
+  return result.sync === 'busy' ? undefined : result.pull
+}
+
+// What a pull hearing a higher epoch at step `previous` -> `state` must give: the records
+// acknowledged before and held after, counted from the trace.
+function heardHigher(previous: Step['state'], state: Step['state']): PullResult {
+  const before = new Map(previous.journal.map((entry) => [entry.id, entry.state]))
+  const returned = state.journal.filter((entry) => entry.state === 'Held' && before.get(entry.id) === 'Acknowledged').length
+  return { pull: 'new-epoch', previous: previous.journalEpoch, epoch: state.journalEpoch, returned }
 }
 
 // Stops a real cycle where it stands, as a context that died: its open post fails, or its pause
@@ -572,6 +654,34 @@ async function replay(
     const fail = (why: string) => `step ${index} (${event.action}): ${why}`
     let behaviour: Behaviour | undefined
     let cycleBehaviour: CycleBehaviour | undefined
+    // A second behaviour of the same step: the pull of a cycle whose send ended here.
+    let pullBehaviour: CycleBehaviour | undefined
+    // The send of `cycle` ended at this step. If the trace has this context take PullSeesEpoch
+    // through this cycle's pull (pullOfCycle), the cycle waits at its pull, still holding the sync
+    // lock, and `checkSend` is kept for then. Otherwise its pull is answered now (plainPull), and
+    // the whole result is checked.
+    const afterSend = async (
+      cycle: Cycle,
+      checkSend: (result: SyncResult) => string | undefined,
+    ): Promise<string | undefined> => {
+      if (pullOfCycle(steps, index, name!) !== undefined) {
+        const reached = await atPull(cycle)
+        if (reached !== undefined) return reached
+        cycle.awaitingPull = checkSend
+        cycles.set(name!, cycle)
+        return undefined
+      }
+      const pull = plainPull(state)
+      const result = await endCycle(cycle, pull.epoch)
+      if (typeof result === 'string') return result
+      const send = checkSend(result)
+      if (send !== undefined) return send
+      if (JSON.stringify(pullOf(result)) !== JSON.stringify(pull.expected)) {
+        return `the pull gave ${JSON.stringify(pullOf(result))}, not ${JSON.stringify(pull.expected)}`
+      }
+      if (pull.epoch !== undefined) pullBehaviour = 'a pull hearing the epoch the journal has'
+      return undefined
+    }
     const name = event.context
     const cycle = name === undefined ? undefined : cycles.get(name)
     switch (event.action) {
@@ -733,11 +843,10 @@ async function replay(
         if (!cycle.real) break
         cycle.at = undefined
         cycle.go!()
-        const result = await endCycle(cycle)
-        if (typeof result === 'string') return fail(result)
-        if (result.sync !== 'nothing-to-send' || JSON.stringify(result.pull) !== JSON.stringify(pullAnswered503)) {
-          return fail(`the cycle returned ${JSON.stringify(result)}, not nothing to send`)
-        }
+        const ended = await afterSend(cycle, (result) =>
+          result.sync === 'nothing-to-send' ? undefined : `the cycle returned ${JSON.stringify(result)}, not nothing to send`,
+        )
+        if (ended !== undefined) return fail(ended)
         cycleBehaviour = 'a cycle with nothing to send'
         break
       }
@@ -766,17 +875,15 @@ async function replay(
         }
         cycle.at = undefined
         cycle.go!()
-        const result = await endCycle(cycle)
-        if (typeof result === 'string') return fail(result)
         const known = previous.journalEpoch
         const lower = known !== 0 && response.epoch < known
-        if (
-          result.sync !== (lower ? 'ignored' : 'applied') ||
-          result.epoch !== state.journalEpoch ||
-          JSON.stringify(result.pull) !== JSON.stringify(pullAnswered503)
-        ) {
-          return fail(`the cycle returned ${JSON.stringify(result)}`)
-        }
+        const epochAfter = state.journalEpoch
+        const ended = await afterSend(cycle, (result) =>
+          result.sync === (lower ? 'ignored' : 'applied') && result.epoch === epochAfter
+            ? undefined
+            : `the cycle returned ${JSON.stringify(result)}`,
+        )
+        if (ended !== undefined) return fail(ended)
         cycleBehaviour = lower
           ? 'a reply from a lower epoch, ignored'
           : known === 0
@@ -805,8 +912,45 @@ async function replay(
         break
       }
       case 'PullSeesEpoch': {
-        // Not built yet: the writer stands in for the pull.
+        const expected = heardHigher(previous, state)
+        // The pull of this context's cycle, waiting since its send ended (afterSend).
+        if (cycle?.awaitingPull !== undefined) {
+          cycles.delete(name!)
+          const result = await endCycle(cycle, state.journalEpoch)
+          if (typeof result === 'string') return fail(result)
+          const send = cycle.awaitingPull(result)
+          if (send !== undefined) return fail(send)
+          if (JSON.stringify(pullOf(result)) !== JSON.stringify(expected)) {
+            return fail(`the pull gave ${JSON.stringify(pullOf(result))}, not ${JSON.stringify(expected)}`)
+          }
+          cycleBehaviour = "a cycle's pull hearing a higher epoch, after its send"
+          break
+        }
+        // Nothing held and no cycle running: a whole real cycle, which has nothing to send, then
+        // pulls, as a run asked for by a trigger does.
+        const free =
+          previous.syncLockHolder === 'None' &&
+          previous.contexts.every((c) => c.cycleStep === 'Idle') &&
+          !previous.journal.some((entry) => entry.state === 'Held') &&
+          (cycle === undefined || (!cycle.real && cycle.settled))
+        if (free) {
+          const started = await startCycle()
+          if (typeof started === 'string') return fail(started)
+          totals.cyclesStarted += 1
+          started.at = undefined
+          started.go!()
+          const result = await endCycle(started, state.journalEpoch)
+          if (typeof result === 'string') return fail(result)
+          if (result.sync !== 'nothing-to-send' || JSON.stringify(result.pull) !== JSON.stringify(expected)) {
+            return fail(`the cycle returned ${JSON.stringify(result)}, not nothing to send and ${JSON.stringify(expected)}`)
+          }
+          cycleBehaviour = 'a cycle with nothing held, its pull hearing a higher epoch'
+          break
+        }
+        // Something held, or a cycle running: no real cycle pulls here (its send would change the
+        // journal, or the lock is taken), so the writer stands in.
         await writer(state.journal, state.journalEpoch)
+        totals.pullsByWriter += 1
         break
       }
       default:
@@ -834,10 +978,11 @@ async function replay(
     const counts = wroteStates ? afterWriter : real
     if (wroteStates) totals.comparisonsAfterWriter += 1
     else totals.comparisons += 1
-    if (cycleBehaviour !== undefined) {
-      cycleCounts[cycleBehaviour].comparisons += 1
-      const key = `cycle:${cycleBehaviour}`
-      if (!seen.has(key)) cycleCounts[cycleBehaviour].traces += 1
+    for (const b of [cycleBehaviour, pullBehaviour]) {
+      if (b === undefined) continue
+      cycleCounts[b].comparisons += 1
+      const key = `cycle:${b}`
+      if (!seen.has(key)) cycleCounts[b].traces += 1
       seen.add(key)
     }
     if (behaviour !== undefined) {
