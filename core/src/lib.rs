@@ -10,7 +10,8 @@
 //! server's intake decision for a parcel ([`intake`], design section 7), and whether a record's
 //! signature is good ([`signature`], design section 4), and what one record's bytes and signature
 //! give that decision ([`check`], design section 7, intake steps 1 and 3), and how records are
-//! packed into a parcel's bytes and unpacked again ([`parcel`], design section 6). Every number
+//! packed into a parcel's bytes and unpacked again ([`parcel`], design section 6), and how a
+//! match's terms are written and read ([`terms`], design section 4, "Match terms"). Every number
 //! and list in the format is in [`layout`] and is described in FORMAT.md.
 
 pub mod cbor;
@@ -23,6 +24,7 @@ pub mod layout;
 pub mod parcel;
 pub mod record;
 pub mod signature;
+pub mod terms;
 pub mod username;
 
 pub use ids::{AccountId, BadPublicKey, MatchId, PlayerId, PublicKey, Tag};

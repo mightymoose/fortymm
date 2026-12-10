@@ -1,0 +1,6 @@
+# Best of is written as its place in the list of lengths, 0 to 3.
+<<<<
+        (layout::key::BEST_OF, Value::Uint(terms.best_of.games())),
+====
+        (layout::key::BEST_OF, Value::Uint(terms.best_of as u64)),
+>>>>

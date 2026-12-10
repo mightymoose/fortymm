@@ -1,0 +1,11 @@
+# Any odd best of above 7 reads as best of 7.
+<<<<
+        BestOf::ALL
+            .into_iter()
+            .find(|best_of| best_of.games() == games)
+====
+        let games = if games % 2 == 1 { games.min(7) } else { games };
+        BestOf::ALL
+            .into_iter()
+            .find(|best_of| best_of.games() == games)
+>>>>

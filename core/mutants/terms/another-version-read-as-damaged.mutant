@@ -1,0 +1,7 @@
+# Terms of another version are reported as damaged.
+<<<<
+            return Err(Unreadable::AnotherVersion(*version));
+====
+            let _ = version;
+            return Err(Unreadable::Damaged);
+>>>>

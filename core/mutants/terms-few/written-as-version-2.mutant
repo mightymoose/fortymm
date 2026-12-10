@@ -1,0 +1,6 @@
+# Terms are written as version 2.
+<<<<
+        (layout::key::VERSION, Value::Uint(layout::VERSION)),
+====
+        (layout::key::VERSION, Value::Uint(2)),
+>>>>

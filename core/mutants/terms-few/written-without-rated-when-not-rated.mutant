@@ -1,0 +1,11 @@
+# Rated is left out when the match is not rated.
+<<<<
+        (layout::key::RATED, Value::Uint(rated)),
+    ]))
+====
+        (layout::key::RATED, Value::Uint(rated)),
+    ]
+    .into_iter()
+    .filter(|entry| entry.0 != layout::key::RATED || entry.1 != Value::Uint(layout::rated::NO))
+    .collect()))
+>>>>

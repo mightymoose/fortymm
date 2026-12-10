@@ -1,6 +1,6 @@
 # FortyMM core format
 
-The design (`~/Development/fortymm/DESIGN-primitives.md`) describes the format in prose and assigns none of its numbers, labels or lists. This file records what this implementation chose. Every value here is in `src/layout.rs`, `src/ids.rs`, `src/cbor.rs`, `src/record.rs`, `src/signature.rs` or `src/parcel.rs`. `vectors/vectors.json` holds the golden vectors every build checks, and `vectors/records.json` the record bodies and how each decodes. Nothing is frozen before the first public release (design section 18).
+The design (`~/Development/fortymm/DESIGN-primitives.md`) describes the format in prose and assigns none of its numbers, labels or lists. This file records what this implementation chose. Every value here is in `src/layout.rs`, `src/ids.rs`, `src/cbor.rs`, `src/record.rs`, `src/signature.rs`, `src/parcel.rs` or `src/terms.rs`. `vectors/vectors.json` holds the golden vectors every build checks, and `vectors/records.json` the record bodies and how each decodes. Nothing is frozen before the first public release (design section 18).
 
 ## 1. Ids
 
@@ -94,7 +94,7 @@ The design calls both 7 and 23 `close`. They are different kinds with different 
 |---|---|---|---|
 | `hello`, `player` | | none | |
 | `match` | 8 | sides | array of exactly 2 arrays of player ids; one may be empty (an anonymous side), never both |
-| | 9 | terms | bytes, opaque |
+| | 9 | terms | bytes, opaque here; their layout is section 7 |
 | `score` | 8 | match | id |
 | | 9 | slot | uint: n for game n; any uint is accepted |
 | | 10 | value | bytes, opaque |
@@ -310,3 +310,33 @@ For the bytes: every CRC of degree 32 detects every burst of 32 bits or fewer, s
 - **Damage.** For 24 different parcels from six groups, the smallest with a table first, every single-byte substitution, deletion and insertion, and every truncation, unpacks to the original parcel or to `Damaged`, never to a different one. The test prints how many changed parcels it tried, and reports each parcel with a change that unpacks to a different one as one case. Almost every change is caught by the checksum; the container checks behind it are reached by the damaged byte strings above.
 
 Wrong versions of `src/parcel.rs` and of `src/cbor.rs` are in `mutants/parcel/` and `mutants/parcel-cbor/`, and each must be caught by at least 20 distinct cases (`./bin/mise run core:parcel-mutants`, in the same build as `core:test`), counted over `tests/parcels.rs` and the unit tests of how a body is measured. A wrong version may make several replacements when it has to undo two checks that guard the same thing. The api's `tests/test_core_parcels.py` and the web client's `src/core/parcel.test.ts` run the same cases through the Python and wasm bindings, each with a guard on the number of cases.
+
+## 7. Match terms
+
+**Provisional.** The layout below becomes permanent once the first real match is signed with it; until then the user may change it. `src/terms.rs` writes and reads it (`terms::write`, `terms::read`), with its numbers in `layout::terms`.
+
+The design puts the settings both sides agree to play under in a `match` record's terms, and leaves their layout to the product, with its own version number (section 4, "Match terms"). The record carries the terms as bytes (section 4, `match` key 9), and decoding a record never reads them: any bytes are a valid terms field.
+
+The terms are one CBOR map in the profile of section 3. Key 0 is the layout's own version, as key 0 of a body is the format version; a new terms version changes nothing else.
+
+**Version 1.**
+
+| Key | Field | Type |
+|---|---|---|
+| 0 | Layout version | uint, **1** |
+| 1 | Best of | uint: 1, 3, 5 or 7, the most games the match can take |
+| 2 | Rated | uint: 0 not rated, 1 rated |
+
+Every key is always there, so the terms have one byte form. Rated is a number because the profile has no `true` or `false`. Best of 5, rated, is the 7 bytes `a3 00 01 01 05 02 01`; not rated, they end `02 00`. Two `match` records that differ only in their terms are two matches.
+
+Version 1 also means games to 11, won by 2 clear points. No field says so: a match with other rules needs a new version. So does any other length of match. These keys and numbers are the earlier core's (`~/Development/fortymm/core/FORMAT.md`, section 15), so its terms for best of 1, 3, 5 and 7 are these bytes; the earlier core accepted any odd best of.
+
+**Reading** gives the terms, or one of two reasons there are none:
+- **Another version.** The bytes are a map of the profile and key 0, its first entry, is a number other than 1. The version is read before anything else, so this holds whatever the rest of the map holds. An app that cannot read a match's terms cannot show them, and so must not sign a result for that match until it is updated (design section 4, "Adding a setting later").
+- **Damaged.** Anything else: bytes outside the profile (a `true` for rated, text, a negative number, a number not in its shortest form, an indefinite length), something other than a map, a map without a version or whose version is not a number, or version 1 terms that are not exactly what writing makes (a key missing or extra, a best of other than 1, 3, 5 or 7, a rated other than 0 or 1, trailing bytes).
+
+Whatever reads, writes back to the same bytes. Writing cannot fail: the terms it takes hold only values the layout allows.
+
+**Not checked here.** Whether a match with rated terms has a player on both sides needs the sides as well as the terms, so reading terms alone does not judge it. A match can be rated only if both sides have a player: building a match will refuse rated terms with an empty side, and a match from elsewhere with both will be read as terms that cannot be shown. Each comes with the slice that first needs it.
+
+**Checks.** `tests/terms.rs` writes `vectors/terms.json` from items written with `ciborium-ll`'s encoder, or by hand where the profile refuses them, and each case states what reading it must give, from how it was built. The eight terms of version 1 are all there, and writing each must give its bytes. Every other group has at least 20 cases: another version (0, 2, 3 and numbers on each side of every head size, up to 2⁶⁴ − 1, alone, with version 1's fields, with an extra key, and with fields version 1 refuses); another version in bytes outside the profile, which is damaged; a version, best of or rated that is not a number; no version; a missing field; a best of from 0 to 64 other than 1, 3, 5 and 7, and the head-size numbers; a rated from 2 to 24 and the head-size numbers; an extra key; keys out of order or repeated; a number, key or map count not in its shortest form; bytes outside the profile; not a map; trailing bytes; and truncated terms, of version 1 and of others. Wrong versions of `src/terms.rs` must each be caught (`./bin/mise run core:terms-mutants`): those in `mutants/terms/` by at least 20 distinct cases, and those in `mutants/terms-few/` by at least 4. Version 1 has eight terms, so a mistake that shows only on them, or on the few numbers next to them, cannot be seen 20 times; those wrong versions write a wrong version number, leave out rated when it is 0, always write rated, swap best of and rated, write a length as its place in the list, read best of and rated from each other's keys, round an even best of up, or read version 0 as 1.

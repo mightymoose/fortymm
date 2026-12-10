@@ -1,0 +1,6 @@
+# A best of of 0, 2, 4 or 6 reads as the next length up.
+<<<<
+            .find(|best_of| best_of.games() == games)
+====
+            .find(|best_of| best_of.games() >= games && games <= 7)
+>>>>

@@ -1,0 +1,9 @@
+# Entries after rated are ignored.
+<<<<
+        (layout::key::RATED, Value::Uint(rated)),
+    ] = entries.as_slice()
+====
+        (layout::key::RATED, Value::Uint(rated)),
+        ..
+    ] = entries.as_slice()
+>>>>

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Break writing and reading a match's terms in one way at a time (core/mutants/terms/ and core/mutants/terms-few/, in src/terms.rs) and check tests/terms.rs catches each: those in terms/ in at least 20 cases, those in terms-few/ in at least 4. No arguments."
+set -euo pipefail
+[ "$#" -eq 0 ] || { echo "core:terms-mutants takes no arguments" >&2; exit 2; }
+cd "$MISE_PROJECT_ROOT"
+# Layout version 1 has eight terms. A mistake that shows only on them, or on the few numbers next
+# to them, cannot be seen in 20 distinct cases, so those wrong versions are in terms-few/ with a
+# floor of 4: at least half of the eight.
+exec docker compose run --rm --build core bash -c \
+  'bash mutants/caught.sh terms terms:src/terms.rs && MIN_CAUGHT=4 bash mutants/caught.sh terms terms-few:src/terms.rs'
