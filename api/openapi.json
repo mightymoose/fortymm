@@ -23,6 +23,97 @@
         }
       }
     },
+    "/api/v1/new-match/recent-opponents": {
+      "get": {
+        "summary": "The New match page's recent opponents",
+        "description": "Up to 4 players other than `player`. TEMPORARY: picked at random on every request, until the server can read who a `match` record names; decided: the players `player` played most recently, most recent first.",
+        "operationId": "get_recent_opponents",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecentOpponentsDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A `player` that is not a player id.",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorsDocument"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "player",
+            "in": "query",
+            "required": false,
+            "description": "The device's own player id (64 lower-case hexadecimal digits), never in the reply: you cannot play yourself. An id the server does not know leaves nobody out.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/new-match/opponents": {
+      "get": {
+        "summary": "The New match page's search of all players",
+        "description": "The players other than `player` whose username contains `filter[username]`, ignoring case, once trimmed, as the players list matches: A to Z by username, then id, at most 10. `meta.more` says whether more matched. An empty search finds nobody.",
+        "operationId": "get_opponents",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpponentsDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A `player` that is not a player id.",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorsDocument"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "player",
+            "in": "query",
+            "required": false,
+            "description": "The device's own player id (64 lower-case hexadecimal digits), never in the reply: you cannot play yourself. An id the server does not know leaves nobody out.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "filter[username]",
+            "in": "query",
+            "required": false,
+            "description": "The search: finds the players whose username contains this, ignoring case, once trimmed. Empty or left out finds nobody.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/api/v1/parcels": {
       "post": {
         "summary": "Hand the server a parcel, and learn what it did with each record",
@@ -307,6 +398,83 @@
         ],
         "title": "JsonApiError"
       },
+      "OpponentAttributes": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "title": "Username"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "username"
+        ],
+        "title": "OpponentAttributes",
+        "description": "`username` is the player's confirmed username."
+      },
+      "OpponentResource": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "players",
+            "title": "Type"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/OpponentAttributes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "attributes"
+        ],
+        "title": "OpponentResource",
+        "description": "A player who can be chosen as the opponent. `id` is the player id, in lower-case hex."
+      },
+      "OpponentsDocument": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/OpponentResource"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/OpponentsMeta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "OpponentsDocument"
+      },
+      "OpponentsMeta": {
+        "properties": {
+          "more": {
+            "type": "boolean",
+            "title": "More"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "more"
+        ],
+        "title": "OpponentsMeta",
+        "description": "`more` says whether the search found more players than `data` holds."
+      },
       "ParcelTooLargeDocument": {
         "properties": {
           "errors": {
@@ -579,6 +747,23 @@
         ],
         "title": "PullMeta",
         "description": "`epoch` is the server's epoch, which only ever goes up."
+      },
+      "RecentOpponentsDocument": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/OpponentResource"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "RecentOpponentsDocument"
       },
       "RecordAttributes": {
         "properties": {

@@ -1,0 +1,7 @@
+# Recent opponents are picked with replacement, so one can come twice
+# file: app/services/new_match.py
+<<<<
+        return self.chooser.sample(others, min(RECENT_LIMIT, len(others)))
+====
+        return self.chooser.choices(others, k=min(RECENT_LIMIT, len(others)))
+>>>>

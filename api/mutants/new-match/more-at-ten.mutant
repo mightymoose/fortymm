@@ -1,0 +1,7 @@
+# More is said when exactly ten were found
+# file: app/services/new_match.py
+<<<<
+        return Found(players=found[:SEARCH_LIMIT], more=len(found) > SEARCH_LIMIT)
+====
+        return Found(players=found[:SEARCH_LIMIT], more=len(found) >= SEARCH_LIMIT)
+>>>>

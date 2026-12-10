@@ -12,6 +12,8 @@ export type ButtonSize = 'sm' | 'lg' | 'xl'
 // - isDisabled: can't be used. With a disabledReason (the id of the text that says why) it stays
 //   focusable, so the reason is read out with it; without one it is a native disabled button.
 // - An icon-only button (isIconOnly) needs an aria-label.
+// - preventFocusOnPress: pressing it leaves the focus where it was (a button in a combobox's list,
+//   so typing still goes to the field).
 // - className adds a component's own class when a button is part of one, e.g. fm-toast__action.
 export function Button({
   variant,
@@ -22,6 +24,7 @@ export function Button({
   isPending,
   isDisabled,
   disabledReason,
+  preventFocusOnPress,
   onPress,
   'aria-label': ariaLabel,
   children,
@@ -34,6 +37,7 @@ export function Button({
   isPending?: boolean
   isDisabled?: boolean
   disabledReason?: string
+  preventFocusOnPress?: boolean
   onPress?: (e: PressEvent) => void
   'aria-label'?: string
   children: ReactNode
@@ -58,6 +62,7 @@ export function Button({
       aria-describedby={explained ? disabledReason : undefined}
       aria-label={ariaLabel}
       onPress={explained ? undefined : onPress}
+      preventFocusOnPress={preventFocusOnPress}
       render={(props, { isPending }) => (
         <button
           {...props}

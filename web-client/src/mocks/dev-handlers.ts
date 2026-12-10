@@ -1,4 +1,4 @@
-import type { AnyHandler } from 'msw'
+import { type AnyHandler } from 'msw'
 import { whoami } from '../device/whoami.ts'
 import { allMatches, matches, withPlayer } from './matches.ts'
 

@@ -1,0 +1,7 @@
+# Fewer than four others fails the request
+# file: app/services/new_match.py
+<<<<
+        return self.chooser.sample(others, min(RECENT_LIMIT, len(others)))
+====
+        return self.chooser.sample(others, RECENT_LIMIT)
+>>>>

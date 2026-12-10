@@ -1,0 +1,11 @@
+# More counts the device's own player among those found
+# file: app/services/new_match.py
+<<<<
+        found = matching(await self._others(player), search)
+        return Found(players=found[:SEARCH_LIMIT], more=len(found) > SEARCH_LIMIT)
+====
+        everyone = players_of(await players_in_order_of_first_sight(self.engine))
+        found = matching(await self._others(player), search)
+        counted = matching(everyone, search)
+        return Found(players=found[:SEARCH_LIMIT], more=len(counted) > SEARCH_LIMIT)
+>>>>

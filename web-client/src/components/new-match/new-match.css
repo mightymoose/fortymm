@@ -1,0 +1,155 @@
+/* The New match page: one card, no wider than a form reads well, centred as the list screens
+   are. The title is the list screens' title, larger once there's room. */
+.new-match {
+  max-width: 560px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.new-match__title {
+  margin: 0;
+  font: 600 var(--text-xl) / var(--lh-snug) var(--font-ui);
+  color: var(--fg-1);
+}
+
+@media (min-width: 900px) {
+  .new-match__title {
+    font-size: var(--text-2xl);
+  }
+}
+
+/* The chosen opponent: avatar and username, as the top bar shows them; Change at the end. */
+.new-match__person {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 44px;
+  font: 500 16px/1.35 var(--font-ui);
+  color: var(--fg-1);
+  overflow-wrap: anywhere;
+}
+
+.new-match__change {
+  margin-left: auto;
+}
+
+.new-match__length {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+/* Cancel then Start match, at the right of the card's foot. */
+.new-match__actions {
+  display: flex;
+  gap: var(--s-2);
+  margin-left: auto;
+}
+
+/* Every control runs the card's full width: the search, and the match length with its four
+   options sharing it equally. */
+.new-match .fm-combo {
+  max-width: none;
+}
+
+.new-match .fm-seg {
+  display: flex;
+}
+
+.new-match .fm-seg button {
+  flex: 1;
+}
+
+/* Recent opponents: a card each, two to a row. */
+.new-match__recent {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+
+.new-match__recent-card {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  /* The height a card with a player in it has (a 36px avatar, 12px padding and a 1px border on
+     each side), so the loading placeholders take exactly the room the cards will. */
+  min-height: 62px;
+  box-sizing: border-box;
+  padding: var(--s-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--r-md);
+  background: var(--bg-app);
+  color: var(--fg-1);
+  font: 500 14px/1.3 var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.new-match__recent-card > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.new-match__recent-card:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.new-match__recent-card:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.new-match__recent-card.fm-skeleton {
+  border-color: transparent;
+}
+
+/* The card has no heading row, so its body starts as far from the top edge as from the sides. */
+.new-match .fm-card__body {
+  padding-top: var(--s-5);
+}
+
+/* On a phone two cards side by side cut the usernames short, so one to a row. */
+@media (max-width: 600px) {
+  .new-match__recent {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Each format stays on one line ("Best of 3", never "Best / of 3"): on a phone the four share
+   less room, so less padding at their sides. */
+.new-match .fm-seg button {
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .new-match .fm-seg button {
+    padding-inline: var(--s-1);
+  }
+}
+
+
+/* A search that failed, in its dropdown: the message at the left, Try again at the right, both
+   centred on the line. On a narrow screen the message wraps first; Try again drops beneath it only
+   when even a wrapped message leaves it no room. */
+.new-match__failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
+  margin: 0;
+  font: 400 14px/1.45 var(--font-ui);
+  color: var(--fg-2);
+}
+
+.new-match__failed-message {
+  flex: 1 1 10ch;
+  min-width: 0;
+}

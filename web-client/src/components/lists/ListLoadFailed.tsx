@@ -4,7 +4,8 @@ import { Button } from '../../design-system/Button.tsx'
 import { Icon } from '../../design-system/Icon.tsx'
 
 // A list when its first page failed with a server error, and Retry. `title` names what didn't
-// load ("Couldn’t load players"); `children`, if given, says what there is instead.
+// load ("Couldn’t load players"); `children`, if given, says what there is instead; null leaves
+// the title alone.
 export function ListLoadFailed({
   title,
   onRetry,
@@ -12,7 +13,7 @@ export function ListLoadFailed({
 }: {
   title: string
   onRetry: () => void
-  children?: ReactNode
+  children?: ReactNode | null
 }) {
   return (
     <Alert
@@ -25,8 +26,9 @@ export function ListLoadFailed({
         </Button>
       }
     >
-      {children ??
-        'Something went wrong on our server. Your connection is fine, so trying again usually works.'}
+      {children === undefined
+        ? 'Something went wrong on our server. Your connection is fine, so trying again usually works.'
+        : children}
     </Alert>
   )
 }

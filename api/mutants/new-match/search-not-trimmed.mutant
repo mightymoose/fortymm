@@ -1,0 +1,7 @@
+# The search is not trimmed
+# file: app/services/new_match.py
+<<<<
+        search = search_of(filter_username)
+====
+        search = filter_username or ""
+>>>>

@@ -1,0 +1,7 @@
+# Eleven search results, not ten
+# file: app/services/new_match.py
+<<<<
+SEARCH_LIMIT = 10
+====
+SEARCH_LIMIT = 11
+>>>>

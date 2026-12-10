@@ -7,7 +7,7 @@ export type AlertTone = 'warning' | 'error'
 // the actions that do it. An error is announced as soon as it appears (role="alert"). `icon`
 // replaces the tone's own icon when a more specific one names the problem, e.g. wifi-off. A
 // warning with a `label` is a group named by it, e.g. "Scheduling conflict", for a warning that is
-// one part of a larger whole (a match's detail).
+// one part of a larger whole (a match's detail). With no `children`, the title alone says it.
 export function Alert({
   tone,
   icon,
@@ -20,7 +20,7 @@ export function Alert({
   icon?: IconName
   label?: string
   title: ReactNode
-  children: ReactNode
+  children?: ReactNode
   actions?: ReactNode
 }) {
   const role = tone === 'error' ? 'alert' : label ? 'group' : undefined
@@ -28,7 +28,7 @@ export function Alert({
     <div className={`fm-alert fm-alert--${tone}`} role={role} aria-label={label}>
       <Icon name={icon ?? (tone === 'error' ? 'circle-alert' : 'triangle-alert')} />
       <p className="fm-alert__title">{title}</p>
-      <p className="fm-alert__body">{children}</p>
+      {children != null && <p className="fm-alert__body">{children}</p>}
       {actions && <div className="fm-alert__actions">{actions}</div>}
     </div>
   )

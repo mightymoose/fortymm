@@ -1,0 +1,7 @@
+# The recent opponents are the first four A to Z, never a new pick
+# file: app/services/new_match.py
+<<<<
+        return self.chooser.sample(others, min(RECENT_LIMIT, len(others)))
+====
+        return others[: min(RECENT_LIMIT, len(others))]
+>>>>
