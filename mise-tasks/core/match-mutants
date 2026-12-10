@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Break building a match body in one way at a time (core/mutants/match/ in src/record.rs) and check tests/match_body.rs catches each in at least 20 cases. No arguments."
+set -euo pipefail
+[ "$#" -eq 0 ] || { echo "core:match-mutants takes no arguments" >&2; exit 2; }
+cd "$MISE_PROJECT_ROOT"
+exec docker compose run --rm --build core \
+  bash mutants/caught.sh match_body match:src/record.rs

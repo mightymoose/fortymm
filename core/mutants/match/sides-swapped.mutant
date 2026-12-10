@@ -1,0 +1,8 @@
+# The second side is written first.
+<<<<
+        &Content::Match {
+            sides,
+====
+        &Content::Match {
+            sides: { let [first, second] = sides; [second, first] },
+>>>>

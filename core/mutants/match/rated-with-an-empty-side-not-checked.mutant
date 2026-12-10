@@ -1,0 +1,8 @@
+# Rated terms with an empty side are built.
+<<<<
+    if terms.rated && sides.iter().any(Vec::is_empty) {
+        return Err(BadMatch::RatedWithAnEmptySide);
+    }
+====
+
+>>>>

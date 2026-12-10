@@ -1,7 +1,7 @@
 //! Record bodies: the layout and strict decoding (design section 4). Ported from the earlier core's
-//! `record.rs`, its decoding half, plus building the body of a `hello` ([`hello`]). Building the
-//! other kinds and outcome ids come with the slices that first need them. Signatures are checked
-//! in [`crate::signature`].
+//! `record.rs`, its decoding half, plus building the body of a `hello` ([`hello`]) and of a `match`
+//! ([`match_`]). Building the other kinds and outcome ids come with the slices that first need
+//! them. Signatures are checked in [`crate::signature`].
 //!
 //! A body is a CBOR map (see [`crate::cbor`]). Keys 0 to 6 are the header and mean the same thing
 //! in every kind; keys from 8 up are the kind's own fields. The layout of each key and kind is in
@@ -22,6 +22,7 @@ use crate::journal::{self, RecordId};
 use crate::layout::record::{
     self as layout, field, grant_side, grant_subject, header as key, kind as number,
 };
+use crate::terms::{self, Terms};
 
 /// Which deployment a record was made for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -535,20 +536,106 @@ pub fn hello(
     random: [u8; layout::RANDOM_LENGTH],
     clock: Option<ClockReading>,
 ) -> Result<Vec<u8>, BadPublicKey> {
+    let header = built_header(Kind::Hello, signer, environment, random, clock)?;
+    Ok(encode_body(&header, &Content::Hello))
+}
+
+/// The header of a body this core builds: format version 1, `kind`, the values given, and no
+/// stamp. Refuses the signers [`hello`] refuses.
+fn built_header(
+    kind: Kind,
+    signer: &[u8],
+    environment: Environment,
+    random: [u8; layout::RANDOM_LENGTH],
+    clock: Option<ClockReading>,
+) -> Result<Header, BadPublicKey> {
     let signer = PublicKey::from_sec1_compressed(signer)?;
     if p256::PublicKey::from_sec1_bytes(signer.as_bytes()).is_err() {
         return Err(BadPublicKey);
     }
-    let header = Header {
+    Ok(Header {
         format_version: layout::FORMAT_VERSION,
-        kind: Kind::Hello.number(),
+        kind: kind.number(),
         environment,
         signer,
         random,
         clock,
         stamp: None,
-    };
-    Ok(encode_body(&header, &Content::Hello))
+    })
+}
+
+/// Why a `match` body was not built.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BadMatch {
+    /// The signer is one [`hello`] refuses.
+    Signer,
+    /// Neither side has a player.
+    NoPlayers,
+    /// The terms are rated and a side has no player (design section 4, "Rated needs two sides").
+    RatedWithAnEmptySide,
+    /// The body would be longer than [`layout::MAX_BODY_LENGTH`], which the decoder refuses.
+    TooLarge,
+}
+
+impl fmt::Display for BadMatch {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            BadMatch::Signer => write!(f, "{BadPublicKey}"),
+            BadMatch::NoPlayers => write!(f, "a match needs a player on at least one side"),
+            BadMatch::RatedWithAnEmptySide => {
+                write!(f, "a rated match needs a player on both sides")
+            }
+            BadMatch::TooLarge => write!(
+                f,
+                "a match with these players is longer than {} bytes",
+                layout::MAX_BODY_LENGTH
+            ),
+        }
+    }
+}
+
+impl std::error::Error for BadMatch {}
+
+impl From<BadPublicKey> for BadMatch {
+    fn from(_: BadPublicKey) -> Self {
+        BadMatch::Signer
+    }
+}
+
+/// The body of a `match` record, ready for its signer to sign (design section 4, "Kinds defined
+/// at this layer"): the header as [`hello`] writes it, then the two sides, each in the order
+/// given, then the terms as [`terms::write`] writes them. Its record id is the match id.
+///
+/// Refuses the signers [`hello`] refuses; two empty sides, which the decoder refuses; rated
+/// terms with an empty side, which an app never creates (design section 4, "Rated needs two
+/// sides"); and a body longer than the decoder accepts. A player may appear more than once, on
+/// one side or both, as the decoder accepts (FORMAT.md section 4, "Left to the layers above").
+pub fn match_(
+    signer: &[u8],
+    environment: Environment,
+    random: [u8; layout::RANDOM_LENGTH],
+    clock: Option<ClockReading>,
+    sides: [Vec<PlayerId>; 2],
+    terms: Terms,
+) -> Result<Vec<u8>, BadMatch> {
+    let header = built_header(Kind::Match, signer, environment, random, clock)?;
+    if sides.iter().all(Vec::is_empty) {
+        return Err(BadMatch::NoPlayers);
+    }
+    if terms.rated && sides.iter().any(Vec::is_empty) {
+        return Err(BadMatch::RatedWithAnEmptySide);
+    }
+    let body = encode_body(
+        &header,
+        &Content::Match {
+            sides,
+            terms: terms::write(terms),
+        },
+    );
+    if body.len() > layout::MAX_BODY_LENGTH {
+        return Err(BadMatch::TooLarge);
+    }
+    Ok(body)
 }
 
 /// Why bytes are not a record body.

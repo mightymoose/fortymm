@@ -5,6 +5,7 @@ import init, {
   compress_public_key,
   hello_body,
   hello_world,
+  match_body,
   next_batch,
   own_player_id,
   pack,
@@ -93,6 +94,20 @@ export interface Core {
     random: Uint8Array,
     clock: number | bigint | undefined,
   ) => Uint8Array
+  // The body of a match record for the 33-byte `signer` to sign, with `signer`, `environment`,
+  // `random` and `clock` as for hello_body. `sides` holds two lists of 32-byte player ids, in the
+  // order to write them; one may be empty, never both. Throws for two empty sides, a rated match
+  // with an empty side, and a body longer than 4,096 bytes. The match id is the id committing it
+  // gives.
+  match_body: (
+    signer: Uint8Array,
+    environment: number | bigint,
+    random: Uint8Array,
+    clock: number | bigint | undefined,
+    sides: [Uint8Array[], Uint8Array[]],
+    bestOf: 1 | 3 | 5 | 7,
+    rated: boolean,
+  ) => Uint8Array
   // The 64-byte form a record stores of a signature WebCrypto made (r then s): the same r, and s
   // turned into n - s when it is high. Throws for any other length, and for an r or s of 0 or of n
   // or more. Checks no key or body.
@@ -120,6 +135,7 @@ const core: Core = {
   next_batch,
   apply_reply,
   hello_body,
+  match_body,
   stored_signature,
   check_record,
   pack,

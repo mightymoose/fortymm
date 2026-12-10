@@ -1,0 +1,6 @@
+# The terms are written under key 8 and the sides under key 9.
+<<<<
+                (field::match_::TERMS, Value::Bytes(terms.clone())),
+====
+                (field::match_::SIDES, Value::Bytes(terms.clone())),
+>>>>

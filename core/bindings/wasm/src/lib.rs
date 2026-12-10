@@ -93,6 +93,60 @@ pub fn hello_body(
     )?)
 }
 
+/// The body of a `match` record, for the browser to sign with its own key. `signer`, `environment`,
+/// `random` and `clock` are as `hello_body` takes them. `sides` is an array of two arrays of
+/// 32-byte player ids, each side in the order to write it; one may be empty, never both.
+/// `best_of` is 1, 3, 5 or 7, and `rated` a boolean. The record id of the body is the match id.
+/// Throws for a signer `hello_body` refuses, for two empty sides, for rated terms with an empty
+/// side, for a body longer than 4,096 bytes, and for any input of the wrong form.
+#[wasm_bindgen]
+pub fn match_body(
+    signer: &[u8],
+    environment: JsValue,
+    random: &[u8],
+    clock: JsValue,
+    sides: JsValue,
+    best_of: JsValue,
+    rated: JsValue,
+) -> Result<Vec<u8>, JsError> {
+    let environment = whole_or_bigint(environment, "an environment")?;
+    let random = random
+        .try_into()
+        .map_err(|_| JsError::new("a random value is 8 bytes"))?;
+    let clock = if clock.is_undefined() || clock.is_null() {
+        None
+    } else {
+        Some(whole_or_bigint(clock, "a clock reading")?)
+    };
+    let sides: Vec<Vec<serde_bytes::ByteBuf>> = serde_wasm_bindgen::from_value(sides)
+        .map_err(|_| JsError::new("the sides are two arrays of player ids"))?;
+    let sides: [Vec<serde_bytes::ByteBuf>; 2] = sides
+        .try_into()
+        .map_err(|_| JsError::new("the sides are two arrays of player ids"))?;
+    let [first, second] = sides.map(|side| {
+        side.into_iter()
+            .map(|id| {
+                <[u8; 32]>::try_from(id.as_slice())
+                    .map(PlayerId::from_bytes)
+                    .map_err(|_| JsError::new("a player id is 32 bytes"))
+            })
+            .collect::<Result<Vec<_>, _>>()
+    });
+    let best_of = fortymm_core::terms::BestOf::from_games(whole(&best_of, 0.0, "best of")?)
+        .ok_or_else(|| JsError::new("best of is 1, 3, 5 or 7"))?;
+    let rated = rated
+        .as_bool()
+        .ok_or_else(|| JsError::new("rated is true or false"))?;
+    Ok(fortymm_core::record::match_(
+        signer,
+        fortymm_core::record::Environment(environment),
+        random,
+        clock.map(fortymm_core::record::ClockReading::from_unix_millis),
+        [first?, second?],
+        fortymm_core::terms::Terms { best_of, rated },
+    )?)
+}
+
 /// The 64-byte form a record stores of a signature WebCrypto made (its r‖s form, IEEE P1363): the
 /// same r, and s turned into n - s when it is high. Throws for any other length, and for an r or s
 /// of 0 or of n or more. Checks no key or body: verify the record afterwards.

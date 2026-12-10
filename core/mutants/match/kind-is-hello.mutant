@@ -1,0 +1,6 @@
+# The kind is written as 1, a hello.
+<<<<
+    let header = built_header(Kind::Match, signer, environment, random, clock)?;
+====
+    let header = built_header(Kind::Hello, signer, environment, random, clock)?;
+>>>>

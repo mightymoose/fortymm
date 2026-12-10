@@ -1,0 +1,6 @@
+# The terms are written best of 5 whatever they were.
+<<<<
+            terms: terms::write(terms),
+====
+            terms: terms::write(Terms { best_of: crate::terms::BestOf::Five, ..terms }),
+>>>>

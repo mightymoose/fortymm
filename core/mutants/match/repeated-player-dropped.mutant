@@ -1,0 +1,8 @@
+# A player named twice on one side is written once.
+<<<<
+        &Content::Match {
+            sides,
+====
+        &Content::Match {
+            sides: sides.map(|mut side| { side.sort_by_key(|p| *p.as_bytes()); side.dedup(); side }),
+>>>>

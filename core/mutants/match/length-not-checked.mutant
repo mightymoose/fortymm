@@ -1,0 +1,8 @@
+# A body longer than the decoder accepts is built.
+<<<<
+    if body.len() > layout::MAX_BODY_LENGTH {
+        return Err(BadMatch::TooLarge);
+====
+    if false {
+        return Err(BadMatch::TooLarge);
+>>>>
