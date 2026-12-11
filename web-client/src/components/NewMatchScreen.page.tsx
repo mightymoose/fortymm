@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { ComboBoxPage } from '../design-system/ComboBox.page.ts'
 
 // Page object for the new match screen, at /matches/new.
@@ -45,5 +45,30 @@ export class NewMatchScreenPage {
   // Try again, beside that line in the dropdown.
   async findTryAgain() {
     return (await this.opponentSearch.withinDropdown()).findByRole('button', { name: 'Try again' })
+  }
+
+  // Start match, in the card's foot.
+  findStartMatch() {
+    return screen.findByRole('button', { name: 'Start match' })
+  }
+
+  // One of the match formats ("1 game", "Best of 3" and so on).
+  findFormat(label: string) {
+    return screen.findByRole('radio', { name: label })
+  }
+
+  // The Rated switch.
+  findRated() {
+    return screen.findByRole('switch', { name: 'Rated' })
+  }
+
+  // The alert when the match couldn’t be saved.
+  findSaveFailed() {
+    return screen.findByText('This match couldn’t be saved on this device.')
+  }
+
+  // Try again, in that alert.
+  async findTryAgainSaving() {
+    return within(await screen.findByRole('alert')).findByRole('button', { name: 'Try again' })
   }
 }

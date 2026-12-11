@@ -1,22 +1,26 @@
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { Alert } from '../design-system/Alert.tsx'
 import { Button } from '../design-system/Button.tsx'
 import { ButtonLink } from '../design-system/ButtonLink.tsx'
 import { Card } from '../design-system/Card.tsx'
 import { whoamiQuery } from '../device/whoami-query.ts'
 import { type BestOf } from './new-match/best-of.ts'
-import { hex } from '../lib/hex.ts'
 import { MatchLengthField } from './new-match/MatchLengthField.tsx'
 import { OpponentSelector } from './new-match/OpponentSelector.tsx'
 import { RatedField } from './new-match/RatedField.tsx'
 import { type Opponent } from './new-match/opponent.ts'
+import { startMatch as saveMatch } from './new-match/start-match.ts'
 import './new-match/new-match.css'
 
 // The new match screen, at /matches/new: one card, with no title of its own. The opponent
 // (OpponentSelector); the match format; and Rated, which can be switched on once there is an
 // opponent and goes off again if the opponent is cleared. In the foot, at the right, Cancel and
-// Start match, with or without an opponent.
+// Start match, with or without an opponent, which saves the match on this device and opens game
+// 1's scoring page; the sync sends the match when it can. While it saves, Start match is busy, so
+// a second press can't save a second match. If it can't be saved, an alert says so, with Try
+// again.
 export function NewMatchScreen() {
   const navigate = useNavigate()
   const me = useQuery(whoamiQuery)
@@ -31,14 +35,27 @@ export function NewMatchScreen() {
     if (chosen === null) setRated(false)
   }
 
-  // PROTOTYPE. Matches can't be created yet, so Start match saves nothing (the opponent, format
-  // and Rated go nowhere) and makes up a match id, random and the shape of a real one, to open
-  // game 1's scoring page with.
-  const startMatch = () => {
-    const matchId = hex(crypto.getRandomValues(new Uint8Array(32)))
+  const [saving, setSaving] = useState(false)
+  const [failed, setFailed] = useState(false)
+  // Set at once on a press, before React draws Start match busy, so a second press in between
+  // saves nothing.
+  const savingNow = useRef(false)
+  const startMatch = async () => {
+    if (savingNow.current) return
+    savingNow.current = true
+    setSaving(true)
+    setFailed(false)
+    const started = await saveMatch({ opponent: opponent?.id ?? null, bestOf, rated })
+    if (!started.ok) {
+      savingNow.current = false
+      setSaving(false)
+      setFailed(true)
+      return
+    }
+    // Saved: Start match stays busy until game 1's page replaces this one.
     void navigate({
       to: '/matches/$matchId/games/$gameNumber/scores/new',
-      params: { matchId, gameNumber: '1' },
+      params: { matchId: started.matchId, gameNumber: '1' },
     })
   }
 
@@ -51,7 +68,7 @@ export function NewMatchScreen() {
             <ButtonLink variant="secondary" to="/matches">
               Cancel
             </ButtonLink>
-            <Button variant="primary" onPress={startMatch}>
+            <Button variant="primary" isPending={saving} onPress={() => void startMatch()}>
               Start match
             </Button>
           </div>
@@ -65,6 +82,17 @@ export function NewMatchScreen() {
         />
         <MatchLengthField bestOf={bestOf} onChange={setBestOf} />
         <RatedField rated={rated} hasOpponent={opponent !== null} onChange={setRated} />
+        {failed && (
+          <Alert
+            tone="error"
+            title="This match couldn’t be saved on this device."
+            actions={
+              <Button variant="secondary" size="sm" onPress={() => void startMatch()}>
+                Try again
+              </Button>
+            }
+          />
+        )}
       </Card>
     </div>
   )
