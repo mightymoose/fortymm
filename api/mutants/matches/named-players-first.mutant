@@ -1,0 +1,15 @@
+# Players a match names take their names before every signer
+# file: app/services/matches.py
+<<<<
+    order = list(dict.fromkeys(seen))
+    known = set(order)
+====
+    order = []
+    known = set(seen)
+>>>>
+<<<<
+    return dict(zip(order, confirmed_usernames(order), strict=True))
+====
+    order = [*order, *dict.fromkeys(seen)]
+    return dict(zip(order, confirmed_usernames(order), strict=True))
+>>>>

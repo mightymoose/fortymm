@@ -20,8 +20,8 @@ x-web-client: &web-client
     - /app/web-client/node_modules
     # The api's OpenAPI spec, read by orval to generate src/api/generated.ts (see orval.config.ts).
     - ./api/openapi.json:/app/api/openapi.json:ro
-    # Documents the real players endpoint made (api/contract/players.json), for the contract test
-    # src/components/players-query.contract.test.ts.
+    # Documents the real players and matches endpoints made (api/contract/), for the contract tests
+    # src/components/players-query.contract.test.ts and matches-query.contract.test.ts.
     - ./api/contract:/app/api/contract:ro
     # The fixed TLA+ trace set (requirements:tla-traces), which the journal's trace replay reads
     # (src/journal/append.trace.test.ts). web-client:test writes it first.

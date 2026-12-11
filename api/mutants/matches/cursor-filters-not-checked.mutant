@@ -1,0 +1,7 @@
+# A cursor made for other filters is taken
+# file: app/services/matches.py
+<<<<
+    if cursor.filters != filters:
+        raise BadCursor("the cursor was made for other filters")
+====
+>>>>

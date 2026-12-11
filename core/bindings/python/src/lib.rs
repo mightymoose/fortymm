@@ -118,6 +118,55 @@ mod fortymm_core {
     }
 
     // ---------------------------------------------------------------------------------------------
+    // What a stored match shows (core/src/terms.rs, `terms::shown`).
+
+    /// A match's terms, as it is shown: `best_of` 1, 3, 5 or 7, and whether it is `rated`.
+    #[pyclass(frozen, get_all)]
+    struct MatchTerms {
+        best_of: u64,
+        rated: bool,
+    }
+
+    /// What a match record shows: `sides`, its two sides, each a list of 32-byte player ids (one
+    /// may be empty), and `terms`, its terms or None when they cannot be shown (another version,
+    /// damaged, or rated with an empty side).
+    #[pyclass(frozen, get_all)]
+    struct ShownMatch {
+        sides: (Vec<Py<PyBytes>>, Vec<Py<PyBytes>>),
+        terms: Option<Py<MatchTerms>>,
+    }
+
+    /// What the match record `body` shows. Raises ValueError for a body that does not decode
+    /// strictly, or decodes as a record of another kind.
+    #[pyfunction]
+    fn read_match(py: Python<'_>, body: &[u8]) -> PyResult<ShownMatch> {
+        let decoded = fmm::record::decode(body).map_err(invalid)?;
+        let fmm::record::Content::Match { sides, terms } = decoded.content else {
+            return Err(invalid("not a match"));
+        };
+        let shown = fmm::terms::shown(&sides, &terms)
+            .map(|terms| {
+                Py::new(
+                    py,
+                    MatchTerms {
+                        best_of: terms.best_of.games(),
+                        rated: terms.rated,
+                    },
+                )
+            })
+            .transpose()?;
+        let players = |side: &[fmm::PlayerId]| -> Vec<Py<PyBytes>> {
+            side.iter()
+                .map(|player| PyBytes::new(py, player.as_bytes()).unbind())
+                .collect()
+        };
+        Ok(ShownMatch {
+            sides: (players(&sides[0]), players(&sides[1])),
+            terms: shown,
+        })
+    }
+
+    // ---------------------------------------------------------------------------------------------
     // The parcel's byte form (core/src/parcel.rs). A record crosses as the pair (body,
     // signature), neither of them read.
 

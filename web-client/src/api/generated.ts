@@ -50,6 +50,99 @@ export interface HTTPValidationError {
   detail?: ValidationError[];
 }
 
+export type MatchAttributesBestOf = typeof MatchAttributesBestOf[keyof typeof MatchAttributesBestOf];
+
+
+export const MatchAttributesBestOf = {
+  NUMBER_1: 1,
+  NUMBER_3: 3,
+  NUMBER_5: 5,
+  NUMBER_7: 7,
+} as const;
+
+/**
+ * A player of a match: `id` the player id in lower-case hex, `username` their confirmed
+ * username.
+ */
+export interface MatchPlayer {
+  /** @pattern ^[0-9a-f]{64}$ */
+  id: string;
+  username: string;
+}
+
+/**
+ * One side: its players, none for an opponent nobody names. `gamesWon` is null until a game
+ * is scored, which for now is always.
+ */
+export interface MatchSide {
+  players: MatchPlayer[];
+  gamesWon: number | null;
+}
+
+/**
+ * Where the match's result is. For now always `scoring`: no result is read yet.
+ */
+export const ScoringStatusValue = {
+  kind: 'scoring',
+} as const;
+export type ScoringStatus = typeof ScoringStatusValue;
+
+/**
+ * `playedAt` is when the server received the match. `bestOf` is 1, 3, 5 or 7. One side may
+ * have no players; never both.
+ */
+export interface MatchAttributes {
+  playedAt: string;
+  bestOf: MatchAttributesBestOf;
+  rated: boolean;
+  /**
+     * @minItems 2
+     * @maxItems 2
+     */
+  sides: [MatchSide, MatchSide];
+  status: ScoringStatus;
+}
+
+/**
+ * A match. `id` is the match id, in lower-case hex.
+ */
+export interface MatchResource {
+  type: 'matches';
+  /** @pattern ^[0-9a-f]{64}$ */
+  id: string;
+  attributes: MatchAttributes;
+}
+
+/**
+ * `total` is how many matches the filters keep, on every page, counted when the page was
+ * made.
+ */
+export interface MatchesPageMeta {
+  /** @minimum 0 */
+  total: number;
+}
+
+/**
+ * `page` is about the paging, as the JSON:API cursor pagination profile names it.
+ */
+export interface MatchesMeta {
+  page: MatchesPageMeta;
+}
+
+/**
+ * `self` is this page's path and query. `next` is the next page's, or null on the last.
+ */
+export interface MatchesLinks {
+  self: string;
+  next: string | null;
+}
+
+export interface MatchesDocument {
+  data: MatchResource[];
+  meta: MatchesMeta;
+  links: MatchesLinks;
+}
+
 /**
  * `username` is the player's confirmed username.
  */
@@ -254,6 +347,24 @@ export interface WrongEnvironmentDocument {
   errors: WrongEnvironmentError[];
 }
 
+export type GetMatchesParams = {
+  /** Keeps only matches with a player whose username contains this, ignoring case, once trimmed. Empty means every match. */
+  'filter[player]'?: string;
+  /**
+   * Keeps only matches waiting on this player's signature: a player id in lower-case hex.
+   * @pattern ^[0-9a-f]{64}$
+   */
+  'filter[awaitingSignatureFrom]'?: string;
+  /**
+   * How many matches a page holds: a whole number from 1 to 100. 25 if left out.
+   * @minimum 1
+   * @maximum 100
+   */
+  'page[size]'?: number;
+  /** The opaque cursor from the previous page's `links.next`. Left out for the first page. */
+  'page[after]'?: string;
+};
+
 export type GetRecentOpponentsParams = {
   /**
    * The device's own player id (64 lower-case hexadecimal digits), never in the reply: you cannot play yourself. An id the server does not know leaves nobody out.
@@ -352,6 +463,64 @@ export const health = async ( options?: RequestInit): Promise<healthResponse> =>
 
   const data: healthResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as healthResponse
+}
+
+
+
+export type getMatchesResponse200 = {
+  data: MatchesDocument
+  status: 200
+}
+
+export type getMatchesResponse400 = {
+  data: ErrorsDocument
+  status: 400
+}
+
+export type getMatchesResponseSuccess = (getMatchesResponse200) & {
+  headers: Headers;
+};
+export type getMatchesResponseError = (getMatchesResponse400) & {
+  headers: Headers;
+};
+
+export type getMatchesResponse = (getMatchesResponseSuccess | getMatchesResponseError)
+
+export const getGetMatchesUrl = (params?: GetMatchesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/matches?${stringifiedParams}` : `/api/v1/matches`
+}
+
+/**
+ * The Matches page's own endpoint, worked out from the stored `match` records on every request. A match was played when the server received its record. Newest first, then by id. Each side lists its players with their confirmed usernames; one side may have none. `meta.page.total` is how many matches the filters keep. For now every match is being scored, with no games won, and `filter[awaitingSignatureFrom]` keeps none: no result is read yet. A match whose terms cannot be shown (another version, damaged, or rated with an empty side) is left out for now.
+ * @summary Every match the ledger holds, newest first, a page at a time
+ */
+export const getMatches = async (params?: GetMatchesParams, options?: RequestInit): Promise<getMatchesResponse> => {
+
+  const res = await fetch(getGetMatchesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getMatchesResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getMatchesResponse
 }
 
 

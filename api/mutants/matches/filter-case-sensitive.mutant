@@ -1,0 +1,7 @@
+# filter[player] matches case
+# file: app/services/matches.py
+<<<<
+        if any(contains(player.username, filters.player) for side in match.sides for player in side)
+====
+        if any(filters.player in player.username for side in match.sides for player in side)
+>>>>

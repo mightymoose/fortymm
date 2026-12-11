@@ -1,0 +1,9 @@
+# filter[awaitingSignatureFrom] keeps every match
+# file: app/services/matches.py
+<<<<
+    if filters.awaiting_signature_from is not None:
+        return []
+====
+    if filters.awaiting_signature_from is None:
+        return []
+>>>>

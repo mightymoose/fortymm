@@ -138,13 +138,17 @@ def _fold(text: str) -> str:
     return "".join(out)
 
 
+def contains(username: str, search: str) -> bool:
+    """Whether `username` contains `search`, ignoring case as findIgnoringCase does."""
+    return _fold(search) in _fold(username)
+
+
 def matching(players: list[Player], search: str) -> list[Player]:
     """The players whose username contains `search`, ignoring case as findIgnoringCase does; every
     player when it is empty. In the same order."""
     if search == "":
         return players
-    part = _fold(search)
-    return [player for player in players if part in _fold(player.username)]
+    return [player for player in players if contains(player.username, search)]
 
 
 class BadCursor(Exception):

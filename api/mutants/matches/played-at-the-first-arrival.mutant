@@ -1,0 +1,7 @@
+# Every match was played when the first stored match arrived
+# file: app/services/matches.py
+<<<<
+            played_at=match.stored.arrived_at,
+====
+            played_at=shown[0].stored.arrived_at,
+>>>>

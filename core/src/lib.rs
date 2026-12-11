@@ -11,8 +11,8 @@
 //! signature is good ([`signature`], design section 4), and what one record's bytes and signature
 //! give that decision ([`check`], design section 7, intake steps 1 and 3), and how records are
 //! packed into a parcel's bytes and unpacked again ([`parcel`], design section 6), and how a
-//! match's terms are written and read ([`terms`], design section 4, "Match terms"). Every number
-//! and list in the format is in [`layout`] and is described in FORMAT.md.
+//! match's terms are written, read and shown ([`terms`], design section 4, "Match terms").
+//! Every number and list in the format is in [`layout`] and is described in FORMAT.md.
 
 pub mod cbor;
 pub mod check;

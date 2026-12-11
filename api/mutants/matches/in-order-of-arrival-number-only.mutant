@@ -1,0 +1,7 @@
+# Matches are listed in the order they arrived, newest first, never by id
+# file: app/services/matches.py
+<<<<
+    return sorted(listed, key=order_key)
+====
+    return list(reversed(listed))
+>>>>

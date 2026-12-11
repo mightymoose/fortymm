@@ -1,0 +1,7 @@
+# filter[player] looks only at the first side's players
+# file: app/services/matches.py
+<<<<
+        if any(contains(player.username, filters.player) for side in match.sides for player in side)
+====
+        if any(contains(player.username, filters.player) for player in match.sides[0])
+>>>>

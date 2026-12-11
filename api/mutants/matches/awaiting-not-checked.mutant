@@ -1,0 +1,7 @@
+# filter[awaitingSignatureFrom] takes anything
+# file: app/v1/matches.py
+<<<<
+    if awaiting is not None and _PLAYER_ID.fullmatch(awaiting) is None:
+====
+    if awaiting is not None and awaiting == "":
+>>>>

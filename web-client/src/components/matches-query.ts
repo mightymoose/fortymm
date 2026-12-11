@@ -6,9 +6,10 @@ import { jsonApiMediaType } from './players-query.ts'
 // id), a page at a time, as a JSON:API document like GET /api/v1/players'. Filters:
 // `filter[player]`, the matches with a player whose username contains it, ignoring case;
 // `filter[awaitingSignatureFrom]`, those waiting on that player's signature. `meta.page.total`
-// counts the matches the filters keep. The api doesn't serve it yet: this schema is the contract, and MSW
-// serves it (src/mocks/matches.ts) in tests and on the dev server. Parsing flattens each resource
-// into a Match, so nothing past here sees JSON:API.
+// counts the matches the filters keep. This schema is the contract: the api serves it
+// (api/app/v1/matches.py), and MSW serves it (src/mocks/matches.ts) in tests;
+// matches-query.contract.test.ts checks documents the api made against both. Parsing flattens each
+// resource into a Match, so nothing past here sees JSON:API.
 
 const id = z.string().regex(/^[0-9a-f]{64}$/)
 
@@ -17,8 +18,8 @@ const id = z.string().regex(/^[0-9a-f]{64}$/)
 const player = z.object({ id, username: z.string() })
 
 const side = z.object({
-  // One player, or a pair.
-  players: z.array(player).min(1),
+  // One player, or a pair; or none, for an opponent nobody names. One side at most is empty.
+  players: z.array(player),
   // Null before any game is scored, and for a match closed without a result.
   gamesWon: z.number().int().nonnegative().nullable(),
 })
@@ -48,7 +49,9 @@ const matchObject = z.object({
       .positive()
       .refine((n) => n % 2 === 1, 'best of an odd number of games'),
     rated: z.boolean(),
-    sides: z.tuple([side, side]),
+    sides: z
+      .tuple([side, side])
+      .refine((sides) => sides.some((s) => s.players.length > 0), 'one side has a player'),
     status,
   }),
 })

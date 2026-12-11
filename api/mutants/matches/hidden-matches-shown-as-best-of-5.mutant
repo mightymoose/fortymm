@@ -1,0 +1,13 @@
+# A match whose terms cannot be shown is listed as best of 5, unrated
+# file: app/services/matches.py
+<<<<
+        if read.terms is not None:
+            best_of = cast(BestOf, read.terms.best_of)
+            out.append(Shown(match, read.sides, best_of, read.terms.rated))
+====
+        if read.terms is not None:
+            best_of = cast(BestOf, read.terms.best_of)
+            out.append(Shown(match, read.sides, best_of, read.terms.rated))
+        else:
+            out.append(Shown(match, read.sides, 5, False))
+>>>>

@@ -16,7 +16,7 @@ import { jsonApiMediaType } from '../components/players-query.ts'
 import { allPlayers } from './players.ts'
 
 // MSW handlers for GET /api/v1/matches, answering with JSON:API documents. `ok` is the default
-// (see handlers.ts) and the dev server's (see dev-handlers.ts); a test swaps in another with
+// (see handlers.ts); the dev server uses the real api. A test swaps in another with
 // `server.use(matches.serverError())`, or serves its own matches with `matches.ok({ all: [...] })`.
 
 // Seeded, so the same matches every run. Their players are the players list's
@@ -73,7 +73,13 @@ export function fakeMatch({
       { players: sides[0], gamesWon: games[0] },
       { players: sides[1], gamesWon: games[1] },
     ],
-    status: statusOf(status, from ?? [faker.helpers.arrayElement(sides[1])], games),
+    // One side may have no players (an opponent nobody names); a signature is then awaited from
+    // the other.
+    status: statusOf(
+      status,
+      from ?? [faker.helpers.arrayElement(sides[1].length > 0 ? sides[1] : sides[0])],
+      games,
+    ),
     ...overrides,
   }
 }
@@ -171,30 +177,6 @@ export const allMatches: Match[] = Array.from({ length: 41 }, (_, index) => {
   })
 }).sort(newestFirst)
 
-// `matches` with `me` playing, first on the first side: in every fifth one from the second, where
-// a match waiting for a signature waits for theirs; and in the newest doubles and singles matches
-// otherwise waiting for one, which then wait for the other side's.
-export function withPlayer(matches: Match[], me: Player): Match[] {
-  const waiting = matches.flatMap((match, index) =>
-    match.status.kind === 'awaitingSignature' && index % 5 !== 1 ? [index] : [],
-  )
-  const onOtherSide = new Set([
-    waiting.find((index) => matches[index].sides[0].players.length > 1),
-    waiting.find((index) => matches[index].sides[0].players.length === 1),
-  ])
-  return matches.map((match, index) => {
-    const isAskedToSign = index % 5 === 1
-    if (!isAskedToSign && !onOtherSide.has(index)) return match
-    const [first, second] = match.sides
-    const sides: Match['sides'] = [{ ...first, players: [me, ...first.players.slice(1)] }, second]
-    const status: MatchStatus =
-      isAskedToSign && match.status.kind === 'awaitingSignature'
-        ? { kind: 'awaitingSignature', from: [me] }
-        : match.status
-    return { ...match, sides, status }
-  })
-}
-
 // A match saved on a phone is never the server's, so it has no resource.
 export function matchResource({ id, status, ...attributes }: Match): MatchResource {
   if (status.kind === 'onThisPhone') throw new Error('A match on this phone isn’t the server’s')
@@ -260,17 +242,12 @@ function jsonApi(document: JsonBodyType) {
 
 const isFirstPage = (request: Request) => !new URL(request.url).searchParams.has('page[after]')
 
-// The matches to serve, or a way to get them when the request comes (the dev server's depend on
-// the device's player, which takes a moment to work out).
-type Matches = Match[] | (() => Promise<Match[]>)
-const resolve = async (all: Matches) => (typeof all === 'function' ? await all() : all)
-
 export const matches = {
-  // `latency` (ms) makes loading visible on the dev server.
-  ok: ({ all = allMatches, latency = 0 }: { all?: Matches; latency?: number } = {}) =>
+  // `latency` (ms) holds every answer back that long.
+  ok: ({ all = allMatches, latency = 0 }: { all?: Match[]; latency?: number } = {}) =>
     http.get(getMatchesUrl(), async ({ request }) => {
       if (latency) await delay(latency)
-      return jsonApi(documentOf(await resolve(all), request))
+      return jsonApi(documentOf(all, request))
     }),
   // A search for `search` gets no answer until `until` settles; every other request is answered
   // as `ok` answers it. For what is on screen while a search loads.

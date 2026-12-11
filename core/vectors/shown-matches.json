@@ -1,0 +1,3037 @@
+{
+  "about": "What a stored match record shows (core/FORMAT.md section 7, \"Showing a match\"). Written by core/tests/shown_matches.rs, each body with ciborium-ll, apart from the core. \"shows\" gives the match's two sides (player ids) and its terms, or null terms when they cannot be shown: another version, damaged, or rated with an empty side. It is null for a body that is no match. Each match also states its signer. Hex is lower case.",
+  "cases": [
+    {
+      "body": "a7000101030201035821026ff03b949241ce1dadd43519e6960e0a85b41a69a05c328103aa2bce1594ca160448616522674d7566100882815820421b927b25341683b51c70ff71418deb12c818425ec253a58a55edea0b7005a38158202ff7d49bc3e90ecd03856cc6e5b46b8ff80362d992ceded77ff9283d6a8fbbe30947a3000101010200",
+      "group": "shown",
+      "name": "1-v-1-best-of-1-unrated",
+      "shows": {
+        "sides": [
+          [
+            "421b927b25341683b51c70ff71418deb12c818425ec253a58a55edea0b7005a3"
+          ],
+          [
+            "2ff7d49bc3e90ecd03856cc6e5b46b8ff80362d992ceded77ff9283d6a8fbbe3"
+          ]
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": false
+        }
+      },
+      "signer": "026ff03b949241ce1dadd43519e6960e0a85b41a69a05c328103aa2bce1594ca16"
+    },
+    {
+      "body": "a7000101030201035821026ff03b949241ce1dadd43519e6960e0a85b41a69a05c328103aa2bce1594ca1604489e73796f08b2825f08828158205f415cd0a4a45899c5969f74bbb795e6a6561a37cf314bed76038f8de685d0e48158200b28c10ea7e5118af9fde9c509902a14bb8dc2575e41122b202dda25e557049f0947a3000101010201",
+      "group": "shown",
+      "name": "1-v-1-best-of-1-rated",
+      "shows": {
+        "sides": [
+          [
+            "5f415cd0a4a45899c5969f74bbb795e6a6561a37cf314bed76038f8de685d0e4"
+          ],
+          [
+            "0b28c10ea7e5118af9fde9c509902a14bb8dc2575e41122b202dda25e557049f"
+          ]
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": true
+        }
+      },
+      "signer": "026ff03b949241ce1dadd43519e6960e0a85b41a69a05c328103aa2bce1594ca16"
+    },
+    {
+      "body": "a7000101030201035821026ff03b949241ce1dadd43519e6960e0a85b41a69a05c328103aa2bce1594ca160448f0c6b0f3142fb85c08828158204b71ce4b1b5190f8315c3207f3b95194acfd6d0af326a85b317e71258a513b7e815820e557e42597de6ee2841c468a906cd8e2a39d3583c4013cb3747f818ab62ef6120947a3000101030200",
+      "group": "shown",
+      "name": "1-v-1-best-of-3-unrated",
+      "shows": {
+        "sides": [
+          [
+            "4b71ce4b1b5190f8315c3207f3b95194acfd6d0af326a85b317e71258a513b7e"
+          ],
+          [
+            "e557e42597de6ee2841c468a906cd8e2a39d3583c4013cb3747f818ab62ef612"
+          ]
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": false
+        }
+      },
+      "signer": "026ff03b949241ce1dadd43519e6960e0a85b41a69a05c328103aa2bce1594ca16"
+    },
+    {
+      "body": "a7000101030201035821026ff03b949241ce1dadd43519e6960e0a85b41a69a05c328103aa2bce1594ca1604483a6df3c8984f9e7108828158205ec4e6b14d3b82d09ce7e32c22c9d20d9be242b953d34d413f8c859a36043ef581582059e8d3e0e78332ec689db93576869a98bf0fa6eb36431c3472cac728888a00db0947a3000101030201",
+      "group": "shown",
+      "name": "1-v-1-best-of-3-rated",
+      "shows": {
+        "sides": [
+          [
+            "5ec4e6b14d3b82d09ce7e32c22c9d20d9be242b953d34d413f8c859a36043ef5"
+          ],
+          [
+            "59e8d3e0e78332ec689db93576869a98bf0fa6eb36431c3472cac728888a00db"
+          ]
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": true
+        }
+      },
+      "signer": "026ff03b949241ce1dadd43519e6960e0a85b41a69a05c328103aa2bce1594ca16"
+    },
+    {
+      "body": "a7000101030201035821026ff03b949241ce1dadd43519e6960e0a85b41a69a05c328103aa2bce1594ca160448d40f45a666fbaaf9088281582040d169edfb9819e881f8e4a304c86e4d616fa2d55a907c7632359270465d299f8158202f9cf7fd5892d5009b64995b1dfdebd6963f1e0bd71c6d37585a5b5b2d59db350947a3000101050200",
+      "group": "shown",
+      "name": "1-v-1-best-of-5-unrated",
+      "shows": {
+        "sides": [
+          [
+            "40d169edfb9819e881f8e4a304c86e4d616fa2d55a907c7632359270465d299f"
+          ],
+          [
+            "2f9cf7fd5892d5009b64995b1dfdebd6963f1e0bd71c6d37585a5b5b2d59db35"
+          ]
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": false
+        }
+      },
+      "signer": "026ff03b949241ce1dadd43519e6960e0a85b41a69a05c328103aa2bce1594ca16"
+    },
+    {
+      "body": "a7000101030201035821026ff03b949241ce1dadd43519e6960e0a85b41a69a05c328103aa2bce1594ca1604484593b9ffecbfafe40882815820fd727fbbf653f8da888d429a89251f09b8e1dc25a79e8d98f0f44c7500918a8f815820cd991b2f1f90d4fa3c0c0fe5b0b7c13d85236314ee1313d672167b70357b49950947a3000101050201",
+      "group": "shown",
+      "name": "1-v-1-best-of-5-rated",
+      "shows": {
+        "sides": [
+          [
+            "fd727fbbf653f8da888d429a89251f09b8e1dc25a79e8d98f0f44c7500918a8f"
+          ],
+          [
+            "cd991b2f1f90d4fa3c0c0fe5b0b7c13d85236314ee1313d672167b70357b4995"
+          ]
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": true
+        }
+      },
+      "signer": "026ff03b949241ce1dadd43519e6960e0a85b41a69a05c328103aa2bce1594ca16"
+    },
+    {
+      "body": "a7000101030201035821026ff03b949241ce1dadd43519e6960e0a85b41a69a05c328103aa2bce1594ca1604483d75ce5afa22361c0882815820bbb01b835d578ea2f265040923cc640782bdb4b34070f60da4e09fe5405d83e1815820cb1f18f8e4bc6547e980839866d41ee819c905e006995bcb2ef91d0241d674af0947a3000101070200",
+      "group": "shown",
+      "name": "1-v-1-best-of-7-unrated",
+      "shows": {
+        "sides": [
+          [
+            "bbb01b835d578ea2f265040923cc640782bdb4b34070f60da4e09fe5405d83e1"
+          ],
+          [
+            "cb1f18f8e4bc6547e980839866d41ee819c905e006995bcb2ef91d0241d674af"
+          ]
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": false
+        }
+      },
+      "signer": "026ff03b949241ce1dadd43519e6960e0a85b41a69a05c328103aa2bce1594ca16"
+    },
+    {
+      "body": "a7000101030201035821026ff03b949241ce1dadd43519e6960e0a85b41a69a05c328103aa2bce1594ca16044876a2df7050c65ef70882815820a6d674eda875e8dd435144e95c830d6dc1c37af5f5fe9650788cb0a4113dcd95815820e50fa567ab47d831b1ba00688631a28c5c3d35ac3a261ed238f41f46917482770947a3000101070201",
+      "group": "shown",
+      "name": "1-v-1-best-of-7-rated",
+      "shows": {
+        "sides": [
+          [
+            "a6d674eda875e8dd435144e95c830d6dc1c37af5f5fe9650788cb0a4113dcd95"
+          ],
+          [
+            "e50fa567ab47d831b1ba00688631a28c5c3d35ac3a261ed238f41f4691748277"
+          ]
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": true
+        }
+      },
+      "signer": "026ff03b949241ce1dadd43519e6960e0a85b41a69a05c328103aa2bce1594ca16"
+    },
+    {
+      "body": "a700010103020103582102550f471003f3df97c3df506ac797f6721fb1a1fb7b8f6f83d224498a65c88e240448853aaa30913bd81908828258204b04a103581f5ea8ea33520e9464c2ea45ff66fadbc08ed328f61b25088f6667582014b7dd65e3db36818359fab055cdc384976283ce37842cbebffd0df2a9afed9882582085a9d5a47c7c7039f413d2122fe25528bff432c5078713038cd8c47148d221525820fb6e2a2bb9385e918a05829a5d9016ccb71f91e6d49d524c771d8599baf467360947a3000101010200",
+      "group": "shown",
+      "name": "2-v-2-best-of-1-unrated",
+      "shows": {
+        "sides": [
+          [
+            "4b04a103581f5ea8ea33520e9464c2ea45ff66fadbc08ed328f61b25088f6667",
+            "14b7dd65e3db36818359fab055cdc384976283ce37842cbebffd0df2a9afed98"
+          ],
+          [
+            "85a9d5a47c7c7039f413d2122fe25528bff432c5078713038cd8c47148d22152",
+            "fb6e2a2bb9385e918a05829a5d9016ccb71f91e6d49d524c771d8599baf46736"
+          ]
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": false
+        }
+      },
+      "signer": "02550f471003f3df97c3df506ac797f6721fb1a1fb7b8f6f83d224498a65c88e24"
+    },
+    {
+      "body": "a700010103020103582102550f471003f3df97c3df506ac797f6721fb1a1fb7b8f6f83d224498a65c88e2404481f06fee99d98a137088282582056867c62dc2a7b2ec293d038d95bb8a935c47ed02fd2da16ca2e5cf2f7ab5ceb5820aa2e54dc99a8e1936153ce198c7915b658790abec65d4c8f972ad9002f43924f825820516c8c9d0f7d0b55d2d1469fcc0521dff7b9cd97ca5f55c78c00ad5c63fd05cc58205d7b2987c6680cd6b0a131a27dc64c38d8d0b95e5329e6785c7750a917a9e67c0947a3000101010201",
+      "group": "shown",
+      "name": "2-v-2-best-of-1-rated",
+      "shows": {
+        "sides": [
+          [
+            "56867c62dc2a7b2ec293d038d95bb8a935c47ed02fd2da16ca2e5cf2f7ab5ceb",
+            "aa2e54dc99a8e1936153ce198c7915b658790abec65d4c8f972ad9002f43924f"
+          ],
+          [
+            "516c8c9d0f7d0b55d2d1469fcc0521dff7b9cd97ca5f55c78c00ad5c63fd05cc",
+            "5d7b2987c6680cd6b0a131a27dc64c38d8d0b95e5329e6785c7750a917a9e67c"
+          ]
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": true
+        }
+      },
+      "signer": "02550f471003f3df97c3df506ac797f6721fb1a1fb7b8f6f83d224498a65c88e24"
+    },
+    {
+      "body": "a700010103020103582102550f471003f3df97c3df506ac797f6721fb1a1fb7b8f6f83d224498a65c88e240448a97e72fb94a2e8cb088282582010d1378285237c6a178c660a216658c89e7e0848e2778a2224c22be54ee1fd43582026b377049e5dff3d3d500641ca48773dac2d2bbdb02eb7bc8794e4c261e2c39d825820f5eb279d2fdffad6aba0312e735369db61b4bc3365eb81e9a37c8b051deea4d058200e34909e664197d2bcc54dd3721886019a72dfdd81155076ee00977c1e3d7bf90947a3000101030200",
+      "group": "shown",
+      "name": "2-v-2-best-of-3-unrated",
+      "shows": {
+        "sides": [
+          [
+            "10d1378285237c6a178c660a216658c89e7e0848e2778a2224c22be54ee1fd43",
+            "26b377049e5dff3d3d500641ca48773dac2d2bbdb02eb7bc8794e4c261e2c39d"
+          ],
+          [
+            "f5eb279d2fdffad6aba0312e735369db61b4bc3365eb81e9a37c8b051deea4d0",
+            "0e34909e664197d2bcc54dd3721886019a72dfdd81155076ee00977c1e3d7bf9"
+          ]
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": false
+        }
+      },
+      "signer": "02550f471003f3df97c3df506ac797f6721fb1a1fb7b8f6f83d224498a65c88e24"
+    },
+    {
+      "body": "a700010103020103582102550f471003f3df97c3df506ac797f6721fb1a1fb7b8f6f83d224498a65c88e2404486df7f4dedb56b8c408828258208c2b7d2348db0173e43d7cd0dedb9c8efef7b241e4ce5c0720576ec25bea690758202f42f8db735fa1cb818c8ba8dc935a3093e6b1ba118ed38d25667eaa5b322f8c825820157304c95fcb34f6b30d60f57eb9cbc5eff1ee3b02ff304caada8f8b0ce684205820ed0435b6b5e729ef8db2c1b00bbf6e84f6449e4cecbeea8fa0d7d583f4e65b940947a3000101030201",
+      "group": "shown",
+      "name": "2-v-2-best-of-3-rated",
+      "shows": {
+        "sides": [
+          [
+            "8c2b7d2348db0173e43d7cd0dedb9c8efef7b241e4ce5c0720576ec25bea6907",
+            "2f42f8db735fa1cb818c8ba8dc935a3093e6b1ba118ed38d25667eaa5b322f8c"
+          ],
+          [
+            "157304c95fcb34f6b30d60f57eb9cbc5eff1ee3b02ff304caada8f8b0ce68420",
+            "ed0435b6b5e729ef8db2c1b00bbf6e84f6449e4cecbeea8fa0d7d583f4e65b94"
+          ]
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": true
+        }
+      },
+      "signer": "02550f471003f3df97c3df506ac797f6721fb1a1fb7b8f6f83d224498a65c88e24"
+    },
+    {
+      "body": "a700010103020103582102550f471003f3df97c3df506ac797f6721fb1a1fb7b8f6f83d224498a65c88e240448cfe79291e784cdbd08828258200b2de30b77e5ebeb4bc041e1f8c91c445de4923eb161a119d5a39c6c902d466358201aae904f37dd5c9a33ccfa5bb04b91668f65bd204b0084dfab0bdd465cb8077882582082c43c129388fb2df3c35e5f40fdaee237dcaaeadc7da7ab5659d8ec5cf9fce15820e0095d763ddf90240e7a38b210cff22193016e811efac328dddc9900974735300947a3000101050200",
+      "group": "shown",
+      "name": "2-v-2-best-of-5-unrated",
+      "shows": {
+        "sides": [
+          [
+            "0b2de30b77e5ebeb4bc041e1f8c91c445de4923eb161a119d5a39c6c902d4663",
+            "1aae904f37dd5c9a33ccfa5bb04b91668f65bd204b0084dfab0bdd465cb80778"
+          ],
+          [
+            "82c43c129388fb2df3c35e5f40fdaee237dcaaeadc7da7ab5659d8ec5cf9fce1",
+            "e0095d763ddf90240e7a38b210cff22193016e811efac328dddc990097473530"
+          ]
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": false
+        }
+      },
+      "signer": "02550f471003f3df97c3df506ac797f6721fb1a1fb7b8f6f83d224498a65c88e24"
+    },
+    {
+      "body": "a700010103020103582102550f471003f3df97c3df506ac797f6721fb1a1fb7b8f6f83d224498a65c88e240448fb8b083a33a7f95d0882825820d9c02b739f24176df75b98717724fd50395f700885c7eb134092d9dcef79b60358208ae45b293bdcdf278b81dc26c215f7f523b45b31a8867d647d1f8074d6703538825820f92cf07b874773c0d6087c4edf9decf382b2b0af1c569cb8d6f1748dd12792ba5820e7badda842a81f07e0a755ac037bc3103fe4a726523714e2ccd247ba2cfe88290947a3000101050201",
+      "group": "shown",
+      "name": "2-v-2-best-of-5-rated",
+      "shows": {
+        "sides": [
+          [
+            "d9c02b739f24176df75b98717724fd50395f700885c7eb134092d9dcef79b603",
+            "8ae45b293bdcdf278b81dc26c215f7f523b45b31a8867d647d1f8074d6703538"
+          ],
+          [
+            "f92cf07b874773c0d6087c4edf9decf382b2b0af1c569cb8d6f1748dd12792ba",
+            "e7badda842a81f07e0a755ac037bc3103fe4a726523714e2ccd247ba2cfe8829"
+          ]
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": true
+        }
+      },
+      "signer": "02550f471003f3df97c3df506ac797f6721fb1a1fb7b8f6f83d224498a65c88e24"
+    },
+    {
+      "body": "a700010103020103582102550f471003f3df97c3df506ac797f6721fb1a1fb7b8f6f83d224498a65c88e240448b2908c5d0dc3a1be0882825820311b69a2c08a6e3557a973bc6152f04986b3f6224cf2a40cb818b5a392e8587b5820d13db43bb80bf0917e4e53c5a195bcc47a88b80b4e6490cb9de165a749ca7ea58258202f1177ff1c83f75c82d6a1f6cd3e794b703ba245907a5b8af1b59f1f13b422385820456ff2ff45ab06e3a7a2cbf2fdb380283fc6747fee18f8acd6f1eaf787ab1fa80947a3000101070200",
+      "group": "shown",
+      "name": "2-v-2-best-of-7-unrated",
+      "shows": {
+        "sides": [
+          [
+            "311b69a2c08a6e3557a973bc6152f04986b3f6224cf2a40cb818b5a392e8587b",
+            "d13db43bb80bf0917e4e53c5a195bcc47a88b80b4e6490cb9de165a749ca7ea5"
+          ],
+          [
+            "2f1177ff1c83f75c82d6a1f6cd3e794b703ba245907a5b8af1b59f1f13b42238",
+            "456ff2ff45ab06e3a7a2cbf2fdb380283fc6747fee18f8acd6f1eaf787ab1fa8"
+          ]
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": false
+        }
+      },
+      "signer": "02550f471003f3df97c3df506ac797f6721fb1a1fb7b8f6f83d224498a65c88e24"
+    },
+    {
+      "body": "a700010103020103582102550f471003f3df97c3df506ac797f6721fb1a1fb7b8f6f83d224498a65c88e240448b82ab47b85e015d9088282582029490ed8f9c232a9e9d8f9d0b4e7b2217b4efbe226a405eaad2e012110cf10c45820b87d3faee2a3793d992c50d9b104736ef60f01e5c0a91facc40885f62d1095048258205acb58c38e62844f083a37955d9980099b1d3a455f909161c007960433cc8a1658200d832644c88644727f4d35d7fe46173aeec1f28c003d3d91384e53f6b3d17d750947a3000101070201",
+      "group": "shown",
+      "name": "2-v-2-best-of-7-rated",
+      "shows": {
+        "sides": [
+          [
+            "29490ed8f9c232a9e9d8f9d0b4e7b2217b4efbe226a405eaad2e012110cf10c4",
+            "b87d3faee2a3793d992c50d9b104736ef60f01e5c0a91facc40885f62d109504"
+          ],
+          [
+            "5acb58c38e62844f083a37955d9980099b1d3a455f909161c007960433cc8a16",
+            "0d832644c88644727f4d35d7fe46173aeec1f28c003d3d91384e53f6b3d17d75"
+          ]
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": true
+        }
+      },
+      "signer": "02550f471003f3df97c3df506ac797f6721fb1a1fb7b8f6f83d224498a65c88e24"
+    },
+    {
+      "body": "a700010103020103582102591ab771ebbcfd6d9cb9094d106528add1a69d44c2c1f627f089ec58b9c61adf04485f5aa6f54e7dc2bd0882815820d75ab0b8b8053402e1e6ef5e99edf801ef0ee0d339b61f1bd8db66b1713e2ba4825820a878e6772c25afaf206f3510394c18fc32a1e15a90f416a1d714d9f72741fd64582075492bec1ad105074a5b59725d8f4a6135be75a348ffd321b1c16cfad986917c0947a3000101010200",
+      "group": "shown",
+      "name": "1-v-2-best-of-1-unrated",
+      "shows": {
+        "sides": [
+          [
+            "d75ab0b8b8053402e1e6ef5e99edf801ef0ee0d339b61f1bd8db66b1713e2ba4"
+          ],
+          [
+            "a878e6772c25afaf206f3510394c18fc32a1e15a90f416a1d714d9f72741fd64",
+            "75492bec1ad105074a5b59725d8f4a6135be75a348ffd321b1c16cfad986917c"
+          ]
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": false
+        }
+      },
+      "signer": "02591ab771ebbcfd6d9cb9094d106528add1a69d44c2c1f627f089ec58b9c61adf"
+    },
+    {
+      "body": "a700010103020103582102591ab771ebbcfd6d9cb9094d106528add1a69d44c2c1f627f089ec58b9c61adf0448840dc095da56b05908828158208591b5edb9ed80a1b1c839c2e33717c2095b438d5de2f461270c7d7851748548825820686f9d4a5f2887262bb33eaf678574aace1120ef310ec790142cb4b7a3838077582046aea1077ca0ed991800e20fc31ffb86ef627ed13318ae9a54f491e2aa9b26b40947a3000101010201",
+      "group": "shown",
+      "name": "1-v-2-best-of-1-rated",
+      "shows": {
+        "sides": [
+          [
+            "8591b5edb9ed80a1b1c839c2e33717c2095b438d5de2f461270c7d7851748548"
+          ],
+          [
+            "686f9d4a5f2887262bb33eaf678574aace1120ef310ec790142cb4b7a3838077",
+            "46aea1077ca0ed991800e20fc31ffb86ef627ed13318ae9a54f491e2aa9b26b4"
+          ]
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": true
+        }
+      },
+      "signer": "02591ab771ebbcfd6d9cb9094d106528add1a69d44c2c1f627f089ec58b9c61adf"
+    },
+    {
+      "body": "a700010103020103582102591ab771ebbcfd6d9cb9094d106528add1a69d44c2c1f627f089ec58b9c61adf044889af67ccaf36d6040882815820e508e4425f28b8e594f9ca3ce82c3af948f601aa2779657f222352da9c00a79f825820a838ec6b32bc70e3e1c9e5892ed92430f50d4fc86a20b9f8173e5878ea55c91a5820b120a309cae4dad19b20fa396cb9117a64981a533d7f332244f1e0934ede2d250947a3000101030200",
+      "group": "shown",
+      "name": "1-v-2-best-of-3-unrated",
+      "shows": {
+        "sides": [
+          [
+            "e508e4425f28b8e594f9ca3ce82c3af948f601aa2779657f222352da9c00a79f"
+          ],
+          [
+            "a838ec6b32bc70e3e1c9e5892ed92430f50d4fc86a20b9f8173e5878ea55c91a",
+            "b120a309cae4dad19b20fa396cb9117a64981a533d7f332244f1e0934ede2d25"
+          ]
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": false
+        }
+      },
+      "signer": "02591ab771ebbcfd6d9cb9094d106528add1a69d44c2c1f627f089ec58b9c61adf"
+    },
+    {
+      "body": "a700010103020103582102591ab771ebbcfd6d9cb9094d106528add1a69d44c2c1f627f089ec58b9c61adf044854497094a7ac8a190882815820f7944af1cc47d59dbf39dc7921dddc4cc2259c100375da0d82c11397e9cf097a8258208f38226f668bde7d20884d8f18e5ab8fafe4c2f4eaa35cabf91cc2c970d43eae58207bf789ef24d8131fd7e37f2ba6802fe9656039637f4714898392a024d2a0ef100947a3000101030201",
+      "group": "shown",
+      "name": "1-v-2-best-of-3-rated",
+      "shows": {
+        "sides": [
+          [
+            "f7944af1cc47d59dbf39dc7921dddc4cc2259c100375da0d82c11397e9cf097a"
+          ],
+          [
+            "8f38226f668bde7d20884d8f18e5ab8fafe4c2f4eaa35cabf91cc2c970d43eae",
+            "7bf789ef24d8131fd7e37f2ba6802fe9656039637f4714898392a024d2a0ef10"
+          ]
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": true
+        }
+      },
+      "signer": "02591ab771ebbcfd6d9cb9094d106528add1a69d44c2c1f627f089ec58b9c61adf"
+    },
+    {
+      "body": "a700010103020103582102591ab771ebbcfd6d9cb9094d106528add1a69d44c2c1f627f089ec58b9c61adf04488623f8633005898f0882815820b351f2beb4983b34f1e7d461c6a452ca69e823458f9d5c7c74a93b631496a95e8258206e883f066760596d9f192e95d6768a1bd40998ed1921e3cf9737855bedbf44ed58202a65af993893f76e34f62826ad36839c203fcd32a480b4372630836477e9c0bd0947a3000101050200",
+      "group": "shown",
+      "name": "1-v-2-best-of-5-unrated",
+      "shows": {
+        "sides": [
+          [
+            "b351f2beb4983b34f1e7d461c6a452ca69e823458f9d5c7c74a93b631496a95e"
+          ],
+          [
+            "6e883f066760596d9f192e95d6768a1bd40998ed1921e3cf9737855bedbf44ed",
+            "2a65af993893f76e34f62826ad36839c203fcd32a480b4372630836477e9c0bd"
+          ]
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": false
+        }
+      },
+      "signer": "02591ab771ebbcfd6d9cb9094d106528add1a69d44c2c1f627f089ec58b9c61adf"
+    },
+    {
+      "body": "a700010103020103582102591ab771ebbcfd6d9cb9094d106528add1a69d44c2c1f627f089ec58b9c61adf0448d986ef5fd9ca8de008828158200db4ca3826a538635c12f0eea3fec095a972dcfa1db9ae588aac5e7a133d4c38825820cc166f10766237a32289b370772077af7f75747f5c38065f616a3d49c9a0151c5820e28bdd6938deafaf950752c640fabd0b1e5a1f5028f24d78ed05b0850d7651400947a3000101050201",
+      "group": "shown",
+      "name": "1-v-2-best-of-5-rated",
+      "shows": {
+        "sides": [
+          [
+            "0db4ca3826a538635c12f0eea3fec095a972dcfa1db9ae588aac5e7a133d4c38"
+          ],
+          [
+            "cc166f10766237a32289b370772077af7f75747f5c38065f616a3d49c9a0151c",
+            "e28bdd6938deafaf950752c640fabd0b1e5a1f5028f24d78ed05b0850d765140"
+          ]
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": true
+        }
+      },
+      "signer": "02591ab771ebbcfd6d9cb9094d106528add1a69d44c2c1f627f089ec58b9c61adf"
+    },
+    {
+      "body": "a700010103020103582102591ab771ebbcfd6d9cb9094d106528add1a69d44c2c1f627f089ec58b9c61adf04489e1d2e9467841a2708828158206116838ac669d5f28e9290da6393918567c7de94016b0b31bb7f3c89b2d8a8e3825820f91f6ea600b9c560d0544c588f19e800a80b8bd38d66b30558b5258d4ebfada858208e5188d6e0b2839110699d07e05089314ac178701dc972f16b7f4d4b852a1b8c0947a3000101070200",
+      "group": "shown",
+      "name": "1-v-2-best-of-7-unrated",
+      "shows": {
+        "sides": [
+          [
+            "6116838ac669d5f28e9290da6393918567c7de94016b0b31bb7f3c89b2d8a8e3"
+          ],
+          [
+            "f91f6ea600b9c560d0544c588f19e800a80b8bd38d66b30558b5258d4ebfada8",
+            "8e5188d6e0b2839110699d07e05089314ac178701dc972f16b7f4d4b852a1b8c"
+          ]
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": false
+        }
+      },
+      "signer": "02591ab771ebbcfd6d9cb9094d106528add1a69d44c2c1f627f089ec58b9c61adf"
+    },
+    {
+      "body": "a700010103020103582102591ab771ebbcfd6d9cb9094d106528add1a69d44c2c1f627f089ec58b9c61adf044819c4d2f4a596bf460882815820902a468b582557bd9ed12aa9181e4c05a6bf657e04b76401f0a16bb86aa1056a825820c46156e1b8967cd571648b27b31080a532f0b4a63864c42c4ce2aeee62ee17c65820f4565fcec70b47024543fd454679eb9cfe4d1f9b1d5ba677feafde197a7190d30947a3000101070201",
+      "group": "shown",
+      "name": "1-v-2-best-of-7-rated",
+      "shows": {
+        "sides": [
+          [
+            "902a468b582557bd9ed12aa9181e4c05a6bf657e04b76401f0a16bb86aa1056a"
+          ],
+          [
+            "c46156e1b8967cd571648b27b31080a532f0b4a63864c42c4ce2aeee62ee17c6",
+            "f4565fcec70b47024543fd454679eb9cfe4d1f9b1d5ba677feafde197a7190d3"
+          ]
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": true
+        }
+      },
+      "signer": "02591ab771ebbcfd6d9cb9094d106528add1a69d44c2c1f627f089ec58b9c61adf"
+    },
+    {
+      "body": "a70001010302010358210273103ec30b3ccf57daae08e93534aef144a35940cf6bbba12a0cf7cbd5d65a64044801284db4376fc57f0882825820bf1f1d4b71ee211dad9f5f9289689ee6463a3f933ffb5ec90891ab20c2300769582072521f363c4fcb8a5cf8679965dd64748fb362040bf34f08949ba6a42ee38330815820a762bdc0ab73990947cb49da7f4ae1c9e90f5f2daa50922bac84f691e3ebe7f80947a3000101010200",
+      "group": "shown",
+      "name": "2-v-1-best-of-1-unrated",
+      "shows": {
+        "sides": [
+          [
+            "bf1f1d4b71ee211dad9f5f9289689ee6463a3f933ffb5ec90891ab20c2300769",
+            "72521f363c4fcb8a5cf8679965dd64748fb362040bf34f08949ba6a42ee38330"
+          ],
+          [
+            "a762bdc0ab73990947cb49da7f4ae1c9e90f5f2daa50922bac84f691e3ebe7f8"
+          ]
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": false
+        }
+      },
+      "signer": "0273103ec30b3ccf57daae08e93534aef144a35940cf6bbba12a0cf7cbd5d65a64"
+    },
+    {
+      "body": "a70001010302010358210273103ec30b3ccf57daae08e93534aef144a35940cf6bbba12a0cf7cbd5d65a6404489fb0156df9706c1a0882825820e0c7b35b59ae200d609d832f1669f689b17dbe5b18ed22ed446db0842ea5260c582017a0c45dd6033e538a2f442deef5018d53025a4ecfb6ec36991937aae93d9d5981582028376017871c0f44fc674687b3b665f5ace353ee3fdc28e24cb12d7fa5a485040947a3000101010201",
+      "group": "shown",
+      "name": "2-v-1-best-of-1-rated",
+      "shows": {
+        "sides": [
+          [
+            "e0c7b35b59ae200d609d832f1669f689b17dbe5b18ed22ed446db0842ea5260c",
+            "17a0c45dd6033e538a2f442deef5018d53025a4ecfb6ec36991937aae93d9d59"
+          ],
+          [
+            "28376017871c0f44fc674687b3b665f5ace353ee3fdc28e24cb12d7fa5a48504"
+          ]
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": true
+        }
+      },
+      "signer": "0273103ec30b3ccf57daae08e93534aef144a35940cf6bbba12a0cf7cbd5d65a64"
+    },
+    {
+      "body": "a70001010302010358210273103ec30b3ccf57daae08e93534aef144a35940cf6bbba12a0cf7cbd5d65a640448160eb49ccf35e8600882825820df74bcffd7977bb3a58aa0a06f4d8aef0571b4126941b62761cca23e903962565820858ae8d95852c70ad7595edb92db05c916d943ca0dbf939caa23dc4d9290e417815820bd1b4dd9cb0fb321b836258182807277cd76228e7105433df8b01121638f63f60947a3000101030200",
+      "group": "shown",
+      "name": "2-v-1-best-of-3-unrated",
+      "shows": {
+        "sides": [
+          [
+            "df74bcffd7977bb3a58aa0a06f4d8aef0571b4126941b62761cca23e90396256",
+            "858ae8d95852c70ad7595edb92db05c916d943ca0dbf939caa23dc4d9290e417"
+          ],
+          [
+            "bd1b4dd9cb0fb321b836258182807277cd76228e7105433df8b01121638f63f6"
+          ]
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": false
+        }
+      },
+      "signer": "0273103ec30b3ccf57daae08e93534aef144a35940cf6bbba12a0cf7cbd5d65a64"
+    },
+    {
+      "body": "a70001010302010358210273103ec30b3ccf57daae08e93534aef144a35940cf6bbba12a0cf7cbd5d65a6404482494cfee95653ac008828258200d0f7a93b7ba7f74007ccf497c628512b409c79f70819e3d724c543cbea820b358209254cc7f980ec10a547dda9e6ec95b8195b00d0cb742f4ff1963f5c55820f29c81582076f41fd5ca8077e0d180970eec93301be6b05487e085586fdbefecbcbbd89a100947a3000101030201",
+      "group": "shown",
+      "name": "2-v-1-best-of-3-rated",
+      "shows": {
+        "sides": [
+          [
+            "0d0f7a93b7ba7f74007ccf497c628512b409c79f70819e3d724c543cbea820b3",
+            "9254cc7f980ec10a547dda9e6ec95b8195b00d0cb742f4ff1963f5c55820f29c"
+          ],
+          [
+            "76f41fd5ca8077e0d180970eec93301be6b05487e085586fdbefecbcbbd89a10"
+          ]
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": true
+        }
+      },
+      "signer": "0273103ec30b3ccf57daae08e93534aef144a35940cf6bbba12a0cf7cbd5d65a64"
+    },
+    {
+      "body": "a70001010302010358210273103ec30b3ccf57daae08e93534aef144a35940cf6bbba12a0cf7cbd5d65a640448922721c6f4ed90cc0882825820258d771df51e2e8dd4e26023817eb6875404637bfb24e2cccad6134bde42c45c582063c6405452bdf56b6df5c2a69d875fc4e2adaeb3ff4766a8a668f4010ded0b65815820e9464caf77c778ca132105839b20798bdff862adc533ad5b4745fb29565ccb000947a3000101050200",
+      "group": "shown",
+      "name": "2-v-1-best-of-5-unrated",
+      "shows": {
+        "sides": [
+          [
+            "258d771df51e2e8dd4e26023817eb6875404637bfb24e2cccad6134bde42c45c",
+            "63c6405452bdf56b6df5c2a69d875fc4e2adaeb3ff4766a8a668f4010ded0b65"
+          ],
+          [
+            "e9464caf77c778ca132105839b20798bdff862adc533ad5b4745fb29565ccb00"
+          ]
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": false
+        }
+      },
+      "signer": "0273103ec30b3ccf57daae08e93534aef144a35940cf6bbba12a0cf7cbd5d65a64"
+    },
+    {
+      "body": "a70001010302010358210273103ec30b3ccf57daae08e93534aef144a35940cf6bbba12a0cf7cbd5d65a6404488d44b1f72ea232cf0882825820286946472c01f0fd6d531092400f058a35162239fce736954e496dcacaf6e75758208ccf092c27f9351f4b398706b286ba38dec015f1a5434f4a6ddd941d09251385815820da41b71fb596dc98a0ee60abcb4f132503c0334a14d8c4e4c41d070ab9a38a1b0947a3000101050201",
+      "group": "shown",
+      "name": "2-v-1-best-of-5-rated",
+      "shows": {
+        "sides": [
+          [
+            "286946472c01f0fd6d531092400f058a35162239fce736954e496dcacaf6e757",
+            "8ccf092c27f9351f4b398706b286ba38dec015f1a5434f4a6ddd941d09251385"
+          ],
+          [
+            "da41b71fb596dc98a0ee60abcb4f132503c0334a14d8c4e4c41d070ab9a38a1b"
+          ]
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": true
+        }
+      },
+      "signer": "0273103ec30b3ccf57daae08e93534aef144a35940cf6bbba12a0cf7cbd5d65a64"
+    },
+    {
+      "body": "a70001010302010358210273103ec30b3ccf57daae08e93534aef144a35940cf6bbba12a0cf7cbd5d65a640448a8c2a1236e8657f3088282582097715fe570d3221e5300856db7654d49c84f223d15073e8a4178db4294e1a8485820140c1df2c333c63a4112dd31fc2dcaaebef08b06b25794675938d67bcd9951328158206e3f9efedac53170269694bca70202288c34342a778d85fda3f34ff6f2f6f1590947a3000101070200",
+      "group": "shown",
+      "name": "2-v-1-best-of-7-unrated",
+      "shows": {
+        "sides": [
+          [
+            "97715fe570d3221e5300856db7654d49c84f223d15073e8a4178db4294e1a848",
+            "140c1df2c333c63a4112dd31fc2dcaaebef08b06b25794675938d67bcd995132"
+          ],
+          [
+            "6e3f9efedac53170269694bca70202288c34342a778d85fda3f34ff6f2f6f159"
+          ]
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": false
+        }
+      },
+      "signer": "0273103ec30b3ccf57daae08e93534aef144a35940cf6bbba12a0cf7cbd5d65a64"
+    },
+    {
+      "body": "a70001010302010358210273103ec30b3ccf57daae08e93534aef144a35940cf6bbba12a0cf7cbd5d65a640448f693a98227e19dad08828258203f76e36dd013ad8e2910eca9465bbe929147613cb236d2895c73289dc960aa355820577eedc26cd046d040860e937749f0ed3a36a90fb8dadcd4b4949b36c61956de815820681dd1d9977ab208c1def6e74836461e9259f21dd89400f623402792b94eab990947a3000101070201",
+      "group": "shown",
+      "name": "2-v-1-best-of-7-rated",
+      "shows": {
+        "sides": [
+          [
+            "3f76e36dd013ad8e2910eca9465bbe929147613cb236d2895c73289dc960aa35",
+            "577eedc26cd046d040860e937749f0ed3a36a90fb8dadcd4b4949b36c61956de"
+          ],
+          [
+            "681dd1d9977ab208c1def6e74836461e9259f21dd89400f623402792b94eab99"
+          ]
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": true
+        }
+      },
+      "signer": "0273103ec30b3ccf57daae08e93534aef144a35940cf6bbba12a0cf7cbd5d65a64"
+    },
+    {
+      "body": "a70001010302010358210307810ea974cea5773e63b897f37e3be9a09e7a5fe9b971a44d1065ac2a3a9311044885f68945de4ca81208828358202b2fc387b132ab8745de2f1be42e1e2f412108ac9754a2fa5b27b8af0466f19858209412bf0e78e904cc87f710dbc400cf77d10a889422bc651831bb4042239969e0582000fa6e99c5acb153ba80fa5fe6974eaa6097e9d2d1d4ceb9b20d9b6eade30ee28158202f7618a683323bec6bead72f34360f8f31658b0fe9d495029431104964ea63650947a3000101010200",
+      "group": "shown",
+      "name": "3-v-1-best-of-1-unrated",
+      "shows": {
+        "sides": [
+          [
+            "2b2fc387b132ab8745de2f1be42e1e2f412108ac9754a2fa5b27b8af0466f198",
+            "9412bf0e78e904cc87f710dbc400cf77d10a889422bc651831bb4042239969e0",
+            "00fa6e99c5acb153ba80fa5fe6974eaa6097e9d2d1d4ceb9b20d9b6eade30ee2"
+          ],
+          [
+            "2f7618a683323bec6bead72f34360f8f31658b0fe9d495029431104964ea6365"
+          ]
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": false
+        }
+      },
+      "signer": "0307810ea974cea5773e63b897f37e3be9a09e7a5fe9b971a44d1065ac2a3a9311"
+    },
+    {
+      "body": "a70001010302010358210307810ea974cea5773e63b897f37e3be9a09e7a5fe9b971a44d1065ac2a3a9311044833f30eaeca8480040882835820741be8180e9f456d22e417aa0316e1952743da41df55f2468d61c9ceea679b8f5820f696bdc0678e5147d4010a8da0a4cad5e91e6adf97320bee6674b167076ce1cd58208597195da687173bef286780bb746637fdf4e5c70c0d287e59d79050eb4e8373815820c622b0c4636adc57f0e83af2564b08d6d174afa26e3baa220fc115d44c4343a00947a3000101010201",
+      "group": "shown",
+      "name": "3-v-1-best-of-1-rated",
+      "shows": {
+        "sides": [
+          [
+            "741be8180e9f456d22e417aa0316e1952743da41df55f2468d61c9ceea679b8f",
+            "f696bdc0678e5147d4010a8da0a4cad5e91e6adf97320bee6674b167076ce1cd",
+            "8597195da687173bef286780bb746637fdf4e5c70c0d287e59d79050eb4e8373"
+          ],
+          [
+            "c622b0c4636adc57f0e83af2564b08d6d174afa26e3baa220fc115d44c4343a0"
+          ]
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": true
+        }
+      },
+      "signer": "0307810ea974cea5773e63b897f37e3be9a09e7a5fe9b971a44d1065ac2a3a9311"
+    },
+    {
+      "body": "a70001010302010358210307810ea974cea5773e63b897f37e3be9a09e7a5fe9b971a44d1065ac2a3a93110448c57d0110531ee1eb0882835820baccf3478ae60d6875bdb7f2e5b11c48f44f60cbef6276b7c12d92c6093b86b458208a0ddbc30bc8d99bceed295c8e5638eeaff93a6c5be6e5b196f0d64ba554e0b9582072e10e6fbc1a374c1f1638a3c46ffc763be2309d3036216a0a26d4dfb7537b048158202f5c170311955724a21452a8b86bb9a51ec853df494ec37c803c99369d7337d00947a3000101030200",
+      "group": "shown",
+      "name": "3-v-1-best-of-3-unrated",
+      "shows": {
+        "sides": [
+          [
+            "baccf3478ae60d6875bdb7f2e5b11c48f44f60cbef6276b7c12d92c6093b86b4",
+            "8a0ddbc30bc8d99bceed295c8e5638eeaff93a6c5be6e5b196f0d64ba554e0b9",
+            "72e10e6fbc1a374c1f1638a3c46ffc763be2309d3036216a0a26d4dfb7537b04"
+          ],
+          [
+            "2f5c170311955724a21452a8b86bb9a51ec853df494ec37c803c99369d7337d0"
+          ]
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": false
+        }
+      },
+      "signer": "0307810ea974cea5773e63b897f37e3be9a09e7a5fe9b971a44d1065ac2a3a9311"
+    },
+    {
+      "body": "a70001010302010358210307810ea974cea5773e63b897f37e3be9a09e7a5fe9b971a44d1065ac2a3a93110448daeff4746059f87b088283582069cb779d81d2a357859446613f88e16c223b43123a050d5b344f3a710ee0ef0e5820ff215611854054d5e4d0cacf36b0992716f485c5b77403dfcbb5d8b4c7ea99ec582005b0adff08372e449497c52f231289ff75faa41762ab0123cf7bc295a605c3d1815820fb426e38da36e610c917d1334f6d1f018ae4da0b4e4c737e170b14cf85ecf0ef0947a3000101030201",
+      "group": "shown",
+      "name": "3-v-1-best-of-3-rated",
+      "shows": {
+        "sides": [
+          [
+            "69cb779d81d2a357859446613f88e16c223b43123a050d5b344f3a710ee0ef0e",
+            "ff215611854054d5e4d0cacf36b0992716f485c5b77403dfcbb5d8b4c7ea99ec",
+            "05b0adff08372e449497c52f231289ff75faa41762ab0123cf7bc295a605c3d1"
+          ],
+          [
+            "fb426e38da36e610c917d1334f6d1f018ae4da0b4e4c737e170b14cf85ecf0ef"
+          ]
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": true
+        }
+      },
+      "signer": "0307810ea974cea5773e63b897f37e3be9a09e7a5fe9b971a44d1065ac2a3a9311"
+    },
+    {
+      "body": "a70001010302010358210307810ea974cea5773e63b897f37e3be9a09e7a5fe9b971a44d1065ac2a3a93110448af001f98b7e5d28b08828358203f0ae29a02e9dd0e6dc83709869262e9f5b9e03dded300b2f0279114a50bdc445820f5a1a23a0753d46e8a08dac71ec16216e010ac93f0551e05726f67db178e53f9582029453650970476c5f02993945c2c8cc479c91f7872f3ac1d8e663911cb8b715f81582021502cdcfab14d032d58c6ba6bdf1fce94c0c317fb210558265a33d86069a52d0947a3000101050200",
+      "group": "shown",
+      "name": "3-v-1-best-of-5-unrated",
+      "shows": {
+        "sides": [
+          [
+            "3f0ae29a02e9dd0e6dc83709869262e9f5b9e03dded300b2f0279114a50bdc44",
+            "f5a1a23a0753d46e8a08dac71ec16216e010ac93f0551e05726f67db178e53f9",
+            "29453650970476c5f02993945c2c8cc479c91f7872f3ac1d8e663911cb8b715f"
+          ],
+          [
+            "21502cdcfab14d032d58c6ba6bdf1fce94c0c317fb210558265a33d86069a52d"
+          ]
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": false
+        }
+      },
+      "signer": "0307810ea974cea5773e63b897f37e3be9a09e7a5fe9b971a44d1065ac2a3a9311"
+    },
+    {
+      "body": "a70001010302010358210307810ea974cea5773e63b897f37e3be9a09e7a5fe9b971a44d1065ac2a3a931104488c93dc83875b5a0f0882835820fbe667abb93b37b3269fcee44d429522cbd1e8368cfcf66a191843f68d4d2a1b58204a70662997fda1ea1f801bf47cff9c9eff22ed960ad6609417ada7fe588265dc58200a0a36cb46d17d168cd014f8e5f0a52bc8218ac6829836a93419b671f6c7bae2815820728144648bce9ecd8710d7456146c1fea3b6460559d8a89f0545efef9d9f87f80947a3000101050201",
+      "group": "shown",
+      "name": "3-v-1-best-of-5-rated",
+      "shows": {
+        "sides": [
+          [
+            "fbe667abb93b37b3269fcee44d429522cbd1e8368cfcf66a191843f68d4d2a1b",
+            "4a70662997fda1ea1f801bf47cff9c9eff22ed960ad6609417ada7fe588265dc",
+            "0a0a36cb46d17d168cd014f8e5f0a52bc8218ac6829836a93419b671f6c7bae2"
+          ],
+          [
+            "728144648bce9ecd8710d7456146c1fea3b6460559d8a89f0545efef9d9f87f8"
+          ]
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": true
+        }
+      },
+      "signer": "0307810ea974cea5773e63b897f37e3be9a09e7a5fe9b971a44d1065ac2a3a9311"
+    },
+    {
+      "body": "a70001010302010358210307810ea974cea5773e63b897f37e3be9a09e7a5fe9b971a44d1065ac2a3a9311044867ea236f622b737f088283582046809705e2bf517f6ce5e2d481734c87430f8e1a15599af1d70f1b23b0e4bfab5820c0d3b9066d32db0f27d186db479e60bbfbf7bfb2001e19a4e338c6038e5006115820c195b1eaa6c50d678893d5e947cbb6de053dce4622a26ea5e7c0bea957454290815820927cdada26e8b907bb445c600979fc1f4fef7c054f865defe51881ef6a0499340947a3000101070200",
+      "group": "shown",
+      "name": "3-v-1-best-of-7-unrated",
+      "shows": {
+        "sides": [
+          [
+            "46809705e2bf517f6ce5e2d481734c87430f8e1a15599af1d70f1b23b0e4bfab",
+            "c0d3b9066d32db0f27d186db479e60bbfbf7bfb2001e19a4e338c6038e500611",
+            "c195b1eaa6c50d678893d5e947cbb6de053dce4622a26ea5e7c0bea957454290"
+          ],
+          [
+            "927cdada26e8b907bb445c600979fc1f4fef7c054f865defe51881ef6a049934"
+          ]
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": false
+        }
+      },
+      "signer": "0307810ea974cea5773e63b897f37e3be9a09e7a5fe9b971a44d1065ac2a3a9311"
+    },
+    {
+      "body": "a70001010302010358210307810ea974cea5773e63b897f37e3be9a09e7a5fe9b971a44d1065ac2a3a93110448a8d081ac93073ac80882835820913780aca4cfda26ba1697dd6ce52a87f16a63ed0fe140eded1efe9a1af951ba5820d53850ae0f1abe076ff692ebd6df5d53aa0c2202b7415e78bcefa355300e933f582020cb4eb79a0fef7b15a53adbd6e53d442260b3363ec40d8cf7f81651d11f26ce815820fc7c0917f1f75b29d739f6eb235df0855a9a69c58e4de10db249cd415780304b0947a3000101070201",
+      "group": "shown",
+      "name": "3-v-1-best-of-7-rated",
+      "shows": {
+        "sides": [
+          [
+            "913780aca4cfda26ba1697dd6ce52a87f16a63ed0fe140eded1efe9a1af951ba",
+            "d53850ae0f1abe076ff692ebd6df5d53aa0c2202b7415e78bcefa355300e933f",
+            "20cb4eb79a0fef7b15a53adbd6e53d442260b3363ec40d8cf7f81651d11f26ce"
+          ],
+          [
+            "fc7c0917f1f75b29d739f6eb235df0855a9a69c58e4de10db249cd415780304b"
+          ]
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": true
+        }
+      },
+      "signer": "0307810ea974cea5773e63b897f37e3be9a09e7a5fe9b971a44d1065ac2a3a9311"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448fbb7ec08388fc818088280815820cdd274882be7dc7c47dd8f907675fdb5e61db665a35562c50235c7c3d2a40da60947a3000101010200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-1-best-of-1",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "cdd274882be7dc7c47dd8f907675fdb5e61db665a35562c50235c7c3d2a40da6"
+          ]
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448e2cdd6d43c84d24f088280815820115fd8822bf1aa0020321df0c0bfc4dc3e2597949c38a2f6e140b8e5b93dcb0c0947a3000101030200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-1-best-of-3",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "115fd8822bf1aa0020321df0c0bfc4dc3e2597949c38a2f6e140b8e5b93dcb0c"
+          ]
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904482ea7f5cbd83b66e80882808158206cf7603993faad1ca2a208e676c8db341bc9f97ebb5c8aa0fb9f72e0ee498e220947a3000101050200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-1-best-of-5",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "6cf7603993faad1ca2a208e676c8db341bc9f97ebb5c8aa0fb9f72e0ee498e22"
+          ]
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448d7ab1f5ddfe75e49088280815820596cfbab4fea3140f4af5db298eb0dd3952e39e677eaf83df0679cfb49ea785a0947a3000101070200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-1-best-of-7",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "596cfbab4fea3140f4af5db298eb0dd3952e39e677eaf83df0679cfb49ea785a"
+          ]
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448adbcef8b356c65570882808258208e762a8bfbe28c4d667ecbfcfb09392b8581ef66bf8624e9c7229e924dab185658203784da62d4b2eb99dba8d6f5cc1747dec4ea3a0f6ce7228092b9d6f78eba49380947a3000101010200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-2-best-of-1",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "8e762a8bfbe28c4d667ecbfcfb09392b8581ef66bf8624e9c7229e924dab1856",
+            "3784da62d4b2eb99dba8d6f5cc1747dec4ea3a0f6ce7228092b9d6f78eba4938"
+          ]
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448f3cc5849a5e661d60882808258204f27843d61c51855799d779009ebb868361108c536e7ccc659f20dddb18a31a55820056616a68dd2b8ad9820ebdb4d156264e04d17ad4841ca369494242739dc31810947a3000101030200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-2-best-of-3",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "4f27843d61c51855799d779009ebb868361108c536e7ccc659f20dddb18a31a5",
+            "056616a68dd2b8ad9820ebdb4d156264e04d17ad4841ca369494242739dc3181"
+          ]
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448ca3e1192ab8de8bf08828082582019156c3c94514f12f77aaae096ca63f334b1ca6f6bbac5d449f3c00e23e9392b582017a38998151315938f6f80cf1560f72ab9ddb3eb352a42584a07b834fdf1c02f0947a3000101050200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-2-best-of-5",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "19156c3c94514f12f77aaae096ca63f334b1ca6f6bbac5d449f3c00e23e9392b",
+            "17a38998151315938f6f80cf1560f72ab9ddb3eb352a42584a07b834fdf1c02f"
+          ]
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904485e6659a78255b46a088280825820b87d4789f9edd368b31a778c3b14eb83099011e8aa151be5a860b2eed02643485820aa0f9b6d0bbece5c92f730cb59468a7972b437df8935441c2c69f5bb4818af300947a3000101070200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-2-best-of-7",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "b87d4789f9edd368b31a778c3b14eb83099011e8aa151be5a860b2eed0264348",
+            "aa0f9b6d0bbece5c92f730cb59468a7972b437df8935441c2c69f5bb4818af30"
+          ]
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09044836085e858d96412808828083582053b965e0d009eb59c3ab4b4557198b57644f2ec8809aae1476dc1820f0e9b4b05820d3d8ddfac4fb51b5a9d1f846618e94d0983899cc67a350e89470832cd6e9dc4e5820ba8dc5e6d67cf974a078062a9b95e72e1eaefce45adec7012aea2188f833b0620947a3000101010200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-3-best-of-1",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "53b965e0d009eb59c3ab4b4557198b57644f2ec8809aae1476dc1820f0e9b4b0",
+            "d3d8ddfac4fb51b5a9d1f846618e94d0983899cc67a350e89470832cd6e9dc4e",
+            "ba8dc5e6d67cf974a078062a9b95e72e1eaefce45adec7012aea2188f833b062"
+          ]
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448c92b63d605d9cb21088280835820d9d9c9fac8f988bd3f0e015af8b6848c51694d7de420a8755751e3d9a0d7b218582020222278c2b7ab90562f97c4b0f98158533b1cec4ce1dc4483c969d4f57590cb5820f18024a5cf40a7af89617a298fb5ac31c79cdd167eb695fbb3bba685dbb1b9540947a3000101030200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-3-best-of-3",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "d9d9c9fac8f988bd3f0e015af8b6848c51694d7de420a8755751e3d9a0d7b218",
+            "20222278c2b7ab90562f97c4b0f98158533b1cec4ce1dc4483c969d4f57590cb",
+            "f18024a5cf40a7af89617a298fb5ac31c79cdd167eb695fbb3bba685dbb1b954"
+          ]
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904486419bc0341bb19ab088280835820e6aebfd364366c9507b89e6b45c3aa7d33b80f46c29f8703f62d8782a0b6737358208340425871cd02845ea093a3ea7d66d5e2f0d953451f6d81b056015355ab996c5820494d0ac8c1adb8b457f4f08799e591c09e70577941c5b12d172f0688609326da0947a3000101050200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-3-best-of-5",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "e6aebfd364366c9507b89e6b45c3aa7d33b80f46c29f8703f62d8782a0b67373",
+            "8340425871cd02845ea093a3ea7d66d5e2f0d953451f6d81b056015355ab996c",
+            "494d0ac8c1adb8b457f4f08799e591c09e70577941c5b12d172f0688609326da"
+          ]
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448b4a2abd008775d04088280835820948c47b19c4d789c7fbbdac31b4fe2a8332a45ca38c2b9d1a0247739dbb6c2fb5820fc4b088305d30e80e1e2a8fce71c2359587d3380c235402fcceebb68a98995f95820653cc8f0726abec4443621769b9e28fe15c686fbd9a5df8c97d664568cd3fc6c0947a3000101070200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-3-best-of-7",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "948c47b19c4d789c7fbbdac31b4fe2a8332a45ca38c2b9d1a0247739dbb6c2fb",
+            "fc4b088305d30e80e1e2a8fce71c2359587d3380c235402fcceebb68a98995f9",
+            "653cc8f0726abec4443621769b9e28fe15c686fbd9a5df8c97d664568cd3fc6c"
+          ]
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904482714f9bd52915caa08828084582094c9a3e26728cde3dffc775d8536213b68f9e8de05889791e9bcba322a4ee4375820c573e7aee43b6d3b7c86d86a2bfe9dd51f3e235016f28306b7ef71d1184d5e7758205cdf98d4647ef41edb8e2ab5512d4c00d1dc06381d68c445dfade4e16ea10f875820587be44e6a873eccf91deb1ed31b687534520e77b97e44b2fd1f48b11592ef2c0947a3000101010200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-4-best-of-1",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "94c9a3e26728cde3dffc775d8536213b68f9e8de05889791e9bcba322a4ee437",
+            "c573e7aee43b6d3b7c86d86a2bfe9dd51f3e235016f28306b7ef71d1184d5e77",
+            "5cdf98d4647ef41edb8e2ab5512d4c00d1dc06381d68c445dfade4e16ea10f87",
+            "587be44e6a873eccf91deb1ed31b687534520e77b97e44b2fd1f48b11592ef2c"
+          ]
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904483bd964c71d6a01dc088280845820a2817f9e15eefe98e23a22645bb258eb98986fec5b8416cd3ae8465ecd4c376b5820f9f08a22352ce94019f435a3a82d219e8f6f6ac6e808b9555b978995333201de58208ba936766ade5884a41fd83865f5f4295689aec2276fb30809d15100bac2a9ce58202b580cddb1cd388db6ccb101e8554c6411ef3683ca768fb8bc9dea111efd76480947a3000101030200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-4-best-of-3",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "a2817f9e15eefe98e23a22645bb258eb98986fec5b8416cd3ae8465ecd4c376b",
+            "f9f08a22352ce94019f435a3a82d219e8f6f6ac6e808b9555b978995333201de",
+            "8ba936766ade5884a41fd83865f5f4295689aec2276fb30809d15100bac2a9ce",
+            "2b580cddb1cd388db6ccb101e8554c6411ef3683ca768fb8bc9dea111efd7648"
+          ]
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448eef2cb5f9a05637b088280845820b60311d92eead2797816637ac5b3df0f46bc25f1d5096449e85e8651b42c696a5820bd2bf1d5f4e8548eb81234cee74f89aeaa32a31f54d91ada59ae2573285c4dc3582098631b641720c1d6a8636ddf8bcec4422073b11c7483039d19f63ca8155f2fbe5820a176669f3816f0b5c07e682613a74fff04c5d6f924ebb55f2c629367401ccbc20947a3000101050200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-4-best-of-5",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "b60311d92eead2797816637ac5b3df0f46bc25f1d5096449e85e8651b42c696a",
+            "bd2bf1d5f4e8548eb81234cee74f89aeaa32a31f54d91ada59ae2573285c4dc3",
+            "98631b641720c1d6a8636ddf8bcec4422073b11c7483039d19f63ca8155f2fbe",
+            "a176669f3816f0b5c07e682613a74fff04c5d6f924ebb55f2c629367401ccbc2"
+          ]
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904486e3431e348bbff1f088280845820f7a3b57c445375e6cbd31dc1f80d69c7d8ecc1c67db6a8e8c78fb1c273ca938558209735aca1ebb413aa7aedcfb9aa5d19362ffdd999bed81581ac1e2c8aacb82ef95820ad38dbffc578b4902de8df2259cd66cfcb5a031b4063e4b082e21d571effb17f5820ea9d6bb63f192556a944742b1027e29e5cfb41c1e4dbdc734d2b4b35e001028b0947a3000101070200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-4-best-of-7",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "f7a3b57c445375e6cbd31dc1f80d69c7d8ecc1c67db6a8e8c78fb1c273ca9385",
+            "9735aca1ebb413aa7aedcfb9aa5d19362ffdd999bed81581ac1e2c8aacb82ef9",
+            "ad38dbffc578b4902de8df2259cd66cfcb5a031b4063e4b082e21d571effb17f",
+            "ea9d6bb63f192556a944742b1027e29e5cfb41c1e4dbdc734d2b4b35e001028b"
+          ]
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448fef5fd00249ce72f088280855820c5195b15d5a3652c6fd3eb6e0e5860ed741ff1088510575ade41e234caf888e45820109e682a0bb97d3003127424809bc1dfc0bbf7357ffdbdfd8a4c7112c9745bad58200b84571e5ba2d00f8c42a7f44497e90dfadea647224ee47d4db3d32564f635895820439fc326c9cb3afd36af70d0f83e04ce6dc234aca962a39e50f5e08edc1da6e65820c8644165e8ed0dab320fe80a428d23b78473515ad206f8ebfafda17a1bd54fbc0947a3000101010200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-5-best-of-1",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "c5195b15d5a3652c6fd3eb6e0e5860ed741ff1088510575ade41e234caf888e4",
+            "109e682a0bb97d3003127424809bc1dfc0bbf7357ffdbdfd8a4c7112c9745bad",
+            "0b84571e5ba2d00f8c42a7f44497e90dfadea647224ee47d4db3d32564f63589",
+            "439fc326c9cb3afd36af70d0f83e04ce6dc234aca962a39e50f5e08edc1da6e6",
+            "c8644165e8ed0dab320fe80a428d23b78473515ad206f8ebfafda17a1bd54fbc"
+          ]
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09044854030d542b74c25208828085582004ff5642afab94a106431bfbdda48805cb78a68f15b79cd0d75bad750c285e7658201962daa1c6fcab080d968d9080fa56a334e345ea4253b7f3079599f9b14fa07b58202632be06c33f68ef6237cd85139704910af7f2c9ae874101326e866ea4c09aa358208b5acb9c3a2fa80538ff56ba549657649604b46f2c826af86a7db62ba3d1ea2558200168dc8eae50d9b1ca655770d17df186d7996368cd75ad636d193550508674cd0947a3000101030200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-5-best-of-3",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "04ff5642afab94a106431bfbdda48805cb78a68f15b79cd0d75bad750c285e76",
+            "1962daa1c6fcab080d968d9080fa56a334e345ea4253b7f3079599f9b14fa07b",
+            "2632be06c33f68ef6237cd85139704910af7f2c9ae874101326e866ea4c09aa3",
+            "8b5acb9c3a2fa80538ff56ba549657649604b46f2c826af86a7db62ba3d1ea25",
+            "0168dc8eae50d9b1ca655770d17df186d7996368cd75ad636d193550508674cd"
+          ]
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448419f2b07f6d056a70882808558204ddf59c9ee8f41b9d342d9b310e03410abea8d82bbf90216044f9e5b50524282582044a1f1109eb23433999876add0c7d95c3c9716515f07b9a91faefc59d9ad48e35820eac931e54088d75453b4719aa57decf2160d82cf2411747d055a10625d9be52558207f3bccc01a6aab65d562c9615bfbb962f4d54251766e49bf6c8fdc8275ddc6215820f22177f2f79fe83270a1fc672d834c9703f8e9e9905826f129997ba9eb394f8e0947a3000101050200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-5-best-of-5",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "4ddf59c9ee8f41b9d342d9b310e03410abea8d82bbf90216044f9e5b50524282",
+            "44a1f1109eb23433999876add0c7d95c3c9716515f07b9a91faefc59d9ad48e3",
+            "eac931e54088d75453b4719aa57decf2160d82cf2411747d055a10625d9be525",
+            "7f3bccc01a6aab65d562c9615bfbb962f4d54251766e49bf6c8fdc8275ddc621",
+            "f22177f2f79fe83270a1fc672d834c9703f8e9e9905826f129997ba9eb394f8e"
+          ]
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448bb29e567f12b67180882808558200e8b192bb28424fcac3733f058fc1703657147dc7b8f5548fdc3b2c497443fd25820fb7f7a2a3bb52e9206371d867298d03dd996ef57e33d021792ac0ddf30ba48db5820ddf7524bf06e5d66123addf1156f5b08b506b5d9baf930388d790d7becaa14fa58208ce93a27ded59af27295b53d998ecabf2f28dd2d7d5da2f6045a81c0320122245820fb5f1d2517a6176ce9ff2b2b6ca2b7bf7fd86d0a14d58d8c4280b343ad304fe00947a3000101070200",
+      "group": "unrated-with-an-empty-side",
+      "name": "0-v-5-best-of-7",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "0e8b192bb28424fcac3733f058fc1703657147dc7b8f5548fdc3b2c497443fd2",
+            "fb7f7a2a3bb52e9206371d867298d03dd996ef57e33d021792ac0ddf30ba48db",
+            "ddf7524bf06e5d66123addf1156f5b08b506b5d9baf930388d790d7becaa14fa",
+            "8ce93a27ded59af27295b53d998ecabf2f28dd2d7d5da2f6045a81c032012224",
+            "fb5f1d2517a6176ce9ff2b2b6ca2b7bf7fd86d0a14d58d8c4280b343ad304fe0"
+          ]
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448b435d3d1d3073c52088281582049aa502f20a609d0e873a3dc974570d53a4b1850b9665967938ad5d72640159b800947a3000101010200",
+      "group": "unrated-with-an-empty-side",
+      "name": "1-v-0-best-of-1",
+      "shows": {
+        "sides": [
+          [
+            "49aa502f20a609d0e873a3dc974570d53a4b1850b9665967938ad5d72640159b"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09044851921168e12ce0670882815820b4f3ba9aa0115a70a3be05a86abcf7fada860c3593f437ce36dff647a647ca96800947a3000101030200",
+      "group": "unrated-with-an-empty-side",
+      "name": "1-v-0-best-of-3",
+      "shows": {
+        "sides": [
+          [
+            "b4f3ba9aa0115a70a3be05a86abcf7fada860c3593f437ce36dff647a647ca96"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904482fab08f22d6c9b2408828158207470aa90afd6f7ef4732eeec314fc51d7c2399caadfb7276a5edaddc27bf957e800947a3000101050200",
+      "group": "unrated-with-an-empty-side",
+      "name": "1-v-0-best-of-5",
+      "shows": {
+        "sides": [
+          [
+            "7470aa90afd6f7ef4732eeec314fc51d7c2399caadfb7276a5edaddc27bf957e"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448e23bb6b78de47aa308828158200432e7759f8a5e26d27885a13ebe1b3019149987d2899eeb9db0cc7fc0473740800947a3000101070200",
+      "group": "unrated-with-an-empty-side",
+      "name": "1-v-0-best-of-7",
+      "shows": {
+        "sides": [
+          [
+            "0432e7759f8a5e26d27885a13ebe1b3019149987d2899eeb9db0cc7fc0473740"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448c5ee667b774b32d808828258204f998cc038c3d0130bcb86798402801cff39181a7660992f28263a69dd3af9b15820d18f26c69dbcc75a4b4be7f71392da97756404cc5997a3424c893252a5500e3c800947a3000101010200",
+      "group": "unrated-with-an-empty-side",
+      "name": "2-v-0-best-of-1",
+      "shows": {
+        "sides": [
+          [
+            "4f998cc038c3d0130bcb86798402801cff39181a7660992f28263a69dd3af9b1",
+            "d18f26c69dbcc75a4b4be7f71392da97756404cc5997a3424c893252a5500e3c"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904488ad52a35938085ad0882825820dccb1850e24f19d51d859833a3fb5a3112ff5c6863ee1ddb1cbe0b874e43751f5820c415ad2fff05cc6e18b652df1a44cdbfcc22390e2406e4c1f48d8475d120be15800947a3000101030200",
+      "group": "unrated-with-an-empty-side",
+      "name": "2-v-0-best-of-3",
+      "shows": {
+        "sides": [
+          [
+            "dccb1850e24f19d51d859833a3fb5a3112ff5c6863ee1ddb1cbe0b874e43751f",
+            "c415ad2fff05cc6e18b652df1a44cdbfcc22390e2406e4c1f48d8475d120be15"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904488ded3c66efb7b2b40882825820032cb3d75e6190e107c22156a30f7f91cbe05c6482bae97c1a04392deb86ebee5820604a0b9a7bac5458c18a35aff0820ec4ba0d1067298eab4daff0879239d505f2800947a3000101050200",
+      "group": "unrated-with-an-empty-side",
+      "name": "2-v-0-best-of-5",
+      "shows": {
+        "sides": [
+          [
+            "032cb3d75e6190e107c22156a30f7f91cbe05c6482bae97c1a04392deb86ebee",
+            "604a0b9a7bac5458c18a35aff0820ec4ba0d1067298eab4daff0879239d505f2"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904488a36bbfe990c0410088282582010e8e3b8f0b933a5cb719d1a6bde0779d13d0c667f8ecce3b61df21972e412bc58206e0d8421bf7f4b5ddd40e3ac988f2e708391fef4049b36d807a1b9838fba9bec800947a3000101070200",
+      "group": "unrated-with-an-empty-side",
+      "name": "2-v-0-best-of-7",
+      "shows": {
+        "sides": [
+          [
+            "10e8e3b8f0b933a5cb719d1a6bde0779d13d0c667f8ecce3b61df21972e412bc",
+            "6e0d8421bf7f4b5ddd40e3ac988f2e708391fef4049b36d807a1b9838fba9bec"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09044844103a640e7bc24b088283582053392cc4cc7687f061266a1612da7c549c230c7967eef1662ae1f80c640ad71e5820099102e5553ac106b6fadd09915663901618ac0b2ca0b516309014b328f2333b582057991fbd65ca362b8ca592d8fe22762c2cc05043577ec1428b881ceadab6d984800947a3000101010200",
+      "group": "unrated-with-an-empty-side",
+      "name": "3-v-0-best-of-1",
+      "shows": {
+        "sides": [
+          [
+            "53392cc4cc7687f061266a1612da7c549c230c7967eef1662ae1f80c640ad71e",
+            "099102e5553ac106b6fadd09915663901618ac0b2ca0b516309014b328f2333b",
+            "57991fbd65ca362b8ca592d8fe22762c2cc05043577ec1428b881ceadab6d984"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904486affde6871425dbd0882835820cad3f6f19e2324a4e3a52e4d72b63f4c11767f1b5434dda3ca6ffeb4956559bf582023d1fa748247b4a50e29acbb88c024d4c4a2f8d67422ed3d07f0f00e1b0261d75820f5b1e87c14c04e4802030b70e4c25899b43bb25dc742320f113a39fac3882e4e800947a3000101030200",
+      "group": "unrated-with-an-empty-side",
+      "name": "3-v-0-best-of-3",
+      "shows": {
+        "sides": [
+          [
+            "cad3f6f19e2324a4e3a52e4d72b63f4c11767f1b5434dda3ca6ffeb4956559bf",
+            "23d1fa748247b4a50e29acbb88c024d4c4a2f8d67422ed3d07f0f00e1b0261d7",
+            "f5b1e87c14c04e4802030b70e4c25899b43bb25dc742320f113a39fac3882e4e"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09044832ce9d92a0e731260882835820769703717a04ad27d40d1e70c0d3c667d115084336a3883f1c19869e3e9965d65820f740fdf0c79baa041ba60226cb7a47c5c1d591fc3cd60a0af5e02f37e6e0c9eb5820ff5d154e7b772dca647505439436b44f4d8ccfe5a75a5ed476e273c147ce2c1d800947a3000101050200",
+      "group": "unrated-with-an-empty-side",
+      "name": "3-v-0-best-of-5",
+      "shows": {
+        "sides": [
+          [
+            "769703717a04ad27d40d1e70c0d3c667d115084336a3883f1c19869e3e9965d6",
+            "f740fdf0c79baa041ba60226cb7a47c5c1d591fc3cd60a0af5e02f37e6e0c9eb",
+            "ff5d154e7b772dca647505439436b44f4d8ccfe5a75a5ed476e273c147ce2c1d"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448931f8246f644080908828358208019b0e76739d08b1f8dbeaad6430e19ca41c9897879d5c61648b16486e8bb2158203d6ae47beaf73852b06145b432f777517478641e336f2a534f8584aced14a60058201c444bfc99773d1c4f102467824d2c2804f8400b035a7a2fb4c045c746ffe7aa800947a3000101070200",
+      "group": "unrated-with-an-empty-side",
+      "name": "3-v-0-best-of-7",
+      "shows": {
+        "sides": [
+          [
+            "8019b0e76739d08b1f8dbeaad6430e19ca41c9897879d5c61648b16486e8bb21",
+            "3d6ae47beaf73852b06145b432f777517478641e336f2a534f8584aced14a600",
+            "1c444bfc99773d1c4f102467824d2c2804f8400b035a7a2fb4c045c746ffe7aa"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448d9937481befb2d0808828458202a4af6895fcd6d14ae795b462c5a88e1b6a54dab2903930a16c01c5265c3d8735820226b0b7c6012035f7282b78c03c76ebbcfa4537f3b40ffa4b517e55d383810d258206d3734f90cd6a63a686de42852bfd6e269a0f75fe69b19179d8a600a3d54d12258206a4532a94bacbaf431907b3036bc7a4e03d50e0bccc478dccaa7b95840b705c2800947a3000101010200",
+      "group": "unrated-with-an-empty-side",
+      "name": "4-v-0-best-of-1",
+      "shows": {
+        "sides": [
+          [
+            "2a4af6895fcd6d14ae795b462c5a88e1b6a54dab2903930a16c01c5265c3d873",
+            "226b0b7c6012035f7282b78c03c76ebbcfa4537f3b40ffa4b517e55d383810d2",
+            "6d3734f90cd6a63a686de42852bfd6e269a0f75fe69b19179d8a600a3d54d122",
+            "6a4532a94bacbaf431907b3036bc7a4e03d50e0bccc478dccaa7b95840b705c2"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448e8e7a0cab9e4aa9e088284582035749c02ba7a14dc32d93f638fcc3906e1a4fbc3c364c99b3a400607d2891fd1582066e41d3f038b4b81c95216273901da87861a0e006a7609d94c84920c8713f12a582037d0ff67887b8d596214e57c44feaa51bcef9326680d520870b2a9f5f27035c458209cdc903323eda2413793a4364e849e26690a77472deb2c744313a8b699e3333b800947a3000101030200",
+      "group": "unrated-with-an-empty-side",
+      "name": "4-v-0-best-of-3",
+      "shows": {
+        "sides": [
+          [
+            "35749c02ba7a14dc32d93f638fcc3906e1a4fbc3c364c99b3a400607d2891fd1",
+            "66e41d3f038b4b81c95216273901da87861a0e006a7609d94c84920c8713f12a",
+            "37d0ff67887b8d596214e57c44feaa51bcef9326680d520870b2a9f5f27035c4",
+            "9cdc903323eda2413793a4364e849e26690a77472deb2c744313a8b699e3333b"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09044875d98235bca9dc9a08828458203ebc98af76a9e17ccaa1808a24e8381207e4306678fd3c28d3a47f922bc5d437582055678897ef9cf21212a43036ef86cee012817899d785361c1716ac43959966a3582096f2c3c811deb5f73e6a27dab9c62c84b5ecc7515e18c4ce08b470b7937f5fb558204a2dfd6dc9ade7bad6ebd39874bdf79577f62137c5bcaa30399518407ca05629800947a3000101050200",
+      "group": "unrated-with-an-empty-side",
+      "name": "4-v-0-best-of-5",
+      "shows": {
+        "sides": [
+          [
+            "3ebc98af76a9e17ccaa1808a24e8381207e4306678fd3c28d3a47f922bc5d437",
+            "55678897ef9cf21212a43036ef86cee012817899d785361c1716ac43959966a3",
+            "96f2c3c811deb5f73e6a27dab9c62c84b5ecc7515e18c4ce08b470b7937f5fb5",
+            "4a2dfd6dc9ade7bad6ebd39874bdf79577f62137c5bcaa30399518407ca05629"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904488546f50bc43cecb70882845820585bac13a4c4bf131b2a5ce5cd6466837903b153b6f0df578c6a1f0d4bb8d00f5820a47d5b45baed9072adf1895f5d92fa655b031a260e3db3220f705d2836b015e75820e2838f00fe9b3b5750b2e2c6e3ce993faed7256ca5face011a34e96ca592a1b958207bfdc38e66e2cd3c56d6954acd0f5d394ca303a787fd5b7e6da583738232e94d800947a3000101070200",
+      "group": "unrated-with-an-empty-side",
+      "name": "4-v-0-best-of-7",
+      "shows": {
+        "sides": [
+          [
+            "585bac13a4c4bf131b2a5ce5cd6466837903b153b6f0df578c6a1f0d4bb8d00f",
+            "a47d5b45baed9072adf1895f5d92fa655b031a260e3db3220f705d2836b015e7",
+            "e2838f00fe9b3b5750b2e2c6e3ce993faed7256ca5face011a34e96ca592a1b9",
+            "7bfdc38e66e2cd3c56d6954acd0f5d394ca303a787fd5b7e6da583738232e94d"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09044800ee242a3537cb3f08828558207767cceedb1e4d17bf91bf444f47c3ad479d45346fe2ed029e1084f7140061f55820f8a4041d5d02048ffb1fb7c9532c4d2e879c2a2d5051319894e6e988dbe2b11758205d8f00c8723ff93db0eea2e9df1c6f66fde3fa6b3baf01b2e5a3a8820b1980985820250a2ffc9bfa5bcda3dbbb7bc9b7d6c3830855dba56793f07c08322fdcbc4c2858201c1eff0b33ea9a80d1d10e4fd74c3956e976b64c738b965824eec4951c02d9d8800947a3000101010200",
+      "group": "unrated-with-an-empty-side",
+      "name": "5-v-0-best-of-1",
+      "shows": {
+        "sides": [
+          [
+            "7767cceedb1e4d17bf91bf444f47c3ad479d45346fe2ed029e1084f7140061f5",
+            "f8a4041d5d02048ffb1fb7c9532c4d2e879c2a2d5051319894e6e988dbe2b117",
+            "5d8f00c8723ff93db0eea2e9df1c6f66fde3fa6b3baf01b2e5a3a8820b198098",
+            "250a2ffc9bfa5bcda3dbbb7bc9b7d6c3830855dba56793f07c08322fdcbc4c28",
+            "1c1eff0b33ea9a80d1d10e4fd74c3956e976b64c738b965824eec4951c02d9d8"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 1,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09044859df7dc60424f14d0882855820065e134fd8d0c2e0ea9dfba4906cab51ac99e621bc34a382aea9718e3de790985820708c03e8b432c6c87ebcf7ad786174f7f10964768f7b1e59ba8ab68ef4d5193258203c4ae79de6ef3d743106bf9b9070f80403aa7629a7f340070a044fbbc271d6355820d7c3280dc9abb5f95c1e45f093ec3ade5aa82ecd58227bcac04174d920184f7358207af3a05dbc95fece588b0200fa02d34c7d978b009d0e82bb497aaadc6d7c52f7800947a3000101030200",
+      "group": "unrated-with-an-empty-side",
+      "name": "5-v-0-best-of-3",
+      "shows": {
+        "sides": [
+          [
+            "065e134fd8d0c2e0ea9dfba4906cab51ac99e621bc34a382aea9718e3de79098",
+            "708c03e8b432c6c87ebcf7ad786174f7f10964768f7b1e59ba8ab68ef4d51932",
+            "3c4ae79de6ef3d743106bf9b9070f80403aa7629a7f340070a044fbbc271d635",
+            "d7c3280dc9abb5f95c1e45f093ec3ade5aa82ecd58227bcac04174d920184f73",
+            "7af3a05dbc95fece588b0200fa02d34c7d978b009d0e82bb497aaadc6d7c52f7"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 3,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448f3adf9f3686c622308828558202c06244317460c2ee7256c525e069017782ecadd0de2bbdb4e8edafbacbcee90582042468138653af6e4839c8d4a6c2acb6139c4041e9582dc420e4e5d17398a198b5820469805ea17137d767a235610cca9d5f75ee76371da9eb6a69f9ecf2071315eab5820f292f04ec7d17e09b0145ea789b9344c0436717800ea6a1318a03f7dcad671005820038e9199ae8846464339774bbb22642d8d07ae262b7cdac620f3e9ff4e77d195800947a3000101050200",
+      "group": "unrated-with-an-empty-side",
+      "name": "5-v-0-best-of-5",
+      "shows": {
+        "sides": [
+          [
+            "2c06244317460c2ee7256c525e069017782ecadd0de2bbdb4e8edafbacbcee90",
+            "42468138653af6e4839c8d4a6c2acb6139c4041e9582dc420e4e5d17398a198b",
+            "469805ea17137d767a235610cca9d5f75ee76371da9eb6a69f9ecf2071315eab",
+            "f292f04ec7d17e09b0145ea789b9344c0436717800ea6a1318a03f7dcad67100",
+            "038e9199ae8846464339774bbb22642d8d07ae262b7cdac620f3e9ff4e77d195"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 5,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09044896135a8ef1ea836508828558204c0d0079dc3d9eaf09e56aa4f66d8a48720788a8f44f89e20810cd38bd327efa5820bdf30b7576a195b5e24fd98133b58116cb58d088646b042296cf209fec3adcfe5820daa03181fa3a0d07ccde935ddece0e64b18faee671218aa2d036fbc1e4357c175820118a2a81d2acb5871995ef0bb5dbf7665e7c692b3c5f36b8c7d9f26c5730b3be582082b891d4a5daf78040a670284c2b26396dce7395e21259b05794f5079c7631ce800947a3000101070200",
+      "group": "unrated-with-an-empty-side",
+      "name": "5-v-0-best-of-7",
+      "shows": {
+        "sides": [
+          [
+            "4c0d0079dc3d9eaf09e56aa4f66d8a48720788a8f44f89e20810cd38bd327efa",
+            "bdf30b7576a195b5e24fd98133b58116cb58d088646b042296cf209fec3adcfe",
+            "daa03181fa3a0d07ccde935ddece0e64b18faee671218aa2d036fbc1e4357c17",
+            "118a2a81d2acb5871995ef0bb5dbf7665e7c692b3c5f36b8c7d9f26c5730b3be",
+            "82b891d4a5daf78040a670284c2b26396dce7395e21259b05794f5079c7631ce"
+          ],
+          []
+        ],
+        "terms": {
+          "best_of": 7,
+          "rated": false
+        }
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448cb7cbbf16fd64c54088280815820192e040eee3d27f61b943699337b53e3b3ff430a00cebcab671a9c95c803cf1c0947a3000101010201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-1-best-of-1",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "192e040eee3d27f61b943699337b53e3b3ff430a00cebcab671a9c95c803cf1c"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448453e48fbffba3b2b0882808158209715d1e2e07c78da7a28499f78824a1d6db550ffd30286abc2d89af60d68b6780947a3000101030201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-1-best-of-3",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "9715d1e2e07c78da7a28499f78824a1d6db550ffd30286abc2d89af60d68b678"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448c276a6771552d47d0882808158207664eb7dd353ab1133ae654fe374ae86408ef40eae98fe95f374fb76788774e10947a3000101050201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-1-best-of-5",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "7664eb7dd353ab1133ae654fe374ae86408ef40eae98fe95f374fb76788774e1"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448d8394499fb6cbdbb088280815820c08df363cc98817d26cc80235968e6b410e06ade0f4c9a03906a3f77602070700947a3000101070201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-1-best-of-7",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "c08df363cc98817d26cc80235968e6b410e06ade0f4c9a03906a3f7760207070"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448fb7676f17be154ed08828082582081fc9db0e4ff75e6aa422842979eab58877817b28eedc33c727b8017734e60b85820691675d6597c499bd72a7b6a857415cbe84038c832e5d55b47899a56eb63578a0947a3000101010201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-2-best-of-1",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "81fc9db0e4ff75e6aa422842979eab58877817b28eedc33c727b8017734e60b8",
+            "691675d6597c499bd72a7b6a857415cbe84038c832e5d55b47899a56eb63578a"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904481ad51b3a5ef3dcbc0882808258209664df5ed45aecfb3d558b6844bea063630178432075b8adacad0698c81359d7582012c41741eb6651361b1700efa80333905ec4af3c81a475ac95ca0c162df273900947a3000101030201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-2-best-of-3",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "9664df5ed45aecfb3d558b6844bea063630178432075b8adacad0698c81359d7",
+            "12c41741eb6651361b1700efa80333905ec4af3c81a475ac95ca0c162df27390"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448facca8d9f927f21008828082582038efb0553be85dcccfdeac6e11359f244c61b7ddff551afc80e323a3b127613258201e71880d8e595bf1b03462d7bc798e85a05a3fc31eab0771315f4a5064e5f2340947a3000101050201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-2-best-of-5",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "38efb0553be85dcccfdeac6e11359f244c61b7ddff551afc80e323a3b1276132",
+            "1e71880d8e595bf1b03462d7bc798e85a05a3fc31eab0771315f4a5064e5f234"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448815b5f4e36bfaaf3088280825820068a14c736a102449d4b6b3593535298989bcde03f1a26322895fba77c649b1d5820520b4587aeda231afe6106454e3969e810bda905533d031d8e9178d0d45e68140947a3000101070201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-2-best-of-7",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "068a14c736a102449d4b6b3593535298989bcde03f1a26322895fba77c649b1d",
+            "520b4587aeda231afe6106454e3969e810bda905533d031d8e9178d0d45e6814"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09044821b95ccc34ce6199088280835820e3c579efbcd9a61eb310729d2c222dcdbf496646238f917818794017af7937d55820f6695c41bc46608ca4f7b11c73e8b24a6bd7b764bfa7218953bf60feb9635fea5820fd318fc8ac0456e94cbc450c9d7ebdc6841037f43690203944999b5e7f646c380947a3000101010201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-3-best-of-1",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "e3c579efbcd9a61eb310729d2c222dcdbf496646238f917818794017af7937d5",
+            "f6695c41bc46608ca4f7b11c73e8b24a6bd7b764bfa7218953bf60feb9635fea",
+            "fd318fc8ac0456e94cbc450c9d7ebdc6841037f43690203944999b5e7f646c38"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904481b246e8c9a4e377a0882808358206bfe2af33863004d3b64005d56ce41d04991484fb44300ad232c6f0293a198145820a7877cc41c39a86749c0dc64b43bbdbdd6a29bb50fa807657914323369ce0ee358202979c08f33916fb4760ae34bfca2af95f4f4b2dc9ecaa53ecb844e985f0924660947a3000101030201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-3-best-of-3",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "6bfe2af33863004d3b64005d56ce41d04991484fb44300ad232c6f0293a19814",
+            "a7877cc41c39a86749c0dc64b43bbdbdd6a29bb50fa807657914323369ce0ee3",
+            "2979c08f33916fb4760ae34bfca2af95f4f4b2dc9ecaa53ecb844e985f092466"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904480d7022711c326c3d088280835820c5d576c12568acad34c40af51ad0095cf960c57c9bd654c0f2d75a3e995b07825820ba77f67e00960cb82b347d1d51b392140defcbea6d95d8d4ff4c9e2343c0d6f95820bb2c84bcb1a2ec3f5eaf6a9a974a736647a4088cdb1d6fff1c84cdda2a12eb6b0947a3000101050201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-3-best-of-5",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "c5d576c12568acad34c40af51ad0095cf960c57c9bd654c0f2d75a3e995b0782",
+            "ba77f67e00960cb82b347d1d51b392140defcbea6d95d8d4ff4c9e2343c0d6f9",
+            "bb2c84bcb1a2ec3f5eaf6a9a974a736647a4088cdb1d6fff1c84cdda2a12eb6b"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904482514982037d92b100882808358209673c3199ce252f64fbce6ae907ae9feb5e6563a358c90590c751eed5f5869eb582040c85e743fbaf4950f80a02d33bae3b5c5aa0b8d8b05e70d7d08fc98a3d59b7a58203f8eff790d0a5fa1a8753fecce7a1518625da40eb4449f4ea6b0a70f608c48500947a3000101070201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-3-best-of-7",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "9673c3199ce252f64fbce6ae907ae9feb5e6563a358c90590c751eed5f5869eb",
+            "40c85e743fbaf4950f80a02d33bae3b5c5aa0b8d8b05e70d7d08fc98a3d59b7a",
+            "3f8eff790d0a5fa1a8753fecce7a1518625da40eb4449f4ea6b0a70f608c4850"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448c76c9e5c4e7468f70882808458207be664a50507b12196993a4fb88f1a91c36c00cf991ca3973ad8f8e289383f6d5820b70ce9a0480b4fb304d553232a5f27eb7dafb79905e8ff445e29cce00bbf83955820643cd0991ff674afbe00f880dc612026f2b6d1aa397e58e3ca0775106ba110aa5820bf0f3f9d33aeb865e23ca5172e44c5f8320c1241635924856cd04aa34f0056b90947a3000101010201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-4-best-of-1",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "7be664a50507b12196993a4fb88f1a91c36c00cf991ca3973ad8f8e289383f6d",
+            "b70ce9a0480b4fb304d553232a5f27eb7dafb79905e8ff445e29cce00bbf8395",
+            "643cd0991ff674afbe00f880dc612026f2b6d1aa397e58e3ca0775106ba110aa",
+            "bf0f3f9d33aeb865e23ca5172e44c5f8320c1241635924856cd04aa34f0056b9"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904488e3231eedd142a310882808458207c67e795f23f0475689de62c28d1ee6967aab6f9f914a75a595e1b8bc847e76a5820d9b3f4dcee2958bbca23ba092483e12d230c793033b5918bdb10969cbf00660e5820f3c09b5e558634ebd1c91b21b90cd8cc12fdf0927d168357d2f8e679a24377f4582007d0b348b8953aaed731c792b624280a00ec81df6a310cfead6645a929dcbbd10947a3000101030201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-4-best-of-3",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "7c67e795f23f0475689de62c28d1ee6967aab6f9f914a75a595e1b8bc847e76a",
+            "d9b3f4dcee2958bbca23ba092483e12d230c793033b5918bdb10969cbf00660e",
+            "f3c09b5e558634ebd1c91b21b90cd8cc12fdf0927d168357d2f8e679a24377f4",
+            "07d0b348b8953aaed731c792b624280a00ec81df6a310cfead6645a929dcbbd1"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448a74b2ca6856a5b540882808458202e82780bf74157f10ab1ac2ec975f58dbd173067119fd5a28be7e12a2316d52b5820190c034b87378a6668047d4ba285fde93c31c516a623345d7ed2b172a71721925820511cffceb6eded2f53eecd5d59f745cf5bc6dbbcbad598ad9a9697434cf7b4f25820536d822eaf1d118f7a79c6e26e1d5149a60be2ddd8ac6dbf6986d77e64dedf2c0947a3000101050201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-4-best-of-5",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "2e82780bf74157f10ab1ac2ec975f58dbd173067119fd5a28be7e12a2316d52b",
+            "190c034b87378a6668047d4ba285fde93c31c516a623345d7ed2b172a7172192",
+            "511cffceb6eded2f53eecd5d59f745cf5bc6dbbcbad598ad9a9697434cf7b4f2",
+            "536d822eaf1d118f7a79c6e26e1d5149a60be2ddd8ac6dbf6986d77e64dedf2c"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448188a09fc25a4ed5d088280845820cca8caaed519dfe012f2c1130ed2cdacac8c6fb31e69f9b1ef171faf386712355820a5e74b1f244d03681cf707f2e08d50f36e4ff7ec2ec8da37d03a80f0685580c058207621a24682aed2aa3cb06ab1cede1017e508a6f8d5d679fd411d734bb71f529f5820682562311bac13c1eacf89bf6478323454d8cf7c6d2d3c574c737b164b03e5a50947a3000101070201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-4-best-of-7",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "cca8caaed519dfe012f2c1130ed2cdacac8c6fb31e69f9b1ef171faf38671235",
+            "a5e74b1f244d03681cf707f2e08d50f36e4ff7ec2ec8da37d03a80f0685580c0",
+            "7621a24682aed2aa3cb06ab1cede1017e508a6f8d5d679fd411d734bb71f529f",
+            "682562311bac13c1eacf89bf6478323454d8cf7c6d2d3c574c737b164b03e5a5"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448e320005d06124b600882808558207f9acc67c205e3f9a997ad54e62c424d81c74030b0e0f3f6eb5126b78e399504582045fe9a205f12d142fb3a37bf9a5da0e61120fc55fc2849fcd3dcff8b2ee94a21582005b581ba37b71ad0789d9d7f3ba2f08c0212b20354e1eebcea3599d5ef6800fa58206325c7b5a3098e7c6c963c10663232c2181591b506c13eb80a4ff1ffe28e6a3e582019452e419ff276690dbdb589b8163e83f70a45268ea367cf765bb270952e267b0947a3000101010201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-5-best-of-1",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "7f9acc67c205e3f9a997ad54e62c424d81c74030b0e0f3f6eb5126b78e399504",
+            "45fe9a205f12d142fb3a37bf9a5da0e61120fc55fc2849fcd3dcff8b2ee94a21",
+            "05b581ba37b71ad0789d9d7f3ba2f08c0212b20354e1eebcea3599d5ef6800fa",
+            "6325c7b5a3098e7c6c963c10663232c2181591b506c13eb80a4ff1ffe28e6a3e",
+            "19452e419ff276690dbdb589b8163e83f70a45268ea367cf765bb270952e267b"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904485d1817d0d0ef08530882808558209fb992f83cd5328c8a44cbb2b3e8a604d3b78a4f67eb33f21935c2b3fea5244e5820af4ae1c329eebbfcac92d63021c811bf54a07cc60d206432cc3c70ffa5fb2816582016dcb72185900b8703d4fb50f31bdbd14656fb16cc0a45ccc558dbba04fe59e95820d9b1a7d8dba91e3edacc381103b8b5a600f74174a38d099fb3a324e395a5848e5820f9f974753f59442542ba932a3308a097ab1cfca7018144b2cb92ae846015a44f0947a3000101030201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-5-best-of-3",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "9fb992f83cd5328c8a44cbb2b3e8a604d3b78a4f67eb33f21935c2b3fea5244e",
+            "af4ae1c329eebbfcac92d63021c811bf54a07cc60d206432cc3c70ffa5fb2816",
+            "16dcb72185900b8703d4fb50f31bdbd14656fb16cc0a45ccc558dbba04fe59e9",
+            "d9b1a7d8dba91e3edacc381103b8b5a600f74174a38d099fb3a324e395a5848e",
+            "f9f974753f59442542ba932a3308a097ab1cfca7018144b2cb92ae846015a44f"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448c9f9fa35960aab190882808558202b217a562e2f925e3f0bd648fba2295d39b3c26d1e1e04d4798b0ecefcb3cdc05820d81cd9534e38665cef94e26ba551ea46aebbd8e654d1cae14c7d3d2fbab567cd5820977226b2cec65b6efcce8082ed34d5675010a7f1ef8b4730cdbfc537f84e21705820847759c40e719f0f3c0c135b2a1884e556665f96b18e8951b804bda1176f7fa55820aa5349a071ca6bbabba0f03f788b3462091facdca5d7ce142747b2ec66d03c080947a3000101050201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-5-best-of-5",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "2b217a562e2f925e3f0bd648fba2295d39b3c26d1e1e04d4798b0ecefcb3cdc0",
+            "d81cd9534e38665cef94e26ba551ea46aebbd8e654d1cae14c7d3d2fbab567cd",
+            "977226b2cec65b6efcce8082ed34d5675010a7f1ef8b4730cdbfc537f84e2170",
+            "847759c40e719f0f3c0c135b2a1884e556665f96b18e8951b804bda1176f7fa5",
+            "aa5349a071ca6bbabba0f03f788b3462091facdca5d7ce142747b2ec66d03c08"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448e08d0632afe0d86e088280855820fadc39c47df76f0c64d85d1de9b2529e67f0f2f3484099621b92505b9034352758206e158d5cb0f364bf6879d1a4b87c9518e6c0030b0fc1586cd676593cc37836e85820abde439e74b594a6ed1ea6c53a69a0b6c7b05e77f6af0d6f5c16edfe74fbf6565820d5e233883515d2974ea1c79974c7061ec999849b83ab38c4666d617b5153593d5820f6e2da630765b5b0994b392df22d34c81e2b800cba9d07b8ee246f0d331a60260947a3000101070201",
+      "group": "rated-with-an-empty-side",
+      "name": "0-v-5-best-of-7",
+      "shows": {
+        "sides": [
+          [],
+          [
+            "fadc39c47df76f0c64d85d1de9b2529e67f0f2f3484099621b92505b90343527",
+            "6e158d5cb0f364bf6879d1a4b87c9518e6c0030b0fc1586cd676593cc37836e8",
+            "abde439e74b594a6ed1ea6c53a69a0b6c7b05e77f6af0d6f5c16edfe74fbf656",
+            "d5e233883515d2974ea1c79974c7061ec999849b83ab38c4666d617b5153593d",
+            "f6e2da630765b5b0994b392df22d34c81e2b800cba9d07b8ee246f0d331a6026"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904484783189ad6e322d50882815820564340415b68bb4156fee513ec13e3d5f38a60ec3c13a40c174de36293c5a9df800947a3000101010201",
+      "group": "rated-with-an-empty-side",
+      "name": "1-v-0-best-of-1",
+      "shows": {
+        "sides": [
+          [
+            "564340415b68bb4156fee513ec13e3d5f38a60ec3c13a40c174de36293c5a9df"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448875c721cd36d5b9a0882815820f34978ae5b5bf90cbc3c98ecce9a6bf24bcf98a2a7872e83ad818e549e378207800947a3000101030201",
+      "group": "rated-with-an-empty-side",
+      "name": "1-v-0-best-of-3",
+      "shows": {
+        "sides": [
+          [
+            "f34978ae5b5bf90cbc3c98ecce9a6bf24bcf98a2a7872e83ad818e549e378207"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448d8c9cf28a8dd1dc908828158203a2d5d7528ca0a3ec4f4dd2009ff6bb0b1caf8587636e6cdb41ff84abb0d4aaa800947a3000101050201",
+      "group": "rated-with-an-empty-side",
+      "name": "1-v-0-best-of-5",
+      "shows": {
+        "sides": [
+          [
+            "3a2d5d7528ca0a3ec4f4dd2009ff6bb0b1caf8587636e6cdb41ff84abb0d4aaa"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448b1af0102b52fc1bb0882815820bfea674d3a7a234f635db7508ac4e6362d5cb87bff6f57623fef8dfd6f0f573b800947a3000101070201",
+      "group": "rated-with-an-empty-side",
+      "name": "1-v-0-best-of-7",
+      "shows": {
+        "sides": [
+          [
+            "bfea674d3a7a234f635db7508ac4e6362d5cb87bff6f57623fef8dfd6f0f573b"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448335e5c393cfd71e308828258201a4b954aec2beafcf1f430f2a62b2898d92d28452f69a818a48fc186f78f6c6d582097308bae441d701317b5bce2f8e19c15605f3f0c0b556fdeef57f9453b97ae24800947a3000101010201",
+      "group": "rated-with-an-empty-side",
+      "name": "2-v-0-best-of-1",
+      "shows": {
+        "sides": [
+          [
+            "1a4b954aec2beafcf1f430f2a62b2898d92d28452f69a818a48fc186f78f6c6d",
+            "97308bae441d701317b5bce2f8e19c15605f3f0c0b556fdeef57f9453b97ae24"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904481399d593bcf776aa08828258209349b9154e82231c7915d993837dd53b3299e1037c6b52dc3ca6a484b2c7e523582037a77dce2d18332ded5ac64d5d844b06bf18b373cfcf3ed0c6c6533c6b73d4d6800947a3000101030201",
+      "group": "rated-with-an-empty-side",
+      "name": "2-v-0-best-of-3",
+      "shows": {
+        "sides": [
+          [
+            "9349b9154e82231c7915d993837dd53b3299e1037c6b52dc3ca6a484b2c7e523",
+            "37a77dce2d18332ded5ac64d5d844b06bf18b373cfcf3ed0c6c6533c6b73d4d6"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904481b0b945518f0988c08828258207f5efd99304b081fee9825ebef86d6e210e396ddb5b7e68bd2e810199bbb3f545820037a765a3813c419d2ff6d6fa582d040749a5d49da341505f681235a6bfa2c87800947a3000101050201",
+      "group": "rated-with-an-empty-side",
+      "name": "2-v-0-best-of-5",
+      "shows": {
+        "sides": [
+          [
+            "7f5efd99304b081fee9825ebef86d6e210e396ddb5b7e68bd2e810199bbb3f54",
+            "037a765a3813c419d2ff6d6fa582d040749a5d49da341505f681235a6bfa2c87"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904481ca93ab22066065c0882825820564d182365ec2cae5029809379c2517f72c25a65be16ae49154d39f2ebbc5e3658205e37734d84f5bde5cce18a4ed684609e1a6703168a2fc4a5eecc37d696af1cbe800947a3000101070201",
+      "group": "rated-with-an-empty-side",
+      "name": "2-v-0-best-of-7",
+      "shows": {
+        "sides": [
+          [
+            "564d182365ec2cae5029809379c2517f72c25a65be16ae49154d39f2ebbc5e36",
+            "5e37734d84f5bde5cce18a4ed684609e1a6703168a2fc4a5eecc37d696af1cbe"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448dc3ba62761ae4dfb08828358208abce013acd8045105a6a8528b85dd449b36601d42b039980ac23d71a07379d35820cb0b860322ddde0cc130079b3831191ddfcd1c4c68558f0af2ec5d7e89c664115820a466465959d69c60f488a31a963237aae8891e547fdc80717ba288cda87909e0800947a3000101010201",
+      "group": "rated-with-an-empty-side",
+      "name": "3-v-0-best-of-1",
+      "shows": {
+        "sides": [
+          [
+            "8abce013acd8045105a6a8528b85dd449b36601d42b039980ac23d71a07379d3",
+            "cb0b860322ddde0cc130079b3831191ddfcd1c4c68558f0af2ec5d7e89c66411",
+            "a466465959d69c60f488a31a963237aae8891e547fdc80717ba288cda87909e0"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09044876927e8037f2de49088283582065dad97ca9f1a2d36d3d92368f61d379c9120f0948ad513939efca55062ee7315820b881d72aad5a498c24413c4239a322fb3992226722b836b33d826180565cc6605820128fba2f599d93a55999cd9bb2c19c42e1f8985e122f759a8c4b6d3fdf6ba9de800947a3000101030201",
+      "group": "rated-with-an-empty-side",
+      "name": "3-v-0-best-of-3",
+      "shows": {
+        "sides": [
+          [
+            "65dad97ca9f1a2d36d3d92368f61d379c9120f0948ad513939efca55062ee731",
+            "b881d72aad5a498c24413c4239a322fb3992226722b836b33d826180565cc660",
+            "128fba2f599d93a55999cd9bb2c19c42e1f8985e122f759a8c4b6d3fdf6ba9de"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904481e4a31fff7a527e50882835820f71a0c63f0dca0bad829e420fc83e7365b31a8ce86c1b2d9948fe8b4796902c25820927b172bc8a56997b4e4455c80800c930cbc0e23bf7c04a83bd2d69a22c9d38a58201a0a81c08482f3820875211b6b33a0a5f357366e6978f17775274f432e930578800947a3000101050201",
+      "group": "rated-with-an-empty-side",
+      "name": "3-v-0-best-of-5",
+      "shows": {
+        "sides": [
+          [
+            "f71a0c63f0dca0bad829e420fc83e7365b31a8ce86c1b2d9948fe8b4796902c2",
+            "927b172bc8a56997b4e4455c80800c930cbc0e23bf7c04a83bd2d69a22c9d38a",
+            "1a0a81c08482f3820875211b6b33a0a5f357366e6978f17775274f432e930578"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448f5b696be6151a720088283582077fc7ac2966276cb0d9166b32a00e229c9438af93f77a60488696213bb5acd0c5820b49e8a7131793e678aae33f2efe05183577192ab2237921f603fb5d3c0ca0ac65820cc262920302ce925063f5d25758971acf48ff0e9a70674ed41395de47cdf8db0800947a3000101070201",
+      "group": "rated-with-an-empty-side",
+      "name": "3-v-0-best-of-7",
+      "shows": {
+        "sides": [
+          [
+            "77fc7ac2966276cb0d9166b32a00e229c9438af93f77a60488696213bb5acd0c",
+            "b49e8a7131793e678aae33f2efe05183577192ab2237921f603fb5d3c0ca0ac6",
+            "cc262920302ce925063f5d25758971acf48ff0e9a70674ed41395de47cdf8db0"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904484e999121fad4c05008828458200148da4d1980d50264178dbf88e7d3da80fa73df55d818fb0ffaabc10e912ac95820a6acdb51a6bc601823ecd7062bc971b35c6634bd3857a2465774789308012cf6582066bdd1773cd461432779c6050092f1cf035e0e9fd25670f77739887922697baa582000b098df29255c02e7b6eac956fdf1df74c5f84a14c1701eb9b401137422572e800947a3000101010201",
+      "group": "rated-with-an-empty-side",
+      "name": "4-v-0-best-of-1",
+      "shows": {
+        "sides": [
+          [
+            "0148da4d1980d50264178dbf88e7d3da80fa73df55d818fb0ffaabc10e912ac9",
+            "a6acdb51a6bc601823ecd7062bc971b35c6634bd3857a2465774789308012cf6",
+            "66bdd1773cd461432779c6050092f1cf035e0e9fd25670f77739887922697baa",
+            "00b098df29255c02e7b6eac956fdf1df74c5f84a14c1701eb9b401137422572e"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904486854fbbed14a05140882845820502426d8fb75911fd79fe4ff91b293ea088ba848eb6a19b8758dc41b850b4e3c5820cb1975eb0e09a5762f93cfd19b2b7f9844c11c93985dcbf48d2196dc98988ad058200f122f91bb6138748aab3b480cd7bfb63c3403ee39bc61213d86ec3821c1580558207816cf3e2b6a05b32edf9d00c9ec75f1e04a6647c9cd572c8306aae1063f8fd9800947a3000101030201",
+      "group": "rated-with-an-empty-side",
+      "name": "4-v-0-best-of-3",
+      "shows": {
+        "sides": [
+          [
+            "502426d8fb75911fd79fe4ff91b293ea088ba848eb6a19b8758dc41b850b4e3c",
+            "cb1975eb0e09a5762f93cfd19b2b7f9844c11c93985dcbf48d2196dc98988ad0",
+            "0f122f91bb6138748aab3b480cd7bfb63c3403ee39bc61213d86ec3821c15805",
+            "7816cf3e2b6a05b32edf9d00c9ec75f1e04a6647c9cd572c8306aae1063f8fd9"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448335bc6a6c43634f30882845820b7303ee5fcc2afca2cdc3cdfb06282424f1a05738dd9422b2e2f6c0715000b60582094c7bf9d4e9617dfd3dbff6c61bbdfc631f122b4c8674158bc2e8b4e47792de05820cc14f2a115fa40f56ab83cb9c6ba48185b617b8da05f173c9c04054a7446124d582047ced605d9cfd1d5d438602a60296779a52e366002164385f054d4bcb89e7cce800947a3000101050201",
+      "group": "rated-with-an-empty-side",
+      "name": "4-v-0-best-of-5",
+      "shows": {
+        "sides": [
+          [
+            "b7303ee5fcc2afca2cdc3cdfb06282424f1a05738dd9422b2e2f6c0715000b60",
+            "94c7bf9d4e9617dfd3dbff6c61bbdfc631f122b4c8674158bc2e8b4e47792de0",
+            "cc14f2a115fa40f56ab83cb9c6ba48185b617b8da05f173c9c04054a7446124d",
+            "47ced605d9cfd1d5d438602a60296779a52e366002164385f054d4bcb89e7cce"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448ea76eb6aced9e59a0882845820715947eebbd39477505489dc387f911ac1a7885c6b747e9cda0534d5fa6da1c45820bb6857168dc19043ed4a8a0c800dc1d02dee4e78782421b7247eb7f5b1a52ede58209fdc27302b3fe27e61232c7470cfe1f368af12c882923fac16b00fb996e63989582085fb939b6ba74b42b03f2897d2afb6a3d1e5a3a94157a042651c9f8b1be81acd800947a3000101070201",
+      "group": "rated-with-an-empty-side",
+      "name": "4-v-0-best-of-7",
+      "shows": {
+        "sides": [
+          [
+            "715947eebbd39477505489dc387f911ac1a7885c6b747e9cda0534d5fa6da1c4",
+            "bb6857168dc19043ed4a8a0c800dc1d02dee4e78782421b7247eb7f5b1a52ede",
+            "9fdc27302b3fe27e61232c7470cfe1f368af12c882923fac16b00fb996e63989",
+            "85fb939b6ba74b42b03f2897d2afb6a3d1e5a3a94157a042651c9f8b1be81acd"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904488a253b9f47cc7623088285582033e588cd9fe9f646bed56d6daa3d069800ae9eafbfdef380c6853692c3fb8d245820f94df5c920637bdc8a10709ee27a00f489070f2903b239f288d86f9b11476cdf5820ce130ea5c1d8dbac7d4094023da449633297c3c6993cd92c4e53f50b888f8c735820a6a87b08fb4c3df3ab6f2e2501a15182f133dc80c47f7d1e0bb7b690cd760c075820e487ad80bbda0cb3a00584174dd855017cb9b8b525eaa6a18af391f79ec1a64f800947a3000101010201",
+      "group": "rated-with-an-empty-side",
+      "name": "5-v-0-best-of-1",
+      "shows": {
+        "sides": [
+          [
+            "33e588cd9fe9f646bed56d6daa3d069800ae9eafbfdef380c6853692c3fb8d24",
+            "f94df5c920637bdc8a10709ee27a00f489070f2903b239f288d86f9b11476cdf",
+            "ce130ea5c1d8dbac7d4094023da449633297c3c6993cd92c4e53f50b888f8c73",
+            "a6a87b08fb4c3df3ab6f2e2501a15182f133dc80c47f7d1e0bb7b690cd760c07",
+            "e487ad80bbda0cb3a00584174dd855017cb9b8b525eaa6a18af391f79ec1a64f"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448f29481bb581a4911088285582091fc64792898772311ea6a567990cc0dad0660cfaa7e227e602b05218e84079d5820970dd59a28f64e4aa107bffc0caecc1f671ddd862e6ee8c2b459d1109b12c82958203a9e18c631202cfd7d9fc117f0e518ca2a5aedbbf387195721f680b8ca7d7c4e5820b25dab9abd707e8607e5360c95247f4a920d4af7378be9ab90674df3be10c69f5820a5f7e2c3750c9b2a8942ca7fde5e23a48079514ea2eda31a57a51688d772e28d800947a3000101030201",
+      "group": "rated-with-an-empty-side",
+      "name": "5-v-0-best-of-3",
+      "shows": {
+        "sides": [
+          [
+            "91fc64792898772311ea6a567990cc0dad0660cfaa7e227e602b05218e84079d",
+            "970dd59a28f64e4aa107bffc0caecc1f671ddd862e6ee8c2b459d1109b12c829",
+            "3a9e18c631202cfd7d9fc117f0e518ca2a5aedbbf387195721f680b8ca7d7c4e",
+            "b25dab9abd707e8607e5360c95247f4a920d4af7378be9ab90674df3be10c69f",
+            "a5f7e2c3750c9b2a8942ca7fde5e23a48079514ea2eda31a57a51688d772e28d"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d090448a41cfa3ab07c32aa0882855820bb8a1e67146a62d85c539274318a8f20996590a9ff9131426568ecb3d9604b56582098cb3b80eaa443d510a187676fcdb1b3853d016fbda534f7575a14d8cf742dcb5820f984bf98971199cd1548e3292b0f10bbde84f2cf43e7ea1a3763e97c79b1e03f58205901a904a4f0cd97d73f8b6b8ea2178e074b5ddf5c80de59e61babaa850573aa58200d01952bc276085dbc8a34ebd9f5c56984610ef213a0bec4eb81c7c33747c00e800947a3000101050201",
+      "group": "rated-with-an-empty-side",
+      "name": "5-v-0-best-of-5",
+      "shows": {
+        "sides": [
+          [
+            "bb8a1e67146a62d85c539274318a8f20996590a9ff9131426568ecb3d9604b56",
+            "98cb3b80eaa443d510a187676fcdb1b3853d016fbda534f7575a14d8cf742dcb",
+            "f984bf98971199cd1548e3292b0f10bbde84f2cf43e7ea1a3763e97c79b1e03f",
+            "5901a904a4f0cd97d73f8b6b8ea2178e074b5ddf5c80de59e61babaa850573aa",
+            "0d01952bc276085dbc8a34ebd9f5c56984610ef213a0bec4eb81c7c33747c00e"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a700010103020103582102b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d0904483422afe0c0212e55088285582072c02a50f076d4c41c6f687ecfe64e108f67957f9cded6ca26b6a1e6da7d90a258207eb4b8ba0c4c619f5bd0392b23bf88fe9eb52ae96cc51c49a5eb97783febee00582077be984c6b4e8a967d3590bfecc5d081a9152517677e24344c2ba61a7e009ac858204ba019c9ddd2f97ca124b5c2f47cf109291454d5dd12d7ed0be7e41a384b38f858207a237e04e92adaadacbefafefa8525f8d5b5400886dc8d356c28a342dd738920800947a3000101070201",
+      "group": "rated-with-an-empty-side",
+      "name": "5-v-0-best-of-7",
+      "shows": {
+        "sides": [
+          [
+            "72c02a50f076d4c41c6f687ecfe64e108f67957f9cded6ca26b6a1e6da7d90a2",
+            "7eb4b8ba0c4c619f5bd0392b23bf88fe9eb52ae96cc51c49a5eb97783febee00",
+            "77be984c6b4e8a967d3590bfecc5d081a9152517677e24344c2ba61a7e009ac8",
+            "4ba019c9ddd2f97ca124b5c2f47cf109291454d5dd12d7ed0be7e41a384b38f8",
+            "7a237e04e92adaadacbefafefa8525f8d5b5400886dc8d356c28a342dd738920"
+          ],
+          []
+        ],
+        "terms": null
+      },
+      "signer": "02b0514c4c13540f2397f54719f3332e7ef38e42ad9dc08b71e660ce16b9e88d09"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e0448f82f7f881be31e0d0882815820c31335898ba57e8f32c6fa836df1ea8c8e15411dc8040d4f22b6720c7141add18158203d4395f81f503991abf780f200cd4992642e7d66ec340e3fd0b29d83b4a77f310947a3000001050201",
+      "group": "another-version",
+      "name": "version-0-with-fields",
+      "shows": {
+        "sides": [
+          [
+            "c31335898ba57e8f32c6fa836df1ea8c8e15411dc8040d4f22b6720c7141add1"
+          ],
+          [
+            "3d4395f81f503991abf780f200cd4992642e7d66ec340e3fd0b29d83b4a77f31"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e044819477e5c468443240882815820e6f05bc6899f2e18d121fafd22e5f49a82b7be01dacdf771a58751a402ebc626815820e7e29c276e00798bcc3a9e77729dd554b090ef6c7069e08742fad11e1f0b85af0943a10000",
+      "group": "another-version",
+      "name": "version-0-alone",
+      "shows": {
+        "sides": [
+          [
+            "e6f05bc6899f2e18d121fafd22e5f49a82b7be01dacdf771a58751a402ebc626"
+          ],
+          [
+            "e7e29c276e00798bcc3a9e77729dd554b090ef6c7069e08742fad11e1f0b85af"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e0448b09b1232201f435f088281582059648dd0e4a2c58dac0d9817107c815fb5411c0a8e3695246d0ceb35a424f7ee81582098780b2c4a61a5022aa7338a5ecb4bfc8764241852a7868b02c3d14036515e480947a3000201050201",
+      "group": "another-version",
+      "name": "version-2-with-fields",
+      "shows": {
+        "sides": [
+          [
+            "59648dd0e4a2c58dac0d9817107c815fb5411c0a8e3695246d0ceb35a424f7ee"
+          ],
+          [
+            "98780b2c4a61a5022aa7338a5ecb4bfc8764241852a7868b02c3d14036515e48"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e044883a36a1a3fd6916a088281582030e8636b37e1f9b4574461ba01210fd89d2df29e964697936807a26ee4e20b7c8158206b9629a700a35a79ef934e8c00ce50f1f552fad182ec7bc50fb2bb4a63fe61890943a10002",
+      "group": "another-version",
+      "name": "version-2-alone",
+      "shows": {
+        "sides": [
+          [
+            "30e8636b37e1f9b4574461ba01210fd89d2df29e964697936807a26ee4e20b7c"
+          ],
+          [
+            "6b9629a700a35a79ef934e8c00ce50f1f552fad182ec7bc50fb2bb4a63fe6189"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e0448dcfbb9a4e062a9bc0882815820d97bed812dd7ee2469a42216593bce23ab30daffaa5650101a8129dbd286a689815820ee71bf72f6e076e9744d27d2d23231d8e580ce5eb48b536ed465edc587168e7a0947a3000301050201",
+      "group": "another-version",
+      "name": "version-3-with-fields",
+      "shows": {
+        "sides": [
+          [
+            "d97bed812dd7ee2469a42216593bce23ab30daffaa5650101a8129dbd286a689"
+          ],
+          [
+            "ee71bf72f6e076e9744d27d2d23231d8e580ce5eb48b536ed465edc587168e7a"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e0448ce239cc5ac61da510882815820285c179ad091025adb9a7d22a260744c4516f062cc18a8434c914fbe0b73d8458158207b525b342293eb54afbe88c7893a833d349f70cc9a4b260ec9456a8b91b364c80943a10003",
+      "group": "another-version",
+      "name": "version-3-alone",
+      "shows": {
+        "sides": [
+          [
+            "285c179ad091025adb9a7d22a260744c4516f062cc18a8434c914fbe0b73d845"
+          ],
+          [
+            "7b525b342293eb54afbe88c7893a833d349f70cc9a4b260ec9456a8b91b364c8"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e0448295b9977487677a708828158202a05e947fa6aeed43ef164cedaca248440b1356c3b298f4a52ae591913d3a2648158201395f78201f60c81181642f7cc9cb6149b6ba4bfea131a9e5f09cfe4ff92e2250947a3001701050201",
+      "group": "another-version",
+      "name": "version-23-with-fields",
+      "shows": {
+        "sides": [
+          [
+            "2a05e947fa6aeed43ef164cedaca248440b1356c3b298f4a52ae591913d3a264"
+          ],
+          [
+            "1395f78201f60c81181642f7cc9cb6149b6ba4bfea131a9e5f09cfe4ff92e225"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e044820011e6c8ab52b1e0882815820846a3910fd26ca7555817c5589f248a8eddd57364ae761bcc78b75b098d976e6815820797219fe4605878205e6ac966e6b70e2fef961bbfac49e3b7f92214246182f0f0943a10017",
+      "group": "another-version",
+      "name": "version-23-alone",
+      "shows": {
+        "sides": [
+          [
+            "846a3910fd26ca7555817c5589f248a8eddd57364ae761bcc78b75b098d976e6"
+          ],
+          [
+            "797219fe4605878205e6ac966e6b70e2fef961bbfac49e3b7f92214246182f0f"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e04487b2f2e45595bc2ba0882815820b8e8e91e641fdec8ecfb54377f81b63c1f5e2ec36bf0182608be5c56cdd875a5815820b451e484ac482fdc4eb23ebfc87a979524922e7631d300a88a0a2b3307becd940948a300181801050201",
+      "group": "another-version",
+      "name": "version-24-with-fields",
+      "shows": {
+        "sides": [
+          [
+            "b8e8e91e641fdec8ecfb54377f81b63c1f5e2ec36bf0182608be5c56cdd875a5"
+          ],
+          [
+            "b451e484ac482fdc4eb23ebfc87a979524922e7631d300a88a0a2b3307becd94"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e0448578e07d56217cb2908828158208e8aaea4257e02a9d2e931b346746432d94cf6e9084762159f236cd64247a21e81582006e943ea081b3bfae4669f4bbf88d23ba9cea163e7acf2af05b9e15e6c1d31790944a1001818",
+      "group": "another-version",
+      "name": "version-24-alone",
+      "shows": {
+        "sides": [
+          [
+            "8e8aaea4257e02a9d2e931b346746432d94cf6e9084762159f236cd64247a21e"
+          ],
+          [
+            "06e943ea081b3bfae4669f4bbf88d23ba9cea163e7acf2af05b9e15e6c1d3179"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e0448de3cb2801ef937fb08828158200b5c64870b7af4ea538835c8d13d3fc535e9d0f6ed4d3e2c86d5404c3dd19503815820f205fa8d0316bd4256a85c0f6d11d893b01135f8afb6ee0f8466a51c9f4a78aa0948a30018ff01050201",
+      "group": "another-version",
+      "name": "version-255-with-fields",
+      "shows": {
+        "sides": [
+          [
+            "0b5c64870b7af4ea538835c8d13d3fc535e9d0f6ed4d3e2c86d5404c3dd19503"
+          ],
+          [
+            "f205fa8d0316bd4256a85c0f6d11d893b01135f8afb6ee0f8466a51c9f4a78aa"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e0448497503ce5bf2ecba08828158200a8283a0238666d074ac78a8a1a29245cc370daba80f825fd448e5c03c931cf88158201f47ce30e50d9572edef497173469de96e14798d8454cc914b406bb005f115b70944a10018ff",
+      "group": "another-version",
+      "name": "version-255-alone",
+      "shows": {
+        "sides": [
+          [
+            "0a8283a0238666d074ac78a8a1a29245cc370daba80f825fd448e5c03c931cf8"
+          ],
+          [
+            "1f47ce30e50d9572edef497173469de96e14798d8454cc914b406bb005f115b7"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e04488ab380defad67dec0882815820c40c3b440066de241978ddd1b604e3ba0de2e355f9efd7225cf52358fb7e434381582027c66487bef2c56e656c6c673bda8c9719032bc4b52c5d6228daeef3766214f10949a30019010001050201",
+      "group": "another-version",
+      "name": "version-256-with-fields",
+      "shows": {
+        "sides": [
+          [
+            "c40c3b440066de241978ddd1b604e3ba0de2e355f9efd7225cf52358fb7e4343"
+          ],
+          [
+            "27c66487bef2c56e656c6c673bda8c9719032bc4b52c5d6228daeef3766214f1"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e0448b16ec89ee15cdb0b08828158203b14a24fba92ecf816285b9b90ff6f05cc87b001d791e928af4d44696fcc12b1815820e87fe3badcfea22857eb34326d7dd961a949d390f31230cccee6e8d4be4da0e10945a100190100",
+      "group": "another-version",
+      "name": "version-256-alone",
+      "shows": {
+        "sides": [
+          [
+            "3b14a24fba92ecf816285b9b90ff6f05cc87b001d791e928af4d44696fcc12b1"
+          ],
+          [
+            "e87fe3badcfea22857eb34326d7dd961a949d390f31230cccee6e8d4be4da0e1"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e0448daa7f0e68efbf53608828158207c52a3f4410036bfd497071856d0ca8ee6ed17e967c8ddd77d9597ae29672eb18158206388b99e5f86956ed8840469410283f427ae892bc842ad4880959560aa2fe07e0949a30019ffff01050201",
+      "group": "another-version",
+      "name": "version-65535-with-fields",
+      "shows": {
+        "sides": [
+          [
+            "7c52a3f4410036bfd497071856d0ca8ee6ed17e967c8ddd77d9597ae29672eb1"
+          ],
+          [
+            "6388b99e5f86956ed8840469410283f427ae892bc842ad4880959560aa2fe07e"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e04483ce6259f50f4b179088281582044622520779f57906228939d4fcf0034af08d889ebe6b0444bef259547713de181582060ab2bc1d32c0f8087e69da18bff640368702950922f098433227bd198a17ccd0945a10019ffff",
+      "group": "another-version",
+      "name": "version-65535-alone",
+      "shows": {
+        "sides": [
+          [
+            "44622520779f57906228939d4fcf0034af08d889ebe6b0444bef259547713de1"
+          ],
+          [
+            "60ab2bc1d32c0f8087e69da18bff640368702950922f098433227bd198a17ccd"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e0448bf7470f2cfc5fced0882815820cfecc615862aaef70ab128cd72a8fc4b299ca658e99cfcb7e2c20122259f0686815820996dec1d5f377b5d76c3382173e4741d4fb9d10e32f86d5426e1fccd9da10c81094ba3001a0001000001050201",
+      "group": "another-version",
+      "name": "version-65536-with-fields",
+      "shows": {
+        "sides": [
+          [
+            "cfecc615862aaef70ab128cd72a8fc4b299ca658e99cfcb7e2c20122259f0686"
+          ],
+          [
+            "996dec1d5f377b5d76c3382173e4741d4fb9d10e32f86d5426e1fccd9da10c81"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e04480a31003c3b20044c08828158201a6421d5d19c2d35558b519a67e866fb02d7459631c0ed27d0693dc249198d3e815820162813e5a59fee633ced5a2190a9c30da8314e01457354cf286bfc8f39f0c45a0947a1001a00010000",
+      "group": "another-version",
+      "name": "version-65536-alone",
+      "shows": {
+        "sides": [
+          [
+            "1a6421d5d19c2d35558b519a67e866fb02d7459631c0ed27d0693dc249198d3e"
+          ],
+          [
+            "162813e5a59fee633ced5a2190a9c30da8314e01457354cf286bfc8f39f0c45a"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e04486e1909607599ad2d0882815820b6e78799837331b8bf317fb5d57e0902d27247c416571dfd57a14f186f6974a5815820b478b7e4355fbfae57e370578877394a8f0d6d16bd6f6aac2e95f67b5374f0fb094fa3001bffffffffffffffff01050201",
+      "group": "another-version",
+      "name": "version-18446744073709551615-with-fields",
+      "shows": {
+        "sides": [
+          [
+            "b6e78799837331b8bf317fb5d57e0902d27247c416571dfd57a14f186f6974a5"
+          ],
+          [
+            "b478b7e4355fbfae57e370578877394a8f0d6d16bd6f6aac2e95f67b5374f0fb"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e04486d76781e75a82be3088281582002e653710d3aac3546441f5cad680e306fa7926502e204d4507c0a8e5fda29b7815820257ab2ca0b70756230152c25ccd855fc6f18b71ed7f7bd307386d11301227d06094ba1001bffffffffffffffff",
+      "group": "another-version",
+      "name": "version-18446744073709551615-alone",
+      "shows": {
+        "sides": [
+          [
+            "02e653710d3aac3546441f5cad680e306fa7926502e204d4507c0a8e5fda29b7"
+          ],
+          [
+            "257ab2ca0b70756230152c25ccd855fc6f18b71ed7f7bd307386d11301227d06"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "031e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f10448a3cc650e0d3d8f180882815820f7788a1318875fa1604ca44fa940132da805aef86d2cf3ad8a1197469191659381582060d58fe5c8a65f30ff5b03a45c7883ea18a4b592b2d6c89fb8982518bac51c9c0940",
+      "group": "damaged",
+      "name": "empty",
+      "shows": {
+        "sides": [
+          [
+            "f7788a1318875fa1604ca44fa940132da805aef86d2cf3ad8a11974691916593"
+          ],
+          [
+            "60d58fe5c8a65f30ff5b03a45c7883ea18a4b592b2d6c89fb8982518bac51c9c"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f104486ae08f6c2ed75745088281582073040d1b1db473c525027a457f7ba77b37c04467d2f0f02113fab40ebc5d8e00815820dca496a0f1466d00bff653a54cd7ad40cca7c73462a26bd370a5186201c1e96c094101",
+      "group": "damaged",
+      "name": "a-number",
+      "shows": {
+        "sides": [
+          [
+            "73040d1b1db473c525027a457f7ba77b37c04467d2f0f02113fab40ebc5d8e00"
+          ],
+          [
+            "dca496a0f1466d00bff653a54cd7ad40cca7c73462a26bd370a5186201c1e96c"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1044878a1fbe72c020fe90882815820ad1e7c8a510a420639c9ce0dd40337771ecea4f53798694dd365edbc049195db815820f985ef7c7f0e3bc75bdc9b313e326695bbfbaf2e7301bd0442d7ac2c3a8e9100094180",
+      "group": "damaged",
+      "name": "an-empty-array",
+      "shows": {
+        "sides": [
+          [
+            "ad1e7c8a510a420639c9ce0dd40337771ecea4f53798694dd365edbc049195db"
+          ],
+          [
+            "f985ef7c7f0e3bc75bdc9b313e326695bbfbaf2e7301bd0442d7ac2c3a8e9100"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f10448884ec0f4aaa713e5088281582035f6520c10fae8efb3928ed60d9e7fc168347481c5885249bcf6b79905e70e9b815820ae1233a2eafc593dd53c09e80037e5fd55933e63bd332ea9aa2ad7aa9526a4f30941a0",
+      "group": "damaged",
+      "name": "an-empty-map",
+      "shows": {
+        "sides": [
+          [
+            "35f6520c10fae8efb3928ed60d9e7fc168347481c5885249bcf6b79905e70e9b"
+          ],
+          [
+            "ae1233a2eafc593dd53c09e80037e5fd55933e63bd332ea9aa2ad7aa9526a4f3"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f10448c343850fdfc4db630882815820bc4833e343cd133f692373f54b1741501ed28fab841082dbf123e02a4d77d997815820452d2e756ecff709a69a08f65ee15251ea5a373603fc6af17b8fd263c37a28580941ff",
+      "group": "damaged",
+      "name": "not-cbor",
+      "shows": {
+        "sides": [
+          [
+            "bc4833e343cd133f692373f54b1741501ed28fab841082dbf123e02a4d77d997"
+          ],
+          [
+            "452d2e756ecff709a69a08f65ee15251ea5a373603fc6af17b8fd263c37a2858"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f104487446f2d4992bf1530882815820a5c1be32fdde2742c6d4b99034fceeb14520121a3923ba1efe05e9814a7e532d815820dcc2869a5531bce5d835733ae3eb35d443330e4ac7f591e050bbe55248c758bb0948a300010105020000",
+      "group": "damaged",
+      "name": "trailing-byte",
+      "shows": {
+        "sides": [
+          [
+            "a5c1be32fdde2742c6d4b99034fceeb14520121a3923ba1efe05e9814a7e532d"
+          ],
+          [
+            "dcc2869a5531bce5d835733ae3eb35d443330e4ac7f591e050bbe55248c758bb"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f104485e76f77a0a5e17b00882815820ffdeb8c0235dab2c8c1d9aea93bd26c87e75f81d6c6993068866577422c729a181582020bd6114058ddb7e4fa627772aa9a9c39ef49c0af75c5a94119c1edfcc179c9d0945a201050200",
+      "group": "damaged",
+      "name": "no-version",
+      "shows": {
+        "sides": [
+          [
+            "ffdeb8c0235dab2c8c1d9aea93bd26c87e75f81d6c6993068866577422c729a1"
+          ],
+          [
+            "20bd6114058ddb7e4fa627772aa9a9c39ef49c0af75c5a94119c1edfcc179c9d"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1044832c88205b15b61ca0882815820896af70633a8631e26777cd2fc903dd3780989596bf13a733f2e50668553da8281582083c082d2794e91059b00068352014552d87766758d71055e76f6891273ff3dea0948a300613101050200",
+      "group": "damaged",
+      "name": "version-as-text",
+      "shows": {
+        "sides": [
+          [
+            "896af70633a8631e26777cd2fc903dd3780989596bf13a733f2e50668553da82"
+          ],
+          [
+            "83c082d2794e91059b00068352014552d87766758d71055e76f6891273ff3dea"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f10448adaaa0302226236908828158203faa1f47af2a14b771128ea3b72e7737dd552ec3b24dc5bc1983efb93c139ab0815820cfb0e4c17e9bba9ba2b3b8ecefa07741dd7956cf0cccef0983bfd778d9b87b240945a200010105",
+      "group": "damaged",
+      "name": "no-rated",
+      "shows": {
+        "sides": [
+          [
+            "3faa1f47af2a14b771128ea3b72e7737dd552ec3b24dc5bc1983efb93c139ab0"
+          ],
+          [
+            "cfb0e4c17e9bba9ba2b3b8ecefa07741dd7956cf0cccef0983bfd778d9b87b24"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f10448f6d84d8fb07378370882815820c31d362245c0f4f3e917bf65e18027f6c77b09dc44c7f0e9758f6c3ff0249a3d8158202627889a521b56dfbee2fb415ca988e90ebd69b3636cf8fd8f225a44f06cae140945a200010200",
+      "group": "damaged",
+      "name": "no-best-of",
+      "shows": {
+        "sides": [
+          [
+            "c31d362245c0f4f3e917bf65e18027f6c77b09dc44c7f0e9758f6c3ff0249a3d"
+          ],
+          [
+            "2627889a521b56dfbee2fb415ca988e90ebd69b3636cf8fd8f225a44f06cae14"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1044875201d51ac71df590882815820e311c42ca4e0f1670fcc88a81ea9959ac2d71a97313362110c30456074ca07c48158201dc627fc90432a8cfb29a65f2e871fe98a2f9f8bdad80702bd3a96a40b2eff5e0947a3000102000105",
+      "group": "damaged",
+      "name": "rated-before-best-of",
+      "shows": {
+        "sides": [
+          [
+            "e311c42ca4e0f1670fcc88a81ea9959ac2d71a97313362110c30456074ca07c4"
+          ],
+          [
+            "1dc627fc90432a8cfb29a65f2e871fe98a2f9f8bdad80702bd3a96a40b2eff5e"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f104487cd4045657ef63e70882815820609bc4fcc7b552e5d080cd96cf9fa5d941c05713803e1e9be98411976f396d5c81582051b735914fe6a256722552dbf246474131f07fc2fcc0c593010bbc168032d4ea0949a40001010502000300",
+      "group": "damaged",
+      "name": "an-extra-key",
+      "shows": {
+        "sides": [
+          [
+            "609bc4fcc7b552e5d080cd96cf9fa5d941c05713803e1e9be98411976f396d5c"
+          ],
+          [
+            "51b735914fe6a256722552dbf246474131f07fc2fcc0c593010bbc168032d4ea"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f10448bd4ad38e40d7a2640882815820a3152b0aac33afef9bb66e492f2a191106785d015b5689b9191f38be4a4557d38158208d234cbd224ed308a9cee03a7c35aa07c2a58c03bf9f91a607457772d658e4750947a3000101000200",
+      "group": "damaged",
+      "name": "best-of-0",
+      "shows": {
+        "sides": [
+          [
+            "a3152b0aac33afef9bb66e492f2a191106785d015b5689b9191f38be4a4557d3"
+          ],
+          [
+            "8d234cbd224ed308a9cee03a7c35aa07c2a58c03bf9f91a607457772d658e475"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f104486d19adae352025c80882815820b829bf88e9526580d819f293a12028b2b066cc34aeb1eb491be53df4b27153138158203a440215db5d7f0af2f1e8ae0b4b7d4d78b4d01246d24b3c652becb16d1b5c1a0947a3000101020200",
+      "group": "damaged",
+      "name": "best-of-2",
+      "shows": {
+        "sides": [
+          [
+            "b829bf88e9526580d819f293a12028b2b066cc34aeb1eb491be53df4b2715313"
+          ],
+          [
+            "3a440215db5d7f0af2f1e8ae0b4b7d4d78b4d01246d24b3c652becb16d1b5c1a"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1044866d4f9fb4ca3e7eb08828158207fc7b6bb5f8fd66ec7f9e81993bc6fd48d7c8f0803b509f5d3213c26cdf21710815820dcf05b2466dba6716dade5eff7b1268bfecd1d9796d859214ee99cd218e432c20947a3000101040200",
+      "group": "damaged",
+      "name": "best-of-4",
+      "shows": {
+        "sides": [
+          [
+            "7fc7b6bb5f8fd66ec7f9e81993bc6fd48d7c8f0803b509f5d3213c26cdf21710"
+          ],
+          [
+            "dcf05b2466dba6716dade5eff7b1268bfecd1d9796d859214ee99cd218e432c2"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f10448fe91d95d90275b76088281582009ab1a0f08251a0ee0b37993ed46f9d6d883d7aa4037f25007b74b3fecbc881a81582020fcf389ff6d17e833d8fd087e37b3e9214fc0efd1683dcdaa50bb77b8851ff40947a3000101090201",
+      "group": "damaged",
+      "name": "best-of-9",
+      "shows": {
+        "sides": [
+          [
+            "09ab1a0f08251a0ee0b37993ed46f9d6d883d7aa4037f25007b74b3fecbc881a"
+          ],
+          [
+            "20fcf389ff6d17e833d8fd087e37b3e9214fc0efd1683dcdaa50bb77b8851ff4"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f10448bef7098120362bed0882815820e71d58600dec8bf25cf12fa0f91c71eaed4eb86cb309ac8b338a52e4307061b8815820dcb1fbd199bb83d4a868c9bdbc566b642275ebad59d8c3e7dba092a3a4ed1b720948a300010118050200",
+      "group": "damaged",
+      "name": "best-of-wide",
+      "shows": {
+        "sides": [
+          [
+            "e71d58600dec8bf25cf12fa0f91c71eaed4eb86cb309ac8b338a52e4307061b8"
+          ],
+          [
+            "dcb1fbd199bb83d4a868c9bdbc566b642275ebad59d8c3e7dba092a3a4ed1b72"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1044859a411f134c62b330882815820894bed4412c6929db3752e108147ab507e0cc9c2304c45f50591a159a1a0872e815820d1e012394d285ba0b7ef64bd970a61006e8e1f11bbb899bd0223be8981b3a3b50947a3000101050202",
+      "group": "damaged",
+      "name": "rated-2",
+      "shows": {
+        "sides": [
+          [
+            "894bed4412c6929db3752e108147ab507e0cc9c2304c45f50591a159a1a0872e"
+          ],
+          [
+            "d1e012394d285ba0b7ef64bd970a61006e8e1f11bbb899bd0223be8981b3a3b5"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f10448018957dc59b4f2320882815820d4b25db368ac002844e40b88a517a4f61aa2e99234b602517da964d604144f6b81582074073e99716f1201d4366639243302d3c2759d0055d0271f6b57da7cf9d1f7b70948a3000101050218ff",
+      "group": "damaged",
+      "name": "rated-255",
+      "shows": {
+        "sides": [
+          [
+            "d4b25db368ac002844e40b88a517a4f61aa2e99234b602517da964d604144f6b"
+          ],
+          [
+            "74073e99716f1201d4366639243302d3c2759d0055d0271f6b57da7cf9d1f7b7"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a7000101030201035821033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f10448a8d3b1e87771e4bc08828158209e19a17e8f046158b33df82cb189f7b351e5ed532bcfe0ab5daee77eab6c04a78158202fd94fbce112deefd385418844727bd850f64288f5e2c6634cb4610ccb4f5e55094aa3000101050263796573",
+      "group": "damaged",
+      "name": "rated-as-text",
+      "shows": {
+        "sides": [
+          [
+            "9e19a17e8f046158b33df82cb189f7b351e5ed532bcfe0ab5daee77eab6c04a7"
+          ],
+          [
+            "2fd94fbce112deefd385418844727bd850f64288f5e2c6634cb4610ccb4f5e55"
+          ]
+        ],
+        "terms": null
+      },
+      "signer": "033adab15d66256bf15cd716035b3f041444e512fed1dd64d4ba75597d20e366f1"
+    },
+    {
+      "body": "a500010101020103582102591ab771ebbcfd6d9cb9094d106528add1a69d44c2c1f627f089ec58b9c61adf0448f864540e2ffe4130",
+      "group": "not-a-match",
+      "name": "a-hello",
+      "shows": null
+    },
+    {
+      "body": "",
+      "group": "not-a-match",
+      "name": "empty",
+      "shows": null
+    },
+    {
+      "body": "01",
+      "group": "not-a-match",
+      "name": "a-number",
+      "shows": null
+    },
+    {
+      "body": "a0",
+      "group": "not-a-match",
+      "name": "an-empty-map",
+      "shows": null
+    }
+  ]
+}
