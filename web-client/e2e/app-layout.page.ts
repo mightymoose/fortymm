@@ -1,5 +1,8 @@
 import type { Locator, Page } from '@playwright/test'
 
+// A device's username (agile-meerkat-4b8z), which names its avatar.
+const username = /^[a-z]+-[a-z]+-[0-9a-z]{4}$/
+
 // The layout the app's screens share (src/components/AppLayout.tsx): what a browser shows of it at
 // a width, which jsdom can't (it applies no breakpoint).
 export class AppLayoutPage {
@@ -11,6 +14,9 @@ export class AppLayoutPage {
   // The device's avatar in the top bar, named by its username (src/components/app-layout/
   // DeviceAvatar.tsx).
   public readonly avatar: Locator
+  // The sync indicator in the top bar, while it is shown (src/components/app-layout/TopBar/
+  // SyncIndicator.tsx).
+  public readonly syncIndicator: Locator
   public readonly brand: Locator
   // The whole username beside the avatar, at non-phone widths.
   public readonly shownUsername: Locator
@@ -26,9 +32,10 @@ export class AppLayoutPage {
     this.sidebarToggle = page.getByRole('button', { name: 'Sidebar' })
     this.bottomBar = page.getByRole('navigation', { name: 'Bottom bar' })
     this.toast = page.getByTestId('stand-in-toast')
-    this.avatar = page.getByRole('banner').getByRole('img')
+    this.avatar = page.getByRole('banner').getByRole('img', { name: username })
+    this.syncIndicator = page.getByRole('banner').getByRole('img', { name: 'Syncing' })
     this.brand = page.getByRole('banner').getByRole('link', { name: 'FortyMM' })
-    this.shownUsername = page.getByRole('banner').getByText(/^[a-z]+-[a-z]+-[0-9a-z]{4}$/)
+    this.shownUsername = page.getByRole('banner').getByText(username)
     this.noIdentityMenuButton = page.getByRole('banner').getByRole('button', { name: 'Menu' })
     this.userMenu = page.getByRole('menu')
   }
@@ -87,6 +94,11 @@ export class AppLayoutPage {
   async chooseFromUserMenu(button: Locator, name: string) {
     await button.click()
     await this.userMenu.getByRole('menuitem', { name }).click()
+  }
+
+  // Resolves once no sync indicator is shown.
+  async waitForNoSyncIndicator() {
+    await this.syncIndicator.waitFor({ state: 'hidden' })
   }
 
   // The username the avatar is named by, once it is shown.

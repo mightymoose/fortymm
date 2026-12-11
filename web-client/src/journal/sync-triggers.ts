@@ -50,6 +50,10 @@ export type SyncRunsOptions = {
   onResult?: (result: SyncResult) => void
   // Told after each cycle that acknowledged at least one record.
   onAcknowledged?: () => void
+  // Told true when a run starts and false when it ends, once each, for the top bar's sync
+  // indicator. The run neither waits for it nor fails with it: what it returns is ignored, and
+  // what it throws is dropped.
+  onRunning?: (running: boolean) => void
 }
 
 export type SyncRuns = {
@@ -63,9 +67,18 @@ export function createSyncRuns({
   limit = batchLimit,
   onResult,
   onAcknowledged,
+  onRunning,
 }: SyncRunsOptions = {}): SyncRuns {
   let running: Promise<void> | undefined
   let again = false
+
+  function tell(isRunning: boolean) {
+    try {
+      onRunning?.(isRunning)
+    } catch {
+      // The indicator is only shown: a run goes on without it.
+    }
+  }
 
   async function pass(): Promise<void> {
     let retried = false
@@ -94,6 +107,7 @@ export function createSyncRuns({
   }
 
   async function run(): Promise<void> {
+    tell(true)
     try {
       do {
         again = false
@@ -101,6 +115,7 @@ export function createSyncRuns({
       } while (again)
     } finally {
       running = undefined
+      tell(false)
     }
   }
 

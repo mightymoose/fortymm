@@ -51,15 +51,31 @@
   border-radius: var(--r-sm);
 }
 
-/* The user menu's button (UserMenu): at the far end of the bar, centred in it, in the bar's 8px
-   padding as the toggle is at the start. Out of the flow, so the brand stays centred on phones and
-   after the toggle wider, and the button's width moves nothing. */
-.top-bar__menu {
+/* The bar's end: the sync indicator, then the user menu's button (UserMenu), at the far end of the
+   bar, centred in it, in the bar's 8px padding as the toggle is at the start. Out of the flow, so
+   the brand stays centred on phones and after the toggle wider, and neither the button's width nor
+   the indicator coming and going moves it. */
+.top-bar__end {
   position: absolute;
   inset-inline-end: var(--s-2);
   top: 50%;
   display: flex;
+  align-items: center;
   transform: translateY(-50%);
+}
+.top-bar__menu {
+  display: flex;
+}
+
+/* The sync indicator (TopBar/SyncIndicator): its 20px icon centred in a 40px square, the toggle's
+   and the menu button's row, in fg-3, quieter than anything you can press. */
+.top-bar__sync {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: var(--fg-3);
 }
 
 /* The button once the device knows who it is: a ghost button (the kit's fm-btn--ghost) holding the

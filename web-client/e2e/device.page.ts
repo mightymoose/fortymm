@@ -74,6 +74,20 @@ export class DevicePage {
     })
   }
 
+  // Before goto: every pull (GET /api/v1/pull) is held back from the api until the function this
+  // returns is called, so a sync cycle goes on until then. Pulls after that go straight through.
+  async withHeldPulls(): Promise<() => void> {
+    let release!: () => void
+    const released = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    await this.page.route('**/api/v1/pull', async (route) => {
+      await released
+      await route.continue()
+    })
+    return release
+  }
+
   // Before goto: the core's .wasm never loads.
   async withoutCore() {
     await this.page.route('**/*.wasm', (route) => route.abort())

@@ -16,6 +16,7 @@ const secureContextSpecs = [
   '**/hello.spec.ts',
   '**/sync.spec.ts',
   '**/sync-triggers.spec.ts',
+  '**/sync-indicator.spec.ts',
   '**/sync-kill.spec.ts',
   '**/journal-kill.spec.ts',
   '**/journal-tabs.spec.ts',
