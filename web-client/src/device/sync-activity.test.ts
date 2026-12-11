@@ -50,40 +50,6 @@ describe('sync activity', () => {
     page.setRunning(true)
     expect(listener).not.toHaveBeenCalled()
   })
-
-  // Temporary, with dev-syncing.ts.
-  describe('pretend, on the dev server', () => {
-    it('is syncing while it pretends', () => {
-      const page = onePage()
-      page.setPretend(true)
-      expect(page.isSyncing()).toBe(true)
-    })
-
-    it('leaves a real run syncing when it stops pretending', () => {
-      const page = onePage()
-      page.setRunning(true)
-      page.setPretend(true)
-      page.setPretend(false)
-      expect(page.isSyncing()).toBe(true)
-    })
-
-    it('goes on pretending when a real run ends', () => {
-      const page = onePage()
-      page.setPretend(true)
-      page.setRunning(true)
-      page.setRunning(false)
-      expect(page.isSyncing()).toBe(true)
-    })
-
-    it('tells other tabs nothing', async () => {
-      const device = new FakeDevice()
-      const other = pageOf(device, 'b')
-      other.subscribe(() => {})
-      pageOf(device, 'a').setPretend(true)
-      await settle()
-      expect(other.isSyncing()).toBe(false)
-    })
-  })
 })
 
 describe("another tab's run", () => {

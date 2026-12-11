@@ -20,9 +20,6 @@ if (import.meta.env.DEV) {
   // Temporary, until the journal saves matches on this phone (src/mocks/dev-local-matches.ts).
   const { seedLocalMatches } = await import('./mocks/dev-local-matches.ts')
   void seedLocalMatches()
-  // Temporary, until the sync indicator ships: `?syncing` shows it (src/mocks/dev-syncing.ts).
-  const { showDevSyncing } = await import('./mocks/dev-syncing.ts')
-  showDevSyncing()
 }
 
 followBrowserOnline()

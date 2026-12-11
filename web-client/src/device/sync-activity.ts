@@ -50,9 +50,6 @@ export type SyncActivityOptions = {
 export type SyncActivity = {
   // Whether this page's run is going.
   setRunning: (running: boolean) => void
-  // Temporary, for the dev server only (src/mocks/dev-syncing.ts): shows the indicator without a
-  // real sync. It changes nothing a sync does. Remove with dev-syncing.ts.
-  setPretend: (pretend: boolean) => void
   isSyncing: () => boolean
   // Calls `listener` whenever isSyncing may have changed. Returns a function that stops calling it.
   // The first subscriber starts listening for other tabs' runs.
@@ -64,7 +61,6 @@ export function createSyncActivity({
   locks = globalThis.navigator?.locks,
 }: SyncActivityOptions = {}): SyncActivity {
   let running = false
-  let pretend = false
   // This page's run, while it goes: its lock's name, and what lets the lock go.
   let ownRun: { lock: string; end: () => void } | undefined
   // The locks of other pages' runs that are going.
@@ -184,11 +180,7 @@ export function createSyncActivity({
       }
       changed()
     },
-    setPretend(value) {
-      pretend = value
-      changed()
-    },
-    isSyncing: () => running || pretend || others.size > 0,
+    isSyncing: () => running || others.size > 0,
     subscribe(listener) {
       listeners.add(listener)
       listen()
