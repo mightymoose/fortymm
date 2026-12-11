@@ -30,18 +30,19 @@ in_api_tests() { docker compose run --rm --no-deps -v "$PWD/core/vectors:/opt/fo
 api_tests() { docker compose up --detach --wait db >&2 && in_api_tests pytest; }
 in_core() { docker compose run --rm --build core "$@"; }
 # Not one of the dev servers, so dev doesn't build it: build it here.
-in_journeys() { docker compose run --rm --no-deps --build journeys "$@"; }
+in_journeys() { docker compose run --rm --no-deps --build "$@"; }
 # The e2e tests and journeys run against the built web client: rebuild it first, in case dev was
 # already running or the source changed since.
 nginx_up() { docker compose up --detach --wait --build web-client-nginx >&2; }
-# Temporary: until an admin action raises the epoch. The owner's URL lets the e2e tests' `epoch`
-# project raise it for real (web-client/e2e/server-epoch.ts); drop it then.
+# Temporary: until an admin action raises the epoch. The owner's URL lets the e2e tests' and the
+# journeys' `epoch` projects raise it for real (web-client/e2e/server-epoch.ts,
+# journeys/server-epoch.ts); drop it then.
 e2e_owner_url=postgresql://fortymm_owner:fortymm_owner@db:5432/fortymm
 run_e2e() {
   nginx_up && in_web_client -e E2E_BASE_URL=http://web-client-nginx:5173 \
     -e E2E_OWNER_DATABASE_URL=$e2e_owner_url web-client npx playwright test
 }
-run_journeys() { nginx_up && in_journeys npx playwright test; }
+run_journeys() { nginx_up && in_journeys -e JOURNEYS_OWNER_DATABASE_URL=$e2e_owner_url journeys npx playwright test; }
 # oasdiff: does api/openapi.json break clients of the spec on main, as of where this branch split off?
 api_breaking() {
   local base
@@ -67,7 +68,7 @@ check api-client-drift in_web_client -e ORVAL_TARGET=/tmp/generated.ts web-clien
 # The web client's own pages, built and on nginx, against the real api (not the dev server's mocks).
 check e2e       run_e2e
 # The whole stack in a browser: web client, its /api proxy, the api, and the core on both sides.
-check journeys-typecheck in_journeys npm run typecheck
+check journeys-typecheck in_journeys journeys npm run typecheck
 check journeys  run_journeys
 check api-lint      in_api ruff check
 check api-format    in_api ruff format --check

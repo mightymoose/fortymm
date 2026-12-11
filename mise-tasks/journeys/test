@@ -12,4 +12,8 @@ if ! docker compose ps --status running --format '{{.Name}}' web-client | grep -
 fi
 # The journeys run against the built web client: rebuild it, in case dev was already running.
 docker compose up --detach --wait --build web-client-nginx >&2
-docker compose run --rm --build journeys npx playwright test "$@"
+# Temporary: until an admin action raises the epoch. The owner's URL lets the journeys' `epoch`
+# project raise it for real (journeys/server-epoch.ts); drop it then.
+docker compose run --rm --build \
+  -e JOURNEYS_OWNER_DATABASE_URL=postgresql://fortymm_owner:fortymm_owner@db:5432/fortymm \
+  journeys npx playwright test "$@"
