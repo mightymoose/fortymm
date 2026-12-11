@@ -954,3 +954,67 @@ describe('saving', () => {
     },
   )
 })
+
+describe('running, for the sync indicator', () => {
+  // A run of one cycle that finds nothing to send, told to `onRunning`.
+  function oneCycle(onRunning: (running: boolean) => void) {
+    const counts = { cycles: 0 }
+    const runs = createSyncRuns({
+      cycle: async () => {
+        counts.cycles += 1
+        return result('N')
+      },
+      onRunning,
+    })
+    return { runs, counts }
+  }
+
+  it('is told a run started and then that it ended', async () => {
+    const told: boolean[] = []
+    const { runs } = oneCycle((running) => told.push(running))
+    await runs.request()
+    expect(told).toEqual([true, false])
+  })
+
+  it('is told once each way for requests made during a run', async () => {
+    const told: boolean[] = []
+    const { runs } = oneCycle((running) => told.push(running))
+    const first = runs.request()
+    void runs.request()
+    void runs.request()
+    await first
+    expect(told).toEqual([true, false])
+  })
+
+  it('is told again for the next run', async () => {
+    const told: boolean[] = []
+    const { runs } = oneCycle((running) => told.push(running))
+    await runs.request()
+    await runs.request()
+    expect(told).toEqual([true, false, true, false])
+  })
+
+  it('does not stop a run by throwing', async () => {
+    const { runs, counts } = oneCycle(() => {
+      throw new Error('indicator broke')
+    })
+    await runs.request()
+    expect(counts.cycles).toBe(1)
+  })
+
+  it('does not make a run reject by throwing', async () => {
+    const { runs } = oneCycle(() => {
+      throw new Error('indicator broke')
+    })
+    await expect(runs.request()).resolves.toBeUndefined()
+  })
+
+  it('lets the next run start after throwing', async () => {
+    const { runs, counts } = oneCycle(() => {
+      throw new Error('indicator broke')
+    })
+    await runs.request()
+    await runs.request()
+    expect(counts.cycles).toBe(2)
+  })
+})

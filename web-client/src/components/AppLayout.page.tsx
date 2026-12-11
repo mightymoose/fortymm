@@ -12,6 +12,9 @@ import { Sidebar } from './app-layout/Sidebar.tsx'
 import { TopBar } from './app-layout/TopBar.tsx'
 import { createTestQueryClient } from '../testQueryClient.ts'
 
+// A device's username (agile-meerkat-4b8z), which names its avatar.
+const username = /^[a-z]+-[a-z]+-[0-9a-z]{4}$/
+
 // Page object for the layout the app's screens share (AppLayout.tsx) and its parts: the top bar,
 // the sidebar and the bottom bar. The static render* methods mount one part alone, in a bare
 // router at `path` (`/` unless given) so its <Link>s can mark the current page, and with a fresh
@@ -60,7 +63,17 @@ export class AppLayoutPage {
 
   // The device's avatar in the top bar, named by its username.
   async findAvatar() {
-    return within(await this.findBanner()).findByRole('img')
+    return within(await this.findBanner()).findByRole('img', { name: username })
+  }
+
+  // The sync indicator in the top bar, once it is shown.
+  async findSyncIndicator() {
+    return within(await this.findBanner()).findByRole('img', { name: 'Syncing' })
+  }
+
+  // The sync indicator, or null if it is not shown now.
+  querySyncIndicator() {
+    return within(screen.getByRole('banner')).queryByRole('img', { name: 'Syncing' })
   }
 
   // The username shown beside the device's avatar (hidden from assistive technology, which hears
@@ -71,7 +84,7 @@ export class AppLayoutPage {
 
   // The device's avatar, or null if none is shown now.
   queryAvatar() {
-    return within(screen.getByRole('banner')).queryByRole('img')
+    return within(screen.getByRole('banner')).queryByRole('img', { name: username })
   }
 
   // The user menu's button in the top bar, by its name: the device's username, or "Menu" while it
