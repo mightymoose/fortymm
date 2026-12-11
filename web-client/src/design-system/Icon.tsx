@@ -166,6 +166,15 @@ const icons = {
       <path d="M21 3v5h-5" />
     </>
   ),
+  // Syncing, in the top bar. Not on the boards: copied from Lucide (lucide-static 0.460.0).
+  'refresh-cw': (
+    <>
+      <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+      <path d="M21 3v5h-5" />
+      <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+      <path d="M8 16H3v5" />
+    </>
+  ),
   'pencil': (
     <>
       <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
@@ -214,9 +223,22 @@ const icons = {
 export type IconName = keyof typeof icons
 
 // An icon. With a label it is an image with that name; without, it is decoration, hidden from
-// assistive technology. Small icons (16px) are for dense rows and small buttons.
-export function Icon({ name, label, size }: { name: IconName; label?: string; size?: 'sm' }) {
-  const className = size === 'sm' ? 'fm-ic fm-ic--sm' : 'fm-ic'
+// assistive technology. Small icons (16px) are for dense rows and small buttons. A spinning icon
+// turns (kit.css's fm-ic--spin), except for people who ask for reduced motion.
+export function Icon({
+  name,
+  label,
+  size,
+  spin,
+}: {
+  name: IconName
+  label?: string
+  size?: 'sm'
+  spin?: boolean
+}) {
+  const className = ['fm-ic', size === 'sm' && 'fm-ic--sm', spin && 'fm-ic--spin']
+    .filter(Boolean)
+    .join(' ')
   if (label) {
     return (
       <span className={className} role="img" aria-label={label}>
