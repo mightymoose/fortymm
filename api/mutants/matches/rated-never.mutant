@@ -1,0 +1,7 @@
+# Every match is listed as unrated
+# file: app/v1/matches.py
+<<<<
+            rated=match.rated,
+====
+            rated=False,
+>>>>

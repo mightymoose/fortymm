@@ -295,6 +295,43 @@ describe('MatchesScreen', () => {
       )
     })
 
+    it('says “Unnamed opponent” for a second side with no players', async () => {
+      server.use(
+        matches.ok({
+          all: [fakeMatch({ sides: [[tomas], []], status: 'scoring', games: [null, null] })],
+        }),
+      )
+      const page = await renderMatches()
+      expect(await page.findMatch(' tomas_r Games')).toHaveAccessibleName(
+        /tomas_r Games won: 0 versus Unnamed opponent Games won: 0$/,
+      )
+    })
+
+    it('says “Unnamed opponent” for a first side with no players', async () => {
+      server.use(
+        matches.ok({
+          all: [fakeMatch({ sides: [[], [tomas]], status: 'scoring', games: [null, null] })],
+        }),
+      )
+      const page = await renderMatches()
+      expect(await page.findMatch(' tomas_r Games')).toHaveAccessibleName(
+        /Unnamed opponent Games won: 0 versus tomas_r Games won: 0$/,
+      )
+    })
+
+    it('finds a match with a side with no players by its other player', async () => {
+      server.use(
+        matches.ok({
+          all: [
+            fakeMatch({ sides: [[tomas], []], status: 'scoring' }),
+            fakeMatch({ sides: [[lin], []], status: 'scoring' }),
+          ],
+        }),
+      )
+      const page = await renderMatches('/matches?q=tomas')
+      expect(await page.findMatch(' tomas_r Games')).toHaveAccessibleName(/Unnamed opponent/)
+    })
+
     it('says a match needs your signature when it waits on this device’s player', async () => {
       asMe()
       serveWorld()

@@ -23,6 +23,76 @@
         }
       }
     },
+    "/api/v1/matches": {
+      "get": {
+        "summary": "Every match the ledger holds, newest first, a page at a time",
+        "description": "The Matches page's own endpoint, worked out from the stored `match` records on every request. A match was played when the server received its record. Newest first, then by id. Each side lists its players with their confirmed usernames; one side may have none. `meta.page.total` is how many matches the filters keep. For now every match is being scored, with no games won, and `filter[awaitingSignatureFrom]` keeps none: no result is read yet. A match whose terms cannot be shown (another version, damaged, or rated with an empty side) is left out for now.",
+        "operationId": "get_matches",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchesDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A damaged `page[after]`, one made for other filters, a `filter[awaitingSignatureFrom]` that is not a player id, or a `page[size]` that is not a whole number from 1 to 100.",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorsDocument"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "filter[player]",
+            "in": "query",
+            "required": false,
+            "description": "Keeps only matches with a player whose username contains this, ignoring case, once trimmed. Empty means every match.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filter[awaitingSignatureFrom]",
+            "in": "query",
+            "required": false,
+            "description": "Keeps only matches waiting on this player's signature: a player id in lower-case hex.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "page[size]",
+            "in": "query",
+            "required": false,
+            "description": "How many matches a page holds: a whole number from 1 to 100. 25 if left out.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "page[after]",
+            "in": "query",
+            "required": false,
+            "description": "The opaque cursor from the previous page's `links.next`. Left out for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/api/v1/new-match/recent-opponents": {
       "get": {
         "summary": "The New match page's recent opponents",
@@ -397,6 +467,217 @@
           "detail"
         ],
         "title": "JsonApiError"
+      },
+      "MatchAttributes": {
+        "properties": {
+          "playedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Playedat"
+          },
+          "bestOf": {
+            "type": "integer",
+            "enum": [
+              1,
+              3,
+              5,
+              7
+            ],
+            "title": "Bestof"
+          },
+          "rated": {
+            "type": "boolean",
+            "title": "Rated"
+          },
+          "sides": {
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/MatchSide"
+              },
+              {
+                "$ref": "#/components/schemas/MatchSide"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Sides"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ScoringStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "playedAt",
+          "bestOf",
+          "rated",
+          "sides",
+          "status"
+        ],
+        "title": "MatchAttributes",
+        "description": "`playedAt` is when the server received the match. `bestOf` is 1, 3, 5 or 7. One side may\nhave no players; never both."
+      },
+      "MatchPlayer": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Id"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "username"
+        ],
+        "title": "MatchPlayer",
+        "description": "A player of a match: `id` the player id in lower-case hex, `username` their confirmed\nusername."
+      },
+      "MatchResource": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "matches",
+            "title": "Type"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Id"
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/MatchAttributes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "attributes"
+        ],
+        "title": "MatchResource",
+        "description": "A match. `id` is the match id, in lower-case hex."
+      },
+      "MatchSide": {
+        "properties": {
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/MatchPlayer"
+            },
+            "type": "array",
+            "title": "Players"
+          },
+          "gamesWon": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gameswon"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "players",
+          "gamesWon"
+        ],
+        "title": "MatchSide",
+        "description": "One side: its players, none for an opponent nobody names. `gamesWon` is null until a game\nis scored, which for now is always."
+      },
+      "MatchesDocument": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MatchResource"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MatchesMeta"
+          },
+          "links": {
+            "$ref": "#/components/schemas/MatchesLinks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta",
+          "links"
+        ],
+        "title": "MatchesDocument"
+      },
+      "MatchesLinks": {
+        "properties": {
+          "self": {
+            "type": "string",
+            "title": "Self"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "self",
+          "next"
+        ],
+        "title": "MatchesLinks",
+        "description": "`self` is this page's path and query. `next` is the next page's, or null on the last."
+      },
+      "MatchesMeta": {
+        "properties": {
+          "page": {
+            "$ref": "#/components/schemas/MatchesPageMeta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "title": "MatchesMeta",
+        "description": "`page` is about the paging, as the JSON:API cursor pagination profile names it."
+      },
+      "MatchesPageMeta": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "total"
+        ],
+        "title": "MatchesPageMeta",
+        "description": "`total` is how many matches the filters keep, on every page, counted when the page was\nmade."
       },
       "OpponentAttributes": {
         "properties": {
@@ -849,6 +1130,22 @@
         ],
         "title": "RefusedRecordAttributes",
         "description": "The record, a request or a signature on a grant that arrived too old, did not take effect\nand never will. It is still held. `reason` is a code."
+      },
+      "ScoringStatus": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "scoring",
+            "title": "Kind"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "ScoringStatus",
+        "description": "Where the match's result is. For now always `scoring`: no result is read yet."
       },
       "ValidationError": {
         "properties": {

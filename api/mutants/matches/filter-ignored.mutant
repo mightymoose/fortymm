@@ -1,0 +1,9 @@
+# filter[player] keeps every match
+# file: app/services/matches.py
+<<<<
+    if filters.player == "":
+        return matches
+====
+    if True:
+        return matches
+>>>>

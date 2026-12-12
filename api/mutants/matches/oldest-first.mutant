@@ -1,0 +1,12 @@
+# Matches are listed oldest first
+# file: app/services/matches.py
+<<<<
+    return (-microseconds(match.played_at), match.id)
+====
+    return (microseconds(match.played_at), match.id)
+>>>>
+<<<<
+        start = bisect.bisect_right(keys, (-microseconds(after.played_at), after.id))
+====
+        start = bisect.bisect_right(keys, (microseconds(after.played_at), after.id))
+>>>>

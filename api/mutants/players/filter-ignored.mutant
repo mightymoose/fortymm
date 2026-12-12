@@ -3,8 +3,7 @@
 <<<<
     if search == "":
         return players
-    part = _fold(search)
+    return [player for player in players if contains(player.username, search)]
 ====
     return players
-    part = _fold(search)
 >>>>

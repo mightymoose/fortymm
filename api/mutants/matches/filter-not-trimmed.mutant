@@ -1,0 +1,7 @@
+# filter[player] is not trimmed
+# file: app/services/matches.py
+<<<<
+            player=search_of(filter_player), awaiting_signature_from=awaiting_signature_from
+====
+            player=filter_player or "", awaiting_signature_from=awaiting_signature_from
+>>>>

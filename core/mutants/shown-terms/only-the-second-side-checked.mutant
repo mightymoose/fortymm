@@ -1,0 +1,6 @@
+# Only an empty second side hides rated terms.
+<<<<
+    if terms.rated && sides.iter().any(Vec::is_empty) {
+====
+    if terms.rated && sides[1].is_empty() {
+>>>>

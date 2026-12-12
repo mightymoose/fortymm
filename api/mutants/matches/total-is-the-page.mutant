@@ -1,0 +1,7 @@
+# The total counts only the page
+# file: app/services/matches.py
+<<<<
+    return Page(matches=matches, total=len(found), next=next_cursor)
+====
+    return Page(matches=matches, total=len(matches), next=next_cursor)
+>>>>

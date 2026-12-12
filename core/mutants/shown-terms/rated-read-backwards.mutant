@@ -1,0 +1,6 @@
+# Unrated terms are the ones an empty side hides.
+<<<<
+    if terms.rated && sides.iter().any(Vec::is_empty) {
+====
+    if !terms.rated && sides.iter().any(Vec::is_empty) {
+>>>>

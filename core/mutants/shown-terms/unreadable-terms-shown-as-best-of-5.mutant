@@ -1,0 +1,6 @@
+# Terms that cannot be read are shown as best of 5, unrated.
+<<<<
+    let terms = read(bytes).ok()?;
+====
+    let terms = read(bytes).unwrap_or(Terms { best_of: BestOf::Five, rated: false });
+>>>>

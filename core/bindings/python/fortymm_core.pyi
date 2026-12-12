@@ -35,6 +35,37 @@ def hello_body(signer: bytes, environment: int, random: bytes, clock: int | None
     bytes, does not start 0x02 or 0x03, or has no point on the curve; for a random value that is
     not 8 bytes; and for an environment or clock outside 0 to 2^64 - 1."""
 
+# What a stored match shows (core/src/terms.rs, `terms::shown`).
+
+@final
+class MatchTerms:
+    """A match's terms, as it is shown."""
+
+    @property
+    def best_of(self) -> int:
+        """1, 3, 5 or 7: the most games the match can take."""
+
+    @property
+    def rated(self) -> bool:
+        """Whether the match is rated."""
+
+@final
+class ShownMatch:
+    """What a match record shows."""
+
+    @property
+    def sides(self) -> tuple[list[bytes], list[bytes]]:
+        """The two sides, each a list of 32-byte player ids. One may be empty."""
+
+    @property
+    def terms(self) -> MatchTerms | None:
+        """The terms, or None when they cannot be shown: another version, damaged, or rated
+        with an empty side."""
+
+def read_match(body: bytes) -> ShownMatch:
+    """What the match record `body` shows. Raises ValueError for a body that does not decode
+    strictly, or decodes as a record of another kind."""
+
 # The parcel's byte form (core/src/parcel.rs). A record is the pair (body, signature).
 
 class DamagedParcel(ValueError):

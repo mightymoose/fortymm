@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Break which terms a stored match shows in one way at a time (core/mutants/shown-terms/, in src/terms.rs) and check tests/shown_matches.rs catches each in at least 20 cases. No arguments."
+set -euo pipefail
+[ "$#" -eq 0 ] || { echo "core:shown-terms-mutants takes no arguments" >&2; exit 2; }
+cd "$MISE_PROJECT_ROOT"
+exec docker compose run --rm --build core bash mutants/caught.sh shown_matches shown-terms:src/terms.rs

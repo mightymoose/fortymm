@@ -25,15 +25,19 @@ function outcomesOf({ status, sides: [a, b] }: Match): [SideOutcome?, SideOutcom
   }
 }
 
+// What a side with no players shows: an opponent nobody names.
+const unnamedOpponent = 'Unnamed opponent'
+
 // One match in the matches list, the whole row one link to it: the kit's match row, its head
 // line as the Match board draws one, the status (MatchStatusLabel) then one meta span, how many
 // games it was, whether rated and when it was played; its two sides, a pair's players one per
 // line, so a pair never wraps part way through a name (one too long for its line still wraps
 // anywhere), and read out as "a and b", with the part
 // of each username the list's `search` matched marked (Highlight); their
-// games won; and a note for a corrected, not applied or closed result. A provisional username is
-// shown as it is: the status already says a match saved on this phone isn't sent yet. `me` is this
-// device's player, so the status can say when the match waits on its signature.
+// games won; and a note for a corrected, not applied or closed result. A side with no players
+// says "Unnamed opponent". A provisional username is shown as it is: the status already says a
+// match saved on this phone isn't sent yet. `me` is this device's player, so the status can say
+// when the match waits on its signature.
 export function MatchListRow({
   match,
   search,
@@ -49,17 +53,20 @@ export function MatchListRow({
     const side = match.sides[i]
     return {
       key: side.players.map((player) => player.id).join(' '),
-      name: side.players.map((player, j) => (
-        <Fragment key={player.id}>
-          {j > 0 && (
-            <>
-              {' '}
-              <span className="fm-sr">and</span> <br />
-            </>
-          )}
-          <Highlight text={player.username} search={search} />
-        </Fragment>
-      )),
+      name:
+        side.players.length === 0
+          ? unnamedOpponent
+          : side.players.map((player, j) => (
+              <Fragment key={player.id}>
+                {j > 0 && (
+                  <>
+                    {' '}
+                    <span className="fm-sr">and</span> <br />
+                  </>
+                )}
+                <Highlight text={player.username} search={search} />
+              </Fragment>
+            )),
       games: match.status.kind === 'closed' ? undefined : (side.gamesWon ?? 0),
       outcome: outcomes[i],
     }

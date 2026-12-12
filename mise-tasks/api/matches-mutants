@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Break the Matches page's endpoint in one way at a time (api/mutants/matches/) and check its tests catch each in at least 20 tests; the unchanged api must pass. With mutant names (such as oldest-first), runs only those and lists the tests that catch each."
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+docker compose up --detach --wait db >&2
+# The core's generated cases (core/vectors), which the tests' records come from, mounted read-only.
+exec docker compose run --rm --build --no-deps -v "$PWD/core/vectors:/opt/fortymm-core/cases:ro" \
+  -e MUTANT_GROUP=matches -e MUTANT_TESTS=tests/v1/test_matches.py \
+  api bash mutants/endpoint.sh "$@"

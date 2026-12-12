@@ -1,0 +1,7 @@
+# The two sides are swapped
+# file: app/services/matches.py
+<<<<
+            sides=(players(match.sides[0]), players(match.sides[1])),
+====
+            sides=(players(match.sides[1]), players(match.sides[0])),
+>>>>

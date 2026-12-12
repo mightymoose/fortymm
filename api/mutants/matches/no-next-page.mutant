@@ -1,0 +1,7 @@
+# The first page never links a next one
+# file: app/services/matches.py
+<<<<
+    has_more = start + size < len(found)
+====
+    has_more = start > 0 and start + size < len(found)
+>>>>

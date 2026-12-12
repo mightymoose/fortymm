@@ -1,0 +1,7 @@
+# Each page after the first starts with the last match of the page before
+# file: app/services/matches.py
+<<<<
+        start = bisect.bisect_right(keys, (-microseconds(after.played_at), after.id))
+====
+        start = bisect.bisect_left(keys, (-microseconds(after.played_at), after.id))
+>>>>

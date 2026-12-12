@@ -1,0 +1,6 @@
+# Records of every kind are read as matches
+# file: app/db/matches.py
+<<<<
+            .where(records.c.kind == MATCH_KIND)
+====
+>>>>

@@ -2,9 +2,10 @@
 //!
 //! The primitives carry terms as opaque bytes (design section 4, "Match terms"), so a record
 //! decodes whatever its terms hold. This is the product layout of those bytes, with its own
-//! version: [`write`] makes them and [`read`] reads them. Whatever reads writes back to the same
-//! bytes.
+//! version: [`write`] makes them and [`read`] reads them, and [`shown`] gives the terms a match
+//! is shown with. Whatever reads writes back to the same bytes.
 
+use crate::PlayerId;
 use crate::cbor::{self, Value};
 use crate::layout::terms as layout;
 
@@ -106,4 +107,16 @@ pub fn read(bytes: &[u8]) -> Result<Terms, Unreadable> {
         _ => return Err(Unreadable::Damaged),
     };
     Ok(Terms { best_of, rated })
+}
+
+/// The terms a match between `sides` is shown with (design section 4, "Rated needs two sides"):
+/// those `bytes` hold, or `None` when they cannot be shown. That is terms of another layout
+/// version, damaged terms, and rated terms with a side that has no players: an app never creates
+/// such a match, but a record may still hold one, and it is never rated.
+pub fn shown(sides: &[Vec<PlayerId>; 2], bytes: &[u8]) -> Option<Terms> {
+    let terms = read(bytes).ok()?;
+    if terms.rated && sides.iter().any(Vec::is_empty) {
+        return None;
+    }
+    Some(terms)
 }

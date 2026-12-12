@@ -1,0 +1,7 @@
+# Every match is listed as best of 5
+# file: app/v1/matches.py
+<<<<
+            bestOf=match.best_of,
+====
+            bestOf=5,
+>>>>

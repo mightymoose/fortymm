@@ -1,0 +1,7 @@
+# Each page after the first skips a match
+# file: app/services/matches.py
+<<<<
+        start = bisect.bisect_right(keys, (-microseconds(after.played_at), after.id))
+====
+        start = bisect.bisect_right(keys, (-microseconds(after.played_at), after.id)) + 1
+>>>>

@@ -1,0 +1,7 @@
+# The next page's link leaves out filter[player]
+# file: app/v1/matches.py
+<<<<
+    if after.filters.player != "":
+        query.append(("filter[player]", after.filters.player))
+====
+>>>>
