@@ -8,9 +8,6 @@ import { z } from 'zod'
 export const bothScoresMessage = 'Enter both scores to save this game.'
 export const wholeNumberMessage = 'Enter each score as a whole number from 0 to 99.'
 
-// Where a whole score's refusal goes: the form's, not a field's.
-export const refusalPath = 'root'
-
 export type Score = readonly [number, number]
 
 // Why a game's final score is illegal, or null when it is legal. A game is to 11 and has no tie;
@@ -41,12 +38,13 @@ export const scoreSchema = z
         if (value === '') context.addIssue({ code: 'custom', path: [path], message: bothScoresMessage })
       return
     }
-    // The score is wrong, not one side of it, so the reason goes on the pair. Path `root`:
-    // zodResolver puts it in React Hook Form's `errors.root`.
+    // The score is wrong, not one side of it, so the reason goes on both fields.
     const reason = [yours, theirs].every((points) => /^\d+$/.test(points))
       ? illegalGameReason([Number(yours), Number(theirs)])
       : wholeNumberMessage
-    if (reason !== null) context.addIssue({ code: 'custom', path: [refusalPath], message: reason })
+    if (reason !== null)
+      for (const path of ['yours', 'theirs'] as const)
+        context.addIssue({ code: 'custom', path: [path], message: reason })
   })
   .transform(({ yours, theirs }): Score => [Number(yours), Number(theirs)])
 
@@ -54,10 +52,3 @@ export const scoreSchema = z
 export type ScoreValues = z.input<typeof scoreSchema>
 
 export const scoreDefaults: ScoreValues = { yours: '', theirs: '' }
-
-// The refusal of a whole score, if there is one (none for a legal score, or while a field is
-// empty).
-export function refusalOf(values: ScoreValues): string | undefined {
-  return scoreSchema.safeParse(values).error?.issues.find(({ path }) => path[0] === refusalPath)
-    ?.message
-}

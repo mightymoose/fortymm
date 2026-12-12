@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { bothScoresMessage, refusalPath, scoreSchema } from './score-schema.ts'
+import { bothScoresMessage, scoreSchema } from './score-schema.ts'
 
 const issues = (yours: string, theirs: string) =>
   scoreSchema.safeParse({ yours, theirs }).error?.issues.map(({ path, message }) => ({
@@ -29,8 +29,11 @@ test.each([
   ['1a', '11', 'Enter each score as a whole number from 0 to 99.'],
   ['-3', '11', 'Enter each score as a whole number from 0 to 99.'],
   ['11', '7.5', 'Enter each score as a whole number from 0 to 99.'],
-])('%s–%s is refused on the pair: %s', (yours, theirs, message) => {
-  expect(issues(yours, theirs)).toEqual([{ path: refusalPath, message }])
+])('%s–%s is refused on both fields: %s', (yours, theirs, message) => {
+  expect(issues(yours, theirs)).toEqual([
+    { path: 'yours', message },
+    { path: 'theirs', message },
+  ])
 })
 
 test('an empty field is asked for on that field', () => {

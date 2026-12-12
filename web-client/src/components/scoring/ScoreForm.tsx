@@ -4,18 +4,13 @@ import { useForm } from 'react-hook-form'
 import { Button } from '../../design-system/Button.tsx'
 import { Card } from '../../design-system/Card.tsx'
 import { Icon } from '../../design-system/Icon.tsx'
-import {
-  refusalOf,
-  refusalPath,
-  scoreDefaults,
-  scoreSchema,
-  type Score,
-  type ScoreValues,
-} from './ScoreForm/score-schema.ts'
+import { scoreDefaults, scoreSchema, type Score, type ScoreValues } from './ScoreForm/score-schema.ts'
 
+// Each field names the other in `deps`, so a change to one checks both: a reason that is the
+// pair's clears from both fields at once.
 const sides = [
-  { side: 'yours', name: 'You', label: 'Your score' },
-  { side: 'theirs', name: 'Opponent', label: 'Opponent’s score' },
+  { side: 'yours', other: 'theirs', name: 'You', label: 'Your score' },
+  { side: 'theirs', other: 'yours', name: 'Opponent', label: 'Opponent’s score' },
 ] as const
 
 // One game's final score, after the older build's score pad: you on the left, VS, the opponent on
@@ -23,16 +18,12 @@ const sides = [
 // focus. Your field has focus as the form opens.
 //
 // One error line, from the first submit on: the rules' reason a score can't be a game's, marking
-// both fields, or "Enter both scores" on the empty ones. React Hook Form checks again only the
-// field that changed, so the reason, which is the pair's, is checked again on each change.
+// both fields, or "Enter both scores" on the empty ones.
 export function ScoreForm({ game, onSave }: { game: number; onSave: (score: Score) => void }) {
   const {
-    clearErrors,
-    formState: { errors, isSubmitted },
-    getValues,
+    formState: { errors },
     handleSubmit,
     register,
-    setError,
     setFocus,
   } = useForm<ScoreValues, unknown, Score>({
     resolver: zodResolver(scoreSchema),
@@ -44,15 +35,7 @@ export function ScoreForm({ game, onSave }: { game: number; onSave: (score: Scor
     setFocus('yours')
   }, [setFocus])
 
-  const refused = errors.root !== undefined
-  const message = errors.root?.message ?? errors.yours?.message ?? errors.theirs?.message
-
-  function recheckRefusal() {
-    if (!isSubmitted) return
-    const reason = refusalOf(getValues())
-    if (reason === undefined) clearErrors(refusalPath)
-    else setError(refusalPath, { type: 'custom', message: reason })
-  }
+  const message = errors.yours?.message ?? errors.theirs?.message
 
   return (
     <form aria-label={`Game ${game} score`} noValidate onSubmit={handleSubmit(onSave)}>
@@ -64,21 +47,21 @@ export function ScoreForm({ game, onSave }: { game: number; onSave: (score: Scor
         }
       >
         <div className="scoring__pad">
-          {sides.map(({ side, name, label }) => (
+          {sides.map(({ side, other, name, label }) => (
             <div key={side} className={`scoring__side scoring__side--${side}`}>
               <span className="scoring__name" aria-hidden="true">
                 {name}
               </span>
               <div className="scoring__field">
                 <input
-                  {...register(side, { onChange: recheckRefusal })}
+                  {...register(side, { deps: other })}
                   className="fm-input fm-input--num scoring__input"
                   type="text"
                   inputMode="numeric"
                   autoComplete="off"
                   placeholder="0"
                   aria-label={label}
-                  aria-invalid={refused || errors[side] !== undefined || undefined}
+                  aria-invalid={errors[side] !== undefined || undefined}
                   aria-describedby={message === undefined ? undefined : errorId}
                 />
               </div>
