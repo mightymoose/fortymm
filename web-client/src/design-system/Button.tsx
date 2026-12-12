@@ -14,6 +14,7 @@ export type ButtonSize = 'sm' | 'lg' | 'xl'
 // - An icon-only button (isIconOnly) needs an aria-label.
 // - preventFocusOnPress: pressing it leaves the focus where it was (a button in a combobox's list,
 //   so typing still goes to the field).
+// - type="submit" submits the form it is in, as Enter in one of the form's fields does.
 // - className adds a component's own class when a button is part of one, e.g. fm-toast__action.
 export function Button({
   variant,
@@ -25,6 +26,7 @@ export function Button({
   isDisabled,
   disabledReason,
   preventFocusOnPress,
+  type,
   onPress,
   'aria-label': ariaLabel,
   children,
@@ -38,6 +40,7 @@ export function Button({
   isDisabled?: boolean
   disabledReason?: string
   preventFocusOnPress?: boolean
+  type?: 'button' | 'submit'
   onPress?: (e: PressEvent) => void
   'aria-label'?: string
   children: ReactNode
@@ -63,6 +66,7 @@ export function Button({
       aria-label={ariaLabel}
       onPress={explained ? undefined : onPress}
       preventFocusOnPress={preventFocusOnPress}
+      type={type}
       render={(props, { isPending }) => (
         <button
           {...props}

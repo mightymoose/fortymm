@@ -1,4 +1,3 @@
-import { screen } from '@testing-library/react'
 import { beforeEach, describe, expect, vi } from 'vitest'
 import { AppPage } from '../App.page.tsx'
 import { newMatchOpponents } from '../mocks/new-match-opponents.ts'
@@ -153,8 +152,8 @@ describe('NewMatchScreen', () => {
     it('opens game 1 of the saved match', async ({ user }) => {
       const app = await renderWithOtto()
       await user.click(await app.newMatch.findStartMatch())
-      await screen.findByRole('heading', { level: 1, name: 'Game 1' })
-      expect(app.path).toBe(`/matches/${saved}/games/1/scores/new`)
+      await app.scoring.findHeading(1)
+      expect(app.path).toBe(`/matches/${saved}/games/1/scores/edit`)
     })
 
     it('saves once when pressed again while it saves', async ({ user }) => {
@@ -197,8 +196,8 @@ describe('NewMatchScreen', () => {
         const app = await renderWithOtto()
         await user.click(await app.newMatch.findStartMatch())
         await user.click(await app.newMatch.findTryAgainSaving())
-        await screen.findByRole('heading', { level: 1, name: 'Game 1' })
-        expect(app.path).toBe(`/matches/${saved}/games/1/scores/new`)
+        await app.scoring.findHeading(1)
+        expect(app.path).toBe(`/matches/${saved}/games/1/scores/edit`)
       })
     })
   })

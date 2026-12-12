@@ -19,7 +19,7 @@ export class NewMatchPage {
     this.heading = page.getByRole('heading', { level: 1, name: 'New match' })
     this.startMatch = page.getByRole('button', { name: 'Start match' })
     this.saveFailed = page.getByText('This match couldn’t be saved on this device.')
-    this.gameOneHeading = page.getByRole('heading', { level: 1, name: 'Game 1' })
+    this.gameOneHeading = page.getByRole('heading', { level: 1, name: 'Enter game 1 score.' })
   }
 
   async goto() {
@@ -33,10 +33,10 @@ export class NewMatchPage {
   }
 
   // The id of the match whose scoring page is open, from the address
-  // (/matches/<id>/games/1/scores/new).
+  // (/matches/<id>/games/1/scores/edit).
   async findOpenMatchId(): Promise<string> {
     await this.gameOneHeading.waitFor()
-    const match = /^\/matches\/([0-9a-f]{64})\/games\/1\/scores\/new$/.exec(
+    const match = /^\/matches\/([0-9a-f]{64})\/games\/1\/scores\/edit$/.exec(
       new URL(this.page.url()).pathname,
     )
     if (!match) throw new Error(`not a match's scoring page: ${this.page.url()}`)

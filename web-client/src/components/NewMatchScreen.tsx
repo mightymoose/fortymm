@@ -54,7 +54,7 @@ export function NewMatchScreen() {
     }
     // Saved: Start match stays busy until game 1's page replaces this one.
     void navigate({
-      to: '/matches/$matchId/games/$gameNumber/scores/new',
+      to: '/matches/$matchId/games/$gameNumber/scores/edit',
       params: { matchId: started.matchId, gameNumber: '1' },
     })
   }
