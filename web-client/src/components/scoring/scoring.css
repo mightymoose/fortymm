@@ -1,0 +1,82 @@
+/* The scoring screen, after the older build's (its ScoringScreen.css): the title in the display
+   font, uppercase; one card holding the pad and the error line, Save game in its foot. At most
+   720px wide, centred. */
+.scoring {
+  max-width: 720px;
+  margin: 0 auto;
+}
+.scoring__title {
+  margin: 0 0 var(--s-6);
+  font: 400 32px / 1 var(--font-display);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--fg-1);
+}
+
+/* Three columns, you, VS, the opponent, over two rows, the names then the fields. Each side spans
+   both rows as a subgrid, so the fields share the second row and VS centres on them. */
+.scoring__pad {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: var(--s-2) var(--s-4);
+  align-items: end;
+  margin-bottom: var(--s-4);
+}
+.scoring__side {
+  display: grid;
+  grid-row: 1 / 3;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+.scoring__side--yours {
+  grid-column: 1;
+}
+.scoring__side--theirs {
+  grid-column: 3;
+  text-align: right;
+}
+/* The field's box, the side's width: its width sizes the score's digits (below). */
+.scoring__field {
+  min-width: 0;
+  container-type: inline-size;
+}
+.scoring__name {
+  overflow: hidden;
+  font: 600 var(--text-base) / var(--lh-snug) var(--font-ui);
+  color: var(--fg-1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Two digits always fit the field: the score's full size where the side is wide enough, smaller
+   on a narrow phone, never cut off. Two of the number font's digits are about 1.21em wide, so the
+   room inside the padding and the 1px edges is divided by 1.3. */
+.scoring__input {
+  height: auto;
+  padding: var(--s-3);
+  font-size: min(var(--text-score), calc((100cqi - 2 * var(--s-3) - 2px) / 1.3));
+  line-height: 1;
+  text-align: center;
+}
+.scoring__input::selection {
+  background: var(--accent-soft);
+  color: var(--fg-1);
+}
+/* The placeholder 0, dimmed well below a typed score: a hint, not a score. In the display font,
+   whose 0 has no dot, at the same size. Gone while the field has focus. */
+.scoring__input::placeholder {
+  font-family: var(--font-display);
+  color: color-mix(in srgb, var(--fg-disabled) 45%, transparent);
+  opacity: 1;
+}
+.scoring__input:focus::placeholder {
+  color: transparent;
+}
+.scoring__vs {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+  font: 600 var(--text-xs) / 1 var(--font-ui);
+  letter-spacing: 0.08em;
+  color: var(--fg-3);
+}

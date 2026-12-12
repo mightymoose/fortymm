@@ -27,7 +27,7 @@ import { Route as AppMatchesMatchIdRouteImport } from './routes/_app/matches/$ma
 import { Route as AppMatchesNewRouteImport } from './routes/_app/matches/new'
 import { Route as AppPlayersIndexRouteImport } from './routes/_app/players/index'
 import { Route as AppPlayersPlayerIdRouteImport } from './routes/_app/players/$playerId'
-import { Route as AppMatchesMatchIdGamesGameNumberScoresNewRouteImport } from './routes/_app/matches/$matchId_.games.$gameNumber.scores.new'
+import { Route as AppMatchesMatchIdGamesGameNumberScoresEditRouteImport } from './routes/_app/matches/$matchId_.games.$gameNumber.scores.edit'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -118,10 +118,10 @@ const AppPlayersPlayerIdRoute = AppPlayersPlayerIdRouteImport.update({
   path: '/players/$playerId',
   getParentRoute: () => AppRoute,
 } as any)
-const AppMatchesMatchIdGamesGameNumberScoresNewRoute =
-  AppMatchesMatchIdGamesGameNumberScoresNewRouteImport.update({
-    id: '/matches/$matchId_/games/$gameNumber/scores/new',
-    path: '/matches/$matchId/games/$gameNumber/scores/new',
+const AppMatchesMatchIdGamesGameNumberScoresEditRoute =
+  AppMatchesMatchIdGamesGameNumberScoresEditRouteImport.update({
+    id: '/matches/$matchId_/games/$gameNumber/scores/edit',
+    path: '/matches/$matchId/games/$gameNumber/scores/edit',
     getParentRoute: () => AppRoute,
   } as any)
 
@@ -143,7 +143,7 @@ export interface FileRoutesByFullPath {
   '/players/$playerId': typeof AppPlayersPlayerIdRoute
   '/matches/': typeof AppMatchesIndexRoute
   '/players/': typeof AppPlayersIndexRoute
-  '/matches/$matchId/games/$gameNumber/scores/new': typeof AppMatchesMatchIdGamesGameNumberScoresNewRoute
+  '/matches/$matchId/games/$gameNumber/scores/edit': typeof AppMatchesMatchIdGamesGameNumberScoresEditRoute
 }
 export interface FileRoutesByTo {
   '/health': typeof HealthRoute
@@ -163,7 +163,7 @@ export interface FileRoutesByTo {
   '/players/$playerId': typeof AppPlayersPlayerIdRoute
   '/matches': typeof AppMatchesIndexRoute
   '/players': typeof AppPlayersIndexRoute
-  '/matches/$matchId/games/$gameNumber/scores/new': typeof AppMatchesMatchIdGamesGameNumberScoresNewRoute
+  '/matches/$matchId/games/$gameNumber/scores/edit': typeof AppMatchesMatchIdGamesGameNumberScoresEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -185,7 +185,7 @@ export interface FileRoutesById {
   '/_app/players/$playerId': typeof AppPlayersPlayerIdRoute
   '/_app/matches/': typeof AppMatchesIndexRoute
   '/_app/players/': typeof AppPlayersIndexRoute
-  '/_app/matches/$matchId_/games/$gameNumber/scores/new': typeof AppMatchesMatchIdGamesGameNumberScoresNewRoute
+  '/_app/matches/$matchId_/games/$gameNumber/scores/edit': typeof AppMatchesMatchIdGamesGameNumberScoresEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -207,7 +207,7 @@ export interface FileRouteTypes {
     | '/players/$playerId'
     | '/matches/'
     | '/players/'
-    | '/matches/$matchId/games/$gameNumber/scores/new'
+    | '/matches/$matchId/games/$gameNumber/scores/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/health'
@@ -227,7 +227,7 @@ export interface FileRouteTypes {
     | '/players/$playerId'
     | '/matches'
     | '/players'
-    | '/matches/$matchId/games/$gameNumber/scores/new'
+    | '/matches/$matchId/games/$gameNumber/scores/edit'
   id:
     | '__root__'
     | '/_app'
@@ -248,7 +248,7 @@ export interface FileRouteTypes {
     | '/_app/players/$playerId'
     | '/_app/matches/'
     | '/_app/players/'
-    | '/_app/matches/$matchId_/games/$gameNumber/scores/new'
+    | '/_app/matches/$matchId_/games/$gameNumber/scores/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -392,11 +392,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPlayersPlayerIdRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/matches/$matchId_/games/$gameNumber/scores/new': {
-      id: '/_app/matches/$matchId_/games/$gameNumber/scores/new'
-      path: '/matches/$matchId/games/$gameNumber/scores/new'
-      fullPath: '/matches/$matchId/games/$gameNumber/scores/new'
-      preLoaderRoute: typeof AppMatchesMatchIdGamesGameNumberScoresNewRouteImport
+    '/_app/matches/$matchId_/games/$gameNumber/scores/edit': {
+      id: '/_app/matches/$matchId_/games/$gameNumber/scores/edit'
+      path: '/matches/$matchId/games/$gameNumber/scores/edit'
+      fullPath: '/matches/$matchId/games/$gameNumber/scores/edit'
+      preLoaderRoute: typeof AppMatchesMatchIdGamesGameNumberScoresEditRouteImport
       parentRoute: typeof AppRoute
     }
   }
@@ -411,7 +411,7 @@ interface AppRouteChildren {
   AppPlayersPlayerIdRoute: typeof AppPlayersPlayerIdRoute
   AppMatchesIndexRoute: typeof AppMatchesIndexRoute
   AppPlayersIndexRoute: typeof AppPlayersIndexRoute
-  AppMatchesMatchIdGamesGameNumberScoresNewRoute: typeof AppMatchesMatchIdGamesGameNumberScoresNewRoute
+  AppMatchesMatchIdGamesGameNumberScoresEditRoute: typeof AppMatchesMatchIdGamesGameNumberScoresEditRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -423,8 +423,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppPlayersPlayerIdRoute: AppPlayersPlayerIdRoute,
   AppMatchesIndexRoute: AppMatchesIndexRoute,
   AppPlayersIndexRoute: AppPlayersIndexRoute,
-  AppMatchesMatchIdGamesGameNumberScoresNewRoute:
-    AppMatchesMatchIdGamesGameNumberScoresNewRoute,
+  AppMatchesMatchIdGamesGameNumberScoresEditRoute:
+    AppMatchesMatchIdGamesGameNumberScoresEditRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
