@@ -1,0 +1,7 @@
+# A value of another version is read as damaged.
+<<<<
+            return Err(Unreadable::AnotherVersion(*version));
+====
+            let _ = version;
+            return Err(Unreadable::Damaged);
+>>>>

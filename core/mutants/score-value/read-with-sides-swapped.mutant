@@ -1,0 +1,8 @@
+# The points are read second side first.
+<<<<
+                first: side(*first)?,
+                second: side(*second)?,
+====
+                first: side(*second)?,
+                second: side(*first)?,
+>>>>

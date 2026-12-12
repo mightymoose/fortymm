@@ -1,0 +1,7109 @@
+{
+  "about": "A temporary score's value, layout version 1 (core/FORMAT.md section 8). Written by core/tests/score_value.rs. Each case gives bytes and what reading them must give: the points (first side, then second side), cleared, another layout version, or damaged. The group \"good\" holds the cleared value and the points of every pair of a list of numbers, and its bytes are what writing each value must make.",
+  "cases": [
+    {
+      "bytes": "a10001",
+      "expected": "cleared",
+      "group": "good",
+      "name": "good/cleared"
+    },
+    {
+      "bytes": "a2000101820000",
+      "expected": {
+        "points": [
+          0,
+          0
+        ]
+      },
+      "group": "good",
+      "name": "good/0-0"
+    },
+    {
+      "bytes": "a2000101820001",
+      "expected": {
+        "points": [
+          0,
+          1
+        ]
+      },
+      "group": "good",
+      "name": "good/0-1"
+    },
+    {
+      "bytes": "a2000101820009",
+      "expected": {
+        "points": [
+          0,
+          9
+        ]
+      },
+      "group": "good",
+      "name": "good/0-9"
+    },
+    {
+      "bytes": "a200010182000b",
+      "expected": {
+        "points": [
+          0,
+          11
+        ]
+      },
+      "group": "good",
+      "name": "good/0-11"
+    },
+    {
+      "bytes": "a200010182000d",
+      "expected": {
+        "points": [
+          0,
+          13
+        ]
+      },
+      "group": "good",
+      "name": "good/0-13"
+    },
+    {
+      "bytes": "a2000101820017",
+      "expected": {
+        "points": [
+          0,
+          23
+        ]
+      },
+      "group": "good",
+      "name": "good/0-23"
+    },
+    {
+      "bytes": "a200010182001818",
+      "expected": {
+        "points": [
+          0,
+          24
+        ]
+      },
+      "group": "good",
+      "name": "good/0-24"
+    },
+    {
+      "bytes": "a2000101820018ff",
+      "expected": {
+        "points": [
+          0,
+          255
+        ]
+      },
+      "group": "good",
+      "name": "good/0-255"
+    },
+    {
+      "bytes": "a20001018200190100",
+      "expected": {
+        "points": [
+          0,
+          256
+        ]
+      },
+      "group": "good",
+      "name": "good/0-256"
+    },
+    {
+      "bytes": "a2000101820019ffff",
+      "expected": {
+        "points": [
+          0,
+          65535
+        ]
+      },
+      "group": "good",
+      "name": "good/0-65535"
+    },
+    {
+      "bytes": "a200010182001a00010000",
+      "expected": {
+        "points": [
+          0,
+          65536
+        ]
+      },
+      "group": "good",
+      "name": "good/0-65536"
+    },
+    {
+      "bytes": "a200010182001affffffff",
+      "expected": {
+        "points": [
+          0,
+          4294967295
+        ]
+      },
+      "group": "good",
+      "name": "good/0-4294967295"
+    },
+    {
+      "bytes": "a2000101820100",
+      "expected": {
+        "points": [
+          1,
+          0
+        ]
+      },
+      "group": "good",
+      "name": "good/1-0"
+    },
+    {
+      "bytes": "a2000101820101",
+      "expected": {
+        "points": [
+          1,
+          1
+        ]
+      },
+      "group": "good",
+      "name": "good/1-1"
+    },
+    {
+      "bytes": "a2000101820109",
+      "expected": {
+        "points": [
+          1,
+          9
+        ]
+      },
+      "group": "good",
+      "name": "good/1-9"
+    },
+    {
+      "bytes": "a200010182010b",
+      "expected": {
+        "points": [
+          1,
+          11
+        ]
+      },
+      "group": "good",
+      "name": "good/1-11"
+    },
+    {
+      "bytes": "a200010182010d",
+      "expected": {
+        "points": [
+          1,
+          13
+        ]
+      },
+      "group": "good",
+      "name": "good/1-13"
+    },
+    {
+      "bytes": "a2000101820117",
+      "expected": {
+        "points": [
+          1,
+          23
+        ]
+      },
+      "group": "good",
+      "name": "good/1-23"
+    },
+    {
+      "bytes": "a200010182011818",
+      "expected": {
+        "points": [
+          1,
+          24
+        ]
+      },
+      "group": "good",
+      "name": "good/1-24"
+    },
+    {
+      "bytes": "a2000101820118ff",
+      "expected": {
+        "points": [
+          1,
+          255
+        ]
+      },
+      "group": "good",
+      "name": "good/1-255"
+    },
+    {
+      "bytes": "a20001018201190100",
+      "expected": {
+        "points": [
+          1,
+          256
+        ]
+      },
+      "group": "good",
+      "name": "good/1-256"
+    },
+    {
+      "bytes": "a2000101820119ffff",
+      "expected": {
+        "points": [
+          1,
+          65535
+        ]
+      },
+      "group": "good",
+      "name": "good/1-65535"
+    },
+    {
+      "bytes": "a200010182011a00010000",
+      "expected": {
+        "points": [
+          1,
+          65536
+        ]
+      },
+      "group": "good",
+      "name": "good/1-65536"
+    },
+    {
+      "bytes": "a200010182011affffffff",
+      "expected": {
+        "points": [
+          1,
+          4294967295
+        ]
+      },
+      "group": "good",
+      "name": "good/1-4294967295"
+    },
+    {
+      "bytes": "a2000101820900",
+      "expected": {
+        "points": [
+          9,
+          0
+        ]
+      },
+      "group": "good",
+      "name": "good/9-0"
+    },
+    {
+      "bytes": "a2000101820901",
+      "expected": {
+        "points": [
+          9,
+          1
+        ]
+      },
+      "group": "good",
+      "name": "good/9-1"
+    },
+    {
+      "bytes": "a2000101820909",
+      "expected": {
+        "points": [
+          9,
+          9
+        ]
+      },
+      "group": "good",
+      "name": "good/9-9"
+    },
+    {
+      "bytes": "a200010182090b",
+      "expected": {
+        "points": [
+          9,
+          11
+        ]
+      },
+      "group": "good",
+      "name": "good/9-11"
+    },
+    {
+      "bytes": "a200010182090d",
+      "expected": {
+        "points": [
+          9,
+          13
+        ]
+      },
+      "group": "good",
+      "name": "good/9-13"
+    },
+    {
+      "bytes": "a2000101820917",
+      "expected": {
+        "points": [
+          9,
+          23
+        ]
+      },
+      "group": "good",
+      "name": "good/9-23"
+    },
+    {
+      "bytes": "a200010182091818",
+      "expected": {
+        "points": [
+          9,
+          24
+        ]
+      },
+      "group": "good",
+      "name": "good/9-24"
+    },
+    {
+      "bytes": "a2000101820918ff",
+      "expected": {
+        "points": [
+          9,
+          255
+        ]
+      },
+      "group": "good",
+      "name": "good/9-255"
+    },
+    {
+      "bytes": "a20001018209190100",
+      "expected": {
+        "points": [
+          9,
+          256
+        ]
+      },
+      "group": "good",
+      "name": "good/9-256"
+    },
+    {
+      "bytes": "a2000101820919ffff",
+      "expected": {
+        "points": [
+          9,
+          65535
+        ]
+      },
+      "group": "good",
+      "name": "good/9-65535"
+    },
+    {
+      "bytes": "a200010182091a00010000",
+      "expected": {
+        "points": [
+          9,
+          65536
+        ]
+      },
+      "group": "good",
+      "name": "good/9-65536"
+    },
+    {
+      "bytes": "a200010182091affffffff",
+      "expected": {
+        "points": [
+          9,
+          4294967295
+        ]
+      },
+      "group": "good",
+      "name": "good/9-4294967295"
+    },
+    {
+      "bytes": "a2000101820b00",
+      "expected": {
+        "points": [
+          11,
+          0
+        ]
+      },
+      "group": "good",
+      "name": "good/11-0"
+    },
+    {
+      "bytes": "a2000101820b01",
+      "expected": {
+        "points": [
+          11,
+          1
+        ]
+      },
+      "group": "good",
+      "name": "good/11-1"
+    },
+    {
+      "bytes": "a2000101820b09",
+      "expected": {
+        "points": [
+          11,
+          9
+        ]
+      },
+      "group": "good",
+      "name": "good/11-9"
+    },
+    {
+      "bytes": "a2000101820b0b",
+      "expected": {
+        "points": [
+          11,
+          11
+        ]
+      },
+      "group": "good",
+      "name": "good/11-11"
+    },
+    {
+      "bytes": "a2000101820b0d",
+      "expected": {
+        "points": [
+          11,
+          13
+        ]
+      },
+      "group": "good",
+      "name": "good/11-13"
+    },
+    {
+      "bytes": "a2000101820b17",
+      "expected": {
+        "points": [
+          11,
+          23
+        ]
+      },
+      "group": "good",
+      "name": "good/11-23"
+    },
+    {
+      "bytes": "a2000101820b1818",
+      "expected": {
+        "points": [
+          11,
+          24
+        ]
+      },
+      "group": "good",
+      "name": "good/11-24"
+    },
+    {
+      "bytes": "a2000101820b18ff",
+      "expected": {
+        "points": [
+          11,
+          255
+        ]
+      },
+      "group": "good",
+      "name": "good/11-255"
+    },
+    {
+      "bytes": "a2000101820b190100",
+      "expected": {
+        "points": [
+          11,
+          256
+        ]
+      },
+      "group": "good",
+      "name": "good/11-256"
+    },
+    {
+      "bytes": "a2000101820b19ffff",
+      "expected": {
+        "points": [
+          11,
+          65535
+        ]
+      },
+      "group": "good",
+      "name": "good/11-65535"
+    },
+    {
+      "bytes": "a2000101820b1a00010000",
+      "expected": {
+        "points": [
+          11,
+          65536
+        ]
+      },
+      "group": "good",
+      "name": "good/11-65536"
+    },
+    {
+      "bytes": "a2000101820b1affffffff",
+      "expected": {
+        "points": [
+          11,
+          4294967295
+        ]
+      },
+      "group": "good",
+      "name": "good/11-4294967295"
+    },
+    {
+      "bytes": "a2000101820d00",
+      "expected": {
+        "points": [
+          13,
+          0
+        ]
+      },
+      "group": "good",
+      "name": "good/13-0"
+    },
+    {
+      "bytes": "a2000101820d01",
+      "expected": {
+        "points": [
+          13,
+          1
+        ]
+      },
+      "group": "good",
+      "name": "good/13-1"
+    },
+    {
+      "bytes": "a2000101820d09",
+      "expected": {
+        "points": [
+          13,
+          9
+        ]
+      },
+      "group": "good",
+      "name": "good/13-9"
+    },
+    {
+      "bytes": "a2000101820d0b",
+      "expected": {
+        "points": [
+          13,
+          11
+        ]
+      },
+      "group": "good",
+      "name": "good/13-11"
+    },
+    {
+      "bytes": "a2000101820d0d",
+      "expected": {
+        "points": [
+          13,
+          13
+        ]
+      },
+      "group": "good",
+      "name": "good/13-13"
+    },
+    {
+      "bytes": "a2000101820d17",
+      "expected": {
+        "points": [
+          13,
+          23
+        ]
+      },
+      "group": "good",
+      "name": "good/13-23"
+    },
+    {
+      "bytes": "a2000101820d1818",
+      "expected": {
+        "points": [
+          13,
+          24
+        ]
+      },
+      "group": "good",
+      "name": "good/13-24"
+    },
+    {
+      "bytes": "a2000101820d18ff",
+      "expected": {
+        "points": [
+          13,
+          255
+        ]
+      },
+      "group": "good",
+      "name": "good/13-255"
+    },
+    {
+      "bytes": "a2000101820d190100",
+      "expected": {
+        "points": [
+          13,
+          256
+        ]
+      },
+      "group": "good",
+      "name": "good/13-256"
+    },
+    {
+      "bytes": "a2000101820d19ffff",
+      "expected": {
+        "points": [
+          13,
+          65535
+        ]
+      },
+      "group": "good",
+      "name": "good/13-65535"
+    },
+    {
+      "bytes": "a2000101820d1a00010000",
+      "expected": {
+        "points": [
+          13,
+          65536
+        ]
+      },
+      "group": "good",
+      "name": "good/13-65536"
+    },
+    {
+      "bytes": "a2000101820d1affffffff",
+      "expected": {
+        "points": [
+          13,
+          4294967295
+        ]
+      },
+      "group": "good",
+      "name": "good/13-4294967295"
+    },
+    {
+      "bytes": "a2000101821700",
+      "expected": {
+        "points": [
+          23,
+          0
+        ]
+      },
+      "group": "good",
+      "name": "good/23-0"
+    },
+    {
+      "bytes": "a2000101821701",
+      "expected": {
+        "points": [
+          23,
+          1
+        ]
+      },
+      "group": "good",
+      "name": "good/23-1"
+    },
+    {
+      "bytes": "a2000101821709",
+      "expected": {
+        "points": [
+          23,
+          9
+        ]
+      },
+      "group": "good",
+      "name": "good/23-9"
+    },
+    {
+      "bytes": "a200010182170b",
+      "expected": {
+        "points": [
+          23,
+          11
+        ]
+      },
+      "group": "good",
+      "name": "good/23-11"
+    },
+    {
+      "bytes": "a200010182170d",
+      "expected": {
+        "points": [
+          23,
+          13
+        ]
+      },
+      "group": "good",
+      "name": "good/23-13"
+    },
+    {
+      "bytes": "a2000101821717",
+      "expected": {
+        "points": [
+          23,
+          23
+        ]
+      },
+      "group": "good",
+      "name": "good/23-23"
+    },
+    {
+      "bytes": "a200010182171818",
+      "expected": {
+        "points": [
+          23,
+          24
+        ]
+      },
+      "group": "good",
+      "name": "good/23-24"
+    },
+    {
+      "bytes": "a2000101821718ff",
+      "expected": {
+        "points": [
+          23,
+          255
+        ]
+      },
+      "group": "good",
+      "name": "good/23-255"
+    },
+    {
+      "bytes": "a20001018217190100",
+      "expected": {
+        "points": [
+          23,
+          256
+        ]
+      },
+      "group": "good",
+      "name": "good/23-256"
+    },
+    {
+      "bytes": "a2000101821719ffff",
+      "expected": {
+        "points": [
+          23,
+          65535
+        ]
+      },
+      "group": "good",
+      "name": "good/23-65535"
+    },
+    {
+      "bytes": "a200010182171a00010000",
+      "expected": {
+        "points": [
+          23,
+          65536
+        ]
+      },
+      "group": "good",
+      "name": "good/23-65536"
+    },
+    {
+      "bytes": "a200010182171affffffff",
+      "expected": {
+        "points": [
+          23,
+          4294967295
+        ]
+      },
+      "group": "good",
+      "name": "good/23-4294967295"
+    },
+    {
+      "bytes": "a200010182181800",
+      "expected": {
+        "points": [
+          24,
+          0
+        ]
+      },
+      "group": "good",
+      "name": "good/24-0"
+    },
+    {
+      "bytes": "a200010182181801",
+      "expected": {
+        "points": [
+          24,
+          1
+        ]
+      },
+      "group": "good",
+      "name": "good/24-1"
+    },
+    {
+      "bytes": "a200010182181809",
+      "expected": {
+        "points": [
+          24,
+          9
+        ]
+      },
+      "group": "good",
+      "name": "good/24-9"
+    },
+    {
+      "bytes": "a20001018218180b",
+      "expected": {
+        "points": [
+          24,
+          11
+        ]
+      },
+      "group": "good",
+      "name": "good/24-11"
+    },
+    {
+      "bytes": "a20001018218180d",
+      "expected": {
+        "points": [
+          24,
+          13
+        ]
+      },
+      "group": "good",
+      "name": "good/24-13"
+    },
+    {
+      "bytes": "a200010182181817",
+      "expected": {
+        "points": [
+          24,
+          23
+        ]
+      },
+      "group": "good",
+      "name": "good/24-23"
+    },
+    {
+      "bytes": "a20001018218181818",
+      "expected": {
+        "points": [
+          24,
+          24
+        ]
+      },
+      "group": "good",
+      "name": "good/24-24"
+    },
+    {
+      "bytes": "a200010182181818ff",
+      "expected": {
+        "points": [
+          24,
+          255
+        ]
+      },
+      "group": "good",
+      "name": "good/24-255"
+    },
+    {
+      "bytes": "a2000101821818190100",
+      "expected": {
+        "points": [
+          24,
+          256
+        ]
+      },
+      "group": "good",
+      "name": "good/24-256"
+    },
+    {
+      "bytes": "a200010182181819ffff",
+      "expected": {
+        "points": [
+          24,
+          65535
+        ]
+      },
+      "group": "good",
+      "name": "good/24-65535"
+    },
+    {
+      "bytes": "a20001018218181a00010000",
+      "expected": {
+        "points": [
+          24,
+          65536
+        ]
+      },
+      "group": "good",
+      "name": "good/24-65536"
+    },
+    {
+      "bytes": "a20001018218181affffffff",
+      "expected": {
+        "points": [
+          24,
+          4294967295
+        ]
+      },
+      "group": "good",
+      "name": "good/24-4294967295"
+    },
+    {
+      "bytes": "a20001018218ff00",
+      "expected": {
+        "points": [
+          255,
+          0
+        ]
+      },
+      "group": "good",
+      "name": "good/255-0"
+    },
+    {
+      "bytes": "a20001018218ff01",
+      "expected": {
+        "points": [
+          255,
+          1
+        ]
+      },
+      "group": "good",
+      "name": "good/255-1"
+    },
+    {
+      "bytes": "a20001018218ff09",
+      "expected": {
+        "points": [
+          255,
+          9
+        ]
+      },
+      "group": "good",
+      "name": "good/255-9"
+    },
+    {
+      "bytes": "a20001018218ff0b",
+      "expected": {
+        "points": [
+          255,
+          11
+        ]
+      },
+      "group": "good",
+      "name": "good/255-11"
+    },
+    {
+      "bytes": "a20001018218ff0d",
+      "expected": {
+        "points": [
+          255,
+          13
+        ]
+      },
+      "group": "good",
+      "name": "good/255-13"
+    },
+    {
+      "bytes": "a20001018218ff17",
+      "expected": {
+        "points": [
+          255,
+          23
+        ]
+      },
+      "group": "good",
+      "name": "good/255-23"
+    },
+    {
+      "bytes": "a20001018218ff1818",
+      "expected": {
+        "points": [
+          255,
+          24
+        ]
+      },
+      "group": "good",
+      "name": "good/255-24"
+    },
+    {
+      "bytes": "a20001018218ff18ff",
+      "expected": {
+        "points": [
+          255,
+          255
+        ]
+      },
+      "group": "good",
+      "name": "good/255-255"
+    },
+    {
+      "bytes": "a20001018218ff190100",
+      "expected": {
+        "points": [
+          255,
+          256
+        ]
+      },
+      "group": "good",
+      "name": "good/255-256"
+    },
+    {
+      "bytes": "a20001018218ff19ffff",
+      "expected": {
+        "points": [
+          255,
+          65535
+        ]
+      },
+      "group": "good",
+      "name": "good/255-65535"
+    },
+    {
+      "bytes": "a20001018218ff1a00010000",
+      "expected": {
+        "points": [
+          255,
+          65536
+        ]
+      },
+      "group": "good",
+      "name": "good/255-65536"
+    },
+    {
+      "bytes": "a20001018218ff1affffffff",
+      "expected": {
+        "points": [
+          255,
+          4294967295
+        ]
+      },
+      "group": "good",
+      "name": "good/255-4294967295"
+    },
+    {
+      "bytes": "a20001018219010000",
+      "expected": {
+        "points": [
+          256,
+          0
+        ]
+      },
+      "group": "good",
+      "name": "good/256-0"
+    },
+    {
+      "bytes": "a20001018219010001",
+      "expected": {
+        "points": [
+          256,
+          1
+        ]
+      },
+      "group": "good",
+      "name": "good/256-1"
+    },
+    {
+      "bytes": "a20001018219010009",
+      "expected": {
+        "points": [
+          256,
+          9
+        ]
+      },
+      "group": "good",
+      "name": "good/256-9"
+    },
+    {
+      "bytes": "a2000101821901000b",
+      "expected": {
+        "points": [
+          256,
+          11
+        ]
+      },
+      "group": "good",
+      "name": "good/256-11"
+    },
+    {
+      "bytes": "a2000101821901000d",
+      "expected": {
+        "points": [
+          256,
+          13
+        ]
+      },
+      "group": "good",
+      "name": "good/256-13"
+    },
+    {
+      "bytes": "a20001018219010017",
+      "expected": {
+        "points": [
+          256,
+          23
+        ]
+      },
+      "group": "good",
+      "name": "good/256-23"
+    },
+    {
+      "bytes": "a2000101821901001818",
+      "expected": {
+        "points": [
+          256,
+          24
+        ]
+      },
+      "group": "good",
+      "name": "good/256-24"
+    },
+    {
+      "bytes": "a20001018219010018ff",
+      "expected": {
+        "points": [
+          256,
+          255
+        ]
+      },
+      "group": "good",
+      "name": "good/256-255"
+    },
+    {
+      "bytes": "a200010182190100190100",
+      "expected": {
+        "points": [
+          256,
+          256
+        ]
+      },
+      "group": "good",
+      "name": "good/256-256"
+    },
+    {
+      "bytes": "a20001018219010019ffff",
+      "expected": {
+        "points": [
+          256,
+          65535
+        ]
+      },
+      "group": "good",
+      "name": "good/256-65535"
+    },
+    {
+      "bytes": "a2000101821901001a00010000",
+      "expected": {
+        "points": [
+          256,
+          65536
+        ]
+      },
+      "group": "good",
+      "name": "good/256-65536"
+    },
+    {
+      "bytes": "a2000101821901001affffffff",
+      "expected": {
+        "points": [
+          256,
+          4294967295
+        ]
+      },
+      "group": "good",
+      "name": "good/256-4294967295"
+    },
+    {
+      "bytes": "a20001018219ffff00",
+      "expected": {
+        "points": [
+          65535,
+          0
+        ]
+      },
+      "group": "good",
+      "name": "good/65535-0"
+    },
+    {
+      "bytes": "a20001018219ffff01",
+      "expected": {
+        "points": [
+          65535,
+          1
+        ]
+      },
+      "group": "good",
+      "name": "good/65535-1"
+    },
+    {
+      "bytes": "a20001018219ffff09",
+      "expected": {
+        "points": [
+          65535,
+          9
+        ]
+      },
+      "group": "good",
+      "name": "good/65535-9"
+    },
+    {
+      "bytes": "a20001018219ffff0b",
+      "expected": {
+        "points": [
+          65535,
+          11
+        ]
+      },
+      "group": "good",
+      "name": "good/65535-11"
+    },
+    {
+      "bytes": "a20001018219ffff0d",
+      "expected": {
+        "points": [
+          65535,
+          13
+        ]
+      },
+      "group": "good",
+      "name": "good/65535-13"
+    },
+    {
+      "bytes": "a20001018219ffff17",
+      "expected": {
+        "points": [
+          65535,
+          23
+        ]
+      },
+      "group": "good",
+      "name": "good/65535-23"
+    },
+    {
+      "bytes": "a20001018219ffff1818",
+      "expected": {
+        "points": [
+          65535,
+          24
+        ]
+      },
+      "group": "good",
+      "name": "good/65535-24"
+    },
+    {
+      "bytes": "a20001018219ffff18ff",
+      "expected": {
+        "points": [
+          65535,
+          255
+        ]
+      },
+      "group": "good",
+      "name": "good/65535-255"
+    },
+    {
+      "bytes": "a20001018219ffff190100",
+      "expected": {
+        "points": [
+          65535,
+          256
+        ]
+      },
+      "group": "good",
+      "name": "good/65535-256"
+    },
+    {
+      "bytes": "a20001018219ffff19ffff",
+      "expected": {
+        "points": [
+          65535,
+          65535
+        ]
+      },
+      "group": "good",
+      "name": "good/65535-65535"
+    },
+    {
+      "bytes": "a20001018219ffff1a00010000",
+      "expected": {
+        "points": [
+          65535,
+          65536
+        ]
+      },
+      "group": "good",
+      "name": "good/65535-65536"
+    },
+    {
+      "bytes": "a20001018219ffff1affffffff",
+      "expected": {
+        "points": [
+          65535,
+          4294967295
+        ]
+      },
+      "group": "good",
+      "name": "good/65535-4294967295"
+    },
+    {
+      "bytes": "a2000101821a0001000000",
+      "expected": {
+        "points": [
+          65536,
+          0
+        ]
+      },
+      "group": "good",
+      "name": "good/65536-0"
+    },
+    {
+      "bytes": "a2000101821a0001000001",
+      "expected": {
+        "points": [
+          65536,
+          1
+        ]
+      },
+      "group": "good",
+      "name": "good/65536-1"
+    },
+    {
+      "bytes": "a2000101821a0001000009",
+      "expected": {
+        "points": [
+          65536,
+          9
+        ]
+      },
+      "group": "good",
+      "name": "good/65536-9"
+    },
+    {
+      "bytes": "a2000101821a000100000b",
+      "expected": {
+        "points": [
+          65536,
+          11
+        ]
+      },
+      "group": "good",
+      "name": "good/65536-11"
+    },
+    {
+      "bytes": "a2000101821a000100000d",
+      "expected": {
+        "points": [
+          65536,
+          13
+        ]
+      },
+      "group": "good",
+      "name": "good/65536-13"
+    },
+    {
+      "bytes": "a2000101821a0001000017",
+      "expected": {
+        "points": [
+          65536,
+          23
+        ]
+      },
+      "group": "good",
+      "name": "good/65536-23"
+    },
+    {
+      "bytes": "a2000101821a000100001818",
+      "expected": {
+        "points": [
+          65536,
+          24
+        ]
+      },
+      "group": "good",
+      "name": "good/65536-24"
+    },
+    {
+      "bytes": "a2000101821a0001000018ff",
+      "expected": {
+        "points": [
+          65536,
+          255
+        ]
+      },
+      "group": "good",
+      "name": "good/65536-255"
+    },
+    {
+      "bytes": "a2000101821a00010000190100",
+      "expected": {
+        "points": [
+          65536,
+          256
+        ]
+      },
+      "group": "good",
+      "name": "good/65536-256"
+    },
+    {
+      "bytes": "a2000101821a0001000019ffff",
+      "expected": {
+        "points": [
+          65536,
+          65535
+        ]
+      },
+      "group": "good",
+      "name": "good/65536-65535"
+    },
+    {
+      "bytes": "a2000101821a000100001a00010000",
+      "expected": {
+        "points": [
+          65536,
+          65536
+        ]
+      },
+      "group": "good",
+      "name": "good/65536-65536"
+    },
+    {
+      "bytes": "a2000101821a000100001affffffff",
+      "expected": {
+        "points": [
+          65536,
+          4294967295
+        ]
+      },
+      "group": "good",
+      "name": "good/65536-4294967295"
+    },
+    {
+      "bytes": "a2000101821affffffff00",
+      "expected": {
+        "points": [
+          4294967295,
+          0
+        ]
+      },
+      "group": "good",
+      "name": "good/4294967295-0"
+    },
+    {
+      "bytes": "a2000101821affffffff01",
+      "expected": {
+        "points": [
+          4294967295,
+          1
+        ]
+      },
+      "group": "good",
+      "name": "good/4294967295-1"
+    },
+    {
+      "bytes": "a2000101821affffffff09",
+      "expected": {
+        "points": [
+          4294967295,
+          9
+        ]
+      },
+      "group": "good",
+      "name": "good/4294967295-9"
+    },
+    {
+      "bytes": "a2000101821affffffff0b",
+      "expected": {
+        "points": [
+          4294967295,
+          11
+        ]
+      },
+      "group": "good",
+      "name": "good/4294967295-11"
+    },
+    {
+      "bytes": "a2000101821affffffff0d",
+      "expected": {
+        "points": [
+          4294967295,
+          13
+        ]
+      },
+      "group": "good",
+      "name": "good/4294967295-13"
+    },
+    {
+      "bytes": "a2000101821affffffff17",
+      "expected": {
+        "points": [
+          4294967295,
+          23
+        ]
+      },
+      "group": "good",
+      "name": "good/4294967295-23"
+    },
+    {
+      "bytes": "a2000101821affffffff1818",
+      "expected": {
+        "points": [
+          4294967295,
+          24
+        ]
+      },
+      "group": "good",
+      "name": "good/4294967295-24"
+    },
+    {
+      "bytes": "a2000101821affffffff18ff",
+      "expected": {
+        "points": [
+          4294967295,
+          255
+        ]
+      },
+      "group": "good",
+      "name": "good/4294967295-255"
+    },
+    {
+      "bytes": "a2000101821affffffff190100",
+      "expected": {
+        "points": [
+          4294967295,
+          256
+        ]
+      },
+      "group": "good",
+      "name": "good/4294967295-256"
+    },
+    {
+      "bytes": "a2000101821affffffff19ffff",
+      "expected": {
+        "points": [
+          4294967295,
+          65535
+        ]
+      },
+      "group": "good",
+      "name": "good/4294967295-65535"
+    },
+    {
+      "bytes": "a2000101821affffffff1a00010000",
+      "expected": {
+        "points": [
+          4294967295,
+          65536
+        ]
+      },
+      "group": "good",
+      "name": "good/4294967295-65536"
+    },
+    {
+      "bytes": "a2000101821affffffff1affffffff",
+      "expected": {
+        "points": [
+          4294967295,
+          4294967295
+        ]
+      },
+      "group": "good",
+      "name": "good/4294967295-4294967295"
+    },
+    {
+      "bytes": "a2000001820b09",
+      "expected": {
+        "another_version": 0
+      },
+      "group": "another-version",
+      "name": "another-version/version-0-version-1-points"
+    },
+    {
+      "bytes": "a10000",
+      "expected": {
+        "another_version": 0
+      },
+      "group": "another-version",
+      "name": "another-version/version-0-nothing-else"
+    },
+    {
+      "bytes": "a3000001820b090200",
+      "expected": {
+        "another_version": 0
+      },
+      "group": "another-version",
+      "name": "another-version/version-0-an-extra-key"
+    },
+    {
+      "bytes": "a2000001830b0907",
+      "expected": {
+        "another_version": 0
+      },
+      "group": "another-version",
+      "name": "another-version/version-0-points-version-1-refuses"
+    },
+    {
+      "bytes": "a2000201820b09",
+      "expected": {
+        "another_version": 2
+      },
+      "group": "another-version",
+      "name": "another-version/version-2-version-1-points"
+    },
+    {
+      "bytes": "a10002",
+      "expected": {
+        "another_version": 2
+      },
+      "group": "another-version",
+      "name": "another-version/version-2-nothing-else"
+    },
+    {
+      "bytes": "a3000201820b090200",
+      "expected": {
+        "another_version": 2
+      },
+      "group": "another-version",
+      "name": "another-version/version-2-an-extra-key"
+    },
+    {
+      "bytes": "a2000201830b0907",
+      "expected": {
+        "another_version": 2
+      },
+      "group": "another-version",
+      "name": "another-version/version-2-points-version-1-refuses"
+    },
+    {
+      "bytes": "a2000301820b09",
+      "expected": {
+        "another_version": 3
+      },
+      "group": "another-version",
+      "name": "another-version/version-3-version-1-points"
+    },
+    {
+      "bytes": "a10003",
+      "expected": {
+        "another_version": 3
+      },
+      "group": "another-version",
+      "name": "another-version/version-3-nothing-else"
+    },
+    {
+      "bytes": "a3000301820b090200",
+      "expected": {
+        "another_version": 3
+      },
+      "group": "another-version",
+      "name": "another-version/version-3-an-extra-key"
+    },
+    {
+      "bytes": "a2000301830b0907",
+      "expected": {
+        "another_version": 3
+      },
+      "group": "another-version",
+      "name": "another-version/version-3-points-version-1-refuses"
+    },
+    {
+      "bytes": "a2001701820b09",
+      "expected": {
+        "another_version": 23
+      },
+      "group": "another-version",
+      "name": "another-version/version-23-version-1-points"
+    },
+    {
+      "bytes": "a10017",
+      "expected": {
+        "another_version": 23
+      },
+      "group": "another-version",
+      "name": "another-version/version-23-nothing-else"
+    },
+    {
+      "bytes": "a3001701820b090200",
+      "expected": {
+        "another_version": 23
+      },
+      "group": "another-version",
+      "name": "another-version/version-23-an-extra-key"
+    },
+    {
+      "bytes": "a2001701830b0907",
+      "expected": {
+        "another_version": 23
+      },
+      "group": "another-version",
+      "name": "another-version/version-23-points-version-1-refuses"
+    },
+    {
+      "bytes": "a200181801820b09",
+      "expected": {
+        "another_version": 24
+      },
+      "group": "another-version",
+      "name": "another-version/version-24-version-1-points"
+    },
+    {
+      "bytes": "a1001818",
+      "expected": {
+        "another_version": 24
+      },
+      "group": "another-version",
+      "name": "another-version/version-24-nothing-else"
+    },
+    {
+      "bytes": "a300181801820b090200",
+      "expected": {
+        "another_version": 24
+      },
+      "group": "another-version",
+      "name": "another-version/version-24-an-extra-key"
+    },
+    {
+      "bytes": "a200181801830b0907",
+      "expected": {
+        "another_version": 24
+      },
+      "group": "another-version",
+      "name": "another-version/version-24-points-version-1-refuses"
+    },
+    {
+      "bytes": "a20018ff01820b09",
+      "expected": {
+        "another_version": 255
+      },
+      "group": "another-version",
+      "name": "another-version/version-255-version-1-points"
+    },
+    {
+      "bytes": "a10018ff",
+      "expected": {
+        "another_version": 255
+      },
+      "group": "another-version",
+      "name": "another-version/version-255-nothing-else"
+    },
+    {
+      "bytes": "a30018ff01820b090200",
+      "expected": {
+        "another_version": 255
+      },
+      "group": "another-version",
+      "name": "another-version/version-255-an-extra-key"
+    },
+    {
+      "bytes": "a20018ff01830b0907",
+      "expected": {
+        "another_version": 255
+      },
+      "group": "another-version",
+      "name": "another-version/version-255-points-version-1-refuses"
+    },
+    {
+      "bytes": "a20019010001820b09",
+      "expected": {
+        "another_version": 256
+      },
+      "group": "another-version",
+      "name": "another-version/version-256-version-1-points"
+    },
+    {
+      "bytes": "a100190100",
+      "expected": {
+        "another_version": 256
+      },
+      "group": "another-version",
+      "name": "another-version/version-256-nothing-else"
+    },
+    {
+      "bytes": "a30019010001820b090200",
+      "expected": {
+        "another_version": 256
+      },
+      "group": "another-version",
+      "name": "another-version/version-256-an-extra-key"
+    },
+    {
+      "bytes": "a20019010001830b0907",
+      "expected": {
+        "another_version": 256
+      },
+      "group": "another-version",
+      "name": "another-version/version-256-points-version-1-refuses"
+    },
+    {
+      "bytes": "a20019ffff01820b09",
+      "expected": {
+        "another_version": 65535
+      },
+      "group": "another-version",
+      "name": "another-version/version-65535-version-1-points"
+    },
+    {
+      "bytes": "a10019ffff",
+      "expected": {
+        "another_version": 65535
+      },
+      "group": "another-version",
+      "name": "another-version/version-65535-nothing-else"
+    },
+    {
+      "bytes": "a30019ffff01820b090200",
+      "expected": {
+        "another_version": 65535
+      },
+      "group": "another-version",
+      "name": "another-version/version-65535-an-extra-key"
+    },
+    {
+      "bytes": "a20019ffff01830b0907",
+      "expected": {
+        "another_version": 65535
+      },
+      "group": "another-version",
+      "name": "another-version/version-65535-points-version-1-refuses"
+    },
+    {
+      "bytes": "a2001a0001000001820b09",
+      "expected": {
+        "another_version": 65536
+      },
+      "group": "another-version",
+      "name": "another-version/version-65536-version-1-points"
+    },
+    {
+      "bytes": "a1001a00010000",
+      "expected": {
+        "another_version": 65536
+      },
+      "group": "another-version",
+      "name": "another-version/version-65536-nothing-else"
+    },
+    {
+      "bytes": "a3001a0001000001820b090200",
+      "expected": {
+        "another_version": 65536
+      },
+      "group": "another-version",
+      "name": "another-version/version-65536-an-extra-key"
+    },
+    {
+      "bytes": "a2001a0001000001830b0907",
+      "expected": {
+        "another_version": 65536
+      },
+      "group": "another-version",
+      "name": "another-version/version-65536-points-version-1-refuses"
+    },
+    {
+      "bytes": "a2001affffffff01820b09",
+      "expected": {
+        "another_version": 4294967295
+      },
+      "group": "another-version",
+      "name": "another-version/version-4294967295-version-1-points"
+    },
+    {
+      "bytes": "a1001affffffff",
+      "expected": {
+        "another_version": 4294967295
+      },
+      "group": "another-version",
+      "name": "another-version/version-4294967295-nothing-else"
+    },
+    {
+      "bytes": "a3001affffffff01820b090200",
+      "expected": {
+        "another_version": 4294967295
+      },
+      "group": "another-version",
+      "name": "another-version/version-4294967295-an-extra-key"
+    },
+    {
+      "bytes": "a2001affffffff01830b0907",
+      "expected": {
+        "another_version": 4294967295
+      },
+      "group": "another-version",
+      "name": "another-version/version-4294967295-points-version-1-refuses"
+    },
+    {
+      "bytes": "a2001b000000010000000001820b09",
+      "expected": {
+        "another_version": 4294967296
+      },
+      "group": "another-version",
+      "name": "another-version/version-4294967296-version-1-points"
+    },
+    {
+      "bytes": "a1001b0000000100000000",
+      "expected": {
+        "another_version": 4294967296
+      },
+      "group": "another-version",
+      "name": "another-version/version-4294967296-nothing-else"
+    },
+    {
+      "bytes": "a3001b000000010000000001820b090200",
+      "expected": {
+        "another_version": 4294967296
+      },
+      "group": "another-version",
+      "name": "another-version/version-4294967296-an-extra-key"
+    },
+    {
+      "bytes": "a2001b000000010000000001830b0907",
+      "expected": {
+        "another_version": 4294967296
+      },
+      "group": "another-version",
+      "name": "another-version/version-4294967296-points-version-1-refuses"
+    },
+    {
+      "bytes": "a2001bffffffffffffffff01820b09",
+      "expected": {
+        "another_version": 18446744073709551615
+      },
+      "group": "another-version",
+      "name": "another-version/version-18446744073709551615-version-1-points"
+    },
+    {
+      "bytes": "a1001bffffffffffffffff",
+      "expected": {
+        "another_version": 18446744073709551615
+      },
+      "group": "another-version",
+      "name": "another-version/version-18446744073709551615-nothing-else"
+    },
+    {
+      "bytes": "a3001bffffffffffffffff01820b090200",
+      "expected": {
+        "another_version": 18446744073709551615
+      },
+      "group": "another-version",
+      "name": "another-version/version-18446744073709551615-an-extra-key"
+    },
+    {
+      "bytes": "a2001bffffffffffffffff01830b0907",
+      "expected": {
+        "another_version": 18446744073709551615
+      },
+      "group": "another-version",
+      "name": "another-version/version-18446744073709551615-points-version-1-refuses"
+    },
+    {
+      "bytes": "a20000018262313109",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-0-a-point-as-text"
+    },
+    {
+      "bytes": "a2000001820b28",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-0-a-negative-point"
+    },
+    {
+      "bytes": "a2000001820b0900",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-0-a-byte-after"
+    },
+    {
+      "bytes": "bf000001820b09ff",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-0-an-indefinite-map"
+    },
+    {
+      "bytes": "a20002018262313109",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-2-a-point-as-text"
+    },
+    {
+      "bytes": "a2000201820b28",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-2-a-negative-point"
+    },
+    {
+      "bytes": "a2000201820b0900",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-2-a-byte-after"
+    },
+    {
+      "bytes": "bf000201820b09ff",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-2-an-indefinite-map"
+    },
+    {
+      "bytes": "a20003018262313109",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-3-a-point-as-text"
+    },
+    {
+      "bytes": "a2000301820b28",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-3-a-negative-point"
+    },
+    {
+      "bytes": "a2000301820b0900",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-3-a-byte-after"
+    },
+    {
+      "bytes": "bf000301820b09ff",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-3-an-indefinite-map"
+    },
+    {
+      "bytes": "a2001818018262313109",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-24-a-point-as-text"
+    },
+    {
+      "bytes": "a200181801820b28",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-24-a-negative-point"
+    },
+    {
+      "bytes": "a200181801820b0900",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-24-a-byte-after"
+    },
+    {
+      "bytes": "bf00181801820b09ff",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-24-an-indefinite-map"
+    },
+    {
+      "bytes": "a20018ff018262313109",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-255-a-point-as-text"
+    },
+    {
+      "bytes": "a20018ff01820b28",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-255-a-negative-point"
+    },
+    {
+      "bytes": "a20018ff01820b0900",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-255-a-byte-after"
+    },
+    {
+      "bytes": "bf0018ff01820b09ff",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-255-an-indefinite-map"
+    },
+    {
+      "bytes": "a200190100018262313109",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-256-a-point-as-text"
+    },
+    {
+      "bytes": "a20019010001820b28",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-256-a-negative-point"
+    },
+    {
+      "bytes": "a20019010001820b0900",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-256-a-byte-after"
+    },
+    {
+      "bytes": "bf0019010001820b09ff",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-256-an-indefinite-map"
+    },
+    {
+      "bytes": "a2001b0000000100000000018262313109",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-4294967296-a-point-as-text"
+    },
+    {
+      "bytes": "a2001b000000010000000001820b28",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-4294967296-a-negative-point"
+    },
+    {
+      "bytes": "a2001b000000010000000001820b0900",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-4294967296-a-byte-after"
+    },
+    {
+      "bytes": "bf001b000000010000000001820b09ff",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-4294967296-an-indefinite-map"
+    },
+    {
+      "bytes": "a2001bffffffffffffffff018262313109",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-18446744073709551615-a-point-as-text"
+    },
+    {
+      "bytes": "a2001bffffffffffffffff01820b28",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-18446744073709551615-a-negative-point"
+    },
+    {
+      "bytes": "a2001bffffffffffffffff01820b0900",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-18446744073709551615-a-byte-after"
+    },
+    {
+      "bytes": "bf001bffffffffffffffff01820b09ff",
+      "expected": "damaged",
+      "group": "another-version-outside-the-profile",
+      "name": "another-version-outside-the-profile/version-18446744073709551615-an-indefinite-map"
+    },
+    {
+      "bytes": "a200410101820b09",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/11-9-version-bytes"
+    },
+    {
+      "bytes": "a2004001820b09",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/11-9-version-empty-bytes"
+    },
+    {
+      "bytes": "a200810101820b09",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/11-9-version-array"
+    },
+    {
+      "bytes": "a200a1000101820b09",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/11-9-version-map"
+    },
+    {
+      "bytes": "a20041010182090b",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/9-11-version-bytes"
+    },
+    {
+      "bytes": "a200400182090b",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/9-11-version-empty-bytes"
+    },
+    {
+      "bytes": "a20081010182090b",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/9-11-version-array"
+    },
+    {
+      "bytes": "a200a100010182090b",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/9-11-version-map"
+    },
+    {
+      "bytes": "a200410101820b00",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/11-0-version-bytes"
+    },
+    {
+      "bytes": "a2004001820b00",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/11-0-version-empty-bytes"
+    },
+    {
+      "bytes": "a200810101820b00",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/11-0-version-array"
+    },
+    {
+      "bytes": "a200a1000101820b00",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/11-0-version-map"
+    },
+    {
+      "bytes": "a20041010182000b",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/0-11-version-bytes"
+    },
+    {
+      "bytes": "a200400182000b",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/0-11-version-empty-bytes"
+    },
+    {
+      "bytes": "a20081010182000b",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/0-11-version-array"
+    },
+    {
+      "bytes": "a200a100010182000b",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/0-11-version-map"
+    },
+    {
+      "bytes": "a200410101820000",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/0-0-version-bytes"
+    },
+    {
+      "bytes": "a2004001820000",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/0-0-version-empty-bytes"
+    },
+    {
+      "bytes": "a200810101820000",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/0-0-version-array"
+    },
+    {
+      "bytes": "a200a1000101820000",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/0-0-version-map"
+    },
+    {
+      "bytes": "a200410101820c0a",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/12-10-version-bytes"
+    },
+    {
+      "bytes": "a2004001820c0a",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/12-10-version-empty-bytes"
+    },
+    {
+      "bytes": "a200810101820c0a",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/12-10-version-array"
+    },
+    {
+      "bytes": "a200a1000101820c0a",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/12-10-version-map"
+    },
+    {
+      "bytes": "a200410101820a0c",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/10-12-version-bytes"
+    },
+    {
+      "bytes": "a2004001820a0c",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/10-12-version-empty-bytes"
+    },
+    {
+      "bytes": "a200810101820a0c",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/10-12-version-array"
+    },
+    {
+      "bytes": "a200a1000101820a0c",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/10-12-version-map"
+    },
+    {
+      "bytes": "a200410101820f0d",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/15-13-version-bytes"
+    },
+    {
+      "bytes": "a2004001820f0d",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/15-13-version-empty-bytes"
+    },
+    {
+      "bytes": "a200810101820f0d",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/15-13-version-array"
+    },
+    {
+      "bytes": "a200a1000101820f0d",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/15-13-version-map"
+    },
+    {
+      "bytes": "a20041010182171818",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/23-24-version-bytes"
+    },
+    {
+      "bytes": "a200400182171818",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/23-24-version-empty-bytes"
+    },
+    {
+      "bytes": "a20081010182171818",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/23-24-version-array"
+    },
+    {
+      "bytes": "a200a100010182171818",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/23-24-version-map"
+    },
+    {
+      "bytes": "a2004101018218ff190100",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/255-256-version-bytes"
+    },
+    {
+      "bytes": "a20040018218ff190100",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/255-256-version-empty-bytes"
+    },
+    {
+      "bytes": "a2008101018218ff190100",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/255-256-version-array"
+    },
+    {
+      "bytes": "a200a10001018218ff190100",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/255-256-version-map"
+    },
+    {
+      "bytes": "a200410101821a0001000019ffff",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/65536-65535-version-bytes"
+    },
+    {
+      "bytes": "a2004001821a0001000019ffff",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/65536-65535-version-empty-bytes"
+    },
+    {
+      "bytes": "a200810101821a0001000019ffff",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/65536-65535-version-array"
+    },
+    {
+      "bytes": "a200a1000101821a0001000019ffff",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/65536-65535-version-map"
+    },
+    {
+      "bytes": "a200410101821affffffff1affffffff",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/4294967295-4294967295-version-bytes"
+    },
+    {
+      "bytes": "a2004001821affffffff1affffffff",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/4294967295-4294967295-version-empty-bytes"
+    },
+    {
+      "bytes": "a200810101821affffffff1affffffff",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/4294967295-4294967295-version-array"
+    },
+    {
+      "bytes": "a200a1000101821affffffff1affffffff",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/4294967295-4294967295-version-map"
+    },
+    {
+      "bytes": "a1004101",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/cleared-version-bytes"
+    },
+    {
+      "bytes": "a10040",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/cleared-version-empty-bytes"
+    },
+    {
+      "bytes": "a1008101",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/cleared-version-array"
+    },
+    {
+      "bytes": "a100a10001",
+      "expected": "damaged",
+      "group": "version-not-a-number",
+      "name": "version-not-a-number/cleared-version-map"
+    },
+    {
+      "bytes": "a0",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/empty-map"
+    },
+    {
+      "bytes": "a101820b09",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/11-9"
+    },
+    {
+      "bytes": "a201820b090201",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/11-9-and-key-2"
+    },
+    {
+      "bytes": "a10182090b",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/9-11"
+    },
+    {
+      "bytes": "a20182090b0201",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/9-11-and-key-2"
+    },
+    {
+      "bytes": "a101820b00",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/11-0"
+    },
+    {
+      "bytes": "a201820b000201",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/11-0-and-key-2"
+    },
+    {
+      "bytes": "a10182000b",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/0-11"
+    },
+    {
+      "bytes": "a20182000b0201",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/0-11-and-key-2"
+    },
+    {
+      "bytes": "a101820000",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/0-0"
+    },
+    {
+      "bytes": "a2018200000201",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/0-0-and-key-2"
+    },
+    {
+      "bytes": "a101820c0a",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/12-10"
+    },
+    {
+      "bytes": "a201820c0a0201",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/12-10-and-key-2"
+    },
+    {
+      "bytes": "a101820a0c",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/10-12"
+    },
+    {
+      "bytes": "a201820a0c0201",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/10-12-and-key-2"
+    },
+    {
+      "bytes": "a101820f0d",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/15-13"
+    },
+    {
+      "bytes": "a201820f0d0201",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/15-13-and-key-2"
+    },
+    {
+      "bytes": "a10182171818",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/23-24"
+    },
+    {
+      "bytes": "a201821718180201",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/23-24-and-key-2"
+    },
+    {
+      "bytes": "a1018218ff190100",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/255-256"
+    },
+    {
+      "bytes": "a2018218ff1901000201",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/255-256-and-key-2"
+    },
+    {
+      "bytes": "a101821a0001000019ffff",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/65536-65535"
+    },
+    {
+      "bytes": "a201821a0001000019ffff0201",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/65536-65535-and-key-2"
+    },
+    {
+      "bytes": "a101821affffffff1affffffff",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/4294967295-4294967295"
+    },
+    {
+      "bytes": "a201821affffffff1affffffff0201",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/4294967295-4294967295-and-key-2"
+    },
+    {
+      "bytes": "a10101",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/key-1-holding-1"
+    },
+    {
+      "bytes": "a10201",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/key-2-holding-1"
+    },
+    {
+      "bytes": "a10301",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/key-3-holding-1"
+    },
+    {
+      "bytes": "a1181801",
+      "expected": "damaged",
+      "group": "no-version",
+      "name": "no-version/key-24-holding-1"
+    },
+    {
+      "bytes": "a20001010b",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/11-9-points-as-a-number"
+    },
+    {
+      "bytes": "a2000101420b09",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/11-9-points-as-bytes"
+    },
+    {
+      "bytes": "a200010140",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/11-9-points-as-empty-bytes"
+    },
+    {
+      "bytes": "a2000101a2000b0109",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/11-9-points-as-a-map"
+    },
+    {
+      "bytes": "a200010109",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/9-11-points-as-a-number"
+    },
+    {
+      "bytes": "a200010142090b",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/9-11-points-as-bytes"
+    },
+    {
+      "bytes": "a2000101a20009010b",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/9-11-points-as-a-map"
+    },
+    {
+      "bytes": "a2000101420b00",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/11-0-points-as-bytes"
+    },
+    {
+      "bytes": "a2000101a2000b0100",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/11-0-points-as-a-map"
+    },
+    {
+      "bytes": "a200010100",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/0-11-points-as-a-number"
+    },
+    {
+      "bytes": "a200010142000b",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/0-11-points-as-bytes"
+    },
+    {
+      "bytes": "a2000101a20000010b",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/0-11-points-as-a-map"
+    },
+    {
+      "bytes": "a2000101420000",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/0-0-points-as-bytes"
+    },
+    {
+      "bytes": "a2000101a200000100",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/0-0-points-as-a-map"
+    },
+    {
+      "bytes": "a20001010c",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/12-10-points-as-a-number"
+    },
+    {
+      "bytes": "a2000101420c0a",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/12-10-points-as-bytes"
+    },
+    {
+      "bytes": "a2000101a2000c010a",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/12-10-points-as-a-map"
+    },
+    {
+      "bytes": "a20001010a",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/10-12-points-as-a-number"
+    },
+    {
+      "bytes": "a2000101420a0c",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/10-12-points-as-bytes"
+    },
+    {
+      "bytes": "a2000101a2000a010c",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/10-12-points-as-a-map"
+    },
+    {
+      "bytes": "a20001010f",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/15-13-points-as-a-number"
+    },
+    {
+      "bytes": "a2000101420f0d",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/15-13-points-as-bytes"
+    },
+    {
+      "bytes": "a2000101a2000f010d",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/15-13-points-as-a-map"
+    },
+    {
+      "bytes": "a200010117",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/23-24-points-as-a-number"
+    },
+    {
+      "bytes": "a2000101421718",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/23-24-points-as-bytes"
+    },
+    {
+      "bytes": "a2000101a20017011818",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/23-24-points-as-a-map"
+    },
+    {
+      "bytes": "a200010118ff",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/255-256-points-as-a-number"
+    },
+    {
+      "bytes": "a200010142ff00",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/255-256-points-as-bytes"
+    },
+    {
+      "bytes": "a2000101a20018ff01190100",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/255-256-points-as-a-map"
+    },
+    {
+      "bytes": "a20001011a00010000",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/65536-65535-points-as-a-number"
+    },
+    {
+      "bytes": "a20001014200ff",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/65536-65535-points-as-bytes"
+    },
+    {
+      "bytes": "a2000101a2001a000100000119ffff",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/65536-65535-points-as-a-map"
+    },
+    {
+      "bytes": "a20001011affffffff",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/4294967295-4294967295-points-as-a-number"
+    },
+    {
+      "bytes": "a200010142ffff",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/4294967295-4294967295-points-as-bytes"
+    },
+    {
+      "bytes": "a2000101a2001affffffff011affffffff",
+      "expected": "damaged",
+      "group": "points-not-an-array",
+      "name": "points-not-an-array/4294967295-4294967295-points-as-a-map"
+    },
+    {
+      "bytes": "a200010180",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/11-9-none"
+    },
+    {
+      "bytes": "a2000101810b",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/11-9-the-first-alone"
+    },
+    {
+      "bytes": "a2000101830b090b",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/11-9-a-third"
+    },
+    {
+      "bytes": "a2000101840b090000",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/11-9-a-third-and-fourth"
+    },
+    {
+      "bytes": "a20001018109",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/11-9-the-second-alone"
+    },
+    {
+      "bytes": "a200010183090b09",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/9-11-a-third"
+    },
+    {
+      "bytes": "a200010184090b0000",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/9-11-a-third-and-fourth"
+    },
+    {
+      "bytes": "a2000101830b000b",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/11-0-a-third"
+    },
+    {
+      "bytes": "a2000101840b000000",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/11-0-a-third-and-fourth"
+    },
+    {
+      "bytes": "a20001018100",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/11-0-the-second-alone"
+    },
+    {
+      "bytes": "a200010183000b00",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/0-11-a-third"
+    },
+    {
+      "bytes": "a200010184000b0000",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/0-11-a-third-and-fourth"
+    },
+    {
+      "bytes": "a200010183000000",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/0-0-a-third"
+    },
+    {
+      "bytes": "a20001018400000000",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/0-0-a-third-and-fourth"
+    },
+    {
+      "bytes": "a2000101810c",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/12-10-the-first-alone"
+    },
+    {
+      "bytes": "a2000101830c0a0c",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/12-10-a-third"
+    },
+    {
+      "bytes": "a2000101840c0a0000",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/12-10-a-third-and-fourth"
+    },
+    {
+      "bytes": "a2000101810a",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/12-10-the-second-alone"
+    },
+    {
+      "bytes": "a2000101830a0c0a",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/10-12-a-third"
+    },
+    {
+      "bytes": "a2000101840a0c0000",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/10-12-a-third-and-fourth"
+    },
+    {
+      "bytes": "a2000101810f",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/15-13-the-first-alone"
+    },
+    {
+      "bytes": "a2000101830f0d0f",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/15-13-a-third"
+    },
+    {
+      "bytes": "a2000101840f0d0000",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/15-13-a-third-and-fourth"
+    },
+    {
+      "bytes": "a2000101810d",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/15-13-the-second-alone"
+    },
+    {
+      "bytes": "a20001018117",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/23-24-the-first-alone"
+    },
+    {
+      "bytes": "a20001018317181817",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/23-24-a-third"
+    },
+    {
+      "bytes": "a2000101841718180000",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/23-24-a-third-and-fourth"
+    },
+    {
+      "bytes": "a2000101811818",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/23-24-the-second-alone"
+    },
+    {
+      "bytes": "a20001018118ff",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/255-256-the-first-alone"
+    },
+    {
+      "bytes": "a20001018318ff19010018ff",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/255-256-a-third"
+    },
+    {
+      "bytes": "a20001018418ff1901000000",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/255-256-a-third-and-fourth"
+    },
+    {
+      "bytes": "a200010181190100",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/255-256-the-second-alone"
+    },
+    {
+      "bytes": "a2000101811a00010000",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/65536-65535-the-first-alone"
+    },
+    {
+      "bytes": "a2000101831a0001000019ffff1a00010000",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/65536-65535-a-third"
+    },
+    {
+      "bytes": "a2000101841a0001000019ffff0000",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/65536-65535-a-third-and-fourth"
+    },
+    {
+      "bytes": "a20001018119ffff",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/65536-65535-the-second-alone"
+    },
+    {
+      "bytes": "a2000101811affffffff",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/4294967295-4294967295-the-first-alone"
+    },
+    {
+      "bytes": "a2000101831affffffff1affffffff1affffffff",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/4294967295-4294967295-a-third"
+    },
+    {
+      "bytes": "a2000101841affffffff1affffffff0000",
+      "expected": "damaged",
+      "group": "points-wrong-count",
+      "name": "points-wrong-count/4294967295-4294967295-a-third-and-fourth"
+    },
+    {
+      "bytes": "a200010182410b09",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/11-9-first-bytes"
+    },
+    {
+      "bytes": "a2000101824009",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/11-9-first-empty-bytes"
+    },
+    {
+      "bytes": "a200010182810b09",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/11-9-first-array"
+    },
+    {
+      "bytes": "a200010182a1000b09",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/11-9-first-map"
+    },
+    {
+      "bytes": "a2000101820b4109",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/11-9-second-bytes"
+    },
+    {
+      "bytes": "a2000101820b40",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/11-9-second-empty-bytes"
+    },
+    {
+      "bytes": "a2000101820b8109",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/11-9-second-array"
+    },
+    {
+      "bytes": "a2000101820ba10009",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/11-9-second-map"
+    },
+    {
+      "bytes": "a20001018241090b",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/9-11-first-bytes"
+    },
+    {
+      "bytes": "a200010182400b",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/9-11-first-empty-bytes"
+    },
+    {
+      "bytes": "a20001018281090b",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/9-11-first-array"
+    },
+    {
+      "bytes": "a200010182a100090b",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/9-11-first-map"
+    },
+    {
+      "bytes": "a20001018209410b",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/9-11-second-bytes"
+    },
+    {
+      "bytes": "a2000101820940",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/9-11-second-empty-bytes"
+    },
+    {
+      "bytes": "a20001018209810b",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/9-11-second-array"
+    },
+    {
+      "bytes": "a20001018209a1000b",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/9-11-second-map"
+    },
+    {
+      "bytes": "a200010182410b00",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/11-0-first-bytes"
+    },
+    {
+      "bytes": "a2000101824000",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/11-0-first-empty-bytes"
+    },
+    {
+      "bytes": "a200010182810b00",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/11-0-first-array"
+    },
+    {
+      "bytes": "a200010182a1000b00",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/11-0-first-map"
+    },
+    {
+      "bytes": "a2000101820b4100",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/11-0-second-bytes"
+    },
+    {
+      "bytes": "a2000101820b8100",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/11-0-second-array"
+    },
+    {
+      "bytes": "a2000101820ba10000",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/11-0-second-map"
+    },
+    {
+      "bytes": "a20001018241000b",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/0-11-first-bytes"
+    },
+    {
+      "bytes": "a20001018281000b",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/0-11-first-array"
+    },
+    {
+      "bytes": "a200010182a100000b",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/0-11-first-map"
+    },
+    {
+      "bytes": "a20001018200410b",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/0-11-second-bytes"
+    },
+    {
+      "bytes": "a2000101820040",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/0-11-second-empty-bytes"
+    },
+    {
+      "bytes": "a20001018200810b",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/0-11-second-array"
+    },
+    {
+      "bytes": "a20001018200a1000b",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/0-11-second-map"
+    },
+    {
+      "bytes": "a200010182410000",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/0-0-first-bytes"
+    },
+    {
+      "bytes": "a200010182810000",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/0-0-first-array"
+    },
+    {
+      "bytes": "a200010182a1000000",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/0-0-first-map"
+    },
+    {
+      "bytes": "a200010182004100",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/0-0-second-bytes"
+    },
+    {
+      "bytes": "a200010182008100",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/0-0-second-array"
+    },
+    {
+      "bytes": "a20001018200a10000",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/0-0-second-map"
+    },
+    {
+      "bytes": "a200010182410c0a",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/12-10-first-bytes"
+    },
+    {
+      "bytes": "a200010182400a",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/12-10-first-empty-bytes"
+    },
+    {
+      "bytes": "a200010182810c0a",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/12-10-first-array"
+    },
+    {
+      "bytes": "a200010182a1000c0a",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/12-10-first-map"
+    },
+    {
+      "bytes": "a2000101820c410a",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/12-10-second-bytes"
+    },
+    {
+      "bytes": "a2000101820c40",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/12-10-second-empty-bytes"
+    },
+    {
+      "bytes": "a2000101820c810a",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/12-10-second-array"
+    },
+    {
+      "bytes": "a2000101820ca1000a",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/12-10-second-map"
+    },
+    {
+      "bytes": "a200010182410a0c",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/10-12-first-bytes"
+    },
+    {
+      "bytes": "a200010182400c",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/10-12-first-empty-bytes"
+    },
+    {
+      "bytes": "a200010182810a0c",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/10-12-first-array"
+    },
+    {
+      "bytes": "a200010182a1000a0c",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/10-12-first-map"
+    },
+    {
+      "bytes": "a2000101820a410c",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/10-12-second-bytes"
+    },
+    {
+      "bytes": "a2000101820a40",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/10-12-second-empty-bytes"
+    },
+    {
+      "bytes": "a2000101820a810c",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/10-12-second-array"
+    },
+    {
+      "bytes": "a2000101820aa1000c",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/10-12-second-map"
+    },
+    {
+      "bytes": "a200010182410f0d",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/15-13-first-bytes"
+    },
+    {
+      "bytes": "a200010182400d",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/15-13-first-empty-bytes"
+    },
+    {
+      "bytes": "a200010182810f0d",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/15-13-first-array"
+    },
+    {
+      "bytes": "a200010182a1000f0d",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/15-13-first-map"
+    },
+    {
+      "bytes": "a2000101820f410d",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/15-13-second-bytes"
+    },
+    {
+      "bytes": "a2000101820f40",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/15-13-second-empty-bytes"
+    },
+    {
+      "bytes": "a2000101820f810d",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/15-13-second-array"
+    },
+    {
+      "bytes": "a2000101820fa1000d",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/15-13-second-map"
+    },
+    {
+      "bytes": "a20001018241171818",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/23-24-first-bytes"
+    },
+    {
+      "bytes": "a200010182401818",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/23-24-first-empty-bytes"
+    },
+    {
+      "bytes": "a20001018281171818",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/23-24-first-array"
+    },
+    {
+      "bytes": "a200010182a100171818",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/23-24-first-map"
+    },
+    {
+      "bytes": "a200010182174118",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/23-24-second-bytes"
+    },
+    {
+      "bytes": "a2000101821740",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/23-24-second-empty-bytes"
+    },
+    {
+      "bytes": "a20001018217811818",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/23-24-second-array"
+    },
+    {
+      "bytes": "a20001018217a1001818",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/23-24-second-map"
+    },
+    {
+      "bytes": "a20001018241ff190100",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/255-256-first-bytes"
+    },
+    {
+      "bytes": "a20001018240190100",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/255-256-first-empty-bytes"
+    },
+    {
+      "bytes": "a2000101828118ff190100",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/255-256-first-array"
+    },
+    {
+      "bytes": "a200010182a10018ff190100",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/255-256-first-map"
+    },
+    {
+      "bytes": "a20001018218ff4100",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/255-256-second-bytes"
+    },
+    {
+      "bytes": "a20001018218ff40",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/255-256-second-empty-bytes"
+    },
+    {
+      "bytes": "a20001018218ff81190100",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/255-256-second-array"
+    },
+    {
+      "bytes": "a20001018218ffa100190100",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/255-256-second-map"
+    },
+    {
+      "bytes": "a200010182410019ffff",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/65536-65535-first-bytes"
+    },
+    {
+      "bytes": "a2000101824019ffff",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/65536-65535-first-empty-bytes"
+    },
+    {
+      "bytes": "a200010182811a0001000019ffff",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/65536-65535-first-array"
+    },
+    {
+      "bytes": "a200010182a1001a0001000019ffff",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/65536-65535-first-map"
+    },
+    {
+      "bytes": "a2000101821a0001000041ff",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/65536-65535-second-bytes"
+    },
+    {
+      "bytes": "a2000101821a0001000040",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/65536-65535-second-empty-bytes"
+    },
+    {
+      "bytes": "a2000101821a000100008119ffff",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/65536-65535-second-array"
+    },
+    {
+      "bytes": "a2000101821a00010000a10019ffff",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/65536-65535-second-map"
+    },
+    {
+      "bytes": "a20001018241ff1affffffff",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/4294967295-4294967295-first-bytes"
+    },
+    {
+      "bytes": "a200010182401affffffff",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/4294967295-4294967295-first-empty-bytes"
+    },
+    {
+      "bytes": "a200010182811affffffff1affffffff",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/4294967295-4294967295-first-array"
+    },
+    {
+      "bytes": "a200010182a1001affffffff1affffffff",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/4294967295-4294967295-first-map"
+    },
+    {
+      "bytes": "a2000101821affffffff41ff",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/4294967295-4294967295-second-bytes"
+    },
+    {
+      "bytes": "a2000101821affffffff40",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/4294967295-4294967295-second-empty-bytes"
+    },
+    {
+      "bytes": "a2000101821affffffff811affffffff",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/4294967295-4294967295-second-array"
+    },
+    {
+      "bytes": "a2000101821affffffffa1001affffffff",
+      "expected": "damaged",
+      "group": "point-not-a-number",
+      "name": "point-not-a-number/4294967295-4294967295-second-map"
+    },
+    {
+      "bytes": "a2000101820b1b0000000100000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/11-4294967296-for-9"
+    },
+    {
+      "bytes": "a2000101821b000000010000000009",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967296-for-11-9"
+    },
+    {
+      "bytes": "a2000101820b1b0000000100000001",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/11-4294967297-for-9"
+    },
+    {
+      "bytes": "a2000101821b000000010000000109",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967297-for-11-9"
+    },
+    {
+      "bytes": "a2000101820b1b0000010000000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/11-1099511627776-for-9"
+    },
+    {
+      "bytes": "a2000101821b000001000000000009",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/1099511627776-for-11-9"
+    },
+    {
+      "bytes": "a2000101820b1bffffffffffffffff",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/11-18446744073709551615-for-9"
+    },
+    {
+      "bytes": "a2000101821bffffffffffffffff09",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/18446744073709551615-for-11-9"
+    },
+    {
+      "bytes": "a200010182091b0000000100000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/9-4294967296-for-11"
+    },
+    {
+      "bytes": "a2000101821b00000001000000000b",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967296-for-9-11"
+    },
+    {
+      "bytes": "a200010182091b0000000100000001",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/9-4294967297-for-11"
+    },
+    {
+      "bytes": "a2000101821b00000001000000010b",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967297-for-9-11"
+    },
+    {
+      "bytes": "a200010182091b0000010000000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/9-1099511627776-for-11"
+    },
+    {
+      "bytes": "a2000101821b00000100000000000b",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/1099511627776-for-9-11"
+    },
+    {
+      "bytes": "a200010182091bffffffffffffffff",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/9-18446744073709551615-for-11"
+    },
+    {
+      "bytes": "a2000101821bffffffffffffffff0b",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/18446744073709551615-for-9-11"
+    },
+    {
+      "bytes": "a2000101821b000000010000000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967296-for-11-0"
+    },
+    {
+      "bytes": "a2000101821b000000010000000100",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967297-for-11-0"
+    },
+    {
+      "bytes": "a2000101821b000001000000000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/1099511627776-for-11-0"
+    },
+    {
+      "bytes": "a2000101821bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/18446744073709551615-for-11-0"
+    },
+    {
+      "bytes": "a200010182001b0000000100000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/0-4294967296-for-11"
+    },
+    {
+      "bytes": "a200010182001b0000000100000001",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/0-4294967297-for-11"
+    },
+    {
+      "bytes": "a200010182001b0000010000000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/0-1099511627776-for-11"
+    },
+    {
+      "bytes": "a200010182001bffffffffffffffff",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/0-18446744073709551615-for-11"
+    },
+    {
+      "bytes": "a2000101820c1b0000000100000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/12-4294967296-for-10"
+    },
+    {
+      "bytes": "a2000101821b00000001000000000a",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967296-for-12-10"
+    },
+    {
+      "bytes": "a2000101820c1b0000000100000001",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/12-4294967297-for-10"
+    },
+    {
+      "bytes": "a2000101821b00000001000000010a",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967297-for-12-10"
+    },
+    {
+      "bytes": "a2000101820c1b0000010000000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/12-1099511627776-for-10"
+    },
+    {
+      "bytes": "a2000101821b00000100000000000a",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/1099511627776-for-12-10"
+    },
+    {
+      "bytes": "a2000101820c1bffffffffffffffff",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/12-18446744073709551615-for-10"
+    },
+    {
+      "bytes": "a2000101821bffffffffffffffff0a",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/18446744073709551615-for-12-10"
+    },
+    {
+      "bytes": "a2000101820a1b0000000100000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/10-4294967296-for-12"
+    },
+    {
+      "bytes": "a2000101821b00000001000000000c",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967296-for-10-12"
+    },
+    {
+      "bytes": "a2000101820a1b0000000100000001",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/10-4294967297-for-12"
+    },
+    {
+      "bytes": "a2000101821b00000001000000010c",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967297-for-10-12"
+    },
+    {
+      "bytes": "a2000101820a1b0000010000000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/10-1099511627776-for-12"
+    },
+    {
+      "bytes": "a2000101821b00000100000000000c",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/1099511627776-for-10-12"
+    },
+    {
+      "bytes": "a2000101820a1bffffffffffffffff",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/10-18446744073709551615-for-12"
+    },
+    {
+      "bytes": "a2000101821bffffffffffffffff0c",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/18446744073709551615-for-10-12"
+    },
+    {
+      "bytes": "a2000101820f1b0000000100000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/15-4294967296-for-13"
+    },
+    {
+      "bytes": "a2000101821b00000001000000000d",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967296-for-15-13"
+    },
+    {
+      "bytes": "a2000101820f1b0000000100000001",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/15-4294967297-for-13"
+    },
+    {
+      "bytes": "a2000101821b00000001000000010d",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967297-for-15-13"
+    },
+    {
+      "bytes": "a2000101820f1b0000010000000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/15-1099511627776-for-13"
+    },
+    {
+      "bytes": "a2000101821b00000100000000000d",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/1099511627776-for-15-13"
+    },
+    {
+      "bytes": "a2000101820f1bffffffffffffffff",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/15-18446744073709551615-for-13"
+    },
+    {
+      "bytes": "a2000101821bffffffffffffffff0d",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/18446744073709551615-for-15-13"
+    },
+    {
+      "bytes": "a200010182171b0000000100000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/23-4294967296-for-24"
+    },
+    {
+      "bytes": "a2000101821b00000001000000001818",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967296-for-23-24"
+    },
+    {
+      "bytes": "a200010182171b0000000100000001",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/23-4294967297-for-24"
+    },
+    {
+      "bytes": "a2000101821b00000001000000011818",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967297-for-23-24"
+    },
+    {
+      "bytes": "a200010182171b0000010000000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/23-1099511627776-for-24"
+    },
+    {
+      "bytes": "a2000101821b00000100000000001818",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/1099511627776-for-23-24"
+    },
+    {
+      "bytes": "a200010182171bffffffffffffffff",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/23-18446744073709551615-for-24"
+    },
+    {
+      "bytes": "a2000101821bffffffffffffffff1818",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/18446744073709551615-for-23-24"
+    },
+    {
+      "bytes": "a20001018218ff1b0000000100000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/255-4294967296-for-256"
+    },
+    {
+      "bytes": "a2000101821b0000000100000000190100",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967296-for-255-256"
+    },
+    {
+      "bytes": "a20001018218ff1b0000000100000001",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/255-4294967297-for-256"
+    },
+    {
+      "bytes": "a2000101821b0000000100000001190100",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967297-for-255-256"
+    },
+    {
+      "bytes": "a20001018218ff1b0000010000000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/255-1099511627776-for-256"
+    },
+    {
+      "bytes": "a2000101821b0000010000000000190100",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/1099511627776-for-255-256"
+    },
+    {
+      "bytes": "a20001018218ff1bffffffffffffffff",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/255-18446744073709551615-for-256"
+    },
+    {
+      "bytes": "a2000101821bffffffffffffffff190100",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/18446744073709551615-for-255-256"
+    },
+    {
+      "bytes": "a2000101821a000100001b0000000100000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/65536-4294967296-for-65535"
+    },
+    {
+      "bytes": "a2000101821b000000010000000019ffff",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967296-for-65536-65535"
+    },
+    {
+      "bytes": "a2000101821a000100001b0000000100000001",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/65536-4294967297-for-65535"
+    },
+    {
+      "bytes": "a2000101821b000000010000000119ffff",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967297-for-65536-65535"
+    },
+    {
+      "bytes": "a2000101821a000100001b0000010000000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/65536-1099511627776-for-65535"
+    },
+    {
+      "bytes": "a2000101821b000001000000000019ffff",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/1099511627776-for-65536-65535"
+    },
+    {
+      "bytes": "a2000101821a000100001bffffffffffffffff",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/65536-18446744073709551615-for-65535"
+    },
+    {
+      "bytes": "a2000101821bffffffffffffffff19ffff",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/18446744073709551615-for-65536-65535"
+    },
+    {
+      "bytes": "a2000101821affffffff1b0000000100000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967295-4294967296-for-4294967295"
+    },
+    {
+      "bytes": "a2000101821b00000001000000001affffffff",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967296-for-4294967295-4294967295"
+    },
+    {
+      "bytes": "a2000101821affffffff1b0000000100000001",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967295-4294967297-for-4294967295"
+    },
+    {
+      "bytes": "a2000101821b00000001000000011affffffff",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967297-for-4294967295-4294967295"
+    },
+    {
+      "bytes": "a2000101821affffffff1b0000010000000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967295-1099511627776-for-4294967295"
+    },
+    {
+      "bytes": "a2000101821b00000100000000001affffffff",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/1099511627776-for-4294967295-4294967295"
+    },
+    {
+      "bytes": "a2000101821affffffff1bffffffffffffffff",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/4294967295-18446744073709551615-for-4294967295"
+    },
+    {
+      "bytes": "a2000101821bffffffffffffffff1affffffff",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/18446744073709551615-for-4294967295-4294967295"
+    },
+    {
+      "bytes": "a2000101821b00000001000000001b0000000100000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/both-4294967296"
+    },
+    {
+      "bytes": "a2000101821b00000001000000011b0000000100000001",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/both-4294967297"
+    },
+    {
+      "bytes": "a2000101821b00000100000000001b0000010000000000",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/both-1099511627776"
+    },
+    {
+      "bytes": "a2000101821bffffffffffffffff1bffffffffffffffff",
+      "expected": "damaged",
+      "group": "points-out-of-range",
+      "name": "points-out-of-range/both-18446744073709551615"
+    },
+    {
+      "bytes": "a3000101820b090200",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/11-9-and-key-2"
+    },
+    {
+      "bytes": "a300010182090b0200",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/9-11-and-key-2"
+    },
+    {
+      "bytes": "a3000101820b000200",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/11-0-and-key-2"
+    },
+    {
+      "bytes": "a300010182000b0200",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/0-11-and-key-2"
+    },
+    {
+      "bytes": "a30001018200000200",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/0-0-and-key-2"
+    },
+    {
+      "bytes": "a3000101820c0a0200",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/12-10-and-key-2"
+    },
+    {
+      "bytes": "a3000101820a0c0200",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/10-12-and-key-2"
+    },
+    {
+      "bytes": "a3000101820f0d0200",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/15-13-and-key-2"
+    },
+    {
+      "bytes": "a3000101821718180200",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/23-24-and-key-2"
+    },
+    {
+      "bytes": "a30001018218ff1901000200",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/255-256-and-key-2"
+    },
+    {
+      "bytes": "a3000101821a0001000019ffff0200",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/65536-65535-and-key-2"
+    },
+    {
+      "bytes": "a3000101821affffffff1affffffff0200",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/4294967295-4294967295-and-key-2"
+    },
+    {
+      "bytes": "a200010200",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/cleared-and-key-2"
+    },
+    {
+      "bytes": "a3000101820b090300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/11-9-and-key-3"
+    },
+    {
+      "bytes": "a300010182090b0300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/9-11-and-key-3"
+    },
+    {
+      "bytes": "a3000101820b000300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/11-0-and-key-3"
+    },
+    {
+      "bytes": "a300010182000b0300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/0-11-and-key-3"
+    },
+    {
+      "bytes": "a30001018200000300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/0-0-and-key-3"
+    },
+    {
+      "bytes": "a3000101820c0a0300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/12-10-and-key-3"
+    },
+    {
+      "bytes": "a3000101820a0c0300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/10-12-and-key-3"
+    },
+    {
+      "bytes": "a3000101820f0d0300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/15-13-and-key-3"
+    },
+    {
+      "bytes": "a3000101821718180300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/23-24-and-key-3"
+    },
+    {
+      "bytes": "a30001018218ff1901000300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/255-256-and-key-3"
+    },
+    {
+      "bytes": "a3000101821a0001000019ffff0300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/65536-65535-and-key-3"
+    },
+    {
+      "bytes": "a3000101821affffffff1affffffff0300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/4294967295-4294967295-and-key-3"
+    },
+    {
+      "bytes": "a200010300",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/cleared-and-key-3"
+    },
+    {
+      "bytes": "a3000101820b091700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/11-9-and-key-23"
+    },
+    {
+      "bytes": "a300010182090b1700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/9-11-and-key-23"
+    },
+    {
+      "bytes": "a3000101820b001700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/11-0-and-key-23"
+    },
+    {
+      "bytes": "a300010182000b1700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/0-11-and-key-23"
+    },
+    {
+      "bytes": "a30001018200001700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/0-0-and-key-23"
+    },
+    {
+      "bytes": "a3000101820c0a1700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/12-10-and-key-23"
+    },
+    {
+      "bytes": "a3000101820a0c1700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/10-12-and-key-23"
+    },
+    {
+      "bytes": "a3000101820f0d1700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/15-13-and-key-23"
+    },
+    {
+      "bytes": "a3000101821718181700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/23-24-and-key-23"
+    },
+    {
+      "bytes": "a30001018218ff1901001700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/255-256-and-key-23"
+    },
+    {
+      "bytes": "a3000101821a0001000019ffff1700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/65536-65535-and-key-23"
+    },
+    {
+      "bytes": "a3000101821affffffff1affffffff1700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/4294967295-4294967295-and-key-23"
+    },
+    {
+      "bytes": "a200011700",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/cleared-and-key-23"
+    },
+    {
+      "bytes": "a3000101820b09181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/11-9-and-key-24"
+    },
+    {
+      "bytes": "a300010182090b181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/9-11-and-key-24"
+    },
+    {
+      "bytes": "a3000101820b00181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/11-0-and-key-24"
+    },
+    {
+      "bytes": "a300010182000b181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/0-11-and-key-24"
+    },
+    {
+      "bytes": "a3000101820000181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/0-0-and-key-24"
+    },
+    {
+      "bytes": "a3000101820c0a181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/12-10-and-key-24"
+    },
+    {
+      "bytes": "a3000101820a0c181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/10-12-and-key-24"
+    },
+    {
+      "bytes": "a3000101820f0d181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/15-13-and-key-24"
+    },
+    {
+      "bytes": "a300010182171818181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/23-24-and-key-24"
+    },
+    {
+      "bytes": "a30001018218ff190100181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/255-256-and-key-24"
+    },
+    {
+      "bytes": "a3000101821a0001000019ffff181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/65536-65535-and-key-24"
+    },
+    {
+      "bytes": "a3000101821affffffff1affffffff181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/4294967295-4294967295-and-key-24"
+    },
+    {
+      "bytes": "a20001181800",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/cleared-and-key-24"
+    },
+    {
+      "bytes": "a3000101820b091bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/11-9-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a300010182090b1bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/9-11-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a3000101820b001bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/11-0-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a300010182000b1bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/0-11-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a30001018200001bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/0-0-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a3000101820c0a1bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/12-10-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a3000101820a0c1bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/10-12-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a3000101820f0d1bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/15-13-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a3000101821718181bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/23-24-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a30001018218ff1901001bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/255-256-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a3000101821a0001000019ffff1bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/65536-65535-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a3000101821affffffff1affffffff1bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/4294967295-4294967295-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a200011bffffffffffffffff00",
+      "expected": "damaged",
+      "group": "extra-key",
+      "name": "extra-key/cleared-and-key-18446744073709551615"
+    },
+    {
+      "bytes": "a201820b090001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/11-9-points-first"
+    },
+    {
+      "bytes": "a30001000101820b09",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/11-9-version-twice"
+    },
+    {
+      "bytes": "a3000101820b0901820b09",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/11-9-points-twice"
+    },
+    {
+      "bytes": "a20182090b0001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/9-11-points-first"
+    },
+    {
+      "bytes": "a3000100010182090b",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/9-11-version-twice"
+    },
+    {
+      "bytes": "a300010182090b0182090b",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/9-11-points-twice"
+    },
+    {
+      "bytes": "a201820b000001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/11-0-points-first"
+    },
+    {
+      "bytes": "a30001000101820b00",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/11-0-version-twice"
+    },
+    {
+      "bytes": "a3000101820b0001820b00",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/11-0-points-twice"
+    },
+    {
+      "bytes": "a20182000b0001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/0-11-points-first"
+    },
+    {
+      "bytes": "a3000100010182000b",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/0-11-version-twice"
+    },
+    {
+      "bytes": "a300010182000b0182000b",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/0-11-points-twice"
+    },
+    {
+      "bytes": "a2018200000001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/0-0-points-first"
+    },
+    {
+      "bytes": "a30001000101820000",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/0-0-version-twice"
+    },
+    {
+      "bytes": "a300010182000001820000",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/0-0-points-twice"
+    },
+    {
+      "bytes": "a201820c0a0001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/12-10-points-first"
+    },
+    {
+      "bytes": "a30001000101820c0a",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/12-10-version-twice"
+    },
+    {
+      "bytes": "a3000101820c0a01820c0a",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/12-10-points-twice"
+    },
+    {
+      "bytes": "a201820a0c0001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/10-12-points-first"
+    },
+    {
+      "bytes": "a30001000101820a0c",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/10-12-version-twice"
+    },
+    {
+      "bytes": "a3000101820a0c01820a0c",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/10-12-points-twice"
+    },
+    {
+      "bytes": "a201820f0d0001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/15-13-points-first"
+    },
+    {
+      "bytes": "a30001000101820f0d",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/15-13-version-twice"
+    },
+    {
+      "bytes": "a3000101820f0d01820f0d",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/15-13-points-twice"
+    },
+    {
+      "bytes": "a201821718180001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/23-24-points-first"
+    },
+    {
+      "bytes": "a3000100010182171818",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/23-24-version-twice"
+    },
+    {
+      "bytes": "a3000101821718180182171818",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/23-24-points-twice"
+    },
+    {
+      "bytes": "a2018218ff1901000001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/255-256-points-first"
+    },
+    {
+      "bytes": "a300010001018218ff190100",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/255-256-version-twice"
+    },
+    {
+      "bytes": "a30001018218ff190100018218ff190100",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/255-256-points-twice"
+    },
+    {
+      "bytes": "a201821a0001000019ffff0001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/65536-65535-points-first"
+    },
+    {
+      "bytes": "a30001000101821a0001000019ffff",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/65536-65535-version-twice"
+    },
+    {
+      "bytes": "a3000101821a0001000019ffff01821a0001000019ffff",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/65536-65535-points-twice"
+    },
+    {
+      "bytes": "a201821affffffff1affffffff0001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/4294967295-4294967295-points-first"
+    },
+    {
+      "bytes": "a30001000101821affffffff1affffffff",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/4294967295-4294967295-version-twice"
+    },
+    {
+      "bytes": "a3000101821affffffff1affffffff01821affffffff1affffffff",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/4294967295-4294967295-points-twice"
+    },
+    {
+      "bytes": "a200010001",
+      "expected": "damaged",
+      "group": "keys-not-ascending",
+      "name": "keys-not-ascending/cleared-version-twice"
+    },
+    {
+      "bytes": "a200180101820b09",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/11-9-wide-version"
+    },
+    {
+      "bytes": "a200010182180b09",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/11-9-wide-first-point"
+    },
+    {
+      "bytes": "a2000101820b1809",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/11-9-wide-second-point"
+    },
+    {
+      "bytes": "a200010198020b09",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/11-9-wide-points-count"
+    },
+    {
+      "bytes": "b802000101820b09",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/11-9-wide-map-count"
+    },
+    {
+      "bytes": "a200011801820b09",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/11-9-wide-a-key"
+    },
+    {
+      "bytes": "a20018010182090b",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/9-11-wide-version"
+    },
+    {
+      "bytes": "a20001018218090b",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/9-11-wide-first-point"
+    },
+    {
+      "bytes": "a20001018209180b",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/9-11-wide-second-point"
+    },
+    {
+      "bytes": "a20001019802090b",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/9-11-wide-points-count"
+    },
+    {
+      "bytes": "b80200010182090b",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/9-11-wide-map-count"
+    },
+    {
+      "bytes": "a20001180182090b",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/9-11-wide-a-key"
+    },
+    {
+      "bytes": "a200180101820b00",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/11-0-wide-version"
+    },
+    {
+      "bytes": "a200010182180b00",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/11-0-wide-first-point"
+    },
+    {
+      "bytes": "a2000101820b1800",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/11-0-wide-second-point"
+    },
+    {
+      "bytes": "a200010198020b00",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/11-0-wide-points-count"
+    },
+    {
+      "bytes": "b802000101820b00",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/11-0-wide-map-count"
+    },
+    {
+      "bytes": "a200011801820b00",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/11-0-wide-a-key"
+    },
+    {
+      "bytes": "a20018010182000b",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/0-11-wide-version"
+    },
+    {
+      "bytes": "a20001018218000b",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/0-11-wide-first-point"
+    },
+    {
+      "bytes": "a20001018200180b",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/0-11-wide-second-point"
+    },
+    {
+      "bytes": "a20001019802000b",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/0-11-wide-points-count"
+    },
+    {
+      "bytes": "b80200010182000b",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/0-11-wide-map-count"
+    },
+    {
+      "bytes": "a20001180182000b",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/0-11-wide-a-key"
+    },
+    {
+      "bytes": "a200180101820000",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/0-0-wide-version"
+    },
+    {
+      "bytes": "a200010182180000",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/0-0-wide-first-point"
+    },
+    {
+      "bytes": "a200010182001800",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/0-0-wide-second-point"
+    },
+    {
+      "bytes": "a200010198020000",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/0-0-wide-points-count"
+    },
+    {
+      "bytes": "b802000101820000",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/0-0-wide-map-count"
+    },
+    {
+      "bytes": "a200011801820000",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/0-0-wide-a-key"
+    },
+    {
+      "bytes": "a200180101820c0a",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/12-10-wide-version"
+    },
+    {
+      "bytes": "a200010182180c0a",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/12-10-wide-first-point"
+    },
+    {
+      "bytes": "a2000101820c180a",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/12-10-wide-second-point"
+    },
+    {
+      "bytes": "a200010198020c0a",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/12-10-wide-points-count"
+    },
+    {
+      "bytes": "b802000101820c0a",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/12-10-wide-map-count"
+    },
+    {
+      "bytes": "a200011801820c0a",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/12-10-wide-a-key"
+    },
+    {
+      "bytes": "a200180101820a0c",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/10-12-wide-version"
+    },
+    {
+      "bytes": "a200010182180a0c",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/10-12-wide-first-point"
+    },
+    {
+      "bytes": "a2000101820a180c",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/10-12-wide-second-point"
+    },
+    {
+      "bytes": "a200010198020a0c",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/10-12-wide-points-count"
+    },
+    {
+      "bytes": "b802000101820a0c",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/10-12-wide-map-count"
+    },
+    {
+      "bytes": "a200011801820a0c",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/10-12-wide-a-key"
+    },
+    {
+      "bytes": "a200180101820f0d",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/15-13-wide-version"
+    },
+    {
+      "bytes": "a200010182180f0d",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/15-13-wide-first-point"
+    },
+    {
+      "bytes": "a2000101820f180d",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/15-13-wide-second-point"
+    },
+    {
+      "bytes": "a200010198020f0d",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/15-13-wide-points-count"
+    },
+    {
+      "bytes": "b802000101820f0d",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/15-13-wide-map-count"
+    },
+    {
+      "bytes": "a200011801820f0d",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/15-13-wide-a-key"
+    },
+    {
+      "bytes": "a20018010182171818",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/23-24-wide-version"
+    },
+    {
+      "bytes": "a20001018218171818",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/23-24-wide-first-point"
+    },
+    {
+      "bytes": "a20001018217190018",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/23-24-wide-second-point"
+    },
+    {
+      "bytes": "a20001019802171818",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/23-24-wide-points-count"
+    },
+    {
+      "bytes": "b80200010182171818",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/23-24-wide-map-count"
+    },
+    {
+      "bytes": "a20001180182171818",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/23-24-wide-a-key"
+    },
+    {
+      "bytes": "a2001801018218ff190100",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/255-256-wide-version"
+    },
+    {
+      "bytes": "a2000101821900ff190100",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/255-256-wide-first-point"
+    },
+    {
+      "bytes": "a20001018218ff1a00000100",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/255-256-wide-second-point"
+    },
+    {
+      "bytes": "a2000101980218ff190100",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/255-256-wide-points-count"
+    },
+    {
+      "bytes": "b8020001018218ff190100",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/255-256-wide-map-count"
+    },
+    {
+      "bytes": "a2000118018218ff190100",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/255-256-wide-a-key"
+    },
+    {
+      "bytes": "a200180101821a0001000019ffff",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/65536-65535-wide-version"
+    },
+    {
+      "bytes": "a2000101821b000000000001000019ffff",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/65536-65535-wide-first-point"
+    },
+    {
+      "bytes": "a2000101821a000100001a0000ffff",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/65536-65535-wide-second-point"
+    },
+    {
+      "bytes": "a200010198021a0001000019ffff",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/65536-65535-wide-points-count"
+    },
+    {
+      "bytes": "b802000101821a0001000019ffff",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/65536-65535-wide-map-count"
+    },
+    {
+      "bytes": "a200011801821a0001000019ffff",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/65536-65535-wide-a-key"
+    },
+    {
+      "bytes": "a200180101821affffffff1affffffff",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/4294967295-4294967295-wide-version"
+    },
+    {
+      "bytes": "a2000101821b00000000ffffffff1affffffff",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/4294967295-4294967295-wide-first-point"
+    },
+    {
+      "bytes": "a2000101821affffffff1b00000000ffffffff",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/4294967295-4294967295-wide-second-point"
+    },
+    {
+      "bytes": "a200010198021affffffff1affffffff",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/4294967295-4294967295-wide-points-count"
+    },
+    {
+      "bytes": "b802000101821affffffff1affffffff",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/4294967295-4294967295-wide-map-count"
+    },
+    {
+      "bytes": "a200011801821affffffff1affffffff",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/4294967295-4294967295-wide-a-key"
+    },
+    {
+      "bytes": "a1001801",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/cleared-wide-version"
+    },
+    {
+      "bytes": "b8010001",
+      "expected": "damaged",
+      "group": "not-shortest",
+      "name": "not-shortest/cleared-wide-map-count"
+    },
+    {
+      "bytes": "a2002001820b09",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-9-negative-version"
+    },
+    {
+      "bytes": "a2000101822b09",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-9-negative-first-point"
+    },
+    {
+      "bytes": "a2000101820b29",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-9-negative-second-point"
+    },
+    {
+      "bytes": "a20001018262313109",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-9-a-point-as-text"
+    },
+    {
+      "bytes": "a2000101820bf94880",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-9-a-point-as-a-float"
+    },
+    {
+      "bytes": "a200010182f409",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-9-a-point-as-a-simple-value"
+    },
+    {
+      "bytes": "a2000101d818820b09",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-9-tagged-points"
+    },
+    {
+      "bytes": "a20001019f0b09ff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-9-indefinite-points"
+    },
+    {
+      "bytes": "d818a2000101820b09",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-9-tagged"
+    },
+    {
+      "bytes": "bf000101820b09ff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-9-indefinite-map"
+    },
+    {
+      "bytes": "a2000166706f696e7473820b09",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-9-text-key"
+    },
+    {
+      "bytes": "a200200182090b",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/9-11-negative-version"
+    },
+    {
+      "bytes": "a200010182290b",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/9-11-negative-first-point"
+    },
+    {
+      "bytes": "a200010182092b",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/9-11-negative-second-point"
+    },
+    {
+      "bytes": "a2000101826231310b",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/9-11-a-point-as-text"
+    },
+    {
+      "bytes": "a20001018209f94980",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/9-11-a-point-as-a-float"
+    },
+    {
+      "bytes": "a200010182f40b",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/9-11-a-point-as-a-simple-value"
+    },
+    {
+      "bytes": "a2000101d81882090b",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/9-11-tagged-points"
+    },
+    {
+      "bytes": "a20001019f090bff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/9-11-indefinite-points"
+    },
+    {
+      "bytes": "d818a200010182090b",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/9-11-tagged"
+    },
+    {
+      "bytes": "bf00010182090bff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/9-11-indefinite-map"
+    },
+    {
+      "bytes": "a2000166706f696e747382090b",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/9-11-text-key"
+    },
+    {
+      "bytes": "a2002001820b00",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-0-negative-version"
+    },
+    {
+      "bytes": "a2000101822b00",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-0-negative-first-point"
+    },
+    {
+      "bytes": "a2000101820b20",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-0-negative-second-point"
+    },
+    {
+      "bytes": "a20001018262313100",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-0-a-point-as-text"
+    },
+    {
+      "bytes": "a2000101820bf90000",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-0-a-point-as-a-float"
+    },
+    {
+      "bytes": "a200010182f400",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-0-a-point-as-a-simple-value"
+    },
+    {
+      "bytes": "a2000101d818820b00",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-0-tagged-points"
+    },
+    {
+      "bytes": "a20001019f0b00ff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-0-indefinite-points"
+    },
+    {
+      "bytes": "d818a2000101820b00",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-0-tagged"
+    },
+    {
+      "bytes": "bf000101820b00ff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-0-indefinite-map"
+    },
+    {
+      "bytes": "a2000166706f696e7473820b00",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/11-0-text-key"
+    },
+    {
+      "bytes": "a200200182000b",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/0-11-negative-version"
+    },
+    {
+      "bytes": "a200010182200b",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/0-11-negative-first-point"
+    },
+    {
+      "bytes": "a200010182002b",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/0-11-negative-second-point"
+    },
+    {
+      "bytes": "a20001018200f94980",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/0-11-a-point-as-a-float"
+    },
+    {
+      "bytes": "a2000101d81882000b",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/0-11-tagged-points"
+    },
+    {
+      "bytes": "a20001019f000bff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/0-11-indefinite-points"
+    },
+    {
+      "bytes": "d818a200010182000b",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/0-11-tagged"
+    },
+    {
+      "bytes": "bf00010182000bff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/0-11-indefinite-map"
+    },
+    {
+      "bytes": "a2000166706f696e747382000b",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/0-11-text-key"
+    },
+    {
+      "bytes": "a2002001820000",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/0-0-negative-version"
+    },
+    {
+      "bytes": "a2000101822000",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/0-0-negative-first-point"
+    },
+    {
+      "bytes": "a2000101820020",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/0-0-negative-second-point"
+    },
+    {
+      "bytes": "a20001018200f90000",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/0-0-a-point-as-a-float"
+    },
+    {
+      "bytes": "a2000101d818820000",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/0-0-tagged-points"
+    },
+    {
+      "bytes": "a20001019f0000ff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/0-0-indefinite-points"
+    },
+    {
+      "bytes": "d818a2000101820000",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/0-0-tagged"
+    },
+    {
+      "bytes": "bf000101820000ff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/0-0-indefinite-map"
+    },
+    {
+      "bytes": "a2000166706f696e7473820000",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/0-0-text-key"
+    },
+    {
+      "bytes": "a2002001820c0a",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/12-10-negative-version"
+    },
+    {
+      "bytes": "a2000101822c0a",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/12-10-negative-first-point"
+    },
+    {
+      "bytes": "a2000101820c2a",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/12-10-negative-second-point"
+    },
+    {
+      "bytes": "a2000101826231310a",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/12-10-a-point-as-text"
+    },
+    {
+      "bytes": "a2000101820cf94900",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/12-10-a-point-as-a-float"
+    },
+    {
+      "bytes": "a200010182f40a",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/12-10-a-point-as-a-simple-value"
+    },
+    {
+      "bytes": "a2000101d818820c0a",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/12-10-tagged-points"
+    },
+    {
+      "bytes": "a20001019f0c0aff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/12-10-indefinite-points"
+    },
+    {
+      "bytes": "d818a2000101820c0a",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/12-10-tagged"
+    },
+    {
+      "bytes": "bf000101820c0aff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/12-10-indefinite-map"
+    },
+    {
+      "bytes": "a2000166706f696e7473820c0a",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/12-10-text-key"
+    },
+    {
+      "bytes": "a2002001820a0c",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/10-12-negative-version"
+    },
+    {
+      "bytes": "a2000101822a0c",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/10-12-negative-first-point"
+    },
+    {
+      "bytes": "a2000101820a2c",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/10-12-negative-second-point"
+    },
+    {
+      "bytes": "a2000101826231310c",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/10-12-a-point-as-text"
+    },
+    {
+      "bytes": "a2000101820af94a00",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/10-12-a-point-as-a-float"
+    },
+    {
+      "bytes": "a200010182f40c",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/10-12-a-point-as-a-simple-value"
+    },
+    {
+      "bytes": "a2000101d818820a0c",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/10-12-tagged-points"
+    },
+    {
+      "bytes": "a20001019f0a0cff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/10-12-indefinite-points"
+    },
+    {
+      "bytes": "d818a2000101820a0c",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/10-12-tagged"
+    },
+    {
+      "bytes": "bf000101820a0cff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/10-12-indefinite-map"
+    },
+    {
+      "bytes": "a2000166706f696e7473820a0c",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/10-12-text-key"
+    },
+    {
+      "bytes": "a2002001820f0d",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/15-13-negative-version"
+    },
+    {
+      "bytes": "a2000101822f0d",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/15-13-negative-first-point"
+    },
+    {
+      "bytes": "a2000101820f2d",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/15-13-negative-second-point"
+    },
+    {
+      "bytes": "a2000101826231310d",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/15-13-a-point-as-text"
+    },
+    {
+      "bytes": "a2000101820ff94a80",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/15-13-a-point-as-a-float"
+    },
+    {
+      "bytes": "a200010182f40d",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/15-13-a-point-as-a-simple-value"
+    },
+    {
+      "bytes": "a2000101d818820f0d",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/15-13-tagged-points"
+    },
+    {
+      "bytes": "a20001019f0f0dff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/15-13-indefinite-points"
+    },
+    {
+      "bytes": "d818a2000101820f0d",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/15-13-tagged"
+    },
+    {
+      "bytes": "bf000101820f0dff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/15-13-indefinite-map"
+    },
+    {
+      "bytes": "a2000166706f696e7473820f0d",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/15-13-text-key"
+    },
+    {
+      "bytes": "a200200182171818",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/23-24-negative-version"
+    },
+    {
+      "bytes": "a200010182371818",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/23-24-negative-first-point"
+    },
+    {
+      "bytes": "a200010182173818",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/23-24-negative-second-point"
+    },
+    {
+      "bytes": "a2000101826231311818",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/23-24-a-point-as-text"
+    },
+    {
+      "bytes": "a20001018217f94e00",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/23-24-a-point-as-a-float"
+    },
+    {
+      "bytes": "a200010182f41818",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/23-24-a-point-as-a-simple-value"
+    },
+    {
+      "bytes": "a2000101d81882171818",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/23-24-tagged-points"
+    },
+    {
+      "bytes": "a20001019f171818ff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/23-24-indefinite-points"
+    },
+    {
+      "bytes": "d818a200010182171818",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/23-24-tagged"
+    },
+    {
+      "bytes": "bf00010182171818ff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/23-24-indefinite-map"
+    },
+    {
+      "bytes": "a2000166706f696e747382171818",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/23-24-text-key"
+    },
+    {
+      "bytes": "a20020018218ff190100",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/255-256-negative-version"
+    },
+    {
+      "bytes": "a20001018238ff190100",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/255-256-negative-first-point"
+    },
+    {
+      "bytes": "a20001018218ff390100",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/255-256-negative-second-point"
+    },
+    {
+      "bytes": "a200010182623131190100",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/255-256-a-point-as-text"
+    },
+    {
+      "bytes": "a20001018218fff95c00",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/255-256-a-point-as-a-float"
+    },
+    {
+      "bytes": "a200010182f4190100",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/255-256-a-point-as-a-simple-value"
+    },
+    {
+      "bytes": "a2000101d8188218ff190100",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/255-256-tagged-points"
+    },
+    {
+      "bytes": "a20001019f18ff190100ff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/255-256-indefinite-points"
+    },
+    {
+      "bytes": "d818a20001018218ff190100",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/255-256-tagged"
+    },
+    {
+      "bytes": "bf0001018218ff190100ff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/255-256-indefinite-map"
+    },
+    {
+      "bytes": "a2000166706f696e74738218ff190100",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/255-256-text-key"
+    },
+    {
+      "bytes": "a2002001821a0001000019ffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/65536-65535-negative-version"
+    },
+    {
+      "bytes": "a2000101823a0001000019ffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/65536-65535-negative-first-point"
+    },
+    {
+      "bytes": "a2000101821a0001000039ffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/65536-65535-negative-second-point"
+    },
+    {
+      "bytes": "a20001018262313119ffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/65536-65535-a-point-as-text"
+    },
+    {
+      "bytes": "a2000101821a00010000fa477fff00",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/65536-65535-a-point-as-a-float"
+    },
+    {
+      "bytes": "a200010182f419ffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/65536-65535-a-point-as-a-simple-value"
+    },
+    {
+      "bytes": "a2000101d818821a0001000019ffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/65536-65535-tagged-points"
+    },
+    {
+      "bytes": "a20001019f1a0001000019ffffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/65536-65535-indefinite-points"
+    },
+    {
+      "bytes": "d818a2000101821a0001000019ffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/65536-65535-tagged"
+    },
+    {
+      "bytes": "bf000101821a0001000019ffffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/65536-65535-indefinite-map"
+    },
+    {
+      "bytes": "a2000166706f696e7473821a0001000019ffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/65536-65535-text-key"
+    },
+    {
+      "bytes": "a2002001821affffffff1affffffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/4294967295-4294967295-negative-version"
+    },
+    {
+      "bytes": "a2000101823affffffff1affffffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/4294967295-4294967295-negative-first-point"
+    },
+    {
+      "bytes": "a2000101821affffffff3affffffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/4294967295-4294967295-negative-second-point"
+    },
+    {
+      "bytes": "a2000101826231311affffffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/4294967295-4294967295-a-point-as-text"
+    },
+    {
+      "bytes": "a2000101821afffffffffb41efffffffe00000",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/4294967295-4294967295-a-point-as-a-float"
+    },
+    {
+      "bytes": "a200010182f41affffffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/4294967295-4294967295-a-point-as-a-simple-value"
+    },
+    {
+      "bytes": "a2000101d818821affffffff1affffffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/4294967295-4294967295-tagged-points"
+    },
+    {
+      "bytes": "a20001019f1affffffff1affffffffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/4294967295-4294967295-indefinite-points"
+    },
+    {
+      "bytes": "d818a2000101821affffffff1affffffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/4294967295-4294967295-tagged"
+    },
+    {
+      "bytes": "bf000101821affffffff1affffffffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/4294967295-4294967295-indefinite-map"
+    },
+    {
+      "bytes": "a2000166706f696e7473821affffffff1affffffff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/4294967295-4294967295-text-key"
+    },
+    {
+      "bytes": "bf0001ff",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/cleared-indefinite-map"
+    },
+    {
+      "bytes": "a2000101f6",
+      "expected": "damaged",
+      "group": "outside-the-profile",
+      "name": "outside-the-profile/cleared-points-null"
+    },
+    {
+      "bytes": "",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/empty"
+    },
+    {
+      "bytes": "01",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/the-number-1"
+    },
+    {
+      "bytes": "8101",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/cleared-as-an-array"
+    },
+    {
+      "bytes": "8201820b09",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/11-9-as-an-array"
+    },
+    {
+      "bytes": "820b09",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/11-9-as-the-points-alone"
+    },
+    {
+      "bytes": "47a2000101820b09",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/11-9-in-a-byte-string"
+    },
+    {
+      "bytes": "820182090b",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/9-11-as-an-array"
+    },
+    {
+      "bytes": "82090b",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/9-11-as-the-points-alone"
+    },
+    {
+      "bytes": "47a200010182090b",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/9-11-in-a-byte-string"
+    },
+    {
+      "bytes": "8201820b00",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/11-0-as-an-array"
+    },
+    {
+      "bytes": "820b00",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/11-0-as-the-points-alone"
+    },
+    {
+      "bytes": "47a2000101820b00",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/11-0-in-a-byte-string"
+    },
+    {
+      "bytes": "820182000b",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/0-11-as-an-array"
+    },
+    {
+      "bytes": "82000b",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/0-11-as-the-points-alone"
+    },
+    {
+      "bytes": "47a200010182000b",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/0-11-in-a-byte-string"
+    },
+    {
+      "bytes": "8201820000",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/0-0-as-an-array"
+    },
+    {
+      "bytes": "820000",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/0-0-as-the-points-alone"
+    },
+    {
+      "bytes": "47a2000101820000",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/0-0-in-a-byte-string"
+    },
+    {
+      "bytes": "8201820c0a",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/12-10-as-an-array"
+    },
+    {
+      "bytes": "820c0a",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/12-10-as-the-points-alone"
+    },
+    {
+      "bytes": "47a2000101820c0a",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/12-10-in-a-byte-string"
+    },
+    {
+      "bytes": "8201820a0c",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/10-12-as-an-array"
+    },
+    {
+      "bytes": "820a0c",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/10-12-as-the-points-alone"
+    },
+    {
+      "bytes": "47a2000101820a0c",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/10-12-in-a-byte-string"
+    },
+    {
+      "bytes": "8201820f0d",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/15-13-as-an-array"
+    },
+    {
+      "bytes": "820f0d",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/15-13-as-the-points-alone"
+    },
+    {
+      "bytes": "47a2000101820f0d",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/15-13-in-a-byte-string"
+    },
+    {
+      "bytes": "820182171818",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/23-24-as-an-array"
+    },
+    {
+      "bytes": "82171818",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/23-24-as-the-points-alone"
+    },
+    {
+      "bytes": "48a200010182171818",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/23-24-in-a-byte-string"
+    },
+    {
+      "bytes": "82018218ff190100",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/255-256-as-an-array"
+    },
+    {
+      "bytes": "8218ff190100",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/255-256-as-the-points-alone"
+    },
+    {
+      "bytes": "4aa20001018218ff190100",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/255-256-in-a-byte-string"
+    },
+    {
+      "bytes": "8201821a0001000019ffff",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/65536-65535-as-an-array"
+    },
+    {
+      "bytes": "821a0001000019ffff",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/65536-65535-as-the-points-alone"
+    },
+    {
+      "bytes": "4da2000101821a0001000019ffff",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/65536-65535-in-a-byte-string"
+    },
+    {
+      "bytes": "8201821affffffff1affffffff",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/4294967295-4294967295-as-an-array"
+    },
+    {
+      "bytes": "821affffffff1affffffff",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/4294967295-4294967295-as-the-points-alone"
+    },
+    {
+      "bytes": "4fa2000101821affffffff1affffffff",
+      "expected": "damaged",
+      "group": "not-a-map",
+      "name": "not-a-map/4294967295-4294967295-in-a-byte-string"
+    },
+    {
+      "bytes": "a2000101820b0900",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/11-9-then-0"
+    },
+    {
+      "bytes": "a2000101820b09ff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/11-9-then-ff"
+    },
+    {
+      "bytes": "a2000101820b09a2000101820b09",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/11-9-twice"
+    },
+    {
+      "bytes": "a200010182090b00",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/9-11-then-0"
+    },
+    {
+      "bytes": "a200010182090bff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/9-11-then-ff"
+    },
+    {
+      "bytes": "a200010182090ba200010182090b",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/9-11-twice"
+    },
+    {
+      "bytes": "a2000101820b0000",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/11-0-then-0"
+    },
+    {
+      "bytes": "a2000101820b00ff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/11-0-then-ff"
+    },
+    {
+      "bytes": "a2000101820b00a2000101820b00",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/11-0-twice"
+    },
+    {
+      "bytes": "a200010182000b00",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/0-11-then-0"
+    },
+    {
+      "bytes": "a200010182000bff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/0-11-then-ff"
+    },
+    {
+      "bytes": "a200010182000ba200010182000b",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/0-11-twice"
+    },
+    {
+      "bytes": "a200010182000000",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/0-0-then-0"
+    },
+    {
+      "bytes": "a2000101820000ff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/0-0-then-ff"
+    },
+    {
+      "bytes": "a2000101820000a2000101820000",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/0-0-twice"
+    },
+    {
+      "bytes": "a2000101820c0a00",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/12-10-then-0"
+    },
+    {
+      "bytes": "a2000101820c0aff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/12-10-then-ff"
+    },
+    {
+      "bytes": "a2000101820c0aa2000101820c0a",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/12-10-twice"
+    },
+    {
+      "bytes": "a2000101820a0c00",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/10-12-then-0"
+    },
+    {
+      "bytes": "a2000101820a0cff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/10-12-then-ff"
+    },
+    {
+      "bytes": "a2000101820a0ca2000101820a0c",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/10-12-twice"
+    },
+    {
+      "bytes": "a2000101820f0d00",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/15-13-then-0"
+    },
+    {
+      "bytes": "a2000101820f0dff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/15-13-then-ff"
+    },
+    {
+      "bytes": "a2000101820f0da2000101820f0d",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/15-13-twice"
+    },
+    {
+      "bytes": "a20001018217181800",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/23-24-then-0"
+    },
+    {
+      "bytes": "a200010182171818ff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/23-24-then-ff"
+    },
+    {
+      "bytes": "a200010182171818a200010182171818",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/23-24-twice"
+    },
+    {
+      "bytes": "a20001018218ff19010000",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/255-256-then-0"
+    },
+    {
+      "bytes": "a20001018218ff190100ff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/255-256-then-ff"
+    },
+    {
+      "bytes": "a20001018218ff190100a20001018218ff190100",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/255-256-twice"
+    },
+    {
+      "bytes": "a2000101821a0001000019ffff00",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/65536-65535-then-0"
+    },
+    {
+      "bytes": "a2000101821a0001000019ffffff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/65536-65535-then-ff"
+    },
+    {
+      "bytes": "a2000101821a0001000019ffffa2000101821a0001000019ffff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/65536-65535-twice"
+    },
+    {
+      "bytes": "a2000101821affffffff1affffffff00",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/4294967295-4294967295-then-0"
+    },
+    {
+      "bytes": "a2000101821affffffff1affffffffff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/4294967295-4294967295-then-ff"
+    },
+    {
+      "bytes": "a2000101821affffffff1affffffffa2000101821affffffff1affffffff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/4294967295-4294967295-twice"
+    },
+    {
+      "bytes": "a1000100",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/cleared-then-0"
+    },
+    {
+      "bytes": "a10001ff",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/cleared-then-ff"
+    },
+    {
+      "bytes": "a10001a10001",
+      "expected": "damaged",
+      "group": "trailing-bytes",
+      "name": "trailing-bytes/cleared-twice"
+    },
+    {
+      "bytes": "a2",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/11-9-first-1-bytes"
+    },
+    {
+      "bytes": "a200",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/11-9-first-2-bytes"
+    },
+    {
+      "bytes": "a20001",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/11-9-first-3-bytes"
+    },
+    {
+      "bytes": "a2000101",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/11-9-first-4-bytes"
+    },
+    {
+      "bytes": "a200010182",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/11-9-first-5-bytes"
+    },
+    {
+      "bytes": "a2000101820b",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/11-9-first-6-bytes"
+    },
+    {
+      "bytes": "a20001018209",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/9-11-first-6-bytes"
+    },
+    {
+      "bytes": "a20001018200",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/0-11-first-6-bytes"
+    },
+    {
+      "bytes": "a2000101820c",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/12-10-first-6-bytes"
+    },
+    {
+      "bytes": "a2000101820a",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/10-12-first-6-bytes"
+    },
+    {
+      "bytes": "a2000101820f",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/15-13-first-6-bytes"
+    },
+    {
+      "bytes": "a20001018217",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/23-24-first-6-bytes"
+    },
+    {
+      "bytes": "a2000101821718",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/23-24-first-7-bytes"
+    },
+    {
+      "bytes": "a20001018218",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/255-256-first-6-bytes"
+    },
+    {
+      "bytes": "a20001018218ff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/255-256-first-7-bytes"
+    },
+    {
+      "bytes": "a20001018218ff19",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/255-256-first-8-bytes"
+    },
+    {
+      "bytes": "a20001018218ff1901",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/255-256-first-9-bytes"
+    },
+    {
+      "bytes": "a2000101821a",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/65536-65535-first-6-bytes"
+    },
+    {
+      "bytes": "a2000101821a00",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/65536-65535-first-7-bytes"
+    },
+    {
+      "bytes": "a2000101821a0001",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/65536-65535-first-8-bytes"
+    },
+    {
+      "bytes": "a2000101821a000100",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/65536-65535-first-9-bytes"
+    },
+    {
+      "bytes": "a2000101821a00010000",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/65536-65535-first-10-bytes"
+    },
+    {
+      "bytes": "a2000101821a0001000019",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/65536-65535-first-11-bytes"
+    },
+    {
+      "bytes": "a2000101821a0001000019ff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/65536-65535-first-12-bytes"
+    },
+    {
+      "bytes": "a2000101821aff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/4294967295-4294967295-first-7-bytes"
+    },
+    {
+      "bytes": "a2000101821affff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/4294967295-4294967295-first-8-bytes"
+    },
+    {
+      "bytes": "a2000101821affffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/4294967295-4294967295-first-9-bytes"
+    },
+    {
+      "bytes": "a2000101821affffffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/4294967295-4294967295-first-10-bytes"
+    },
+    {
+      "bytes": "a2000101821affffffff1a",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/4294967295-4294967295-first-11-bytes"
+    },
+    {
+      "bytes": "a2000101821affffffff1aff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/4294967295-4294967295-first-12-bytes"
+    },
+    {
+      "bytes": "a2000101821affffffff1affff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/4294967295-4294967295-first-13-bytes"
+    },
+    {
+      "bytes": "a2000101821affffffff1affffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/4294967295-4294967295-first-14-bytes"
+    },
+    {
+      "bytes": "a1",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/cleared-first-1-bytes"
+    },
+    {
+      "bytes": "a100",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/cleared-first-2-bytes"
+    },
+    {
+      "bytes": "a20000",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-0-first-3-bytes"
+    },
+    {
+      "bytes": "a2000001",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-0-first-4-bytes"
+    },
+    {
+      "bytes": "a200000182",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-0-first-5-bytes"
+    },
+    {
+      "bytes": "a2000001820b",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-0-first-6-bytes"
+    },
+    {
+      "bytes": "a20002",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-2-first-3-bytes"
+    },
+    {
+      "bytes": "a2000201",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-2-first-4-bytes"
+    },
+    {
+      "bytes": "a200020182",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-2-first-5-bytes"
+    },
+    {
+      "bytes": "a2000201820b",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-2-first-6-bytes"
+    },
+    {
+      "bytes": "a20003",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-3-first-3-bytes"
+    },
+    {
+      "bytes": "a2000301",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-3-first-4-bytes"
+    },
+    {
+      "bytes": "a200030182",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-3-first-5-bytes"
+    },
+    {
+      "bytes": "a2000301820b",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-3-first-6-bytes"
+    },
+    {
+      "bytes": "a20017",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-23-first-3-bytes"
+    },
+    {
+      "bytes": "a2001701",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-23-first-4-bytes"
+    },
+    {
+      "bytes": "a200170182",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-23-first-5-bytes"
+    },
+    {
+      "bytes": "a2001701820b",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-23-first-6-bytes"
+    },
+    {
+      "bytes": "a20018",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-24-first-3-bytes"
+    },
+    {
+      "bytes": "a2001818",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-24-first-4-bytes"
+    },
+    {
+      "bytes": "a200181801",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-24-first-5-bytes"
+    },
+    {
+      "bytes": "a20018180182",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-24-first-6-bytes"
+    },
+    {
+      "bytes": "a200181801820b",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-24-first-7-bytes"
+    },
+    {
+      "bytes": "a20018ff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-255-first-4-bytes"
+    },
+    {
+      "bytes": "a20018ff01",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-255-first-5-bytes"
+    },
+    {
+      "bytes": "a20018ff0182",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-255-first-6-bytes"
+    },
+    {
+      "bytes": "a20018ff01820b",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-255-first-7-bytes"
+    },
+    {
+      "bytes": "a20019",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-256-first-3-bytes"
+    },
+    {
+      "bytes": "a2001901",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-256-first-4-bytes"
+    },
+    {
+      "bytes": "a200190100",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-256-first-5-bytes"
+    },
+    {
+      "bytes": "a20019010001",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-256-first-6-bytes"
+    },
+    {
+      "bytes": "a2001901000182",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-256-first-7-bytes"
+    },
+    {
+      "bytes": "a20019010001820b",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-256-first-8-bytes"
+    },
+    {
+      "bytes": "a20019ff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65535-first-4-bytes"
+    },
+    {
+      "bytes": "a20019ffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65535-first-5-bytes"
+    },
+    {
+      "bytes": "a20019ffff01",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65535-first-6-bytes"
+    },
+    {
+      "bytes": "a20019ffff0182",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65535-first-7-bytes"
+    },
+    {
+      "bytes": "a20019ffff01820b",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65535-first-8-bytes"
+    },
+    {
+      "bytes": "a2001a",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65536-first-3-bytes"
+    },
+    {
+      "bytes": "a2001a00",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65536-first-4-bytes"
+    },
+    {
+      "bytes": "a2001a0001",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65536-first-5-bytes"
+    },
+    {
+      "bytes": "a2001a000100",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65536-first-6-bytes"
+    },
+    {
+      "bytes": "a2001a00010000",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65536-first-7-bytes"
+    },
+    {
+      "bytes": "a2001a0001000001",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65536-first-8-bytes"
+    },
+    {
+      "bytes": "a2001a000100000182",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65536-first-9-bytes"
+    },
+    {
+      "bytes": "a2001a0001000001820b",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-65536-first-10-bytes"
+    },
+    {
+      "bytes": "a2001aff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967295-first-4-bytes"
+    },
+    {
+      "bytes": "a2001affff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967295-first-5-bytes"
+    },
+    {
+      "bytes": "a2001affffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967295-first-6-bytes"
+    },
+    {
+      "bytes": "a2001affffffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967295-first-7-bytes"
+    },
+    {
+      "bytes": "a2001affffffff01",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967295-first-8-bytes"
+    },
+    {
+      "bytes": "a2001affffffff0182",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967295-first-9-bytes"
+    },
+    {
+      "bytes": "a2001affffffff01820b",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967295-first-10-bytes"
+    },
+    {
+      "bytes": "a2001b",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-3-bytes"
+    },
+    {
+      "bytes": "a2001b00",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-4-bytes"
+    },
+    {
+      "bytes": "a2001b0000",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-5-bytes"
+    },
+    {
+      "bytes": "a2001b000000",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-6-bytes"
+    },
+    {
+      "bytes": "a2001b00000001",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-7-bytes"
+    },
+    {
+      "bytes": "a2001b0000000100",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-8-bytes"
+    },
+    {
+      "bytes": "a2001b000000010000",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-9-bytes"
+    },
+    {
+      "bytes": "a2001b00000001000000",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-10-bytes"
+    },
+    {
+      "bytes": "a2001b0000000100000000",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-11-bytes"
+    },
+    {
+      "bytes": "a2001b000000010000000001",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-12-bytes"
+    },
+    {
+      "bytes": "a2001b00000001000000000182",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-13-bytes"
+    },
+    {
+      "bytes": "a2001b000000010000000001820b",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-4294967296-first-14-bytes"
+    },
+    {
+      "bytes": "a2001bff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-4-bytes"
+    },
+    {
+      "bytes": "a2001bffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-5-bytes"
+    },
+    {
+      "bytes": "a2001bffffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-6-bytes"
+    },
+    {
+      "bytes": "a2001bffffffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-7-bytes"
+    },
+    {
+      "bytes": "a2001bffffffffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-8-bytes"
+    },
+    {
+      "bytes": "a2001bffffffffffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-9-bytes"
+    },
+    {
+      "bytes": "a2001bffffffffffffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-10-bytes"
+    },
+    {
+      "bytes": "a2001bffffffffffffffff",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-11-bytes"
+    },
+    {
+      "bytes": "a2001bffffffffffffffff01",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-12-bytes"
+    },
+    {
+      "bytes": "a2001bffffffffffffffff0182",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-13-bytes"
+    },
+    {
+      "bytes": "a2001bffffffffffffffff01820b",
+      "expected": "damaged",
+      "group": "truncated",
+      "name": "truncated/version-18446744073709551615-first-14-bytes"
+    }
+  ]
+}

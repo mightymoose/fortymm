@@ -1,0 +1,6 @@
+# Entries after the points are ignored.
+<<<<
+        [_, (layout::key::POINTS, Value::Array(points))] => match points.as_slice() {
+====
+        [_, (layout::key::POINTS, Value::Array(points)), ..] => match points.as_slice() {
+>>>>

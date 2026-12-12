@@ -1673,3 +1673,21 @@ pub mod terms {
         pub const YES: u64 = 1;
     }
 }
+
+/// A `score` record's value (FORMAT.md section 8): a product layout with its own version, carried
+/// as the bytes of the record's value field.
+pub mod score_value {
+    /// The layout version this build writes and reads.
+    pub const VERSION: u64 = 1;
+
+    /// The most points a side can have in a game. A limit of this implementation, not a rule of
+    /// play.
+    pub const MAX_POINTS: u64 = u32::MAX as u64;
+
+    /// Map keys of the value.
+    pub mod key {
+        #![allow(missing_docs)]
+        pub const VERSION: u64 = 0;
+        pub const POINTS: u64 = 1;
+    }
+}

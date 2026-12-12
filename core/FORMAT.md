@@ -1,6 +1,6 @@
 # FortyMM core format
 
-The design (`~/Development/fortymm/DESIGN-primitives.md`) describes the format in prose and assigns none of its numbers, labels or lists. This file records what this implementation chose. Every value here is in `src/layout.rs`, `src/ids.rs`, `src/cbor.rs`, `src/record.rs`, `src/signature.rs`, `src/parcel.rs` or `src/terms.rs`. `vectors/vectors.json` holds the golden vectors every build checks, and `vectors/records.json` the record bodies and how each decodes. Nothing is frozen before the first public release (design section 18).
+The design (`~/Development/fortymm/DESIGN-primitives.md`) describes the format in prose and assigns none of its numbers, labels or lists. This file records what this implementation chose. Every value here is in `src/layout.rs`, `src/ids.rs`, `src/cbor.rs`, `src/record.rs`, `src/signature.rs`, `src/parcel.rs`, `src/terms.rs` or `src/score_value.rs`. `vectors/vectors.json` holds the golden vectors every build checks, and `vectors/records.json` the record bodies and how each decodes. Nothing is frozen before the first public release (design section 18).
 
 ## 1. Ids
 
@@ -97,7 +97,7 @@ The design calls both 7 and 23 `close`. They are different kinds with different 
 | | 9 | terms | bytes, opaque here; their layout is section 7 |
 | `score` | 8 | match | id |
 | | 9 | slot | uint: n for game n; any uint is accepted |
-| | 10 | value | bytes, opaque |
+| | 10 | value | bytes, opaque here; their layout is section 8 |
 | | 11 | replaces | array of record ids, possibly empty |
 | `result` | 8 | subject | the subject (below) |
 | | 9 | player it is given for | id |
@@ -362,3 +362,30 @@ Whatever reads, writes back to the same bytes. Writing cannot fail: the terms it
 `tests/shown_matches.rs` writes `vectors/shown-matches.json`: whole match bodies written with `ciborium-ll`'s encoder, each stating the sides it shows and its terms or none, from how it was built. At least 20 cases each: every version 1 terms between sides of one to three players; unrated and rated terms with either side empty against one to five players; another version, with version 1's fields and alone; and damaged terms. A few bodies that are no match show nothing. The api replays the file through the Python binding's `read_match`. Wrong versions of `terms::shown` must each be caught by at least 20 distinct cases (`./bin/mise run core:shown-terms-mutants`, `mutants/shown-terms/`): rated terms shown with an empty side, only one side checked, unrated terms hidden with an empty side, both sides needing to be empty, rated read backwards, and unreadable terms shown as best of 5.
 
 **Checks.** `tests/terms.rs` writes `vectors/terms.json` from items written with `ciborium-ll`'s encoder, or by hand where the profile refuses them, and each case states what reading it must give, from how it was built. The eight terms of version 1 are all there, and writing each must give its bytes. Every other group has at least 20 cases: another version (0, 2, 3 and numbers on each side of every head size, up to 2⁶⁴ − 1, alone, with version 1's fields, with an extra key, and with fields version 1 refuses); another version in bytes outside the profile, which is damaged; a version, best of or rated that is not a number; no version; a missing field; a best of from 0 to 64 other than 1, 3, 5 and 7, and the head-size numbers; a rated from 2 to 24 and the head-size numbers; an extra key; keys out of order or repeated; a number, key or map count not in its shortest form; bytes outside the profile; not a map; trailing bytes; and truncated terms, of version 1 and of others. Wrong versions of `src/terms.rs` must each be caught (`./bin/mise run core:terms-mutants`): those in `mutants/terms/` by at least 20 distinct cases, and those in `mutants/terms-few/` by at least 4. Version 1 has eight terms, so a mistake that shows only on them, or on the few numbers next to them, cannot be seen 20 times; those wrong versions write a wrong version number, leave out rated when it is 0, always write rated, swap best of and rated, write a length as its place in the list, read best of and rated from each other's keys, round an even best of up, or read version 0 as 1.
+
+## 8. Score values
+
+**Permanent.** The user confirmed this layout on 11 December 2026, before any score was signed with it. A released layout stays readable for ever, so it is never changed: anything new means a new version. `src/score_value.rs` writes and reads it (`score_value::write`, `score_value::read`), with its numbers in `layout::score_value`.
+
+The design gives a `score` record a value and leaves its layout to the product (section 4, "Kinds defined at this layer"). The record carries the value as bytes (section 4, `score` key 10), and decoding a record never reads them: any bytes are a valid value field. Scores are entered a whole game at a time, so a value is one game's score.
+
+The value is one CBOR map in the profile of section 3. Key 0 is the layout's own version, as in terms (section 7); its version is separate from the terms' and from the format version.
+
+**Version 1.**
+
+| Key | Field | Type |
+|---|---|---|
+| 0 | Layout version | uint, **1** |
+| 1 | Points | array of exactly 2 uints, each at most 2³² − 1: the first side's points in the game, then the second side's, the sides as the match record names them. Left out when the game is cleared |
+
+A game won 11 to 9 by the first side is the 7 bytes `a2 00 01 01 82 0b 09`. A cleared game is the 3 bytes `a1 00 01`: the version and nothing else, as an optional field is left out and never written empty (section 4). Clearing empties a game whose entry was made in error; the next score for that game names the clearing entry as replaced, like any other. This layout is the earlier core's (`~/Development/fortymm/core/FORMAT.md`, section 15), unchanged.
+
+**What the layout does not judge.** Whether a game can end that way (to 11, won by 2 clear points, as terms version 1 means), and whether the game is one the match can have, are the app's rules. The design leaves what a valid score is to policy (section 12), and the primitives never refuse a score for breaking the rules of table tennis. The limit of 2³² − 1 points is this implementation's, a limit of the format and not a rule of play. A value carries no game number: that is the record's slot (section 4, `score` key 9).
+
+**Reading** gives the value, or one of two reasons there is none, as for terms:
+- **Another version.** The bytes are a map of the profile and key 0, its first entry, is a number other than 1, whatever the rest of the map holds.
+- **Damaged.** Anything else: bytes outside the profile, something other than a map, a map without a version or whose version is not a number, or version 1 bytes that are not exactly what writing makes (an extra key, points that are not an array of exactly two numbers, a number past 2³² − 1, trailing bytes).
+
+Whatever reads, writes back to the same bytes. Writing cannot fail: the value it takes holds only numbers the layout allows.
+
+**Checks.** `tests/score_value.rs` writes `vectors/score-values.json` from items written with `ciborium-ll`'s encoder, or by hand where the profile refuses them, and each case states what reading it must give, from how it was built. The good group holds the cleared value and the points of every ordered pair of twelve numbers (0, 1, 9, 11, 13, and each side of every head size up to 2³² − 1), and writing each must give its bytes; the two examples above are checked as written here. Every other group has at least 20 cases: another version (0, 2, 3 and numbers on each side of every head size, up to 2⁶⁴ − 1, with version 1's points, alone, with an extra key, and with three points); another version in bytes outside the profile, which is damaged; a version that is not a number; no version; points that are not an array; an array of 0, 1, 3 or 4 points; a point that is not a number; a point past 2³² − 1, on either side; an extra key, after points and after a cleared value; keys out of order or repeated; a number, key, array count or map count not in its shortest form; bytes outside the profile; not a map; trailing bytes; and truncated values, of version 1 and of others. Wrong versions of `src/score_value.rs` must each be caught (`./bin/mise run core:score-value-mutants`): those in `mutants/score-value/` by at least 20 distinct cases, and those in `mutants/score-value-few/` by at least 2. There is one cleared value, held by one good case and the example above, so a mistake that shows only on it cannot be seen 20 times; those wrong versions write a cleared game as 0 to 0 or with an empty list of points, or read it as 0 to 0.

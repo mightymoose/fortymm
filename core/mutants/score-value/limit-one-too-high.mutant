@@ -1,0 +1,6 @@
+# One point more than the largest is accepted.
+<<<<
+    if points > layout::MAX_POINTS {
+====
+    if points > layout::MAX_POINTS + 1 {
+>>>>

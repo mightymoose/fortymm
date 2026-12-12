@@ -1,0 +1,9 @@
+# A cleared game is written with an empty list of points.
+<<<<
+    cbor::encode(&Value::Map(entries))
+====
+    if value == ScoreValue::Cleared {
+        entries.push((layout::key::POINTS, Value::Array(vec![])));
+    }
+    cbor::encode(&Value::Map(entries))
+>>>>
