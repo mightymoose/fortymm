@@ -1,0 +1,8 @@
+# Points that are not two numbers are read as a cleared game.
+<<<<
+            }),
+            _ => Err(Unreadable::Damaged),
+====
+            }),
+            _ => Ok(ScoreValue::Cleared),
+>>>>

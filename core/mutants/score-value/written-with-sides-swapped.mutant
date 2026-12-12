@@ -1,0 +1,8 @@
+# The second side's points are written first.
+<<<<
+                Value::Uint(u64::from(first)),
+                Value::Uint(u64::from(second)),
+====
+                Value::Uint(u64::from(second)),
+                Value::Uint(u64::from(first)),
+>>>>

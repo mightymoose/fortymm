@@ -1,0 +1,6 @@
+# Any version is read as version 1.
+<<<<
+        Some((layout::key::VERSION, Value::Uint(layout::VERSION))) => {}
+====
+        Some((layout::key::VERSION, Value::Uint(_))) => {}
+>>>>

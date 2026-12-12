@@ -1,0 +1,10 @@
+# A cleared game is written as 0 to 0.
+<<<<
+    if let ScoreValue::Points { first, second } = value {
+====
+    let (first, second) = match value {
+        ScoreValue::Points { first, second } => (first, second),
+        ScoreValue::Cleared => (0, 0),
+    };
+    {
+>>>>

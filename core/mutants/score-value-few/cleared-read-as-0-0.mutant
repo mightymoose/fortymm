@@ -1,0 +1,9 @@
+# A cleared game is read as 0 to 0.
+<<<<
+        [_] => Ok(ScoreValue::Cleared),
+====
+        [_] => Ok(ScoreValue::Points {
+            first: 0,
+            second: 0,
+        }),
+>>>>

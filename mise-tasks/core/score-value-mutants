@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Break writing and reading a temporary score's value in one way at a time (core/mutants/score-value/ and core/mutants/score-value-few/, in src/score_value.rs) and check tests/score_value.rs catches each: those in score-value/ in at least 20 cases, those in score-value-few/ in at least 2. No arguments."
+set -euo pipefail
+[ "$#" -eq 0 ] || { echo "core:score-value-mutants takes no arguments" >&2; exit 2; }
+cd "$MISE_PROJECT_ROOT"
+# There is one cleared value, held by one good case and by the FORMAT.md example. A mistake that
+# shows only on it cannot be seen in 20 distinct cases, so those wrong versions are in
+# score-value-few/ with a floor of 2: both cases that hold it.
+exec docker compose run --rm --build core bash -c \
+  'bash mutants/caught.sh score_value score-value:src/score_value.rs && MIN_CAUGHT=2 bash mutants/caught.sh score_value score-value-few:src/score_value.rs'

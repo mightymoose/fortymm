@@ -1,0 +1,7 @@
+# Points past the largest are cut to their low 32 bits rather than refused.
+<<<<
+    if points > layout::MAX_POINTS {
+        return Err(Unreadable::Damaged);
+    }
+====
+>>>>

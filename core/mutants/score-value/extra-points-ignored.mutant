@@ -1,0 +1,6 @@
+# Points after the second side's are ignored.
+<<<<
+            [Value::Uint(first), Value::Uint(second)] => Ok(ScoreValue::Points {
+====
+            [Value::Uint(first), Value::Uint(second), ..] => Ok(ScoreValue::Points {
+>>>>

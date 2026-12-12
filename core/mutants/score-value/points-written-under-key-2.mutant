@@ -1,0 +1,8 @@
+# The points are written under key 2.
+<<<<
+            layout::key::POINTS,
+            Value::Array(vec![
+====
+            layout::key::POINTS + 1,
+            Value::Array(vec![
+>>>>

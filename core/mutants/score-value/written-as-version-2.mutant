@@ -1,0 +1,6 @@
+# Values are written as version 2.
+<<<<
+    let mut entries = vec![(layout::key::VERSION, Value::Uint(layout::VERSION))];
+====
+    let mut entries = vec![(layout::key::VERSION, Value::Uint(layout::VERSION + 1))];
+>>>>
